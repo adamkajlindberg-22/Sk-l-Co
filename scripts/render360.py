@@ -246,10 +246,12 @@ kl.new(ke.outputs[0], kn["Material Output"].inputs["Surface"]); duk.data.materia
 cam_d = bpy.data.cameras.new("cam"); cam_d.lens = 70; cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = 4
 cam = bpy.data.objects.new("cam", cam_d); sc.collection.objects.link(cam); sc.camera = cam
 pivot = bpy.data.objects.new("pivot", None); sc.collection.objects.link(pivot); pivot.location = (0, 0, H * 0.42)
-dist = max(H, off * 2.4) * 2.6
+# Avstånd så att det fyllda glaset tar ungefär 58 procent av bildens höjd (70 mm, 36 mm sensor på höjden).
+# Låga breda glas begränsas av bredden (högst 55 procent av bildens bredd). Det tomma glaset bakom får gärna skäras av i kanten, som på ett foto.
+dist = max(H / 0.58, 2 * R / 0.44) / (2 * math.tan(math.atan(18 / 70)))
 cam.parent = pivot; cam.location = (0, -dist, dist * 0.2)
 for o in lights: o.parent = pivot; o.location.z -= H * 0.42
-duk.parent = pivot; duk.location = (0.06, dist * 0.9, 0.05)
+duk.parent = pivot; duk.location = (0.06, dist * 0.9, 0.05); duk.scale = (dist * 2.2, dist * 1.8, 1)
 tr = cam.constraints.new("TRACK_TO"); tr.target = pivot; tr.track_axis = "TRACK_NEGATIVE_Z"; tr.up_axis = "UP_Y"
 cam_d.dof.focus_object = glass
 

@@ -2,7 +2,7 @@
 /* ---------- Produktsida ---------- */
 const POUR={vin:[["Vin, 15 cl",15],["Provsmakning, 8 cl",8]],champagne:[["Bubbel, 12 cl",12]],whisky:[["Whisky, 4 cl",4],["Whisky med vatten, 6 cl",6]],cocktail:[["Martini, 9 cl",9]],vatten:[["Vatten, 25 cl",25],["Gin & tonic, 20 cl",20]],kaffe:[["Espresso, 3 cl",3],["Kaffe, 15 cl",15],["Latte, 20 cl",20]],te:[["Te, 20 cl",20]],karaff:[["En flaska, 75 cl",75]]};
 const pours=p=>{if(p.cat==="karaff")return POUR.karaff;const L=[];[p.cat,...p.drinks].forEach(d=>(POUR[d]||[]).forEach(x=>{if(!L.some(y=>y[0]===x[0])&&x[1]<=p.vol)L.push(x)}));return L.length?L:[["Halvfullt",p.vol/2]]};
-const FAMILY={rott:"stjalk",vitt:"stjalk",flojt:"stjalk",coupe:"stjalk",cocktail:"stjalk",dessert:"stjalk",tumbler:"lag",whisky:"lag",kaffe:"varm",dubbel:"varm",te:"varm",karaff:"karaff",ol:"stjalk"};
+const FAMILY={rott:"stjalk",vitt:"stjalk",flojt:"stjalk",coupe:"stjalk",cocktail:"stjalk",dessert:"stjalk",tumbler:"lag",whisky:"lag",kaffe:"varm",dubbel:"varm",te:"varm",karaff:"karaff",ol:"stjalk",highball:"lag"};
 /* Profiler för 3D och fyllnadsgrad: [radie 0..1, höjd 0..1], b = var skålen börjar */
 const PROF={
  rott:{b:4,pts:[[.62,0],[.62,.012],[.07,.03],[.05,.4],[.18,.43],[.72,.5],[.98,.62],[1,.72],[.9,.88],[.76,1]]},
@@ -17,7 +17,8 @@ const PROF={
  flojt:{b:4,pts:[[1.2,0],[1.2,.015],[.08,.03],[.06,.39],[.45,.41],[.85,.47],[1,.6],[.98,.8],[.75,1]]},
  dessert:{b:4,pts:[[.68,0],[.68,.02],[.08,.05],[.06,.54],[.6,.58],[.92,.75],[1,1]]},
  ol:{b:4,pts:[[.73,0],[.73,.02],[.1,.04],[.08,.27],[.75,.3],[.98,.45],[1,.55],[.8,.7],[.68,.8],[.72,.92],[.77,1]]},
- te:{b:1,pts:[[.62,0],[.8,.05],[.83,.17],[1,1]]}
+ te:{b:1,pts:[[.62,0],[.8,.05],[.83,.17],[1,1]]},
+ highball:{b:1,pts:[[.9,0],[.93,.03],[1,1]]}
 };
 const profOf=sh=>PROF[sh]||PROF.tumbler;
 function rAt(pts,y){for(let i=1;i<pts.length;i++){const [r0,y0]=pts[i-1],[r1,y1]=pts[i];if(y>=y0&&y<=y1)return y1===y0?r1:r0+(r1-r0)*(y-y0)/(y1-y0)}return pts[pts.length-1][0]}
