@@ -25,11 +25,11 @@ const CATPAGE = literal(pagesJs, "CATPAGE", "};");
 const CATINTRO = literal(pagesJs, "CATINTRO", "\n};");
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...o }).replace(/</g, "\\u003c")}</script>`;
 const crumbs = list => ld({ "@type": "BreadcrumbList", itemListElement: list.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
-const inCat = (p, [t, f]) => t === "dryck" ? [...p.drinks, p.cat].includes(f) : p.props.includes(f);
+const inCat = (p, [t, f]) => t === "dryck" ? [...p.drinks, p.cat].includes(f) : t === "aktuellt" ? (f === "nytt" ? p.isNew : !!p.was) : p.props.includes(f);
 
 const VIEWS = {
   handla: "Handla glas", glasguiden: "Glasguiden", upptack: "Glas-swipe", glasvaggen: "Glasväggen",
-  dukning: "Dukningsstudion", barstudion: "Barstudion", provladan: "Provlådan", present: "Presentguiden",
+  dukning: "Dukningsstudion", barstudion: "Barstudion", provladan: "Provlådan", present: "Presentguiden", set: "Färdiga set",
   glasskap: "Mitt glasskåp", journal: "Glasjournalen", om: "Om oss och kontakt",
   varumarken: "Varumärken A till Ö", villkor: "Villkor och integritet",
 };
@@ -132,6 +132,17 @@ write("404.html", page({
 writeFileSync(new URL("sitemap.xml", docs),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map(u => `  <url><loc>${u}</loc></url>`).join("\n") + `\n</urlset>\n`);
+// llms.txt: en kort karta över sajten för AI-tjänster (https://llmstxt.org)
+writeFileSync(new URL("llms.txt", docs), [
+  "# SKÅL & CO", "",
+  "> Webbutik för glas, koppar och karaffer. Vi guidar från dryck och tillfälle till rätt glas, över alla varumärken. Visningsversion: produkter, priser och betyg är exempel och inget säljs ännu.", "",
+  "## Sidor", "",
+  ...Object.entries(VIEWS).filter(([v]) => !NOT_IN_SITEMAP.has(v)).map(([v, name]) => `- [${name}](${SITE}${v}/)`), "",
+  "## Kategorier", "",
+  ...Object.entries(CATPAGE).map(([slug, f]) => `- [${CATINTRO[f[1]][0]}](${SITE}handla/${slug}/): ${CATINTRO[f[1]][1]}`), "",
+  "## Glas (exempel)", "",
+  ...P.map(p => `- [${p.name}](${SITE}glas/${p.id}/): ${p.mat}, ${p.vol} cl. ${p.why}`), "",
+].join("\n"));
 writeFileSync(new URL("robots.txt", docs), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 
 console.log(`${Object.keys(VIEWS).length} sidor, ${Object.keys(CATPAGE).length} kategorier, ${P.length} produkter, sitemap med ${urls.length} adresser (${SITE})`);

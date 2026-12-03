@@ -2,7 +2,7 @@
 
 Webbutik för glas, koppar och karaffer utan eget lager. Vi säljer andras glas på ett unikt sätt: guidning från dryck och tillfälle till rätt glas, över alla varumärken.
 
-**Status:** visningsversion 11 (27 nov 2026). Sajten ligger på https://adamkajlindberg-22.github.io/Sk-l-Co/ (GitHub Pages från `main`, mappen `docs`). 14 exempelglas med AI-bilder, påhittade priser och betyg. Kassan är inte kopplad och inget säljs. Shopify och Google Tag Manager är förberedda men inte påslagna (tomma `SHOPIFY` och `GTM_ID`). Inloggning, grupper, delade listor och röstning går mot en riktig Firebase-databas.
+**Status:** visningsversion 12 (3 dec 2026). Sajten ligger på https://adamkajlindberg-22.github.io/Sk-l-Co/ (GitHub Pages från `main`, mappen `docs`). 14 exempelglas med AI-bilder, påhittade priser och betyg. Kassan är inte kopplad och inget säljs. Shopify och Google Tag Manager är förberedda men inte påslagna (tomma `SHOPIFY` och `GTM_ID`). Inloggning, grupper, delade listor och röstning går mot en riktig Firebase-databas.
 
 ## Kom igång (Claude Code)
 
@@ -51,7 +51,7 @@ Tester: `routes.py` (adresser), `i18n.py` (engelska), `flows.py`, `legal_and_con
 docs/                 Publicerad sajt (GitHub Pages läser härifrån)
   index.html          All markup, en <div class="view" data-view="..."> per sida. Mallen för alla sidor
   handla/, glas/ ...  BYGGDA kopior av index.html, en per adress (scripts/pages.mjs). Redigera inte
-  sitemap.xml, robots.txt, 404.html  Byggda
+  sitemap.xml, robots.txt, llms.txt, 404.html  Byggda
   assets/site.css     All CSS (bas + tillägg per version längst ner)
   assets/site.js      BYGGD fil, redigera inte
   assets/*.webp       Bilder. p-* kvällsljus, d-* dagsljus, -480 för kort, -800 för rutnät
@@ -60,7 +60,7 @@ src/js/               Källkod, sätts ihop i denna ordning:
   01-core.js          Hjälpfunktioner, glasformer (SH, FILL), produktdata (P), lagring (S), produktkort
   02-pages.js         Sidor och adresser, startsida, Handla med filter, varumärken, megameny, sök
   03-product.js       Produktsida, Form och storlek, 3D (three.js), varukorg, kassa
-  04-tools.js         Glasguiden, Glas-swipe, Glasväggen, Dukningsstudion, Barstudion, Provlådan, Present, Journal
+  04-tools.js         Glasguiden, Glas-swipe, Glasväggen, Dukningsstudion, Barstudion, Provlådan, Present, Journal, Färdiga set
   045-legal.js        Villkor, samtycke, mätpunkter (track), ångerfunktion
   046-auth.js         Inloggning till Mitt glasskåp (Firebase: Google och e-post)
   047-tillsammans.js  Swipea tillsammans: grupper med kod och länk (#rum-KOD, #tillsammans)
@@ -124,7 +124,11 @@ tests/                Playwright och axe. Skärmbilder hamnar i tests/out/ (igno
     }}
   }}
   ```
-- **3D** laddas först när fliken öppnas, från `cdn.jsdelivr.net/npm/three@0.160.0`. LatheGeometry från profilerna i `PROF`, inga tillägg.
+- **Färdiga set** (`set/`, `SETS` i 04-tools.js): glas som hör ihop för en stund (vinkväll, julbord, hemmabar). `it` är `[produkt, "gäst"]` (ett per gäst) eller `[produkt, n]` (n per påbörjat sextal gäster). Antal gäster räknar om förpackningarna. Inget eget setpris, summan är förpackningarna. Knapparna lägger allt i varukorgen, öppnar setet i dukningsstudion (`season`) eller sparar det som lista. Veckans set på startsidan väljs efter veckonummer.
+- **Aktuellt:** filtret `aktuellt` har `nytt` (`isNew`) och `rea` (`was`). Kategorisidorna `handla/nyheter/` och `handla/erbjudanden/`.
+- **Leverans:** produktsidan visar sista beställningsdag för leverans före jul (november till 23 december, vardagar bakåt med `SUP`). Varukorgen föreslår det billigaste glaset som ger fri frakt (799 kr) när det fattas högst 500 kr.
+- **llms.txt** byggs av pages.mjs: en kort karta över sidor, kategorier och glas för AI-tjänster.
+- **3D** laddas först när fliken öppnas, från `cdn.jsdelivr.net/npm/three@0.160.0`. LatheGeometry från profilerna i `PROF` (kupan rundas med CatmullRom, 96 segment), fysiskt glas med transmission och en miljö av ljuspaneler (PMREM). Vatten är genomskinligt, stengods har egen yta. Inga tillägg.
 - **Hjältefilmen "Svävet"** (mörk, åtta glasmodeller med dryck svävar i luften och en kupa häller ut bubbel på sten). På dator (liggande skärm) hämtas den som Blob och scrubbas med scrollen (`requestAnimationFrame`). På mobil och andra stående skärmar (`heroPortrait()`, `startLoop()`) är startbilden en skärm hög: filmen rullar av sig själv i 0,7 gångers fart och tonas mjukt över till början, och texterna visas efter varandra tills den sista med knapparna ligger kvar (`html.hero-loop`). Reducerad rörelse visar stillbilden och den sista texten direkt. Sparat data-läge på dator ger stillbild som tonas.
 
 ## Produktdata (`P` i 01-core.js)

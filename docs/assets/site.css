@@ -1150,3 +1150,38 @@ html{text-rendering:optimizeLegibility;font-kerning:normal;font-optical-sizing:a
 .toast.on{transform:none}
 .stamp.save{left:0;right:0;margin:0 auto;width:max-content;transform:none}
 @media (max-width:640px){.band{top:auto;bottom:12vh;display:block}}
+
+/* v17: Färdiga set och Veckans set */
+.sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.setc{display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--panel,var(--surface))}
+.setc-img{position:relative;aspect-ratio:16/9;background:#221c18;overflow:hidden}
+.setc-img img{width:100%;height:100%;object-fit:cover;display:block}
+.setc-img .mono{position:absolute;left:16px;top:14px;padding:6px 10px;border-radius:8px;background:rgba(20,17,16,.72);color:#e9c98a}
+.setc-b{display:flex;flex-direction:column;gap:14px;padding:22px 22px 24px}
+.setc-b h3{font-family:var(--serif);font-weight:400;font-size:28px}
+.setc-b>p{color:var(--ink2);margin:0}
+.setc-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.setc-l li{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:8px}
+.setc-l button{display:flex;align-items:center;gap:12px;text-align:left;min-width:0;background:none;border:0;color:inherit;padding:0;cursor:pointer}
+.setc-l img{width:46px;height:56px;object-fit:cover;border-radius:8px;flex:none}
+.setc-l b{display:block;font-weight:500}
+.setc-l small{color:var(--muted)}
+.setc-p{white-space:nowrap;font-variant-numeric:tabular-nums}
+.setc-g{display:flex;align-items:center;gap:12px}
+.setc-g span{margin-right:auto;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.setc-g button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--ink);font-size:18px;cursor:pointer}
+.setc-g button:disabled{opacity:.35;cursor:default}
+.setc-g output{min-width:2ch;text-align:center;font-family:var(--serif);font-size:26px}
+.setc-sum{display:flex;flex-direction:column;gap:14px;margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
+.setc-sum b{font-size:26px;font-weight:500}
+.setc-sum small{display:block;color:var(--muted)}
+.setc-a{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.setc.big{grid-template-rows:none;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.setc.big .setc-img{aspect-ratio:auto;min-height:100%}
+@media (max-width:900px){.sets{grid-template-columns:1fr}.setc.big{grid-template-columns:1fr}.setc.big .setc-img{aspect-ratio:16/9;min-height:0}}
+@media (max-width:480px){.setc-b{padding:18px}.setc-a .btn{width:100%;justify-content:center}}
+/* v18: julleverans och förslag till fri frakt */
+.deliv.xmas{margin-top:-4px}.deliv.xmas i{background:var(--accent)}
+.ship-tip{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+.ship-tip img{width:40px;height:50px;object-fit:cover;border-radius:6px}
+.ship-tip span{flex:1;display:flex;flex-direction:column;font-size:13px;line-height:1.35}.ship-tip small{color:var(--ink2)}
