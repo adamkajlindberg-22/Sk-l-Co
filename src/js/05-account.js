@@ -407,6 +407,7 @@ viewHooks.upptack=()=>{if(swI<SWDECK.length)renderDeck()};
 viewHooks.glasvaggen=renderWall;
 viewHooks.dukning=()=>{if(pendingSeason){applySeason(pendingSeason);pendingSeason=null}else renderTable()};
 viewHooks.provladan=renderTrial;
+viewHooks.set=renderSets;
 viewHooks.present=renderGift;
 viewHooks.glasskap=renderGlasskap;
 viewHooks.journal=renderJournal;

@@ -1,0 +1,52 @@
+# SKÅL & CO
+
+> Webbutik för glas, koppar och karaffer. Vi guidar från dryck och tillfälle till rätt glas, över alla varumärken. Visningsversion: produkter, priser och betyg är exempel och inget säljs ännu.
+
+## Sidor
+
+- [Handla glas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/)
+- [Glasguiden](https://adamkajlindberg-22.github.io/Sk-l-Co/glasguiden/)
+- [Glas-swipe](https://adamkajlindberg-22.github.io/Sk-l-Co/upptack/)
+- [Glasväggen](https://adamkajlindberg-22.github.io/Sk-l-Co/glasvaggen/)
+- [Dukningsstudion](https://adamkajlindberg-22.github.io/Sk-l-Co/dukning/)
+- [Barstudion](https://adamkajlindberg-22.github.io/Sk-l-Co/barstudion/)
+- [Provlådan](https://adamkajlindberg-22.github.io/Sk-l-Co/provladan/)
+- [Presentguiden](https://adamkajlindberg-22.github.io/Sk-l-Co/present/)
+- [Färdiga set](https://adamkajlindberg-22.github.io/Sk-l-Co/set/)
+- [Glasjournalen](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/)
+- [Om oss och kontakt](https://adamkajlindberg-22.github.io/Sk-l-Co/om/)
+- [Varumärken A till Ö](https://adamkajlindberg-22.github.io/Sk-l-Co/varumarken/)
+- [Villkor och integritet](https://adamkajlindberg-22.github.io/Sk-l-Co/villkor/)
+
+## Kategorier
+
+- [Vinglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/vinglas/): Hitta rätt vinglas.
+- [Champagneglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/champagneglas/): Glas för fest och middag.
+- [Whiskyglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/whiskyglas/): Glas med rätt näsa.
+- [Cocktailglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/cocktailglas/): Glas till hemmabaren.
+- [Vardagsglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/vardagsglas/): Glas du tar fram varje dag.
+- [Kaffeglas och koppar](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/kaffeglas/): Kaffe man vill titta på.
+- [Tekoppar och teglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/teglas/): Se teet ta färg.
+- [Ölglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/olglas/): Rätt glas lyfter ölet.
+- [Dessertglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/dessertglas/): Servera dessert med stil.
+- [Karaffer och kannor](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/karaffer/): Ge vinet luft.
+- [Kristallglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/kristallglas/): Klart, tunt och klingande.
+- [Nyheter](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/nyheter/): Nytt i sortimentet.
+- [Erbjudanden](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/erbjudanden/): Glas till sänkt pris.
+
+## Glas (exempel)
+
+- [Kupa Bourgogne](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/bourgogne/): Munblåst kristall, 62 cl. En bred kupa ger vinet luft, och den smalare kanten samlar doften mot näsan.
+- [Sval Coupe](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/coupe/): Kristall, 23 cl. Den breda skålen gör bubbel festligt och fungerar lika bra till cocktails.
+- [Näsa Provglas](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/whisky/): Kristall, 19 cl. Tulpanformen samlar doften men tar udden av spriten.
+- [Glöd Kaffekopp](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/kaffe/): Stengods, 25 cl. Tjock vägg håller värmen, och den rundade botten bevarar cremán.
+- [Nora Cocktailglas](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/nora/): Kristall, 15 cl. Liten skål och lång stjälk. Drinken håller sig kall och spills inte.
+- [Bölja Tumbler](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/bolja/): Färgat glas, 30 cl. Räfflat glas i färg ger greppet och gör vardagsbordet roligare.
+- [Svävar Espressoglas](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/svavar/): Borosilikat, dubbelväggat, 8 cl. Dubbla väggar håller kaffet varmt och fingrarna svala.
+- [Kupa Vitvin](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/vitvin/): Munblåst kristall, 42 cl. Den smalare tulpanen håller vitt vin svalt och samlar de lätta aromerna. Fungerar fint till bubbel också.
+- [Pärla Champagneflöjt](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/perla/): Kristall, 21 cl. Den smala formen håller bubblorna längre och leder dem rakt upp mot näsan.
+- [Svala Dessertskål](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/svala/): Glas, 25 cl. Låg fot och bred skål. Desserten syns och skeden når ända ner.
+- [Humle Ölglas](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/humle/): Glas, 40 cl. Tulpanformen håller skummet och samlar humlens doft. Bra till IPA och belgiska öl.
+- [Ånga Teglas](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/anga/): Borosilikat, 25 cl. Klart värmetåligt glas visar teets färg, och fatet tar droppar och tepåse.
+- [Bölja Highball](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/boljahigh/): Färgat glas, 40 cl. Högt och smalt håller kolsyran kvar. Räfflorna ger greppet när glaset är kallt.
+- [Kupa Karaff](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/karaff/): Munblåst kristall, 150 cl. Bred botten ger vinet stor yta mot luften, den smala halsen gör det lätt att hälla.

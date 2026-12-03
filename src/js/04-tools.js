@@ -433,3 +433,44 @@ $("#ugc").innerHTML=["l-middag","p-gron","l-kaffe","p-coupe","l-bar","s-tre-glas
 const FAQ=[["Vad händer om ett glas kommer trasigt?","Ta en bild och skicka den till oss. Vi skickar ett nytt glas inom ett dygn. Har du glaset i Mitt glasskåp går det på två klick."],["Behöver jag ett konto?","Nej. Du kan handla som gäst. Mitt glasskåp sparar dina val i webbläsaren, och om du är inloggad via Claude följer det med mellan enheter."],["Varför kan min order komma i flera paket?","Många glas skickas direkt från glasbruket eller deras lager i Europa. Det går snabbare och glasen hanteras färre gånger. Du ser antal paket i varukorgen och får spårning för varje."],["Tål glasen diskmaskin?","Det står på varje glas, enligt tillverkarens egen information. Finns uppgiften inte skriver vi det, vi gissar aldrig."],["Kan jag köpa ett enstaka glas?","Ja, i de flesta serier. Bra när ett glas i setet har gått sönder."],["Hur fungerar Provlådan?","Du väljer tre glas och provar dem hemma i 14 dagar. Returen är förbetald och lådans pris dras av när du köper ett set."],["Vad är skålpoäng?","Du får poäng när du handlar, skriver recensioner och delar dukningar. Poängen kan bli gravyr eller presentinslagning. Värdet är ett exempel i visningsversionen."],["Vem ansvarar om något är fel?","Vi. Det är SKÅL & CO du handlar av, och det är oss du vänder dig till vid ånger, retur eller reklamation."],["Hur kan jag betala?","Klarna, Swish, kort, Apple Pay och Google Pay."]];
 const faqHtml=L=>L.map(f=>`<details><summary>${f[0]}<i></i></summary><div class="a">${f[1]}</div></details>`).join("");
 $("#faqHome").innerHTML=faqHtml(FAQ.slice(0,4));$("#faqAll").innerHTML=faqHtml(FAQ);
+
+/* ---------- Färdiga set: glas som hör ihop, valda för en stund ----------
+   it: [produkt, "gäst"] = en per gäst, [produkt, n] = n per påbörjat sextal gäster (karaff).
+   Inget eget setpris: summan av förpackningarna som behövs. */
+const SETS=[
+ {k:"vinkvallen",name:"Vinkvällen",when:"Middag",img:"assets/l-middag-800.webp",lead:"Rött och vitt i var sitt glas, vatten bredvid och en karaff som låter vinet öppna sig.",guests:6,season:"middag",it:[["bourgogne","gäst"],["vitvin","gäst"],["bolja","gäst"],["karaff",1]]},
+ {k:"bubbel",name:"Bubbel för festen",when:"Fest och nyår",img:"assets/p-flojt.webp",lead:"Flöjten håller bubblorna länge. Highballglaset tar vatten och drinkar när skålen är över.",guests:8,season:"nyar",it:[["perla","gäst"],["boljahigh","gäst"]]},
+ {k:"julbordet",name:"Julbordet",when:"Jul",img:"assets/p-coupe.webp",lead:"Vatten, vin, bubbel till skålen och ett litet glas till avecen. Allt som behövs för en lång kväll.",guests:10,season:"julbord",it:[["bolja","gäst"],["bourgogne","gäst"],["perla","gäst"],["whisky","gäst"],["karaff",1]]},
+ {k:"whiskyhornan",name:"Whiskyhörnan",when:"Hemmabar",img:"assets/l-bar-800.webp",lead:"Provglas som samlar doften och en tumbler för whisky med is eller ett glas vatten bredvid.",guests:4,it:[["whisky","gäst"],["bolja","gäst"]]},
+ {k:"cocktailbaren",name:"Cocktailbaren",when:"Hemmabar",img:"assets/p-nicknora.webp",lead:"Ett glas på fot för drinkar utan is och ett högt glas för allt med is och tonic.",guests:4,season:"nyar",it:[["nora","gäst"],["boljahigh","gäst"]]},
+ {k:"langfrukost",name:"Långfrukosten",when:"Helg",img:"assets/l-kaffe-800.webp",lead:"Espresso, te och en stor kopp för den som vill ha mer. Dubbla väggar håller värmen.",guests:4,it:[["svavar","gäst"],["anga","gäst"],["kaffe","gäst"]]}
+];
+const setG={};SETS.forEach(x=>setG[x.k]=x.guests);
+const roleFor=id=>(ROLES.find(r=>r[2].includes(id))||[])[0];
+function setLines(x,g){return x.it.map(([id,n])=>{const p=byId[id];if(!p)return null;const need=n==="gäst"?g:Math.ceil(g/6)*n;const packs=Math.ceil(need/p.pack);return {p,need,packs,sum:packs*p.price}}).filter(Boolean)}
+function setCard(x,big){
+  const g=setG[x.k],L=setLines(x,g),sum=L.reduce((a,l)=>a+l.sum,0);
+  return `<article class="setc${big?" big":""}" data-set="${x.k}"><div class="setc-img"><img src="${esc(x.img)}" alt="" loading="lazy"><span class="mono">${esc(x.when)}</span></div>
+  <div class="setc-b"><h3>${esc(x.name)}</h3><p>${esc(x.lead)}</p>
+  <ul class="setc-l">${L.map(l=>`<li><button type="button" data-open="${l.p.id}"><img src="${img(l.p,true)}" alt=""><span><b>${esc(l.p.name)}</b><small>${l.p.pack>1?`${l.packs} × ${esc(packTxt(l.p))}, `:""}${l.need} st</small></span></button><span class="setc-p">${kr(l.sum)}</span></li>`).join("")}</ul>
+  <div class="setc-g" role="group" aria-label="Antal gäster för ${esc(x.name)}"><span>Antal gäster</span><button type="button" data-sg="${x.k}~-1" aria-label="Färre gäster"${g<=2?" disabled":""}>−</button><output aria-live="polite">${g}</output><button type="button" data-sg="${x.k}~1" aria-label="Fler gäster"${g>=24?" disabled":""}>+</button></div>
+  <div class="setc-sum"><div><b>${kr(sum)}</b><small>${kr(Math.round(sum/g))} per gäst</small></div>
+  <div class="setc-a"><button type="button" class="btn btn-primary" data-setbuy="${x.k}">Lägg hela setet i varukorgen</button>${x.season?`<button type="button" class="small-btn" data-settable="${x.k}">Öppna i dukningen</button>`:""}<button type="button" class="small-btn" data-setsave="${x.k}">Spara som lista</button></div></div></div></article>`;
+}
+function renderSets(){$("#setList").innerHTML=SETS.map(x=>setCard(x)).join("")}
+function weekSet(){const d=new Date(),w=Math.floor((d-new Date(d.getFullYear(),0,1))/6048e5);return SETS[w%SETS.length]}
+function renderWeekSet(){const el=$("#weekSet");if(el)el.innerHTML=setCard(weekSet(),true)}
+renderWeekSet();
+document.addEventListener("click",e=>{
+  const sg=e.target.closest("[data-sg]");
+  if(sg){const [k,d]=sg.dataset.sg.split("~");setG[k]=Math.max(2,Math.min(24,setG[k]+ +d));
+    $$(`[data-set="${k}"]`).forEach(c=>{c.outerHTML=setCard(SETS.find(x=>x.k===k),c.classList.contains("big"))});
+    const f=$(`[data-set="${k}"] [data-sg="${sg.dataset.sg}"]:not([disabled])`)||$(`[data-set="${k}"] output`);if(f&&f.focus)f.focus();return}
+  const b=e.target.closest("[data-setbuy]");
+  if(b){const x=SETS.find(s=>s.k===b.dataset.setbuy);setLines(x,setG[x.k]).forEach(l=>addCart(l.p.id,l.packs,true));track("tool_add_all",{tool:"set",set:x.k});toast(`${x.name} för ${setG[x.k]} ligger i varukorgen`);return}
+  const t=e.target.closest("[data-settable]");
+  if(t){const x=SETS.find(s=>s.k===t.dataset.settable);applySeason(x.season);T.guests=setG[x.k];T.on=new Set();
+    x.it.forEach(([id])=>{const r=roleFor(id);if(r&&!T.on.has(r)){T.pick[r]=id;T.on.add(r)}});pendingSeason=null;goto("dukning");return}
+  const v=e.target.closest("[data-setsave]");
+  if(v){const x=SETS.find(s=>s.k===v.dataset.setsave);S.lists.push({id:"l"+Date.now(),name:x.name.slice(0,40),type:"egen",items:x.it.map(i=>i[0]).filter(i=>byId[i])});save();toast(x.name+" är sparat som lista i Mitt glasskåp");nudgeLogin("list")}
+});

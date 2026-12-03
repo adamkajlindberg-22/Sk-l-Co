@@ -142,6 +142,9 @@ onState(refreshHearts);
 const VIEWS=$$("[data-view]").map(v=>v.dataset.view);
 const nav=$("#nav");
 let curView="hem", openedByUs=false;
+// Var man var på varje adress, så att Tillbaka hamnar på samma ställe (popNav sätts i 055-lux.js)
+const scrolls={};let popNav=false,luxAfterView=()=>{},luxFirst=true;
+const FINE=matchMedia("(hover:hover) and (pointer:fine)").matches,EASE="cubic-bezier(.22,.8,.2,1)";
 const viewHooks={};
 const BASE=new URL(".",document.baseURI).href;
 const PRIVATE=/^(rum-[A-Za-z0-9]{6}|lista-[A-Za-z0-9]{10}|bord-[A-Za-z0-9]{10}|tillsammans)$/;
@@ -188,16 +191,18 @@ function showView(v){
   curView=v;
   document.body.classList.toggle("view-home",v==="hem");
   $$(".nav-links a,.mmenu a").forEach(a=>{if(keyOf(a.href)===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  const titles={hem:"Rätt glas för varje skål",handla:"Handla glas",glasguiden:"Glasguiden",upptack:"Glas-swipe",glasvaggen:"Glasväggen",dukning:"Dukningsstudion",barstudion:"Barstudion",provladan:"Provlådan",present:"Presentguiden",glasskap:"Mitt glasskåp",journal:"Glasjournalen",om:"Om oss och kontakt",varumarken:"Varumärken A till Ö",lista:"Önskelista",villkor:"Villkor och integritet"};
+  const titles={hem:"Rätt glas för varje skål",handla:"Handla glas",glasguiden:"Glasguiden",upptack:"Glas-swipe",glasvaggen:"Glasväggen",dukning:"Dukningsstudion",barstudion:"Barstudion",provladan:"Provlådan",present:"Presentguiden",glasskap:"Mitt glasskåp",journal:"Glasjournalen",om:"Om oss och kontakt",varumarken:"Varumärken A till Ö",lista:"Önskelista",set:"Färdiga set",villkor:"Villkor och integritet"};
   document.title="SKÅL & CO · "+(titles[v]||"");
-  if(changed)window.scrollTo(0,0);
+  const back=popNav?scrolls[location.href]||0:0;popNav=false;
+  if(changed){window.scrollTo({top:0,behavior:"instant"});viewEnter(v)}
   if(viewHooks[v])viewHooks[v]();
+  if(changed&&back)requestAnimationFrame(()=>window.scrollTo({top:back,behavior:"instant"}));
   if(changed)track("page_view",{page:v,page_location:location.href});
-  closeMenu();closeMega();onScroll();
+  closeMenu();closeMega();onScroll();luxAfterView();
 }
 addEventListener("hashchange",route);
 addEventListener("popstate",route);
-function goto(k){const u=urlFor(k);if(location.href!==u)history.pushState(null,"",u);route()}
+function goto(k){popNav=false;const u=urlFor(k);if(location.href!==u){scrolls[location.href]=scrollY;history.pushState(null,"",u)}route()}
 // Länkar inom sajten byter sida utan att ladda om
 addEventListener("click",e=>{
   if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -216,7 +221,7 @@ addEventListener("click",e=>{
 });
 
 // Kategorisidor med egen adress: handla/vinglas/. Samma lista finns i scripts/pages.mjs via CATPAGE.
-const CATPAGE={vinglas:["dryck","vin"],champagneglas:["dryck","champagne"],whiskyglas:["dryck","whisky"],cocktailglas:["dryck","cocktail"],vardagsglas:["dryck","vatten"],kaffeglas:["dryck","kaffe"],teglas:["dryck","te"],olglas:["dryck","ol"],dessertglas:["dryck","dessert"],karaffer:["dryck","karaff"],kristallglas:["egenskap","kristall"]};
+const CATPAGE={vinglas:["dryck","vin"],champagneglas:["dryck","champagne"],whiskyglas:["dryck","whisky"],cocktailglas:["dryck","cocktail"],vardagsglas:["dryck","vatten"],kaffeglas:["dryck","kaffe"],teglas:["dryck","te"],olglas:["dryck","ol"],dessertglas:["dryck","dessert"],karaffer:["dryck","karaff"],kristallglas:["egenskap","kristall"],nyheter:["aktuellt","nytt"],erbjudanden:["aktuellt","rea"]};
 const CATSLUG=Object.fromEntries(Object.entries(CATPAGE).map(([s,[t,f]])=>[t+":"+f,s]));
 function shopHref(g){return CATSLUG[g]?"handla/"+CATSLUG[g]+"/":"handla/"}
 
@@ -305,7 +310,8 @@ const FACETS=[
  ["egenskap","Egenskap",Object.entries(PROPS),p=>p.props],
  ["niva","Prisnivå",[["low","Vardag, under 170 kr per glas"],["mid","Design, 170 till 300 kr"],["high","Premium, över 300 kr"]],p=>[tier(p)]],
  ["volym","Volym",[["s","Under 20 cl"],["m","20 till 40 cl"],["l","Över 40 cl"]],p=>[p.vol<20?"s":p.vol<=40?"m":"l"]],
- ["antal","Antal i förpackningen",[["1","1 st"],["2","2 st"],["4","4 st"]],p=>[String(p.pack)]]
+ ["antal","Antal i förpackningen",[["1","1 st"],["2","2 st"],["4","4 st"]],p=>[String(p.pack)]],
+ ["aktuellt","Aktuellt",[["nytt","Nyheter"],["rea","Erbjudanden"]],p=>[p.isNew&&"nytt",p.was&&"rea"].filter(Boolean)]
 ];
 const FMAP=Object.fromEntries(FACETS.map(f=>[f[0],f]));
 const F={};FACETS.forEach(f=>F[f[0]]=new Set());
@@ -321,6 +327,8 @@ const CATINTRO={
  te:["Tekoppar och teglas","Se teet ta färg.","Värmetåligt glas visar teets färg, och fatet tar droppar och tepåse."],
  ol:["Ölglas","Rätt glas lyfter ölet.","En tulpan samlar humlens doft och håller skummet. Bra till IPA och belgiska öl."],
  dessert:["Dessertglas","Servera dessert med stil.","Låg fot och bred skål, så syns desserten och skeden når ända ner."],
+ nytt:["Nyheter","Nytt i sortimentet.","Glas som kommit in den senaste tiden. Priserna är exempel i visningsversionen."],
+ rea:["Erbjudanden","Glas till sänkt pris.","Det överstrukna priset är vad glaset kostade tidigare. Priserna är exempel i visningsversionen."],
  karaff:["Karaffer och kannor","Ge vinet luft.","En bred botten låter vinet andas. En karaff på bordet gör vatten till en del av dukningen."]
 };
 function matchF(p,skip){return FACETS.every(([k,,,get])=>k===skip||!F[k].size||get(p).some(v=>F[k].has(v)))}
@@ -378,7 +386,7 @@ function renderMega(){
   mega.innerHTML=`<div class="mega-in">
   <div><span class="mono">Kategorier</span><ul>${CATS.map(c=>`<li><a href="${shopHref("dryck:"+c[0])}" data-go="dryck:${c[0]}">${c[1]}</a></li>`).join("")}</ul></div>
   <div><span class="mono">Handla efter</span><ul>${[["tillfalle:middag","Middagsbjudning"],["tillfalle:hemmabar","Hemmabar"],["tillfalle:present","Presenter"],["stil:skandinavisk","Skandinavisk stil"],["stil:lyx","Modern lyx"],["egenskap:kristall","Kristallglas"],["egenskap:munblast","Handgjort glas"],["egenskap:fargat","Färgat glas"],["antal:4","Glas i set"]].map(x=>`<li><a href="${shopHref(x[0])}" data-go="${x[0]}">${x[1]}</a></li>`).join("")}</ul></div>
-  <div><span class="mono">Kollektioner</span><ul>${COLL.map(c=>`<li><a href="${shopHref(c[3])}" data-go="${c[3]}">${c[0]}</a></li>`).join("")}<li><a href="varumarken/">Varumärken A till Ö</a></li></ul></div>
+  <div><span class="mono">Kollektioner</span><ul>${COLL.map(c=>`<li><a href="${shopHref(c[3])}" data-go="${c[3]}">${c[0]}</a></li>`).join("")}<li><a href="set/">Färdiga set</a></li><li><a href="varumarken/">Varumärken A till Ö</a></li></ul></div>
   <div class="mega-feat"><a class="mega-card" href="dukning/" data-season="${seasonKey()}"><img src="assets/l-middag-800.webp" alt="" loading="lazy"><span><span class="mono">Säsongen</span><b>Duka ${seasonName().toLowerCase()} på tio minuter</b></span></a>
    <span class="mono" style="display:block;margin:16px 0 8px">Trendar nu</span>${trend.map(p=>`<a class="mega-p" href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><span><b>${esc(p.name)}</b><small>${kr(p.price)}</small></span></a>`).join("")}</div></div>`;
 }
@@ -568,7 +576,10 @@ $("#sRes").addEventListener("click",e=>{
   if(e.target.closest("[data-sask]")){const q=sIn.value.trim();openSearch(false);openConc(q||null);return}
   if(e.target.closest("[data-open]")){logSearch(sIn.value);openSearch(false)}
 });
-$("#sRes").addEventListener("keydown",e=>{if(e.key==="Enter"){const h=e.target.closest("[data-open]");if(h){openSearch(false);showProduct(h.dataset.open)}}});
+// Piltangenter: från sökfältet ner i träffarna och mellan dem
+function sMove(from,d){const hs=$$("#sRes [data-open]");if(!hs.length)return false;const i=hs.indexOf(from);const n=i<0?(d>0?0:hs.length-1):i+d;if(n<0){sIn.focus();return true}hs[Math.min(n,hs.length-1)].focus();return true}
+sIn.addEventListener("keydown",e=>{if(e.key==="ArrowDown"&&sMove(null,1))e.preventDefault()});
+$("#sRes").addEventListener("keydown",e=>{const h0=e.target.closest("[data-open]");if(h0&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();sMove(h0,e.key==="ArrowDown"?1:-1);return}if(e.key==="Enter"){const h=e.target.closest("[data-open]");if(h){openSearch(false);showProduct(h.dataset.open)}}});
 async function aiParse(){
   const q=sIn.value.trim();if(q.split(/\s+/).length<3)return;
   const sample=await getSample();if(!sample)return;
@@ -600,7 +611,11 @@ const PROF={
  tumbler:{b:1,pts:[[.86,0],[.9,.04],[1,1]]},
  kaffe:{b:1,pts:[[.62,0],[.78,.05],[.94,.35],[1,1]]},
  dubbel:{b:1,pts:[[.82,0],[.95,.08],[1,1]]},
- karaff:{b:1,pts:[[.72,0],[.95,.08],[1,.28],[.75,.52],[.22,.68],[.16,.74],[.16,1]]}
+ karaff:{b:1,pts:[[.72,0],[.95,.08],[1,.28],[.75,.52],[.22,.68],[.16,.74],[.16,1]]},
+ flojt:{b:4,pts:[[1.2,0],[1.2,.015],[.08,.03],[.06,.39],[.45,.41],[.85,.47],[1,.6],[.98,.8],[.75,1]]},
+ dessert:{b:4,pts:[[.68,0],[.68,.02],[.08,.05],[.06,.54],[.6,.58],[.92,.75],[1,1]]},
+ ol:{b:4,pts:[[.73,0],[.73,.02],[.1,.04],[.08,.27],[.75,.3],[.98,.45],[1,.55],[.8,.7],[.68,.8],[.72,.92],[.77,1]]},
+ te:{b:1,pts:[[.62,0],[.8,.05],[.83,.17],[1,1]]}
 };
 const profOf=sh=>PROF[sh]||PROF.tumbler;
 function rAt(pts,y){for(let i=1;i<pts.length;i++){const [r0,y0]=pts[i-1],[r1,y1]=pts[i];if(y>=y0&&y<=y1)return y1===y0?r1:r0+(r1-r0)*(y-y0)/(y1-y0)}return pts[pts.length-1][0]}
@@ -609,6 +624,12 @@ function fillY(sh,frac){/* höjd där vätskan står, givet andel av volymen */
   const seg=[];let tot=0;for(let i=0;i<N;i++){const y=y0+(y1-y0)*(i+.5)/N,r=rAt(pts,y);tot+=r*r;seg.push(tot)}
   const goal=Math.min(.98,frac)*tot;const i=seg.findIndex(v=>v>=goal);return y0+(y1-y0)*((i<0?N:i)+1)/N;
 }
+// Sista beställningsdag för leverans före jul: räkna vardagar bakåt från 23 december
+function xmasLine(p){const now=new Date(),y=now.getFullYear(),m=now.getMonth();if(m<10)return"";
+  const d=new Date(y,11,23);let n=0;while(n<SUP[p.sup][1]){d.setDate(d.getDate()-1);if(d.getDay()%6)n++}
+  const today=new Date(y,m,now.getDate());
+  if(today>d)return `<p class="deliv xmas"><i></i>Leveranser som beställs nu hinner inte fram före jul.</p>`;
+  return `<p class="deliv xmas"><i></i>Beställ senast ${today.getTime()===d.getTime()?"i dag":d.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"})} för leverans före jul.</p>`}
 function deliveryDate(days=3){const d=new Date();let n=0;while(n<days){d.setDate(d.getDate()+1);if(d.getDay()%6)n++}return d.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"})}
 
 const PAIRS={vin:["karaff","bolja","vitvin","bourgogne"],champagne:["vitvin","bolja","perla"],whisky:["karaff","bolja"],cocktail:["coupe","nora","boljahigh"],vatten:["boljahigh","karaff","bolja"],kaffe:["svavar","anga","kaffe"],te:["svavar","kaffe"],ol:["bolja","whisky"],dessert:["coupe","svavar"],karaff:["bourgogne","bolja"]};
@@ -646,7 +667,7 @@ function openProduct(id){
     <label class="opt"><input type="checkbox" id="oWrap"> Presentinslagning med kort, +49 kr</label>
   </div>
   <div class="buy"><div class="pq" role="group" aria-label="Antal"><button type="button" id="qMinus" aria-label="Färre">−</button><output id="qN">1</output><button type="button" id="qPlus" aria-label="Fler">+</button></div><button class="btn btn-primary" id="pAdd">Lägg i varukorg</button><button class="small-btn" data-fav="${p.id}" aria-pressed="${isFav(p.id)}">${heartSvg} Spara</button><label class="small-btn" style="cursor:pointer"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label></div>
-  <p class="deliv"><i${STOCK[p.id]?' style="background:#d9a55a"':""}></i>${stockTxt(p)}. Beställ i dag, hemma senast ${deliveryDate(SUP[p.sup][1])}. Skickas med krossgaranti.</p>
+  <p class="deliv"><i${STOCK[p.id]?' style="background:#d9a55a"':""}></i>${stockTxt(p)}. Beställ i dag, hemma senast ${deliveryDate(SUP[p.sup][1])}. Skickas med krossgaranti.</p>${xmasLine(p)}
   <div class="pdp-actions">
     <button class="small-btn" id="pTrial">${I.box.replace('viewBox="0 0 48 48"','viewBox="0 0 48 48" style="width:16px;height:16px;stroke-width:3"')} Lägg i provlådan</button>
     <button class="small-btn" id="pWatch" aria-pressed="${watching}">Bevaka serien ${esc(p.series)}</button>
@@ -734,24 +755,28 @@ async function start3d(st,p){
   if(!st.isConnected||pState.tab!=="3d")return;
   const T=THREE,W=st.clientWidth,H=st.clientHeight;
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
-  renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(W,H);renderer.toneMapping=T.ACESFilmicToneMapping;
+  renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(W,H);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;renderer.outputColorSpace=T.SRGBColorSpace;
   st.prepend(renderer.domElement);
   const sc=new T.Scene();
   /* Egen miljö: varma ljusplattor i ett mörkt rum */
-  const env=new T.Scene();env.background=new T.Color(0x16110e);
-  const panel=(c,x,y,z,w,h,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry||0;env.add(m)};
-  panel(0xffe2b0,-4,2,0,3,6,Math.PI/2);panel(0xffc98a,4,1,1,2,5,-Math.PI/2);panel(0xfff4e0,0,5,0,6,1,0);panel(0x7c1e2c,0,-1,-4,8,2,0);
-  const pm=new T.PMREMGenerator(renderer);sc.environment=pm.fromScene(env,.04).texture;
+  const env=new T.Scene();env.background=new T.Color(0x0d0a08);
+  /* Ljusplattor starkare än 1 ger skarpa, smala reflexer i glaset, som i en fotostudio */
+  const panel=(c,k,x,y,z,w,h,ry,rx)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry||0;m.rotation.x=rx||0;env.add(m)};
+  panel(0xffe6bf,6,-3.2,1.5,.6,.5,6,Math.PI/2);panel(0xffcf94,4,3.2,1.2,.8,.35,5,-Math.PI/2);panel(0xfff4e0,3,0,4.5,0,5,1.2,0,Math.PI/2);panel(0xfff0dc,1.6,0,1.6,-4,1.2,5);panel(0x7c1e2c,1,0,-1.5,-4,8,1.5);
+  const pm=new T.PMREMGenerator(renderer);sc.environment=pm.fromScene(env,.02).texture;
   const cam=new T.PerspectiveCamera(30,W/H,.1,100);
   const h=p.h/10,R=p.d/20,{pts,b}=profOf(p.shape);
   cam.position.set(0,h*.55,h*3.1+R*2);cam.lookAt(0,h*.45,0);
-  const glassPts=pts.map(([r,y])=>new T.Vector2(Math.max(.002,r*R),y*h));
-  const glassMat=new T.MeshPhysicalMaterial({color:0xf4ede2,metalness:0,roughness:.03,transparent:true,opacity:.2,side:T.DoubleSide,envMapIntensity:2.2,clearcoat:1,clearcoatRoughness:.03,depthWrite:false});
-  if(p.mat==="Stengods"){glassMat.opacity=1;glassMat.depthWrite=true;glassMat.color.set(0x2a2320);glassMat.roughness=.5;glassMat.envMapIntensity=.6}
+  /* Mjuk kurva genom profilens punkter (centripetal, så att den inte slår över vid foten och stjälken) */
+  const raw=pts.map(([r,y])=>new T.Vector3(Math.max(.002,r*R),y*h,0));
+  const k0=Math.max(0,b-1),bowl=new T.CatmullRomCurve3(raw.slice(k0),false,"centripetal").getPoints(80);
+  const glassPts=[...raw.slice(0,k0),...bowl].map(v=>new T.Vector2(Math.max(.002,v.x),v.y));
+  const glassMat=new T.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.03,transmission:1,thickness:.04,ior:1.5,transparent:true,opacity:1,side:T.DoubleSide,envMapIntensity:2,clearcoat:1,clearcoatRoughness:.02,specularIntensity:1,depthWrite:false});
+  if(p.mat==="Stengods"){glassMat.transmission=0;glassMat.opacity=1;glassMat.depthWrite=true;glassMat.color.set(0x5a4636);glassMat.roughness=.45;glassMat.clearcoat=.5;glassMat.clearcoatRoughness=.2;glassMat.envMapIntensity=.9}
   const group=new T.Group();sc.add(group);
-  const gm=new T.Mesh(new T.LatheGeometry(glassPts,64),glassMat);gm.renderOrder=2;group.add(gm);
-  const liqCol={vin:0x6a1220,champagne:0xe0c27a,whisky:0xa8611e,cocktail:0xd8cfa8,vatten:0xcfe3e8,kaffe:0x2b170c,te:0x9a5d1e,karaff:0x6a1220}[p.drinks[0]]||0xcfe3e8;
-  const liqMat=new T.MeshPhysicalMaterial({color:liqCol,roughness:.15,transparent:true,opacity:p.drinks[0]==="vatten"?.45:.88,envMapIntensity:.8});
+  const gm=new T.Mesh(new T.LatheGeometry(glassPts,96),glassMat);gm.renderOrder=2;group.add(gm);
+  const liqCol=p.shape==="vitt"?0xe6cf7c:{dessert:0xb8732a,ol:0xd99a2b,vin:0x6a1220,champagne:0xe0c27a,whisky:0xa8611e,cocktail:0xd8cfa8,vatten:0xcfe3e8,kaffe:0x2b170c,te:0x9a5d1e,karaff:0x6a1220}[p.drinks[0]]||0xcfe3e8;
+  const water=p.drinks[0]==="vatten",liqMat=water?new T.MeshPhysicalMaterial({color:0xe6f2f4,roughness:.02,transmission:1,thickness:.3,ior:1.33,transparent:true,envMapIntensity:1.6}):new T.MeshPhysicalMaterial({color:liqCol,roughness:.08,transparent:true,opacity:.8,envMapIntensity:1.4,clearcoat:.6,emissive:liqCol,emissiveIntensity:.12});
   let liq=null;
   const setFill=()=>{
     if(liq){group.remove(liq);liq.geometry.dispose()}
@@ -762,8 +787,11 @@ async function start3d(st,p){
     liq=new T.Mesh(new T.LatheGeometry(L,64),liqMat);liq.renderOrder=0;group.add(liq);
   };
   if(p.mat!=="Stengods")setFill();
-  const floor=new T.Mesh(new T.CircleGeometry(R*6,48),new T.MeshStandardMaterial({color:0x1d1714,roughness:.9}));floor.rotation.x=-Math.PI/2;sc.add(floor);
-  sc.add(new T.HemisphereLight(0xfff1dc,0x1a1310,.6));const key=new T.DirectionalLight(0xffe0b0,1.2);key.position.set(-2,4,3);sc.add(key);
+  /* Mjuk skugga i stället för en mörk skiva */
+  const sh=document.createElement("canvas");sh.width=sh.height=128;const sx=sh.getContext("2d"),gr=sx.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,"rgba(0,0,0,.55)");gr.addColorStop(.45,"rgba(0,0,0,.25)");gr.addColorStop(1,"rgba(0,0,0,0)");sx.fillStyle=gr;sx.fillRect(0,0,128,128);
+  const floor=new T.Mesh(new T.PlaneGeometry(R*5,R*5),new T.MeshBasicMaterial({map:new T.CanvasTexture(sh),transparent:true,depthWrite:false}));floor.rotation.x=-Math.PI/2;floor.position.y=.001;sc.add(floor);
+  sc.add(new T.HemisphereLight(0xfff1dc,0x1a1310,.5));const key=new T.DirectionalLight(0xffe0b0,1.4);key.position.set(-2,4,3);sc.add(key);
   let rot=.4,vel=reduce?0:.004,drag=false,lx=0,raf=0,alive=true;
   const cv=renderer.domElement;cv.style.touchAction="none";
   cv.addEventListener("pointerdown",e=>{drag=true;lx=e.clientX;cv.setPointerCapture(e.pointerId)});
@@ -808,9 +836,13 @@ function renderCart(){
   $("#lines").innerHTML=(rows.join("")||'<p class="empty">Varukorgen är tom. Glasguiden eller Glas-swipe hjälper dig att hitta rätt.</p>')+(sups.size>1?`<p class="split">Din order skickas i ${sups.size} paket direkt från glasbruken. Du får spårning för varje paket.</p>`:"");
   $("#total").textContent=kr(t);
   const left=Math.max(0,799-t);
-  $("#ship").innerHTML=(left?`Du har <b>${kr(left)}</b> kvar till fri frakt.`:"Du har fri frakt.")+`<div class="bar2"><i style="width:${Math.min(100,t/799*100)}%"></i></div>`;
+  // Förslag som räcker till fri frakt: billigaste glaset som täcker det som fattas och inte redan ligger i korgen
+  const inCart=new Set(cart.map(l=>l.id)),tip=left&&left<=500?P.filter(p=>!inCart.has(p.id)&&p.price>=left).sort((a,b)=>a.price-b.price)[0]:null;
+  $("#ship").innerHTML=(left?`Du har <b>${kr(left)}</b> kvar till fri frakt.`:"Du har fri frakt.")+`<div class="bar2"><i style="width:${Math.min(100,t/799*100)}%"></i></div>`+(tip?`<div class="ship-tip"><img src="${img(tip,true)}" alt=""><span><b>${esc(tip.name)}</b><small>${kr(tip.price)}, ger fri frakt</small></span><button type="button" class="small-btn" data-shipadd="${tip.id}">Lägg till</button></div>`:"");
   $("#checkout").disabled=!cart.length;
 }
+
+$("#ship").addEventListener("click",e=>{const b=e.target.closest("[data-shipadd]");if(b)addCart(b.dataset.shipadd,1)});
 
 /* ---------- Kassa (visning) ---------- */
 $("#checkout").addEventListener("click",()=>{
@@ -1276,6 +1308,47 @@ $("#ugc").innerHTML=["l-middag","p-gron","l-kaffe","p-coupe","l-bar","s-tre-glas
 const FAQ=[["Vad händer om ett glas kommer trasigt?","Ta en bild och skicka den till oss. Vi skickar ett nytt glas inom ett dygn. Har du glaset i Mitt glasskåp går det på två klick."],["Behöver jag ett konto?","Nej. Du kan handla som gäst. Mitt glasskåp sparar dina val i webbläsaren, och om du är inloggad via Claude följer det med mellan enheter."],["Varför kan min order komma i flera paket?","Många glas skickas direkt från glasbruket eller deras lager i Europa. Det går snabbare och glasen hanteras färre gånger. Du ser antal paket i varukorgen och får spårning för varje."],["Tål glasen diskmaskin?","Det står på varje glas, enligt tillverkarens egen information. Finns uppgiften inte skriver vi det, vi gissar aldrig."],["Kan jag köpa ett enstaka glas?","Ja, i de flesta serier. Bra när ett glas i setet har gått sönder."],["Hur fungerar Provlådan?","Du väljer tre glas och provar dem hemma i 14 dagar. Returen är förbetald och lådans pris dras av när du köper ett set."],["Vad är skålpoäng?","Du får poäng när du handlar, skriver recensioner och delar dukningar. Poängen kan bli gravyr eller presentinslagning. Värdet är ett exempel i visningsversionen."],["Vem ansvarar om något är fel?","Vi. Det är SKÅL & CO du handlar av, och det är oss du vänder dig till vid ånger, retur eller reklamation."],["Hur kan jag betala?","Klarna, Swish, kort, Apple Pay och Google Pay."]];
 const faqHtml=L=>L.map(f=>`<details><summary>${f[0]}<i></i></summary><div class="a">${f[1]}</div></details>`).join("");
 $("#faqHome").innerHTML=faqHtml(FAQ.slice(0,4));$("#faqAll").innerHTML=faqHtml(FAQ);
+
+/* ---------- Färdiga set: glas som hör ihop, valda för en stund ----------
+   it: [produkt, "gäst"] = en per gäst, [produkt, n] = n per påbörjat sextal gäster (karaff).
+   Inget eget setpris: summan av förpackningarna som behövs. */
+const SETS=[
+ {k:"vinkvallen",name:"Vinkvällen",when:"Middag",img:"assets/l-middag-800.webp",lead:"Rött och vitt i var sitt glas, vatten bredvid och en karaff som låter vinet öppna sig.",guests:6,season:"middag",it:[["bourgogne","gäst"],["vitvin","gäst"],["bolja","gäst"],["karaff",1]]},
+ {k:"bubbel",name:"Bubbel för festen",when:"Fest och nyår",img:"assets/p-flojt.webp",lead:"Flöjten håller bubblorna länge. Highballglaset tar vatten och drinkar när skålen är över.",guests:8,season:"nyar",it:[["perla","gäst"],["boljahigh","gäst"]]},
+ {k:"julbordet",name:"Julbordet",when:"Jul",img:"assets/p-coupe.webp",lead:"Vatten, vin, bubbel till skålen och ett litet glas till avecen. Allt som behövs för en lång kväll.",guests:10,season:"julbord",it:[["bolja","gäst"],["bourgogne","gäst"],["perla","gäst"],["whisky","gäst"],["karaff",1]]},
+ {k:"whiskyhornan",name:"Whiskyhörnan",when:"Hemmabar",img:"assets/l-bar-800.webp",lead:"Provglas som samlar doften och en tumbler för whisky med is eller ett glas vatten bredvid.",guests:4,it:[["whisky","gäst"],["bolja","gäst"]]},
+ {k:"cocktailbaren",name:"Cocktailbaren",when:"Hemmabar",img:"assets/p-nicknora.webp",lead:"Ett glas på fot för drinkar utan is och ett högt glas för allt med is och tonic.",guests:4,season:"nyar",it:[["nora","gäst"],["boljahigh","gäst"]]},
+ {k:"langfrukost",name:"Långfrukosten",when:"Helg",img:"assets/l-kaffe-800.webp",lead:"Espresso, te och en stor kopp för den som vill ha mer. Dubbla väggar håller värmen.",guests:4,it:[["svavar","gäst"],["anga","gäst"],["kaffe","gäst"]]}
+];
+const setG={};SETS.forEach(x=>setG[x.k]=x.guests);
+const roleFor=id=>(ROLES.find(r=>r[2].includes(id))||[])[0];
+function setLines(x,g){return x.it.map(([id,n])=>{const p=byId[id];if(!p)return null;const need=n==="gäst"?g:Math.ceil(g/6)*n;const packs=Math.ceil(need/p.pack);return {p,need,packs,sum:packs*p.price}}).filter(Boolean)}
+function setCard(x,big){
+  const g=setG[x.k],L=setLines(x,g),sum=L.reduce((a,l)=>a+l.sum,0);
+  return `<article class="setc${big?" big":""}" data-set="${x.k}"><div class="setc-img"><img src="${esc(x.img)}" alt="" loading="lazy"><span class="mono">${esc(x.when)}</span></div>
+  <div class="setc-b"><h3>${esc(x.name)}</h3><p>${esc(x.lead)}</p>
+  <ul class="setc-l">${L.map(l=>`<li><button type="button" data-open="${l.p.id}"><img src="${img(l.p,true)}" alt=""><span><b>${esc(l.p.name)}</b><small>${l.p.pack>1?`${l.packs} × ${esc(packTxt(l.p))}, `:""}${l.need} st</small></span></button><span class="setc-p">${kr(l.sum)}</span></li>`).join("")}</ul>
+  <div class="setc-g" role="group" aria-label="Antal gäster för ${esc(x.name)}"><span>Antal gäster</span><button type="button" data-sg="${x.k}~-1" aria-label="Färre gäster"${g<=2?" disabled":""}>−</button><output aria-live="polite">${g}</output><button type="button" data-sg="${x.k}~1" aria-label="Fler gäster"${g>=24?" disabled":""}>+</button></div>
+  <div class="setc-sum"><div><b>${kr(sum)}</b><small>${kr(Math.round(sum/g))} per gäst</small></div>
+  <div class="setc-a"><button type="button" class="btn btn-primary" data-setbuy="${x.k}">Lägg hela setet i varukorgen</button>${x.season?`<button type="button" class="small-btn" data-settable="${x.k}">Öppna i dukningen</button>`:""}<button type="button" class="small-btn" data-setsave="${x.k}">Spara som lista</button></div></div></div></article>`;
+}
+function renderSets(){$("#setList").innerHTML=SETS.map(x=>setCard(x)).join("")}
+function weekSet(){const d=new Date(),w=Math.floor((d-new Date(d.getFullYear(),0,1))/6048e5);return SETS[w%SETS.length]}
+function renderWeekSet(){const el=$("#weekSet");if(el)el.innerHTML=setCard(weekSet(),true)}
+renderWeekSet();
+document.addEventListener("click",e=>{
+  const sg=e.target.closest("[data-sg]");
+  if(sg){const [k,d]=sg.dataset.sg.split("~");setG[k]=Math.max(2,Math.min(24,setG[k]+ +d));
+    $$(`[data-set="${k}"]`).forEach(c=>{c.outerHTML=setCard(SETS.find(x=>x.k===k),c.classList.contains("big"))});
+    const f=$(`[data-set="${k}"] [data-sg="${sg.dataset.sg}"]:not([disabled])`)||$(`[data-set="${k}"] output`);if(f&&f.focus)f.focus();return}
+  const b=e.target.closest("[data-setbuy]");
+  if(b){const x=SETS.find(s=>s.k===b.dataset.setbuy);setLines(x,setG[x.k]).forEach(l=>addCart(l.p.id,l.packs,true));track("tool_add_all",{tool:"set",set:x.k});toast(`${x.name} för ${setG[x.k]} ligger i varukorgen`);return}
+  const t=e.target.closest("[data-settable]");
+  if(t){const x=SETS.find(s=>s.k===t.dataset.settable);applySeason(x.season);T.guests=setG[x.k];T.on=new Set();
+    x.it.forEach(([id])=>{const r=roleFor(id);if(r&&!T.on.has(r)){T.pick[r]=id;T.on.add(r)}});pendingSeason=null;goto("dukning");return}
+  const v=e.target.closest("[data-setsave]");
+  if(v){const x=SETS.find(s=>s.k===v.dataset.setsave);S.lists.push({id:"l"+Date.now(),name:x.name.slice(0,40),type:"egen",items:x.it.map(i=>i[0]).filter(i=>byId[i])});save();toast(x.name+" är sparat som lista i Mitt glasskåp");nudgeLogin("list")}
+});
 
 /* ---------- Villkor: hopp till avsnitt ---------- */
 document.addEventListener("click",e=>{
@@ -2245,6 +2318,7 @@ viewHooks.upptack=()=>{if(swI<SWDECK.length)renderDeck()};
 viewHooks.glasvaggen=renderWall;
 viewHooks.dukning=()=>{if(pendingSeason){applySeason(pendingSeason);pendingSeason=null}else renderTable()};
 viewHooks.provladan=renderTrial;
+viewHooks.set=renderSets;
 viewHooks.present=renderGift;
 viewHooks.glasskap=renderGlasskap;
 viewHooks.journal=renderJournal;
@@ -2260,6 +2334,230 @@ connectCloud();
 initAuth();
 setConcMode();
 /* Funktionen som omsluter allt stängs sist i 06-i18n.js */
+
+/* ---------- Känslan: sidbyten, bilder som glider in, bildvisning, snabbmeny och bakåtknappen ----------
+   Allt här är lager ovanpå sajten. Med reducerad rörelse hoppar vi över animationerna. */
+
+/* Sidbyte: den nya sidan tonar in och lyfter lite. Körs av showView. */
+function viewEnter(v){
+  if(luxFirst){luxFirst=false;return}
+  if(reduce)return;
+  const el=$(`[data-view="${v}"]`);if(el&&el.animate)el.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:FINE?560:380,easing:EASE});
+}
+
+/* Bilder tonar in när de är avkodade, i stället för att ritas uppifrån */
+const FADE=".card .ph img:not(.alt),.cat img,.coll img,.setc-img img,.mstage>img,.moment img,.lb-img";
+const fadeOk=im=>im.classList.add("ok");
+document.addEventListener("load",e=>{const t=e.target;if(t.tagName==="IMG"&&t.matches(FADE))fadeOk(t)},true);
+document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG")fadeOk(t)},true);
+const markImgs=r=>$$("img",r).forEach(im=>{if(im.complete&&im.matches(FADE))fadeOk(im)});
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)n.tagName==="IMG"?(n.complete&&n.matches(FADE)&&fadeOk(n)):markImgs(n)}))).observe(document.body,{childList:true,subtree:true});
+markImgs(document);
+document.documentElement.classList.add("lux");
+
+/* Produktbilden glider från kortet in i produktsidan */
+let morphFrom=null;
+document.addEventListener("click",e=>{
+  const o=e.target.closest("[data-open]");if(!o||e.target.closest("button:not([data-open]),a"))return;
+  const scope=o.closest(".card,.hit,.setc-l li,.line")||o;
+  const im=$("img[data-pimg],img",scope);
+  morphFrom=im&&im.offsetWidth?{src:im.currentSrc||im.src,r:im.getBoundingClientRect(),at:Date.now()}:null;
+},true);
+function morphIn(){
+  const f=morphFrom;morphFrom=null;
+  if(!f||reduce||Date.now()-f.at>900)return;
+  const box=$("#modal .box"),target=$("#mstage>img");if(!box||!target)return;
+  // Rutan visas direkt på plats, så att bildens mål går att mäta
+  modal.classList.add("morph");
+  const t=target.getBoundingClientRect();if(!t.width)return modal.classList.remove("morph");
+  const c=document.createElement("img");c.src=f.src;c.alt="";c.className="morph-img";
+  Object.assign(c.style,{left:t.left+"px",top:t.top+"px",width:t.width+"px",height:t.height+"px"});
+  document.body.appendChild(c);target.style.opacity="0";
+  const sx=f.r.width/t.width,sy=f.r.height/t.height;
+  const a=c.animate([{transform:`translate(${f.r.left-t.left}px,${f.r.top-t.top}px) scale(${sx},${sy})`,borderRadius:"18px"},{transform:"none",borderRadius:"0px"}],{duration:FINE?620:480,easing:EASE});
+  box.animate([{opacity:0},{opacity:1}],{duration:420,easing:"ease-out"});
+  const done=()=>{target.style.opacity="";c.animate([{opacity:1},{opacity:0}],{duration:260}).onfinish=()=>c.remove();modal.classList.remove("morph")};
+  a.onfinish=done;a.oncancel=()=>{c.remove();target.style.opacity="";modal.classList.remove("morph")};
+}
+
+/* Bildvisning i helskärm: nyp, dubbeltryck, hjul, dra, svep och tangenter */
+const LB=(()=>{
+  const el=document.createElement("div");
+  el.className="lb";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Bildvisning");el.inert=true;
+  el.innerHTML=`<div class="lb-top"><div class="lb-t"><b class="lb-title"></b><span class="lb-count mono"></span></div><div class="lb-ctrl"><button class="icon-btn" type="button" data-lz="-1" aria-label="Zooma ut"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5"/></svg></button><button class="icon-btn" type="button" data-lz="1" aria-label="Zooma in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5"/></svg></button><button class="icon-btn lb-x" type="button" aria-label="Stäng bildvisningen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+  <div class="lb-stage"><img class="lb-img" alt=""><p class="lb-hint">${FINE?"Scrolla eller dubbelklicka för att zooma":"Dubbeltryck eller nyp för att zooma. Svep ner för att stänga."}</p></div>
+  <button class="lb-nav prev" type="button" aria-label="Föregående bild"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="lb-nav next" type="button" aria-label="Nästa bild"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="lb-foot"></div>`;
+  document.body.appendChild(el);
+  const stage=$(".lb-stage",el),im=$(".lb-img",el),foot=$(".lb-foot",el),count=$(".lb-count",el),title=$(".lb-title",el),hint=$(".lb-hint",el);
+  let list=[],i=0,s=1,x=0,y=0,bw=0,bh=0,back=null,sw=null,pinch=null,lastTap=0,moved=false;const pts=new Map(),MAX=4;
+  const fit=()=>{const W=stage.clientWidth,H=stage.clientHeight,nw=im.naturalWidth||880,nh=im.naturalHeight||1100,k=Math.min(W/nw,H/nh,1.6);bw=nw*k;bh=nh*k;im.style.width=bw+"px";im.style.height=bh+"px"};
+  const clamp=()=>{const mx=Math.max(0,(bw*s-stage.clientWidth)/2),my=Math.max(0,(bh*s-stage.clientHeight)/2);x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y))};
+  const paint=a=>{im.classList.toggle("anim",!!a);im.style.transform=`translate(${x-bw*s/2}px,${y-bh*s/2}px) scale(${s})`;el.classList.toggle("zoomed",s>1.01)};
+  const zoomAt=(ns,cx,cy,a)=>{const r=stage.getBoundingClientRect(),px=cx-r.left-r.width/2,py=cy-r.top-r.height/2;ns=Math.min(MAX,Math.max(1,ns));x=px-(px-x)*(ns/s);y=py-(py-y)*(ns/s);s=ns;if(s===1){x=0;y=0}clamp();paint(a)};
+  const mid=()=>{const r=stage.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+  const show=k=>{
+    i=(k+list.length)%list.length;const g=list[i];s=1;x=0;y=0;im.alt=g.alt||"";im.style.opacity=0;im.classList.remove("ok");
+    const done=()=>{fit();paint(false);im.style.opacity="";im.classList.add("ok")};
+    im.onload=done;im.src=g.src;if(im.complete&&im.naturalWidth)done();
+    count.textContent=list.length>1?`${i+1} / ${list.length}`:"";
+    $$("button",foot).forEach((b,n)=>b.setAttribute("aria-current",String(n===i)));
+  };
+  const open=(items,start,name)=>{
+    list=items;back=document.activeElement;title.textContent=name||"";
+    foot.innerHTML=list.length>1?list.map((g,n)=>`<button type="button" aria-label="Bild ${n+1}: ${esc(g.alt||"")}"><img src="${g.thumb||g.src}" alt=""></button>`).join(""):"";
+    foot.hidden=list.length<2;$$(".lb-nav",el).forEach(b=>b.hidden=list.length<2);
+    el.inert=false;el.classList.add("open");document.documentElement.classList.add("lb-on");
+    hint.classList.add("on");setTimeout(()=>hint.classList.remove("on"),2600);
+    show(start||0);setTimeout(()=>$(".lb-x",el).focus({preventScroll:true}),60);
+  };
+  const close=()=>{if(!el.classList.contains("open"))return;el.classList.remove("open");el.inert=true;document.documentElement.classList.remove("lb-on");pts.clear();el.style.background="";if(back&&document.contains(back))back.focus({preventScroll:true})};
+  el.addEventListener("click",e=>{
+    if(e.target.closest(".lb-x"))return close();
+    if(e.target.closest(".lb-nav.prev"))return show(i-1);
+    if(e.target.closest(".lb-nav.next"))return show(i+1);
+    const z=e.target.closest("[data-lz]");if(z){const [cx,cy]=mid();zoomAt(+z.dataset.lz>0?s*1.6:s/1.6,cx,cy,true);return}
+    const t=e.target.closest(".lb-foot button");if(t)show($$("button",foot).indexOf(t));
+  });
+  stage.addEventListener("wheel",e=>{e.preventDefault();zoomAt(s*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY,false)},{passive:false});
+  stage.addEventListener("pointerdown",e=>{
+    try{stage.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
+    if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s};sw=null}
+    else sw={x0:e.clientX,y0:e.clientY,x,y,t:Date.now()};
+    if(s>1)stage.classList.add("drag");
+  });
+  stage.addEventListener("pointermove",e=>{
+    if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch&&pts.size===2){const [a,b]=[...pts.values()];zoomAt(pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2,false);moved=true;return}
+    if(!sw)return;const dx=e.clientX-sw.x0,dy=e.clientY-sw.y0;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;
+    if(s>1){x=sw.x+dx;y=sw.y+dy;clamp();paint(false)}
+    else{const d=Math.max(0,dy);im.style.transform=`translate(${dx-bw/2}px,${d-bh/2}px) scale(${1-Math.min(.15,d/1600)})`;el.style.background=`rgba(12,10,9,${.97-Math.min(.5,d/600)})`}
+  });
+  const end=e=>{
+    if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);stage.classList.remove("drag");
+    if(pinch){if(pts.size<2){pinch=null;const r=[...pts.values()][0];sw=r?{x0:r.x,y0:r.y,x,y,t:Date.now()}:null}return}
+    if(!sw)return;const dx=e.clientX-sw.x0,dy=e.clientY-sw.y0,dt=Date.now()-sw.t;sw=null;el.style.background="";
+    if(s===1&&moved){if(dy>110&&Math.abs(dy)>Math.abs(dx))return close();if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))return show(i+(dx<0?1:-1));paint(true);return}
+    if(!moved&&dt<300){const now=Date.now();if(now-lastTap<320){zoomAt(s>1.01?1:2.5,e.clientX,e.clientY,true);lastTap=0}else lastTap=now}
+  };
+  stage.addEventListener("pointerup",end);stage.addEventListener("pointercancel",end);
+  stage.addEventListener("dblclick",e=>e.preventDefault());
+  document.addEventListener("keydown",e=>{
+    if(!el.classList.contains("open"))return;
+    if(e.key==="Escape"){e.stopImmediatePropagation();e.preventDefault();close()}
+    else if(e.key==="ArrowRight")show(i+1);
+    else if(e.key==="ArrowLeft")show(i-1);
+    else if(e.key==="+"||e.key==="="){const [cx,cy]=mid();zoomAt(s*1.5,cx,cy,true)}
+    else if(e.key==="-"){const [cx,cy]=mid();zoomAt(s/1.5,cx,cy,true)}
+    else if(e.key==="0")zoomAt(1,0,0,true);
+    else if(e.key==="Tab"){const f=$$("button:not([hidden])",el).filter(b=>b.offsetParent);const k=f.indexOf(document.activeElement);if(e.shiftKey&&k<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&k===f.length-1){e.preventDefault();f[0].focus()}}
+  },true);
+  addEventListener("resize",()=>{if(el.classList.contains("open")){fit();clamp();paint(false)}});
+  return {open,close,el};
+})();
+
+/* Produktbilderna: alla vyer i bildvisningen, lupp med mus, svep mellan bilder på mobil */
+function productShots(p){return [
+  {src:"assets/p-"+p.img+".webp",thumb:img(p,true),alt:p.name+", kvällsljus"},
+  {src:"assets/d-"+p.img+".webp",thumb:"assets/d-"+p.img+"-480.webp",alt:p.name+", dagsljus"},
+  {src:scene(p),thumb:scene(p),alt:p.name+" i miljö"},
+  {src:"assets/s-ask.webp",thumb:"assets/s-ask.webp",alt:"Så packas det"}]}
+function shotIndex(){return pState.shot===0?(pState.lightOn?1:0):pState.shot+1}
+function luxStage(){
+  const st=$("#mstage"),p=byId[pState.id];if(!st||!p||pState.tab!=="foto")return;
+  const im=$(":scope>img",st);if(!im)return;
+  im.setAttribute("role","button");im.tabIndex=0;im.setAttribute("aria-label",`Förstora bilden av ${p.name}`);
+  if(!$(".zhint",st))st.insertAdjacentHTML("beforeend",`<span class="zhint" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5"/></svg>Förstora</span>`);
+}
+document.addEventListener("click",e=>{
+  const im=e.target.closest("#mstage>img");if(!im||luxSwiped)return;
+  const p=byId[pState.id];if(p){$("#mstage").classList.remove("loupe");LB.open(productShots(p),shotIndex(),p.name)}
+});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("#mstage>img")){e.preventDefault();e.target.click()}});
+// Lupp: håll musen still en stund över bilden, så förstoras den där pekaren är
+if(FINE){
+  let lt=0;
+  document.addEventListener("mousemove",e=>{
+    const st=e.target.closest&&e.target.closest("#mstage");if(!st||pState.tab!=="foto")return;
+    const im=$(":scope>img",st);if(!im)return;const r=st.getBoundingClientRect();
+    im.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`;
+    if(!st.classList.contains("loupe")&&!lt)lt=setTimeout(()=>{lt=0;if(st.matches(":hover"))st.classList.add("loupe")},420);
+  },{passive:true});
+  document.addEventListener("mouseout",e=>{const st=e.target.closest&&e.target.closest("#mstage");if(st&&!st.contains(e.relatedTarget)){clearTimeout(lt);lt=0;st.classList.remove("loupe")}});
+}
+// Svep åt sidan på produktbilden för att byta bild
+let luxSwiped=false;
+(()=>{
+  let sx=0,sy=0,on=false;
+  document.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||!e.target.closest("#mstage>img"))return;sx=e.clientX;sy=e.clientY;on=true;luxSwiped=false},{passive:true});
+  document.addEventListener("pointerup",e=>{
+    if(!on)return;on=false;const dx=e.clientX-sx,dy=e.clientY-sy;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4){
+      luxSwiped=true;setTimeout(()=>luxSwiped=false,350);
+      const n=Math.max(0,Math.min(2,pState.shot+(dx<0?1:-1)));const b=$(`[data-shot="${n}"]`);if(b&&n!==pState.shot){b.click();const im=$("#mstage>img");if(im&&im.animate&&!reduce)im.animate([{opacity:.3,transform:`translateX(${dx<0?24:-24}px)`},{opacity:1,transform:"none"}],{duration:380,easing:EASE})}
+    }
+  },{passive:true});
+  document.addEventListener("pointercancel",()=>{on=false},{passive:true});
+})();
+new MutationObserver(()=>luxStage()).observe($("#mbody"),{childList:true,subtree:true});
+
+// Produktsidan öppnas: kör övergången när innehållet finns på plats
+new MutationObserver(()=>{if(modal.classList.contains("open")&&modal.dataset.kind==="product"&&!modal.dataset.luxIn){modal.dataset.luxIn="1";morphIn()}else if(!modal.classList.contains("open"))delete modal.dataset.luxIn}).observe(modal,{attributes:true,attributeFilter:["class"]});
+
+/* Snabbmeny i botten på mobilen. Glider undan när man scrollar ner och tillbaka när man scrollar upp. */
+const dock=document.createElement("nav");
+dock.className="dock";dock.id="dock";dock.setAttribute("aria-label","Snabbmeny");
+dock.innerHTML=[
+  ["","Start",'<path d="M4 20V10.5l8-6 8 6V20"/><path d="M9.5 20v-5.5h5V20"/>'],
+  ["handla/","Handla",'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'],
+  ["glasguiden/","Guiden",'<path d="M8 21h8M12 21v-6M12 15c-4 0-5.5-3-5.5-6 0-2.5.5-4.5 1-6h9c.5 1.5 1 3.5 1 6 0 3-1.5 6-5.5 6z"/><path d="M7 9.5h10"/>'],
+  ["upptack/","Swipe",'<rect x="5" y="4" width="10" height="15" rx="2.5" transform="rotate(-8 10 11.5)"/><rect x="9.5" y="5" width="10" height="15" rx="2.5" transform="rotate(8 14.5 12.5)"/>'],
+  ["dukning/","Dukning",'<ellipse cx="12" cy="13" rx="9" ry="4.5"/><circle cx="6.5" cy="13" r="1.4"/><circle cx="12" cy="15.2" r="1.4"/><circle cx="17.5" cy="13" r="1.4"/><circle cx="12" cy="10.8" r="1.4"/>'],
+].map(([h,l,ic])=>`<a href="${h||"./"}" data-dock="${h.replace("/","")||"hem"}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${l}</span></a>`).join("");
+document.body.appendChild(dock);
+function dockMark(){$$("a",dock).forEach(a=>{if(a.dataset.dock===curView)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+(()=>{
+  let lastY=scrollY,acc=0;
+  const tick=()=>{
+    const y=scrollY,d=y-lastY;lastY=y;
+    // På startsidan får filmen vara ifred tills man scrollat förbi den
+    const heroTop=curView==="hem"&&y<innerHeight*.7;
+    if(heroTop){dock.classList.add("away");return}
+    acc=(d>0)===(acc>0)?acc+d:d;
+    if(acc>40&&y>120)dock.classList.add("away");else if(acc<-30||y<60)dock.classList.remove("away");
+  };
+  addEventListener("scroll",()=>requestAnimationFrame(tick),{passive:true});
+  luxAfterView=()=>{acc=0;lastY=scrollY;dockMark();if(curView!=="hem")dock.classList.remove("away");tick()};
+  luxAfterView();
+})();
+
+/* Bakåtknappen (och svepet från kanten på mobilen) stänger det som är öppet i stället för att lämna sidan.
+   Varukorg, sök, meny, sommelieren, bildvisningen och rutor som inte är produktsidan lägger en rad i historiken. */
+const LAYERS=()=>[$("#drawer"),$("#search"),$("#mmenu"),$("#conc"),LB.el,modal].filter(Boolean);
+const layerOpen=el=>el===modal?modal.classList.contains("open")&&modal.dataset.kind!=="product":el.classList.contains("open");
+const anyLayer=()=>LAYERS().some(layerOpen);
+let layerHref=null,skipPop=false;
+function layerSync(){
+  const top=history.state&&history.state.skLayer;
+  if(anyLayer()){if(!top){try{history.pushState({skLayer:1},"",location.href);layerHref=location.href}catch(_){}}}
+  // Vänta en stund: stängdes rutan av en länk har den nya sidan redan lagt sig överst, och då ska vi inte backa
+  else if(top)setTimeout(()=>{if(!anyLayer()&&history.state&&history.state.skLayer&&location.href===layerHref){skipPop=true;history.back()}},80);
+}
+function closeLayers(){
+  if(LB.el.classList.contains("open"))return LB.close(); // bildvisningen först, produktsidan under ligger kvar
+  if($("#conc").classList.contains("open"))$("#concX").click();
+  if($("#drawer").classList.contains("open"))openCart(false);
+  if($("#search").classList.contains("open"))openSearch(false);
+  if($("#mmenu").classList.contains("open"))closeMenu();
+  if(layerOpen(modal))closeModal();
+}
+const layerMo=new MutationObserver(()=>queueMicrotask(layerSync));
+LAYERS().forEach(el=>layerMo.observe(el,{attributes:true,attributeFilter:["class"]}));
+addEventListener("popstate",e=>{
+  if(skipPop){skipPop=false;e.stopImmediatePropagation();queueMicrotask(layerSync);return}
+  if(anyLayer()){e.stopImmediatePropagation();closeLayers();queueMicrotask(()=>{if(anyLayer())layerSync()});return}
+  popNav=true;
+},true);
 
 /* ---------- Språk: svenska och engelska ----------
    Svenska är grundspråket i all kod. Väljer besökaren engelska hämtas ordlistan

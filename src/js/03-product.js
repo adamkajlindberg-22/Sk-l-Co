@@ -13,7 +13,11 @@ const PROF={
  tumbler:{b:1,pts:[[.86,0],[.9,.04],[1,1]]},
  kaffe:{b:1,pts:[[.62,0],[.78,.05],[.94,.35],[1,1]]},
  dubbel:{b:1,pts:[[.82,0],[.95,.08],[1,1]]},
- karaff:{b:1,pts:[[.72,0],[.95,.08],[1,.28],[.75,.52],[.22,.68],[.16,.74],[.16,1]]}
+ karaff:{b:1,pts:[[.72,0],[.95,.08],[1,.28],[.75,.52],[.22,.68],[.16,.74],[.16,1]]},
+ flojt:{b:4,pts:[[1.2,0],[1.2,.015],[.08,.03],[.06,.39],[.45,.41],[.85,.47],[1,.6],[.98,.8],[.75,1]]},
+ dessert:{b:4,pts:[[.68,0],[.68,.02],[.08,.05],[.06,.54],[.6,.58],[.92,.75],[1,1]]},
+ ol:{b:4,pts:[[.73,0],[.73,.02],[.1,.04],[.08,.27],[.75,.3],[.98,.45],[1,.55],[.8,.7],[.68,.8],[.72,.92],[.77,1]]},
+ te:{b:1,pts:[[.62,0],[.8,.05],[.83,.17],[1,1]]}
 };
 const profOf=sh=>PROF[sh]||PROF.tumbler;
 function rAt(pts,y){for(let i=1;i<pts.length;i++){const [r0,y0]=pts[i-1],[r1,y1]=pts[i];if(y>=y0&&y<=y1)return y1===y0?r1:r0+(r1-r0)*(y-y0)/(y1-y0)}return pts[pts.length-1][0]}
@@ -22,6 +26,12 @@ function fillY(sh,frac){/* höjd där vätskan står, givet andel av volymen */
   const seg=[];let tot=0;for(let i=0;i<N;i++){const y=y0+(y1-y0)*(i+.5)/N,r=rAt(pts,y);tot+=r*r;seg.push(tot)}
   const goal=Math.min(.98,frac)*tot;const i=seg.findIndex(v=>v>=goal);return y0+(y1-y0)*((i<0?N:i)+1)/N;
 }
+// Sista beställningsdag för leverans före jul: räkna vardagar bakåt från 23 december
+function xmasLine(p){const now=new Date(),y=now.getFullYear(),m=now.getMonth();if(m<10)return"";
+  const d=new Date(y,11,23);let n=0;while(n<SUP[p.sup][1]){d.setDate(d.getDate()-1);if(d.getDay()%6)n++}
+  const today=new Date(y,m,now.getDate());
+  if(today>d)return `<p class="deliv xmas"><i></i>Leveranser som beställs nu hinner inte fram före jul.</p>`;
+  return `<p class="deliv xmas"><i></i>Beställ senast ${today.getTime()===d.getTime()?"i dag":d.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"})} för leverans före jul.</p>`}
 function deliveryDate(days=3){const d=new Date();let n=0;while(n<days){d.setDate(d.getDate()+1);if(d.getDay()%6)n++}return d.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"})}
 
 const PAIRS={vin:["karaff","bolja","vitvin","bourgogne"],champagne:["vitvin","bolja","perla"],whisky:["karaff","bolja"],cocktail:["coupe","nora","boljahigh"],vatten:["boljahigh","karaff","bolja"],kaffe:["svavar","anga","kaffe"],te:["svavar","kaffe"],ol:["bolja","whisky"],dessert:["coupe","svavar"],karaff:["bourgogne","bolja"]};
@@ -59,7 +69,7 @@ function openProduct(id){
     <label class="opt"><input type="checkbox" id="oWrap"> Presentinslagning med kort, +49 kr</label>
   </div>
   <div class="buy"><div class="pq" role="group" aria-label="Antal"><button type="button" id="qMinus" aria-label="Färre">−</button><output id="qN">1</output><button type="button" id="qPlus" aria-label="Fler">+</button></div><button class="btn btn-primary" id="pAdd">Lägg i varukorg</button><button class="small-btn" data-fav="${p.id}" aria-pressed="${isFav(p.id)}">${heartSvg} Spara</button><label class="small-btn" style="cursor:pointer"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label></div>
-  <p class="deliv"><i${STOCK[p.id]?' style="background:#d9a55a"':""}></i>${stockTxt(p)}. Beställ i dag, hemma senast ${deliveryDate(SUP[p.sup][1])}. Skickas med krossgaranti.</p>
+  <p class="deliv"><i${STOCK[p.id]?' style="background:#d9a55a"':""}></i>${stockTxt(p)}. Beställ i dag, hemma senast ${deliveryDate(SUP[p.sup][1])}. Skickas med krossgaranti.</p>${xmasLine(p)}
   <div class="pdp-actions">
     <button class="small-btn" id="pTrial">${I.box.replace('viewBox="0 0 48 48"','viewBox="0 0 48 48" style="width:16px;height:16px;stroke-width:3"')} Lägg i provlådan</button>
     <button class="small-btn" id="pWatch" aria-pressed="${watching}">Bevaka serien ${esc(p.series)}</button>
@@ -147,24 +157,28 @@ async function start3d(st,p){
   if(!st.isConnected||pState.tab!=="3d")return;
   const T=THREE,W=st.clientWidth,H=st.clientHeight;
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
-  renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(W,H);renderer.toneMapping=T.ACESFilmicToneMapping;
+  renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(W,H);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;renderer.outputColorSpace=T.SRGBColorSpace;
   st.prepend(renderer.domElement);
   const sc=new T.Scene();
   /* Egen miljö: varma ljusplattor i ett mörkt rum */
-  const env=new T.Scene();env.background=new T.Color(0x16110e);
-  const panel=(c,x,y,z,w,h,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry||0;env.add(m)};
-  panel(0xffe2b0,-4,2,0,3,6,Math.PI/2);panel(0xffc98a,4,1,1,2,5,-Math.PI/2);panel(0xfff4e0,0,5,0,6,1,0);panel(0x7c1e2c,0,-1,-4,8,2,0);
-  const pm=new T.PMREMGenerator(renderer);sc.environment=pm.fromScene(env,.04).texture;
+  const env=new T.Scene();env.background=new T.Color(0x0d0a08);
+  /* Ljusplattor starkare än 1 ger skarpa, smala reflexer i glaset, som i en fotostudio */
+  const panel=(c,k,x,y,z,w,h,ry,rx)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry||0;m.rotation.x=rx||0;env.add(m)};
+  panel(0xffe6bf,6,-3.2,1.5,.6,.5,6,Math.PI/2);panel(0xffcf94,4,3.2,1.2,.8,.35,5,-Math.PI/2);panel(0xfff4e0,3,0,4.5,0,5,1.2,0,Math.PI/2);panel(0xfff0dc,1.6,0,1.6,-4,1.2,5);panel(0x7c1e2c,1,0,-1.5,-4,8,1.5);
+  const pm=new T.PMREMGenerator(renderer);sc.environment=pm.fromScene(env,.02).texture;
   const cam=new T.PerspectiveCamera(30,W/H,.1,100);
   const h=p.h/10,R=p.d/20,{pts,b}=profOf(p.shape);
   cam.position.set(0,h*.55,h*3.1+R*2);cam.lookAt(0,h*.45,0);
-  const glassPts=pts.map(([r,y])=>new T.Vector2(Math.max(.002,r*R),y*h));
-  const glassMat=new T.MeshPhysicalMaterial({color:0xf4ede2,metalness:0,roughness:.03,transparent:true,opacity:.2,side:T.DoubleSide,envMapIntensity:2.2,clearcoat:1,clearcoatRoughness:.03,depthWrite:false});
-  if(p.mat==="Stengods"){glassMat.opacity=1;glassMat.depthWrite=true;glassMat.color.set(0x2a2320);glassMat.roughness=.5;glassMat.envMapIntensity=.6}
+  /* Mjuk kurva genom profilens punkter (centripetal, så att den inte slår över vid foten och stjälken) */
+  const raw=pts.map(([r,y])=>new T.Vector3(Math.max(.002,r*R),y*h,0));
+  const k0=Math.max(0,b-1),bowl=new T.CatmullRomCurve3(raw.slice(k0),false,"centripetal").getPoints(80);
+  const glassPts=[...raw.slice(0,k0),...bowl].map(v=>new T.Vector2(Math.max(.002,v.x),v.y));
+  const glassMat=new T.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.03,transmission:1,thickness:.04,ior:1.5,transparent:true,opacity:1,side:T.DoubleSide,envMapIntensity:2,clearcoat:1,clearcoatRoughness:.02,specularIntensity:1,depthWrite:false});
+  if(p.mat==="Stengods"){glassMat.transmission=0;glassMat.opacity=1;glassMat.depthWrite=true;glassMat.color.set(0x5a4636);glassMat.roughness=.45;glassMat.clearcoat=.5;glassMat.clearcoatRoughness=.2;glassMat.envMapIntensity=.9}
   const group=new T.Group();sc.add(group);
-  const gm=new T.Mesh(new T.LatheGeometry(glassPts,64),glassMat);gm.renderOrder=2;group.add(gm);
-  const liqCol={vin:0x6a1220,champagne:0xe0c27a,whisky:0xa8611e,cocktail:0xd8cfa8,vatten:0xcfe3e8,kaffe:0x2b170c,te:0x9a5d1e,karaff:0x6a1220}[p.drinks[0]]||0xcfe3e8;
-  const liqMat=new T.MeshPhysicalMaterial({color:liqCol,roughness:.15,transparent:true,opacity:p.drinks[0]==="vatten"?.45:.88,envMapIntensity:.8});
+  const gm=new T.Mesh(new T.LatheGeometry(glassPts,96),glassMat);gm.renderOrder=2;group.add(gm);
+  const liqCol=p.shape==="vitt"?0xe6cf7c:{dessert:0xb8732a,ol:0xd99a2b,vin:0x6a1220,champagne:0xe0c27a,whisky:0xa8611e,cocktail:0xd8cfa8,vatten:0xcfe3e8,kaffe:0x2b170c,te:0x9a5d1e,karaff:0x6a1220}[p.drinks[0]]||0xcfe3e8;
+  const water=p.drinks[0]==="vatten",liqMat=water?new T.MeshPhysicalMaterial({color:0xe6f2f4,roughness:.02,transmission:1,thickness:.3,ior:1.33,transparent:true,envMapIntensity:1.6}):new T.MeshPhysicalMaterial({color:liqCol,roughness:.08,transparent:true,opacity:.8,envMapIntensity:1.4,clearcoat:.6,emissive:liqCol,emissiveIntensity:.12});
   let liq=null;
   const setFill=()=>{
     if(liq){group.remove(liq);liq.geometry.dispose()}
@@ -175,8 +189,11 @@ async function start3d(st,p){
     liq=new T.Mesh(new T.LatheGeometry(L,64),liqMat);liq.renderOrder=0;group.add(liq);
   };
   if(p.mat!=="Stengods")setFill();
-  const floor=new T.Mesh(new T.CircleGeometry(R*6,48),new T.MeshStandardMaterial({color:0x1d1714,roughness:.9}));floor.rotation.x=-Math.PI/2;sc.add(floor);
-  sc.add(new T.HemisphereLight(0xfff1dc,0x1a1310,.6));const key=new T.DirectionalLight(0xffe0b0,1.2);key.position.set(-2,4,3);sc.add(key);
+  /* Mjuk skugga i stället för en mörk skiva */
+  const sh=document.createElement("canvas");sh.width=sh.height=128;const sx=sh.getContext("2d"),gr=sx.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,"rgba(0,0,0,.55)");gr.addColorStop(.45,"rgba(0,0,0,.25)");gr.addColorStop(1,"rgba(0,0,0,0)");sx.fillStyle=gr;sx.fillRect(0,0,128,128);
+  const floor=new T.Mesh(new T.PlaneGeometry(R*5,R*5),new T.MeshBasicMaterial({map:new T.CanvasTexture(sh),transparent:true,depthWrite:false}));floor.rotation.x=-Math.PI/2;floor.position.y=.001;sc.add(floor);
+  sc.add(new T.HemisphereLight(0xfff1dc,0x1a1310,.5));const key=new T.DirectionalLight(0xffe0b0,1.4);key.position.set(-2,4,3);sc.add(key);
   let rot=.4,vel=reduce?0:.004,drag=false,lx=0,raf=0,alive=true;
   const cv=renderer.domElement;cv.style.touchAction="none";
   cv.addEventListener("pointerdown",e=>{drag=true;lx=e.clientX;cv.setPointerCapture(e.pointerId)});
@@ -221,9 +238,13 @@ function renderCart(){
   $("#lines").innerHTML=(rows.join("")||'<p class="empty">Varukorgen är tom. Glasguiden eller Glas-swipe hjälper dig att hitta rätt.</p>')+(sups.size>1?`<p class="split">Din order skickas i ${sups.size} paket direkt från glasbruken. Du får spårning för varje paket.</p>`:"");
   $("#total").textContent=kr(t);
   const left=Math.max(0,799-t);
-  $("#ship").innerHTML=(left?`Du har <b>${kr(left)}</b> kvar till fri frakt.`:"Du har fri frakt.")+`<div class="bar2"><i style="width:${Math.min(100,t/799*100)}%"></i></div>`;
+  // Förslag som räcker till fri frakt: billigaste glaset som täcker det som fattas och inte redan ligger i korgen
+  const inCart=new Set(cart.map(l=>l.id)),tip=left&&left<=500?P.filter(p=>!inCart.has(p.id)&&p.price>=left).sort((a,b)=>a.price-b.price)[0]:null;
+  $("#ship").innerHTML=(left?`Du har <b>${kr(left)}</b> kvar till fri frakt.`:"Du har fri frakt.")+`<div class="bar2"><i style="width:${Math.min(100,t/799*100)}%"></i></div>`+(tip?`<div class="ship-tip"><img src="${img(tip,true)}" alt=""><span><b>${esc(tip.name)}</b><small>${kr(tip.price)}, ger fri frakt</small></span><button type="button" class="small-btn" data-shipadd="${tip.id}">Lägg till</button></div>`:"");
   $("#checkout").disabled=!cart.length;
 }
+
+$("#ship").addEventListener("click",e=>{const b=e.target.closest("[data-shipadd]");if(b)addCart(b.dataset.shipadd,1)});
 
 /* ---------- Kassa (visning) ---------- */
 $("#checkout").addEventListener("click",()=>{
