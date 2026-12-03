@@ -6,6 +6,9 @@
 const VIEWS=$$("[data-view]").map(v=>v.dataset.view);
 const nav=$("#nav");
 let curView="hem", openedByUs=false;
+// Var man var på varje adress, så att Tillbaka hamnar på samma ställe (popNav sätts i 055-lux.js)
+const scrolls={};let popNav=false,luxAfterView=()=>{},luxFirst=true;
+const FINE=matchMedia("(hover:hover) and (pointer:fine)").matches,EASE="cubic-bezier(.22,.8,.2,1)";
 const viewHooks={};
 const BASE=new URL(".",document.baseURI).href;
 const PRIVATE=/^(rum-[A-Za-z0-9]{6}|lista-[A-Za-z0-9]{10}|bord-[A-Za-z0-9]{10}|tillsammans)$/;
@@ -54,14 +57,16 @@ function showView(v){
   $$(".nav-links a,.mmenu a").forEach(a=>{if(keyOf(a.href)===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const titles={hem:"Rätt glas för varje skål",handla:"Handla glas",glasguiden:"Glasguiden",upptack:"Glas-swipe",glasvaggen:"Glasväggen",dukning:"Dukningsstudion",barstudion:"Barstudion",provladan:"Provlådan",present:"Presentguiden",glasskap:"Mitt glasskåp",journal:"Glasjournalen",om:"Om oss och kontakt",varumarken:"Varumärken A till Ö",lista:"Önskelista",set:"Färdiga set",villkor:"Villkor och integritet"};
   document.title="SKÅL & CO · "+(titles[v]||"");
-  if(changed)window.scrollTo(0,0);
+  const back=popNav?scrolls[location.href]||0:0;popNav=false;
+  if(changed){window.scrollTo({top:0,behavior:"instant"});viewEnter(v)}
   if(viewHooks[v])viewHooks[v]();
+  if(changed&&back)requestAnimationFrame(()=>window.scrollTo({top:back,behavior:"instant"}));
   if(changed)track("page_view",{page:v,page_location:location.href});
-  closeMenu();closeMega();onScroll();
+  closeMenu();closeMega();onScroll();luxAfterView();
 }
 addEventListener("hashchange",route);
 addEventListener("popstate",route);
-function goto(k){const u=urlFor(k);if(location.href!==u)history.pushState(null,"",u);route()}
+function goto(k){popNav=false;const u=urlFor(k);if(location.href!==u){scrolls[location.href]=scrollY;history.pushState(null,"",u)}route()}
 // Länkar inom sajten byter sida utan att ladda om
 addEventListener("click",e=>{
   if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;

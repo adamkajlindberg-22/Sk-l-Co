@@ -1185,3 +1185,70 @@ html{text-rendering:optimizeLegibility;font-kerning:normal;font-optical-sizing:a
 .ship-tip{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
 .ship-tip img{width:40px;height:50px;object-fit:cover;border-radius:6px}
 .ship-tip span{flex:1;display:flex;flex-direction:column;font-size:13px;line-height:1.35}.ship-tip small{color:var(--ink2)}
+
+/* v19: känslan. Bilder tonar in, produktbilden glider in, bildvisning, lupp, snabbmeny och tryck */
+.lux .card .ph img:not(.alt),.lux .cat img,.lux .coll img,.lux .setc-img img,.lux .mstage>img,.lux .moment img{opacity:0;transition:opacity .8s var(--ease),transform 1.2s var(--ease)}
+.lux .card .ph img.ok:not(.alt),.lux .cat img.ok,.lux .coll img.ok,.lux .setc-img img.ok,.lux .mstage>img.ok,.lux .moment img.ok{opacity:1}
+.lux .mstage>img{transition:opacity .6s var(--ease),transform .7s var(--ease)}
+.morph-img{position:fixed;z-index:97;object-fit:cover;pointer-events:none;transform-origin:0 0;will-change:transform}
+.modal.morph .box{transition:none;transform:none}
+.mstage>img[role=button]{cursor:zoom-in}
+.mstage{overflow:hidden}
+.mstage.loupe>img{transform:scale(2)}
+.zhint{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(20,17,16,.62);color:#eee5d6;font-size:12px;font-weight:600;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none;transition:opacity .4s}
+.zhint svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
+.mstage.loupe .zhint{opacity:0}
+.mstage:has(.lightsw) .zhint{bottom:64px}
+
+.lb{position:fixed;inset:0;z-index:130;background:#0c0a09;color:#eee5d6;display:grid;grid-template-rows:auto 1fr auto;opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s .45s;touch-action:none}
+.lb.open{opacity:1;visibility:visible;transition:opacity .45s var(--ease)}
+html.lb-on{overflow:hidden}
+.lb-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;padding-top:max(14px,env(safe-area-inset-top))}
+.lb-t{display:flex;flex-direction:column;min-width:0}
+.lb-t b{font-family:var(--serif);font-weight:400;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-count{font-size:11px;color:#b9ac98;letter-spacing:.12em}
+.lb-ctrl{display:flex;gap:6px}
+.lb .icon-btn{color:#eee5d6;background:rgba(238,229,214,.08)}
+.lb-stage{position:relative;overflow:hidden;cursor:zoom-in}
+.lb.zoomed .lb-stage{cursor:grab}.lb-stage.drag{cursor:grabbing}
+.lb-img{position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;transform-origin:50% 50%;opacity:0;transition:opacity .35s}
+.lb-img.ok{opacity:1}
+.lb-img.anim{transition:transform .35s var(--ease),opacity .35s}
+.lb-hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);margin:0;padding:8px 14px;border-radius:999px;background:rgba(238,229,214,.1);font-size:13px;white-space:nowrap;opacity:0;transition:opacity .6s;pointer-events:none}
+.lb-hint.on{opacity:1}
+.lb-nav{position:absolute;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;display:grid;place-items:center;background:rgba(238,229,214,.08);color:#eee5d6;transition:background .3s}
+.lb-nav:hover{background:rgba(238,229,214,.18)}
+.lb-nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
+.lb-nav.prev{left:18px}.lb-nav.next{right:18px}
+.lb.zoomed .lb-nav,.lb.zoomed .lb-foot{opacity:0;pointer-events:none}
+.lb-foot{display:flex;justify-content:center;gap:8px;padding:12px 16px max(16px,env(safe-area-inset-bottom));transition:opacity .3s}
+.lb-foot button{width:52px;height:64px;border-radius:8px;overflow:hidden;opacity:.5;outline-offset:2px;transition:opacity .3s,box-shadow .3s}
+.lb-foot button[aria-current=true]{opacity:1;box-shadow:0 0 0 1px #c49a5e}
+.lb-foot img{width:100%;height:100%;object-fit:cover}
+@media (max-width:640px){.lb-nav{display:none}.lb-ctrl [data-lz]{display:none}}
+
+.dock{display:none}
+@media (max-width:760px){
+  .dock{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;height:62px;border-radius:20px;background:rgba(26,21,18,.82);border:1px solid var(--line);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);box-shadow:0 18px 44px -20px rgba(0,0,0,.6);transition:transform .5s var(--ease),opacity .5s}
+  html[data-skin=light] .dock{background:rgba(243,238,230,.86)}
+  .dock a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink2);text-decoration:none;font-size:11px;font-weight:600;letter-spacing:.02em;position:relative;-webkit-tap-highlight-color:transparent}
+  .dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  .dock a[aria-current=page]{color:var(--ink)}
+  .dock a[aria-current=page]::after{content:"";position:absolute;bottom:5px;width:18px;height:2px;border-radius:2px;background:var(--accent)}
+  .dock a:active svg{transform:scale(.9)}
+  .dock.away{transform:translateY(calc(100% + 24px));opacity:0}
+  .dock.away:focus-within{transform:none;opacity:1}
+  body:has(.modal.open,.drawer.open,.search.open,.mmenu.open,.conc.open) .dock{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
+  body:has(.dock:not(.away)) .conc-btn{transform:translateY(-76px)}
+  body:has(.dock:not(.away)) .toast{bottom:96px}
+  body:has(.dock:not(.away)) .cmpbar{bottom:92px}
+  .conc-btn{transition:transform .5s var(--ease),opacity .4s}
+  body>footer{padding-bottom:96px}
+}
+/* Tryck känns: knappar och kort ger efter lite under fingret */
+@media (hover:none){
+  .btn,.chip,.small-btn,.icon-btn,.card .ph,.cat,.coll,.setc-g button{-webkit-tap-highlight-color:transparent}
+  .btn:active,.small-btn:active,.chip:active,.setc-g button:active{transform:scale(.96);transition-duration:.12s}
+  .card .ph:active,.cat:active,.coll:active{transform:scale(.985);transition:transform .2s var(--ease)}
+}
+@media (prefers-reduced-motion:reduce){.lux .card .ph img:not(.alt),.lux .cat img,.lux .coll img,.lux .setc-img img,.lux .mstage>img,.lux .moment img{opacity:1}.mstage.loupe>img{transform:none}}
