@@ -136,3 +136,200 @@ te	tea
 kaffe	coffee
 Martini, {n0} cl fyller ungefär {n1} % av glaset	Martini, {n0} cl fills about {n1} % of the glass
 Whisky, {n0} cl fyller ungefär {n1} % av glaset	Whisky, {n0} cl fills about {n1} % of the glass
+# Skäl i Glasguiden, stilbeskrivningar, förslag och dukningens besked (delas vid ", " och " och ")
+Bourgogne-form	Burgundy shape
+Tulpan-form	Tulip shape
+Flöjt eller coupe-form	Flute or coupe shape
+Provglas-form	Tasting glass shape
+Nick & Nora-form	Nick & Nora shape
+Tumbler-form	Tumbler shape
+Dubbelväggat-form	Double-walled shape
+Glaskopp-form	Glass cup shape
+Tulpan för öl-form	Beer tulip shape
+Dessertskål-form	Dessert bowl shape
+rött vin	red wine
+gjord för rött vin	made for red wine
+Gjord för rött vin	Made for red wine
+Fungerar också till rött vin	Also works for red wine
+gärna rött vin	preferably red wine
+vitt vin	white wine
+gjord för vitt vin	made for white wine
+Gjord för vitt vin	Made for white wine
+Fungerar också till vitt vin	Also works for white wine
+gärna vitt vin	preferably white wine
+bubbel	bubbly
+gjord för bubbel	made for bubbly
+Gjord för bubbel	Made for bubbly
+Fungerar också till bubbel	Also works for bubbly
+gärna bubbel	preferably bubbly
+whisky	whisky
+gjord för whisky	made for whisky
+Gjord för whisky	Made for whisky
+Fungerar också till whisky	Also works for whisky
+gärna whisky	preferably whisky
+cocktail	cocktails
+gjord för cocktail	made for cocktails
+Gjord för cocktail	Made for cocktails
+Fungerar också till cocktail	Also works for cocktails
+gärna cocktail	preferably cocktails
+öl	beer
+gjord för öl	made for beer
+Gjord för öl	Made for beer
+Fungerar också till öl	Also works for beer
+gärna öl	preferably beer
+vatten	water
+gjord för vatten	made for water
+Gjord för vatten	Made for water
+Fungerar också till vatten	Also works for water
+gärna vatten	preferably water
+gjord för kaffe	made for coffee
+Gjord för kaffe	Made for coffee
+Fungerar också till kaffe	Also works for coffee
+gärna kaffe	preferably coffee
+gjord för te	made for tea
+Gjord för te	Made for tea
+Fungerar också till te	Also works for tea
+gärna te	preferably tea
+dessert	dessert
+gjord för dessert	made for dessert
+Gjord för dessert	Made for dessert
+Fungerar också till dessert	Also works for dessert
+gärna dessert	preferably dessert
+vin	wine
+gjord för vin	made for wine
+Gjord för vin	Made for wine
+Fungerar också till vin	Also works for wine
+gärna vin	preferably wine
+champagne	champagne
+gjord för champagne	made for champagne
+Gjord för champagne	Made for champagne
+Fungerar också till champagne	Also works for champagne
+gärna champagne	preferably champagne
+karaffer	decanters
+gjord för karaffer	made for decanters
+Gjord för karaffer	Made for decanters
+Fungerar också till karaffer	Also works for decanters
+gärna karaffer	preferably decanters
+vardag	everyday use
+passar vardag	suits everyday use
+frukost	breakfast
+passar frukost	suits breakfast
+middagsbjudning	a dinner party
+passar middagsbjudning	suits a dinner party
+fest	a party
+passar fest	suits a party
+hemmabar	the home bar
+passar hemmabar	suits the home bar
+som present	as a gift
+passar som present	suits as a gift
+skandinavisk stil	Scandinavian style
+klassisk kristall	classic crystal
+klassisk kristall stil	classic crystal style
+modern stil	modern style
+färgstarkt	colourful
+färgstarkt stil	colourful style
+vintage	vintage
+vintage stil	vintage style
+lyx stil	luxury style
+rustikt	rustic
+rustikt stil	rustic style
+tål diskmaskin	dishwasher safe
+tunt och munblåst	thin and mouth-blown
+kristall	crystal
+stapelbart	stackable
+färgat glas	coloured glass
+klart glas	clear glass
+inom budget	within budget
+{n0} kr per glas	{n0} kr per glass
+över budget	over budget
+{n0} kr totalt	{n0} kr in total
+enkel nordisk form	simple Nordic shapes
+Du gillar enkel nordisk form	You like simple Nordic shapes
+passar din stil Nordiskt ljus	suits your style Nordic light
+tidlös kristall	timeless crystal
+Du gillar tidlös kristall	You like timeless crystal
+passar din stil Klassisk kristall	suits your style Classic crystal
+moderna linjer	modern lines
+Du gillar moderna linjer	You like modern lines
+glas med färg	glasses with colour
+Du gillar glas med färg	You like glasses with colour
+vintage och 1920-tal	vintage and the 1920s
+Du gillar vintage och 1920-tal	You like vintage and the 1920s
+lyx och tyngd	luxury and weight
+Du gillar lyx och tyngd	You like luxury and weight
+hantverk och struktur	craftsmanship and texture
+Du gillar hantverk och struktur	You like craftsmanship and texture
+Du gillar vintage	You like vintage
+{n0}-tal	the {n0}s
+Du gillar lyx	You like luxury
+tyngd	weight
+Du gillar hantverk	You like craftsmanship
+hantverk	craftsmanship
+struktur	texture
+Utifrån din stil	Based on your style
+Passar din skandinaviska stil	Suits your Scandinavian style
+passar din skandinaviska stil	suits your Scandinavian style
+Passar din klassiska stil	Suits your classic style
+passar din klassiska stil	suits your classic style
+Passar din moderna stil	Suits your modern style
+passar din moderna stil	suits your modern style
+Passar din färgstarka stil	Suits your colourful style
+passar din färgstarka stil	suits your colourful style
+Passar din vintageinspirerade stil	Suits your vintage-inspired style
+passar din vintageinspirerade stil	suits your vintage-inspired style
+Passar din lyxiga stil	Suits your luxurious style
+passar din lyxiga stil	suits your luxurious style
+Passar din rustika stil	Suits your rustic style
+passar din rustika stil	suits your rustic style
+kompletterar ditt glasskåp	complements your glass cabinet
+Kompletterar ditt glasskåp	Complements your glass cabinet
+passar det du dricker	suits what you drink
+Passar det du dricker	Suits what you drink
+vinglas till maten	wine glasses for the food
+Vi lade till vinglas till maten	We added wine glasses for the food
+bubbel till skålen	bubbly for the toast
+Vi lade till bubbel till skålen	We added bubbly for the toast
+avecglas	digestif glasses
+Vi lade till avecglas	We added digestif glasses
+kaffe efter maten	coffee after the meal
+Vi lade till kaffe efter maten	We added coffee after the meal
+dessertskålar	dessert bowls
+Vi lade till dessertskålar	We added dessert bowls
+ölglas	beer glasses
+Vi lade till ölglas	We added beer glasses
+Inget annat glas uppfyller dina krav för rött vin	No other glass meets your requirements for red wine
+Annat för rött vin	Another for red wine
+Inget annat glas uppfyller dina krav för vitt vin	No other glass meets your requirements for white wine
+Annat för vitt vin	Another for white wine
+Inget annat glas uppfyller dina krav för bubbel	No other glass meets your requirements for bubbly
+Annat för bubbel	Another for bubbly
+Inget annat glas uppfyller dina krav för whisky	No other glass meets your requirements for whisky
+Annat för whisky	Another for whisky
+Inget annat glas uppfyller dina krav för cocktail	No other glass meets your requirements for cocktails
+Annat för cocktail	Another for cocktails
+Inget annat glas uppfyller dina krav för öl	No other glass meets your requirements for beer
+Annat för öl	Another for beer
+Inget annat glas uppfyller dina krav för vatten	No other glass meets your requirements for water
+Annat för vatten	Another for water
+Inget annat glas uppfyller dina krav för kaffe	No other glass meets your requirements for coffee
+Annat för kaffe	Another for coffee
+Inget annat glas uppfyller dina krav för te	No other glass meets your requirements for tea
+Annat för te	Another for tea
+Inget annat glas uppfyller dina krav för dessert	No other glass meets your requirements for dessert
+Annat för dessert	Another for dessert
+så det här får göra båda	so this one does for both
+så det här får göra alla	so this one does for all of them
+filtrerat	filtered
+nordiskt ljus	Nordic light
+ren modern	Clean modern
+passar din stil Ren modern	suits your style Clean modern
+färgglad vardag	Colourful everyday
+passar din stil Färgglad vardag	suits your style Colourful everyday
+vintagesalongen	The vintage salon
+passar din stil Vintagesalongen	suits your style The vintage salon
+kvällslyx	Evening luxury
+passar din stil Kvällslyx	suits your style Evening luxury
+rustik värme	Rustic warmth
+passar din stil Rustik värme	suits your style Rustic warmth
+{n0} glas	{n0} glasses
+{n0} behövs	{n0} needed

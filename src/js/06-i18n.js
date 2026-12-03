@@ -4,7 +4,9 @@
    (docs/assets/i18n-en.json, byggd av scripts/i18n-merge.py) och varje text som visas byts ut,
    även text som funktionerna skapar senare. Originalet sparas, så att det går att byta tillbaka.
    Siffror, glasnamn, veckodagar och månader blir platshållare ({n0}, {p0}, {d0}, {m0}),
-   samma regler som i scripts/i18n-keys.py. Saknas en text visas den på svenska. */
+   samma regler som i scripts/i18n-keys.py. Egna namn (listor, varumärken, serier) märks med qn()
+   i 01-core.js och blir {q0}. Saknas en hel mening delas den vid " · ", ". " och ": ", listor vid ", "
+   och " och ". Saknas en text visas den på svenska. */
 const LANG_KEY="skal-lang";
 let lang="sv";try{lang=localStorage.getItem(LANG_KEY)==="en"?"en":"sv"}catch(e){}
 let I18N=null,i18nLoading=null;
@@ -12,34 +14,47 @@ const I18N_ATTR=["placeholder","aria-label","title","alt"];
 const tOrig=new WeakMap(),tDone=new WeakMap(),aOrig=new WeakMap();
 const NAMES_RE=new RegExp(P.map(p=>p.name).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");
 const NUM_RE=/\d+(?:[  ]\d{3})*(?:,\d+)?/g;
+const QNUM_RE=new RegExp("\\{q\\d+\\}|"+NUM_RE.source,"g");
 const DAYS={måndag:"Monday",tisdag:"Tuesday",onsdag:"Wednesday",torsdag:"Thursday",fredag:"Friday",lördag:"Saturday",söndag:"Sunday"};
 const MONTHS={januari:"January",februari:"February",mars:"March",april:"April",maj:"May",juni:"June",juli:"July",augusti:"August",september:"September",oktober:"October",november:"November",december:"December"};
 const DAY_RE=new RegExp("\\b("+Object.keys(DAYS).join("|")+")\\b"),MONTH_RE=new RegExp("\\b("+Object.keys(MONTHS).join("|")+")\\b");
 // 1 398 blir 1,398 och 4,9 blir 4.9
 const enNum=x=>x.replace(/[  ](?=\d{3}\b)/g,",").replace(/,(\d{1,2})$/,".$1");
 function tKey(s){
-  const v={n:[],p:[],d:null,m:null};
-  let k=s.replace(NUM_RE,x=>"{n"+(v.n.push(x)-1)+"}");
+  const v={n:[],p:[],q:[],d:null,m:null};
+  // Egna namn först, så att siffror och glasnamn i dem får vara som de är
+  let k=s.replace(/\u2060([^\u2060]*)\u2060/g,(_,x)=>"{q"+(v.q.push(x)-1)+"}");
+  k=k.replace(QNUM_RE,x=>x[0]==="{"?x:"{n"+(v.n.push(x)-1)+"}");
   k=k.replace(DAY_RE,x=>{v.d=x;return "{d0}"}).replace(MONTH_RE,x=>{v.m=x;return "{m0}"});
   k=k.replace(NAMES_RE,x=>"{p"+(v.p.push(x)-1)+"}");
   return [k,v];
 }
-const tFill=(t,v)=>t.replace(/\{([npdm])(\d+)\}/g,(_,c,i)=>c==="n"?enNum(v.n[+i]||""):c==="p"?(v.p[+i]||""):c==="d"?(DAYS[v.d]||v.d||""):(MONTHS[v.m]||v.m||""));
+const tFill=(t,v)=>t.replace(/\{([npqdm])(\d+)\}/g,(_,c,i)=>c==="n"?enNum(v.n[+i]||""):c==="p"?(v.p[+i]||""):c==="q"?(v.q[+i]||""):c==="d"?(DAYS[v.d]||v.d||""):(MONTHS[v.m]||v.m||""));
 function tOne(s){
   const [k,v]=tKey(s);
   const hit=I18N.full[k]||I18N.parts[k];
   if(hit)return tFill(hit,v);
-  if(!/[A-Za-zÅÄÖåäö]/.test(k.replace(/\{[npdm]\d+\}|\b(kr|cl|cm|ml|st|min|pack|D)\b/g,"")))return tFill(k,v);
+  if(!/[A-Za-zÅÄÖåäö]/.test(k.replace(/\{[npqdm]\d+\}|\b(kr|cl|cm|ml|st|min|pack|D)\b/g,"")))return tFill(k,v);
   if(/\.$/.test(k)){const h=I18N.full[k.slice(0,-1)]||I18N.parts[k.slice(0,-1)];if(h)return tFill(h,v)+"."}
   return null;
 }
-// Hela texten först, annars delarna vid " · " och vid meningsslut
-function translate(s){
+// Uppräkningar: "a, b och c" översätts del för del, och bara om alla delar finns
+function tAnd(s){
   const t=tOne(s);if(t!=null)return t;
+  if(s.includes(" och ")){const a=s.split(" och ").map(tOne);if(a.every(x=>x!=null))return a.join(" and ")}
+  return null;
+}
+function tList(s){
+  const t=tAnd(s);if(t!=null)return t;
+  if(s.includes(", ")){const a=s.split(", ").map(tAnd);if(a.every(x=>x!=null))return a.join(", ")}
+  return null;
+}
+// Hela texten först, annars delarna vid " · ", vid meningsslut och vid kolon
+function translate(s){
+  const t=tList(s);if(t!=null)return t;
   // Ingen lookbehind i regexen: den saknas i Safari före 16.4
-  const seg=s.split(/( · |\. )/);
-  if(seg.length>1){let any=false;const out=seg.map(x=>{if(x===" · "||x===". "||!x.trim())return x;const end=x.endsWith(".");const y=tOne(end?x.slice(0,-1):x);if(y!=null){any=true;return y+(end?".":"")}return x});if(any)return out.join("")}
-  if(s.includes(", ")){const parts=s.split(", ").map(tOne);if(parts.every(x=>x!=null))return parts.join(", ")}
+  const seg=s.split(/( · |\. |: )/);
+  if(seg.length>1){let any=false;const out=seg.map(x=>{if(x===" · "||x===". "||x===": "||!x.trim())return x;const end=x.endsWith(".");const y=tList(end?x.slice(0,-1):x);if(y!=null){any=true;return y+(end?".":"")}return x});if(any)return out.join("")}
   return null;
 }
 function tText(n){

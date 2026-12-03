@@ -5,7 +5,7 @@ som "svenska<TAB>engelska". Kontrollerar att platshållarna ({n0}, {p0}, {d0}, {
 Kör: python3 scripts/i18n-merge.py"""
 import glob, json, os, re
 
-PH = re.compile(r"\{[pndm]\d+\}")
+PH = re.compile(r"\{[pnqdm]\d+\}")
 en = json.load(open("i18n/en.json")) if os.path.exists("i18n/en.json") else {}
 keys = json.load(open("i18n/nycklar.json")) if os.path.exists("i18n/nycklar.json") else []
 bad = []

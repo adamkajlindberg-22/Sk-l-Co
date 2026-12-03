@@ -1266,3 +1266,154 @@ html.lb-on{overflow:hidden}
 .mnote-btn{margin-left:6px;padding:3px 10px;border-radius:999px;border:1px solid rgba(238,229,214,.3);color:#eee5d6;font-size:12px;background:transparent}
 @media (prefers-reduced-motion:reduce){.turn-hint span{animation:none}}
 .mstage .mnote,.mstage .pourbar{z-index:2}
+/* v22: genomgång av helheten (dec 2026) */
+/* Menyraden över startfilmen får en mjuk skugga bakom sig, så att den alltid går att läsa */
+.nav:not(.solid)::before{content:"";position:absolute;inset:0 0 -36px;background:linear-gradient(180deg,rgba(14,11,10,.55),rgba(14,11,10,0));pointer-events:none;z-index:-1}
+/* Kategorirutor: texten ligger alltid på mörk botten */
+.cat::after{background:linear-gradient(0deg,rgba(14,11,10,.94) 0%,rgba(14,11,10,.66) 24%,rgba(14,11,10,0) 62%)}
+.cat b{line-height:1.15;text-shadow:0 1px 18px rgba(14,11,10,.7)}
+.cat small{display:block;margin-top:4px}
+@media (max-width:640px){
+  .cat .t{left:14px;right:14px;bottom:14px}
+  .cat b{font-size:19px}
+  .cat small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+/* Glas-swipe: brickan Nytt får plats, och tangenttipset visas bara där det finns tangenter */
+.sw-mode button{white-space:nowrap}
+.sw-new{flex:none;line-height:1.5;white-space:nowrap}
+@media (max-width:600px){.sw-mode button{padding:10px 12px}}
+@media (hover:none){.kbd-hint{display:none}}
+/* Glasväggen: glasen i full storlek, väggen rullar i sidled */
+.wall{scrollbar-width:thin;scrollbar-color:var(--line2) transparent;-webkit-overflow-scrolling:touch}
+.wall svg{min-width:0;margin:0 auto}
+.wall.drag{cursor:grabbing;user-select:none}
+.wall.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent)}
+.wall.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 64px);mask-image:linear-gradient(90deg,transparent,#000 64px)}
+.wall.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent)}
+#wallMore{color:var(--accent)}
+/* Dukningsstudion: bordet följer med medan man väljer */
+.stage-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.stage-col .scene{border-radius:24px 24px 0 0;border-bottom:0}
+.scene-sum{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;background:var(--surface);border:1px solid var(--line);border-radius:0 0 24px 24px;flex-wrap:wrap}
+.scene-sum b{font-size:20px}
+.scene-sum small{display:block;color:var(--muted);font-size:13px;max-width:52ch}
+.stage-acts{margin-top:14px}
+@media (min-width:1081px) and (min-height:720px){.stage-col{position:sticky;top:96px}}
+@media (max-width:1080px){
+  .studio{gap:16px}
+  .studio>.stage-col{display:contents}
+  .stage-top{order:-3;margin:0}
+  .stage-col .scene{order:-2;position:sticky;top:74px;z-index:5;border-radius:18px;border-bottom:1px solid var(--line);box-shadow:0 -16px 0 8px var(--bg),0 22px 40px -22px rgba(0,0,0,.7)}
+  .studio .ctrl{margin-top:4px}
+  .scene-sum{order:2;border-radius:18px;margin-top:8px}
+  .stage-acts{order:3;margin:0}
+  #tWhy{order:4}
+}
+/* Produktsidan: lugnare rad med val, och punkterna i linje med texten */
+.deliv{align-items:flex-start;line-height:1.5}
+.deliv i{flex:none;margin-top:.5em}
+.deliv.xmas{margin-top:6px}
+.pdp-tools{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;margin-top:20px;border-top:1px solid var(--line)}
+.pt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ink2);text-align:left;transition:color .3s}
+.pt::after{content:"\2192";color:var(--accent);transition:transform .4s var(--ease)}
+.pt:hover{color:var(--ink)}
+.pt:hover::after{transform:translateX(4px)}
+.pt[aria-pressed="true"]{color:var(--ink)}
+.pt[aria-pressed="true"]::after{content:"\2713";transform:none}
+.pdp-list{margin-top:16px}
+@media (max-width:520px){.pdp-tools{grid-template-columns:1fr}}
+/* Kassan: rader med frakt och summa */
+.co-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.co-row.co-sum{border:0;padding:14px 0;font-size:18px}
+/* Sommelierknappen drar ihop sig till en ikon när man läser, och fälls ut när man pekar på den */
+.conc-btn{gap:0}
+.conc-btn span{margin-left:10px;max-width:230px;overflow:hidden;white-space:nowrap;transition:max-width .6s var(--ease),opacity .35s,margin .6s var(--ease)}
+.conc-btn.mini:not(:hover):not(:focus-visible) span{max-width:0;opacity:0;margin-left:0}
+/* Meddelanden hamnar ovanför köpraden på mobil */
+@media (max-width:640px){body:has(.modal.open .buybar) .toast{bottom:96px}}
+@media (prefers-reduced-motion:reduce){.conc-btn span,.pt::after{transition:none}}
+.pt[aria-pressed="false"]::after{content:"+";font-size:17px;line-height:1}
+/* Tom varukorg: en lugn hälsning och vägar vidare i stället för en tom kassa */
+.drawer.is-empty .ship,.drawer.is-empty .pfoot{display:none}
+.cart-empty{display:grid;justify-items:center;text-align:center;gap:10px;padding:clamp(40px,12vh,110px) 12px 40px}
+.cart-empty svg{width:64px;height:64px;color:var(--accent);opacity:.9;margin-bottom:8px}
+.cart-empty h3{font-family:var(--serif);font-weight:400;font-size:26px}
+.cart-empty p{color:var(--ink2);max-width:30ch}
+.cart-empty-go{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+/* Startsidan har redan ett nyhetsbrev strax ovanför sidfoten: visa inte två formulär efter varandra */
+body:has([data-view="hem"]:not([hidden])) .foot-news{display:none}
+/* Barstudion: mörkare bakom listan, så att pris och glas går att läsa över bilden */
+.bar::before{background:linear-gradient(90deg,rgba(14,11,10,.95) 0%,rgba(14,11,10,.88) 48%,rgba(14,11,10,.2) 100%)}
+/* Luft mellan sidans sista innehåll och sidfoten (startsidan slutar med en helbild och behöver ingen) */
+.view:not([data-view="hem"]){padding-bottom:clamp(56px,7vw,96px)}
+
+/* ---------- v23: rättningar efter genomgången av alla flöden ---------- */
+a.gk-item,.gres a.g,a.hit{color:inherit;text-decoration:none}
+.gres a.g{display:block}
+.small-btn:disabled{opacity:.45;cursor:default}
+.msg{overflow-wrap:anywhere}
+.msg p{margin:6px 0 0}
+.msg>b:first-child{display:block;font-family:var(--serif);font-weight:400;font-size:18px}
+.msg .mp small{color:var(--ink2)}
+.pick .note{margin:6px 0 0}
+/* Rullningen bakom varukorgen och mobilmenyn står still */
+html{scrollbar-gutter:stable}
+html.lock,html.lock-m{overflow:hidden}
+/* Jämför-raden syns även när en produkt är öppen */
+.cmpbar{z-index:96}
+body:has(.modal.open[data-kind="cmp"]) .cmpbar{visibility:hidden}
+.cmp-x{width:40px;height:40px}
+/* Kassan: adressen visas vid hemleverans */
+.co-addr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
+.co-addr[hidden]{display:none}
+.co-addr input:first-child{grid-column:1/-1}
+/* Butikens filter på mobil: en knapp som visar resultatet */
+.f-show{display:none}
+@media (max-width:1080px){.facets.open .f-show{display:flex;justify-content:center;width:100%;position:sticky;bottom:14px;margin-top:18px;box-shadow:0 14px 30px -12px rgba(0,0,0,.6)}}
+/* Glas-swipe: kortet och knapparna ryms på första skärmen */
+[data-view="upptack"] .page-head{padding-top:clamp(96px,10vw,128px);padding-bottom:18px}
+[data-view="upptack"] .page-head h1{font-size:clamp(34px,4.4vw,56px)}
+[data-view="upptack"] .page-head .lead{max-width:62ch}
+[data-view="upptack"] .sw-mode{margin-bottom:18px}
+[data-view="upptack"] .deck{height:clamp(340px,calc(100svh - 500px),620px)}
+[data-view="upptack"] .sbtns{margin-top:18px}
+@media (max-width:640px){
+  [data-view="upptack"] .page-head{padding-top:86px;padding-bottom:10px}
+  [data-view="upptack"] .page-head .mono,[data-view="upptack"] .page-head .lead{display:none}
+  [data-view="upptack"] .page-head h1{font-size:27px}
+  [data-view="upptack"] .sw-mode{margin-bottom:12px}
+  [data-view="upptack"] .sprog{margin-bottom:12px}
+  [data-view="upptack"] .deck{height:clamp(270px,calc(100svh - 366px),520px)}
+  [data-view="upptack"] .sbtns{margin-top:12px}
+  [data-view="upptack"] .sbtn{width:58px;height:58px}
+  .touch-hint{display:block!important}
+  /* Sommelierknappen skulle ligga över hjärtat. Här vilar den, den finns på alla andra sidor */
+  body:has([data-view="upptack"]:not([hidden])) .conc-btn{opacity:0!important;pointer-events:none}
+  [data-view="upptack"] .sbtns{margin-top:14px;gap:14px}
+  body:has(.drawer.open) .toast{top:16px;bottom:auto}
+  body:has(.modal.open .buybar) .cmpbar{bottom:92px}
+}
+/* Större tryckytor på pekskärm */
+@media (pointer:coarse){
+  .qty button{width:38px;height:38px}
+  .qty{gap:12px}
+  .mtabs button{padding:11px 14px}
+  .lightsw button{padding:10px 14px;font-size:13px}
+  .opt{min-height:40px}
+  .opt input[type=checkbox],.role input{width:22px;height:22px}
+  .role{grid-template-columns:28px 1fr;min-height:44px}
+  .vtoggle button{padding:11px 16px}
+  .fquick .chip{min-height:42px}
+  .bidx a,.bidx span{width:40px;height:40px}
+  .foot ul a{display:inline-block;padding:7px 0}
+  .foot-legal{gap:4px 22px}
+  .foot-legal a,.foot-legal button{padding:9px 0}
+  .pick-acts label,.match-diff{min-height:40px}
+  .fav,.card [data-fav]{min-width:42px;min-height:42px}
+}
+@media (prefers-reduced-motion:reduce){html{scrollbar-gutter:auto}}
+.sbtn:disabled{opacity:.3;cursor:default}
+/* Barstudion: glasen i kitet går att öppna */
+.kit-a{color:#eee5d6;font-weight:500;text-decoration:underline;text-decoration-color:rgba(238,229,214,.3);text-underline-offset:4px;transition:text-decoration-color .3s}
+.kit-a:hover,.kit-a:focus-visible{text-decoration-color:var(--accent)}

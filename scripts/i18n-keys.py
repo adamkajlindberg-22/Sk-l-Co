@@ -33,7 +33,7 @@ texts = json.load(open("i18n/samlat.json"))
 keys = sorted({key(t) for t in texts})
 # Rena namn och siffror behöver ingen översättning
 keys = [k for k in keys if len(k) > 1 and not re.search(r"@keyframes|[{;][a-z-]+:", k)]
-keys = [k for k in keys if re.sub(r"\{[pndm]\d+\}|[\s.,:·×=+%()/–-]|kr|cl|cm|st", "", k)]
+keys = [k for k in keys if re.sub(r"\{[pnqdm]\d+\}|[\s.,:·×=+%()/–-]|kr|cl|cm|st", "", k)]
 have = json.load(open("i18n/en.json")) if os.path.exists("i18n/en.json") else {}
 todo = [k for k in keys if k not in have]
 json.dump(todo, open("i18n/nycklar.json", "w"), ensure_ascii=False, indent=0)

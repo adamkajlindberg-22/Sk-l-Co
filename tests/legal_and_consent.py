@@ -17,7 +17,7 @@ async def main():
             await pg.evaluate("location.hash='p-bourgogne'");await pg.wait_for_timeout(500);await pg.click("#pAdd");await pg.keyboard.press("Escape")
             await pg.click("#cartBtn");await pg.wait_for_timeout(300);await pg.click("#checkout");await pg.wait_for_timeout(300)
             await pg.screenshot(path=O+name+"-checkout.png")
-            await pg.click("#coForm .btn-primary");await pg.wait_for_timeout(300);await pg.keyboard.press("Escape")
+            await pg.fill("#coName","Test Person");await pg.fill("#coMail","test@example.com");await pg.click("#coForm .btn-primary");await pg.wait_for_timeout(300);await pg.keyboard.press("Escape")
             await pg.evaluate("location.hash='glasskap'");await pg.wait_for_timeout(400)
             if await pg.query_selector("#gk [data-guest]"):await pg.click("#gk [data-guest]");await pg.wait_for_timeout(200)
             await pg.click('#gk [data-gtab="kop"]');await pg.wait_for_timeout(200)

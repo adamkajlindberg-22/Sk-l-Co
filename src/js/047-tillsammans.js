@@ -53,7 +53,7 @@ async function gOpen(code,isNew){
   const rt=AUTH.rt,uid=AUTH.user.uid;
   try{
     const m=await rt.get(rt.ref("rum/"+code+"/meta"));
-    if(!m.exists()){toast("Vi hittar ingen grupp med koden "+code+".");history.replaceState(null,"",urlFor("upptack"));return}
+    if(!m.exists()){toast("Vi hittar ingen grupp med koden "+qn(code)+".");history.replaceState(null,"",urlFor("upptack"));return}
     await rt.update(rt.ref("rum/"+code+"/folk/"+uid),{name:gMe(),ts:Date.now()});
     const meta=m.val();
     G={code,meta,folk:{},deck:(meta.deck||[]).map(id=>byId[id]).filter(Boolean).map(p=>({p})),i:0,ready:false};
@@ -76,7 +76,7 @@ function gSwipe(kind){
   flyCard(kind);
   rt.set(path(c.p),kind==="save"?2:kind==="yes"?1:-1).catch(gErr);
   if(kind==="save"&&!isFav(c.p.id)){S.favs.unshift(c.p.id);save(true);refreshHearts()}
-  G.i++;setTimeout(renderDeck,reduce?0:260);
+  G.i++;swNext();
 }
 function gStats(){
   const people=Object.entries(G.folk||{}).map(([uid,f])=>({uid,name:String(f.name||"Gäst"),votes:f.votes||{},me:AUTH.user&&uid===AUTH.user.uid}));
