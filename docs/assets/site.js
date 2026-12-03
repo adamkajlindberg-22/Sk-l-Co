@@ -775,7 +775,7 @@ function startSpin(el,p){
   }
   function tick(t){
     if(!alive)return;const dt=Math.min(50,t-(last||t));last=t;
-    if(!drag){if(Math.abs(vel)>.0004){pos+=vel*dt;vel*=Math.pow(.94,dt/16)}else{vel=0;if(auto&&loaded===n)pos+=dt*.0035}}
+    if(!drag){if(Math.abs(vel)>.0004){pos+=vel*dt;vel*=Math.pow(.94,dt/16)}else{vel=0;if(auto&&loaded===n)pos+=dt*.0035;else pos+=(Math.round(pos)-pos)*Math.min(1,dt*.012)}} /* stannar alltid på en hel bild, aldrig mitt i en övertoning */
     draw();raf=requestAnimationFrame(tick);
   }
   /* Första bilden först, sedan var fjärde, sedan resten: man kan börja vrida innan allt är laddat */

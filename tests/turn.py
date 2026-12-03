@@ -52,6 +52,9 @@ with sync_playwright() as p:
         a1 = int(t.get_attribute("aria-valuenow")); pg.wait_for_timeout(250); a2 = int(t.get_attribute("aria-valuenow"))
         assert a1 > 0 and a2 != a1, (name, a1, a2)
         assert pg.locator(".turn-hint.gone").count() == 1
+        # När det har stannat står glaset på en hel bild (ingen halv övertoning kvar)
+        pg.wait_for_timeout(2500)
+        assert pg.evaluate("()=>+document.querySelector('.turn').getAttribute('aria-valuenow')") % round(360 / info["n"]) == 0
         # Tangenter: Home till början, pil höger ett steg
         pg.wait_for_timeout(1500); t.focus(); pg.keyboard.press("Home"); pg.wait_for_timeout(100)
         assert t.get_attribute("aria-valuenow") == "0"
