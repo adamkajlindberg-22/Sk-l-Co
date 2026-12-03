@@ -1252,3 +1252,17 @@ html.lb-on{overflow:hidden}
   .card .ph:active,.cat:active,.coll:active{transform:scale(.985);transition:transform .2s var(--ease)}
 }
 @media (prefers-reduced-motion:reduce){.lux .card .ph img:not(.alt),.lux .cat img,.lux .coll img,.lux .setc-img img,.lux .mstage>img,.lux .moment img{opacity:1}.mstage.loupe>img{transform:none}}
+/* v21: Runt glaset (renderade bilder man drar runt) */
+.turn{position:absolute;inset:0;cursor:grab;touch-action:pan-y;outline-offset:-3px;background:#140e0b}
+.turn.grab{cursor:grabbing}
+.turn canvas{position:absolute;inset:0;width:100%;height:100%;cursor:inherit}
+.turn-load{position:absolute;left:24px;right:24px;bottom:64px;height:2px;background:rgba(238,229,214,.12);border-radius:2px;overflow:hidden;transition:opacity .6s}
+.turn-load i{display:block;height:100%;width:0;background:#c49a5e;transition:width .3s}
+.turn.ready .turn-load{opacity:0}
+.turn-hint{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(14,11,10,.6);color:#eee5d6;font-size:12px;pointer-events:none;transition:opacity .5s}
+.turn-hint span{width:28px;height:2px;background:#c49a5e;border-radius:2px;position:relative;animation:turnHint 2.4s ease-in-out infinite}
+.turn-hint.gone{opacity:0}
+@keyframes turnHint{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+.mnote-btn{margin-left:6px;padding:3px 10px;border-radius:999px;border:1px solid rgba(238,229,214,.3);color:#eee5d6;font-size:12px;background:transparent}
+@media (prefers-reduced-motion:reduce){.turn-hint span{animation:none}}
+.mstage .mnote,.mstage .pourbar{z-index:2}

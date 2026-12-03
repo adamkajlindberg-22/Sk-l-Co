@@ -37,6 +37,9 @@ npm run test:a11y  # axe-granskning av alla sidor (kräver npm install)
 npm run test:all   # allt ovan, med egen server
 npm run hero       # gör om hjältefilmens filer från media/ (kräver ffmpeg)
 npm run shopify:csv  # produktfil för Shopifys import (shopify/produkter.csv)
+# Runt glaset (360): kräver Blender 4 eller pip-paketet bpy (Python 3.11), se 3D nedan
+python scripts/render360.py --id bourgogne   # PNG till media/360/bourgogne (cirka 85 s per bild på 4 kärnor)
+python3 scripts/render360-webp.py bourgogne   # WebP till docs/assets/360/bourgogne, lägg sedan till i SPIN
 ```
 
 Testerna kräver att `npm run dev` körs (utom `test:all`, som startar servern själv). `CHROME=/sökväg` väljer en egen webbläsare. `BROWSER=webkit python3 tests/routes.py` kör adresstestet i Safaris motor.
@@ -56,6 +59,7 @@ docs/                 Publicerad sajt (GitHub Pages läser härifrån)
   assets/site.js      BYGGD fil, redigera inte
   assets/*.webp       Bilder. p-* kvällsljus, d-* dagsljus, -480 för kort, -800 för rutnät
   assets/hero*.mp4    Hjältefilmen från 4K-originalet (Higgsfield, Topaz). Väljs efter fysiska pixlar: hero-2560 (2560x1440) från 2200, hero (1920) från 1400, annars hero-1280. Stående skärmar (mobil) får hero-m.mp4, ett stående utsnitt i 1080x1920, och egna stillbilder (hero-start-m, hero-end-m). Alla startbilder tas från filmens första ruta, så att inget zoomar eller hoppar när filmen tonas in. Kodade med nyckelbild var sjätte ruta och utan B-rutor (-g 6 -bf 0) så att scrollningen går lätt, CRF 20, aq-mode=3 och lätt skärpning. Se scripts/hero.sh
+  assets/360/{id}/    Runt glaset: 36 renderade bilder per glas (00.webp till 35.webp, 880x1100), en var tionde grad
 src/js/               Källkod, sätts ihop i denna ordning:
   01-core.js          Hjälpfunktioner, glasformer (SH, FILL), produktdata (P), lagring (S), produktkort
   02-pages.js         Sidor och adresser, startsida, Handla med filter, varumärken, megameny, sök
@@ -77,6 +81,7 @@ i18n/en.json          Engelska översättningar, svensk mening som nyckel. delar
 scripts/i18n-*.py     Samla texter, göra nycklar, slå ihop översättningar (se Språk nedan)
 brand/                Logotypen Rent valv: SVG, PNG, typsnitt och koncept (se brand/README.md). Byggs med scripts/brand.py och scripts/brand-png.py
 scripts/hero.sh       Gör om hjältefilmens filer från media/
+scripts/render360.py  Renderar Runt glaset i Blender Cycles från PROF och P. render360-webp.py gör WebP
 scripts/test-all.sh   Bygger, startar server och kör alla tester
 media/                Original för hjältefilmen (4K-film och startbild), används inte av sajten
 tests/                Playwright och axe. Skärmbilder hamnar i tests/out/ (ignoreras av git)
@@ -130,6 +135,7 @@ tests/                Playwright och axe. Skärmbilder hamnar i tests/out/ (igno
 - **Leverans:** produktsidan visar sista beställningsdag för leverans före jul (november till 23 december, vardagar bakåt med `SUP`). Varukorgen föreslår det billigaste glaset som ger fri frakt (799 kr) när det fattas högst 500 kr.
 - **Känslan (055-lux.js):** nya sidor tonar in och lyfter (`viewEnter`, körs av showView). Bilder i kort, kategorier och produktsidan tonar in när de är avkodade (klassen `ok`). Ett klick på ett produktkort låter bilden glida från kortet in i produktsidan (`morphIn`). Produktbilden öppnar en bildvisning i helskärm (`LB`) med nyp, dubbeltryck, hjul, dra, svep åt sidan och ner för att stänga, piltangenter och miniatyrer. Med mus förstoras bilden där pekaren är (lupp). På mobil byter ett svep produktbild, och en snabbmeny (`#dock`) ligger i botten, glider undan när man scrollar ner och är borta över filmen på startsidan. Bakåtknappen stänger varukorg, sök, meny, sommelieren, bildvisningen och rutor i stället för att lämna sidan. Tillbaka hamnar på samma scrollplats (`scrolls`). Reducerad rörelse stänger av animationerna.
 - **llms.txt** byggs av pages.mjs: en kort karta över sidor, kategorier och glas för AI-tjänster.
+- **Runt glaset** (fliken 3D, `SPIN` och `startSpin` i 03-product.js): för glas i `SPIN` visar fliken renderade bilder från Blender Cycles (riktig ljusberäkning, glas med tjocklek, dryck som färgas av ljuset, skifferskiva och bärnstensglöd som på produktbilderna). Kameran går runt två glas, ljuset följer kameran, röken i bakgrunden står still. Man drar (eller använder piltangenterna) och glaset fortsätter en bit med fart. Mellan bilderna tonas nästa in. Bilderna laddas först när fliken öppnas, bild 0 först och sedan var fjärde. Står "Renderad bild från glasets mått, inte ett foto". Knappen "Modell med häll upp" visar three.js-modellen. Nytt glas: rendera, gör WebP, lägg till `id:36` i `SPIN`.
 - **3D** laddas först när fliken öppnas, från `cdn.jsdelivr.net/npm/three@0.160.0`. LatheGeometry från profilerna i `PROF` (kupan rundas med CatmullRom, 96 segment), fysiskt glas med transmission och en miljö av ljuspaneler (PMREM). Vatten är genomskinligt, stengods har egen yta. Inga tillägg.
 - **Hjältefilmen "Svävet"** (mörk, åtta glasmodeller med dryck svävar i luften och en kupa häller ut bubbel på sten). På dator (liggande skärm) hämtas den som Blob och scrubbas med scrollen (`requestAnimationFrame`). På mobil och andra stående skärmar (`heroPortrait()`, `startLoop()`) är startbilden en skärm hög: filmen rullar av sig själv i 0,7 gångers fart och tonas mjukt över till början, och texterna visas efter varandra tills den sista med knapparna ligger kvar (`html.hero-loop`). Reducerad rörelse visar stillbilden och den sista texten direkt. Sparat data-läge på dator ger stillbild som tonas.
 
