@@ -109,6 +109,7 @@ def run(p, name, opts, lang="sv"):
     vis = js("(()=>{const r=document.querySelector('#sbtns').getBoundingClientRect();return r.bottom<=innerHeight+2})()")
     assert vis, f"{name}: knapparna i Glas-swipe ska synas utan att scrolla"
     js("for(let i=0;i<3;i++)document.querySelector('[data-sw=\"yes\"]').click()"); wait(500)
+    assert js("document.querySelector('[data-sw=\"save\"]').disabled"), "Spara ska vila på en stämningsbild"
     assert pg.inner_text("#profile").count("1 av") == 1, pg.inner_text("#profile")[-60:]
     for _ in range(40):
         if js("!!document.querySelector('#swAgain')"): break
@@ -193,6 +194,14 @@ def run(p, name, opts, lang="sv"):
     js("document.querySelector('[data-gkgo]').click()"); wait(700)
     assert pg.url.endswith("/glasskap/") and pg.get_attribute('#gk [data-gtab="kop"]', "aria-pressed") == "true", pg.url
     assert o["id"] in pg.inner_text("#gk")
+    # Ångrat köp: glasen och poängen följer med tillbaka
+    assert js(STORE + ".owned.some(x=>x.id==='bourgogne')") and js(STORE + ".points") > 0
+    js("document.querySelector('#gk [data-anger]').click()"); wait(400)
+    pg.fill("#aName", "Test Person"); js("document.querySelector('[name=aForm][value=fil]').click()")
+    js("document.querySelector('#angerForm').requestSubmit()"); wait(300)
+    js("document.querySelector('#aYes').click()"); wait(400)
+    assert not js(STORE + ".owned.some(x=>x.id==='bourgogne')") and js(STORE + ".points") == 0, js(STORE + ".points")
+    pg.keyboard.press("Escape"); wait(400)
 
     # Glassommelierens reserv: svarar på frågan, visar det som ryms först och gissar inte
     js("document.querySelector('#concBtn').click()"); wait(500)

@@ -331,3 +331,5 @@ kvällslyx	Evening luxury
 passar din stil Kvällslyx	suits your style Evening luxury
 rustik värme	Rustic warmth
 passar din stil Rustik värme	suits your style Rustic warmth
+{n0} glas	{n0} glasses
+{n0} behövs	{n0} needed

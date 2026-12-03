@@ -1413,3 +1413,7 @@ body:has(.modal.open[data-kind="cmp"]) .cmpbar{visibility:hidden}
   .fav,.card [data-fav]{min-width:42px;min-height:42px}
 }
 @media (prefers-reduced-motion:reduce){html{scrollbar-gutter:auto}}
+.sbtn:disabled{opacity:.3;cursor:default}
+/* Barstudion: glasen i kitet går att öppna */
+.kit-a{color:#eee5d6;font-weight:500;text-decoration:underline;text-decoration-color:rgba(238,229,214,.3);text-underline-offset:4px;transition:text-decoration-color .3s}
+.kit-a:hover,.kit-a:focus-visible{text-decoration-color:var(--accent)}
