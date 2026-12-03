@@ -71,14 +71,14 @@ function openProduct(id){
   </div>
   <div class="buy"><div class="pq" role="group" aria-label="Antal"><button type="button" id="qMinus" aria-label="Färre">−</button><output id="qN">1</output><button type="button" id="qPlus" aria-label="Fler">+</button></div><button class="btn btn-primary" id="pAdd">Lägg i varukorg</button><button class="small-btn" data-fav="${p.id}" aria-pressed="${isFav(p.id)}">${heartSvg} Spara</button><label class="small-btn" style="cursor:pointer"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label></div>
   <p class="deliv"><i${STOCK[p.id]?' style="background:#d9a55a"':""}></i>${stockTxt(p)}. Beställ i dag, hemma senast ${deliveryDate(SUP[p.sup][1])}. Skickas med krossgaranti.</p>${xmasLine(p)}
-  <div class="pdp-actions">
-    <button class="small-btn" id="pTrial">${I.box.replace('viewBox="0 0 48 48"','viewBox="0 0 48 48" style="width:16px;height:16px;stroke-width:3"')} Lägg i provlådan</button>
-    <button class="small-btn" id="pWatch" aria-pressed="${watching}">Bevaka serien ${esc(p.series)}</button>
-    <button class="small-btn" id="pOwn" aria-pressed="${owned}">${owned?"Finns i mitt glasskåp":"Jag har detta glas"}</button>
-    <button class="small-btn" id="pAsk">Fråga sommelieren</button>
-    <button class="small-btn" id="pTable">Se i en dukning</button>
+  <div class="pdp-tools" role="group" aria-label="Mer med glaset">
+    <button type="button" class="pt" id="pTrial">Lägg i provlådan</button>
+    <button type="button" class="pt" id="pTable">Se i en dukning</button>
+    <button type="button" class="pt" id="pAsk">Fråga sommelieren</button>
+    <button type="button" class="pt" id="pOwn" aria-pressed="${owned}">${owned?"Finns i mitt glasskåp":"Jag har detta glas"}</button>
+    <button type="button" class="pt" id="pWatch" aria-pressed="${watching}">Bevaka serien ${esc(p.series)}</button>
   </div>
-  <div class="inline-form" style="margin-top:10px"><select id="pList" aria-label="Välj lista">${S.lists.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("")}<option value="__ny">Ny lista</option></select><input id="pListNew" placeholder="Namn på listan, till exempel Bröllop" hidden aria-label="Namn på ny lista"><button class="small-btn" id="pListGo">Spara i lista</button></div>
+  <div class="inline-form pdp-list"><select id="pList" aria-label="Välj lista">${S.lists.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("")}<option value="__ny">Ny lista</option></select><input id="pListNew" placeholder="Namn på listan, till exempel Bröllop" hidden aria-label="Namn på ny lista"><button class="small-btn" id="pListGo">Spara i lista</button></div>
   <div class="story"><h3>Varför formen fungerar</h3><p>${esc(p.why)}</p></div>
   <div class="story"><h3>Berättelsen bakom glaset</h3><p>${esc(p.story)}</p></div>
   <div class="story"><h3>Skötselråd</h3><ul class="care">${care(p).map(c=>`<li>${c}</li>`).join("")}</ul></div>
@@ -280,13 +280,13 @@ function renderCart(){
     return `<div class="line"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><div><b>${esc(p.name)}</b><span>${packTxt(p)}${l.grav?` · gravyr: ”${esc(l.grav)}”`:""}${l.wrap?" · presentinslagning":""}</span><div class="qty"><button data-q="${esc(l.key)}~-1" aria-label="En färre">−</button>${l.q}<button data-q="${esc(l.key)}~1" aria-label="En till">+</button></div></div><span>${kr(unit(l)*l.q)}</span></div>`});
   const t=cartTotal();
   badge.textContent=n;badge.classList.toggle("on",n>0);$("#cartBtn").setAttribute("aria-label",`Varukorg, ${n} varor`);
-  $("#lines").innerHTML=(rows.join("")||'<p class="empty">Varukorgen är tom. Glasguiden eller Glas-swipe hjälper dig att hitta rätt.</p>')+(sups.size>1?`<p class="split">Din order skickas i ${sups.size} paket direkt från glasbruken. Du får spårning för varje paket.</p>`:"");
+  $("#lines").innerHTML=(rows.join("")||`<div class="cart-empty"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 94 V44 A30 30 0 0 1 80 44 V94 Z" fill="none" stroke="currentColor" stroke-width="2.5"/><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M35 36 C34 60 42 67 50 67 C58 67 66 60 65 36"/><path d="M50 67 V83"/><path d="M41 86 H59"/></g></svg><h3>Här är det tomt än.</h3><p>Glasguiden hjälper dig att hitta rätt glas på en minut.</p><div class="cart-empty-go"><a class="btn btn-primary" href="glasguiden/" data-close>Hitta ditt glas</a><a class="btn btn-ghost" href="handla/" data-close>Se hela butiken</a></div></div>`)+(sups.size>1?`<p class="split">Din order skickas i ${sups.size} paket direkt från glasbruken. Du får spårning för varje paket.</p>`:"");
   $("#total").textContent=kr(t);
   const left=Math.max(0,799-t);
   // Förslag som räcker till fri frakt: billigaste glaset som täcker det som fattas och inte redan ligger i korgen
   const inCart=new Set(cart.map(l=>l.id)),tip=left&&left<=500?P.filter(p=>!inCart.has(p.id)&&p.price>=left).sort((a,b)=>a.price-b.price)[0]:null;
   $("#ship").innerHTML=(left?`Du har <b>${kr(left)}</b> kvar till fri frakt.`:"Du har fri frakt.")+`<div class="bar2"><i style="width:${Math.min(100,t/799*100)}%"></i></div>`+(tip?`<div class="ship-tip"><img src="${img(tip,true)}" alt=""><span><b>${esc(tip.name)}</b><small>${kr(tip.price)}, ger fri frakt</small></span><button type="button" class="small-btn" data-shipadd="${tip.id}">Lägg till</button></div>`:"");
-  $("#checkout").disabled=!cart.length;
+  $("#checkout").disabled=!cart.length;drawer.classList.toggle("is-empty",!cart.length);
 }
 
 $("#ship").addEventListener("click",e=>{const b=e.target.closest("[data-shipadd]");if(b)addCart(b.dataset.shipadd,1)});
@@ -295,24 +295,28 @@ $("#ship").addEventListener("click",e=>{const b=e.target.closest("[data-shipadd]
 $("#checkout").addEventListener("click",()=>{
   if(!cart.length)return;openCart(false);track("begin_checkout",{value:cartTotal()});
   const t=cartTotal(),sups=new Set(cart.map(l=>l.id==="provlada"?"A":byId[l.id].sup));
+  const free=t>=799,DEL=[["ombud","Hämta hos ombud",free?0:49],["skap","Paketskåp",free?0:39],["hem","Hemleverans kväll",89]];
   openModal(`<div class="co"><span class="mono">Kassa · visningsversion</span><h2 style="margin:8px 0 6px;font-size:clamp(28px,3vw,40px)">Nästan klart.</h2><p class="note" style="margin-bottom:10px">Inget köp genomförs och ingen betalning tas. Så här kommer kassan att fungera.</p>
   <form id="coForm" class="co-grid"><div>
     <h3>Dina uppgifter</h3><p class="note" style="margin:0 0 8px">Du kan handla som gäst. Konto behövs inte.</p>
     <input class="field" id="coMail" type="email" placeholder="E-post för orderbekräftelse" aria-label="E-post" style="margin-bottom:8px">
     <h3>Leverans</h3>
-    ${[["ombud","Hämta hos ombud",t>=799?"0 kr":"49 kr"],["skap","Paketskåp",t>=799?"0 kr":"39 kr"],["hem","Hemleverans kväll","89 kr"]].map((o,i)=>`<label class="radio"><input type="radio" name="del" value="${o[0]}" ${i===0?"checked":""}> ${o[1]}<span>${o[2]}</span></label>`).join("")}
+    ${DEL.map((o,i)=>`<label class="radio"><input type="radio" name="del" value="${o[0]}" data-fee="${o[2]}" ${i===0?"checked":""}> ${o[1]}<span>${o[2]?kr(o[2]):"Fri frakt"}</span></label>`).join("")}
     <h3>Betalning</h3>
     ${[["klarna","Klarna, betala senare"],["swish","Swish"],["kort","Kort, Apple Pay eller Google Pay"]].map((o,i)=>`<label class="radio"><input type="radio" name="pay" value="${o[0]}" ${i===0?"checked":""}> ${o[1]}</label>`).join("")}
   </div><div>
     <h3>Din order</h3>
-    ${cart.map(l=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px"><span>${l.q} × ${l.id==="provlada"?"Provlåda":esc(byId[l.id].name)}</span><span>${kr(unit(l)*l.q)}</span></div>`).join("")}
-    <div style="display:flex;justify-content:space-between;padding:14px 0;font-size:18px"><b>Totalt</b><b>${kr(t)}</b></div>
+    ${cart.map(l=>`<div class="co-row"><span>${l.q} × ${l.id==="provlada"?"Provlåda":esc(byId[l.id].name)}</span><span>${kr(unit(l)*l.q)}</span></div>`).join("")}
+    <div class="co-row"><span>Frakt</span><span id="coShip">${DEL[0][2]?kr(DEL[0][2]):"Fri frakt"}</span></div>
+    <div class="co-row co-sum" aria-live="polite"><b>Totalt</b><b id="coTotal">${kr(t+DEL[0][2])}</b></div>
     ${sups.size>1?`<p class="split" style="margin:0 0 12px">Kommer i ${sups.size} paket, med spårning för varje.</p>`:""}
     <p class="note">Du får ${Math.floor(t/10)} skålpoäng för köpet.</p><p class="note">Du kan ångra köpet i 60 dagar med knappen Ångra avtalet här i sidfoten eller vid köpet i Mitt glasskåp. Läs <a href="villkor/" data-lj="l-kop">köpvillkoren</a>.</p>
     <button class="btn btn-primary" style="width:100%;margin-top:10px">Slutför köp (visning)</button>
   </div></form></div>`,"Kassa","co");
+  const fee=()=>+($('#coForm input[name="del"]:checked')?.dataset.fee||0);
+  $("#coForm").addEventListener("change",e=>{if(e.target.name!=="del")return;$("#coShip").textContent=fee()?kr(fee()):"Fri frakt";$("#coTotal").textContent=kr(t+fee())});
   $("#coForm").addEventListener("submit",e=>{e.preventDefault();
-    const order={id:"SK"+String(Date.now()).slice(-6),ts:Date.now(),total:t,lines:cart.map(l=>({id:l.id,q:l.q,grav:l.grav,wrap:l.wrap,items:l.items}))};
+    const order={id:"SK"+String(Date.now()).slice(-6),ts:Date.now(),total:t+fee(),ship:fee(),lines:cart.map(l=>({id:l.id,q:l.q,grav:l.grav,wrap:l.wrap,items:l.items}))};
     S.orders.unshift(order);
     cart.forEach(l=>{if(l.id==="provlada")return;const p=byId[l.id],o=S.owned.find(x=>x.id===p.id);if(o)o.count+=p.pack*l.q;else S.owned.push({id:p.id,name:p.name,shape:p.shape,count:p.pack*l.q})});
     addPoints(Math.floor(t/10),"Köp "+order.id);track("purchase",{transaction_id:order.id,value:t,currency:"SEK"});

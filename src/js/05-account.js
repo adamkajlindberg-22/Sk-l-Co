@@ -355,6 +355,7 @@ function startLoop(){
 function onScroll(){
   const home=curView==="hem";
   nav.classList.toggle("solid",!home||mm.classList.contains("open")||!mega.hidden||scrollY>hero.offsetHeight-innerHeight*.6);
+  $("#concBtn").classList.toggle("mini",scrollY>320);
   if(!home||heroLoop)return;
   const p=progress();updateBands(p);
   if(ready){target=p*Math.max(0,duration-.04);if(!raf)raf=requestAnimationFrame(tick)}
