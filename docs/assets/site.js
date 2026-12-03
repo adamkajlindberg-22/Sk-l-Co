@@ -758,7 +758,7 @@ function renderStage(){
    eller från leverantörens egna 360-foton (scripts/render360-webp.py). Bygget fyller i SPIN själv:
    {id:{n:antal bilder,w,h}}. foto360:true i P betyder riktiga foton, då byts texten om rendering bort.
    Mellan två bilder tonas nästa in, så att vridningen blir mjuk. */
-const SPIN={};
+const SPIN={"bourgogne":{"n":36,"w":880,"h":1100}};
 function startSpin(el,p){
   const n=SPIN[p.id].n,cv=$("canvas",el),cx=cv.getContext("2d"),bar=$(".turn-load i",el),hint=$(".turn-hint",el);
   const imgs=new Array(n),ok=new Array(n).fill(false);let pos=0,vel=0,alive=true,raf=0,drag=null,last=0,auto=!matchMedia("(prefers-reduced-motion: reduce)").matches,loaded=0,touched=false;
