@@ -600,7 +600,7 @@ async function aiParse(){
 /* ---------- Produktsida ---------- */
 const POUR={vin:[["Vin, 15 cl",15],["Provsmakning, 8 cl",8]],champagne:[["Bubbel, 12 cl",12]],whisky:[["Whisky, 4 cl",4],["Whisky med vatten, 6 cl",6]],cocktail:[["Martini, 9 cl",9]],vatten:[["Vatten, 25 cl",25],["Gin & tonic, 20 cl",20]],kaffe:[["Espresso, 3 cl",3],["Kaffe, 15 cl",15],["Latte, 20 cl",20]],te:[["Te, 20 cl",20]],karaff:[["En flaska, 75 cl",75]]};
 const pours=p=>{if(p.cat==="karaff")return POUR.karaff;const L=[];[p.cat,...p.drinks].forEach(d=>(POUR[d]||[]).forEach(x=>{if(!L.some(y=>y[0]===x[0])&&x[1]<=p.vol)L.push(x)}));return L.length?L:[["Halvfullt",p.vol/2]]};
-const FAMILY={rott:"stjalk",vitt:"stjalk",flojt:"stjalk",coupe:"stjalk",cocktail:"stjalk",dessert:"stjalk",tumbler:"lag",whisky:"lag",kaffe:"varm",dubbel:"varm",te:"varm",karaff:"karaff",ol:"stjalk"};
+const FAMILY={rott:"stjalk",vitt:"stjalk",flojt:"stjalk",coupe:"stjalk",cocktail:"stjalk",dessert:"stjalk",tumbler:"lag",whisky:"lag",kaffe:"varm",dubbel:"varm",te:"varm",karaff:"karaff",ol:"stjalk",highball:"lag"};
 /* Profiler för 3D och fyllnadsgrad: [radie 0..1, höjd 0..1], b = var skålen börjar */
 const PROF={
  rott:{b:4,pts:[[.62,0],[.62,.012],[.07,.03],[.05,.4],[.18,.43],[.72,.5],[.98,.62],[1,.72],[.9,.88],[.76,1]]},
@@ -615,7 +615,8 @@ const PROF={
  flojt:{b:4,pts:[[1.2,0],[1.2,.015],[.08,.03],[.06,.39],[.45,.41],[.85,.47],[1,.6],[.98,.8],[.75,1]]},
  dessert:{b:4,pts:[[.68,0],[.68,.02],[.08,.05],[.06,.54],[.6,.58],[.92,.75],[1,1]]},
  ol:{b:4,pts:[[.73,0],[.73,.02],[.1,.04],[.08,.27],[.75,.3],[.98,.45],[1,.55],[.8,.7],[.68,.8],[.72,.92],[.77,1]]},
- te:{b:1,pts:[[.62,0],[.8,.05],[.83,.17],[1,1]]}
+ te:{b:1,pts:[[.62,0],[.8,.05],[.83,.17],[1,1]]},
+ highball:{b:1,pts:[[.9,0],[.93,.03],[1,1]]}
 };
 const profOf=sh=>PROF[sh]||PROF.tumbler;
 function rAt(pts,y){for(let i=1;i<pts.length;i++){const [r0,y0]=pts[i-1],[r1,y1]=pts[i];if(y>=y0&&y<=y1)return y1===y0?r1:r0+(r1-r0)*(y-y0)/(y1-y0)}return pts[pts.length-1][0]}
@@ -654,7 +655,7 @@ function openProduct(id){
   const canEngrave=p.props.includes("kristall");
   const series=P.filter(x=>x.id!==id&&x.series===p.series);
   const pairs=(PAIRS[p.cat]||[]).filter(x=>x!==id&&!series.some(y=>y.id===x)).map(x=>byId[x]).filter(Boolean).slice(0,2);
-  pState={id,tab:"foto",lightOn:light(),pour:0,shot:0};
+  pState={id,tab:"foto",lightOn:light(),pour:0,shot:0,model:false};
   openModal(`<div class="pdp">
   <div class="gal"><div class="mtabs" role="tablist">${[["foto","Foto"],["form","Form och storlek"],["3d","3D"]].map(([k,l])=>`<button role="tab" data-mt="${k}" aria-selected="${k==="foto"}">${l}</button>`).join("")}</div>
     <div class="mstage" id="mstage"></div>
@@ -740,11 +741,55 @@ function renderStage(){
       </svg></div>
       <div class="pourbar" role="group" aria-label="Häll upp">${pl.map((x,i)=>`<button data-pour="${i}" aria-pressed="${i===pState.pour}">${esc(x[0])}</button>`).join("")}</div>`;
     $$("[data-pour]",st).forEach(b=>b.addEventListener("click",()=>{pState.pour=+b.dataset.pour;renderStage()}));
+  } else if(SPIN[p.id]&&!pState.model){
+    st.innerHTML=`<div class="turn" tabindex="0" role="slider" aria-label="Gå runt glaset" aria-valuemin="0" aria-valuemax="${360-Math.round(360/SPIN[p.id].n)}" aria-valuenow="0" aria-valuetext="0 grader"><canvas></canvas><div class="turn-load" aria-hidden="true"><i></i></div><div class="turn-hint" aria-hidden="true"><span></span>Dra för att gå runt</div></div><p class="mnote">${p.foto360?"Foton tagna runt glaset.":"Renderad bild från glasets mått, inte ett foto."}</p><div class="pourbar" role="group" aria-label="Visning"><button data-sv="0" aria-pressed="true">Runt glaset</button><button data-sv="1" aria-pressed="false">Modell med häll upp</button></div>`;
+    $("[data-sv='1']",st).addEventListener("click",()=>{pState.model=true;renderStage()});
+    g3=startSpin($(".turn",st),p);
   } else {
-    st.innerHTML=`<p class="mnote">Förenklad 3D-modell byggd från måtten. Dra för att vrida.</p><div class="pourbar" role="group" aria-label="Häll upp">${pours(p).map((x,i)=>`<button data-pour="${i}" aria-pressed="${i===pState.pour}">${esc(x[0])}</button>`).join("")}</div>`;
+    st.innerHTML=`<p class="mnote">Förenklad 3D-modell byggd från måtten. Dra för att vrida.${SPIN[p.id]?` <button class="mnote-btn" data-sv="0">Visa runt glaset</button>`:""}</p><div class="pourbar" role="group" aria-label="Häll upp">${pours(p).map((x,i)=>`<button data-pour="${i}" aria-pressed="${i===pState.pour}">${esc(x[0])}</button>`).join("")}</div>`;
     $$("[data-pour]",st).forEach(b=>b.addEventListener("click",()=>{pState.pour=+b.dataset.pour;$$("[data-pour]",st).forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if(g3)g3.setFill()}));
+    const sv=$("[data-sv='0']",st);if(sv)sv.addEventListener("click",()=>{pState.model=false;renderStage()});
     start3d(st,p).catch(err=>{console.warn(err);st.insertAdjacentHTML("beforeend",`<div class="form"><p style="color:#d9cfbf;max-width:30ch;text-align:center">3D kunde inte laddas här. Prova fliken Form och storlek.</p></div>`)});
   }
+}
+
+/* ---------- Runt glaset: bilder runt glaset som man drar ----------
+   Bilderna ligger i assets/360/{id}/00.webp, 01.webp ... och kommer antingen från Blender (scripts/render360.py)
+   eller från leverantörens egna 360-foton (scripts/render360-webp.py). Bygget fyller i SPIN själv:
+   {id:{n:antal bilder,w,h}}. foto360:true i P betyder riktiga foton, då byts texten om rendering bort.
+   Mellan två bilder tonas nästa in, så att vridningen blir mjuk. */
+const SPIN={"bourgogne":{"n":36,"w":880,"h":1100}};
+function startSpin(el,p){
+  const n=SPIN[p.id].n,cv=$("canvas",el),cx=cv.getContext("2d"),bar=$(".turn-load i",el),hint=$(".turn-hint",el);
+  const imgs=new Array(n),ok=new Array(n).fill(false);let pos=0,vel=0,alive=true,raf=0,drag=null,last=0,auto=!matchMedia("(prefers-reduced-motion: reduce)").matches,loaded=0,touched=false;
+  const src=i=>`assets/360/${p.id}/${String(i).padStart(2,"0")}.webp`;
+  let bg="#140e0b";const corner=im=>{try{const c=document.createElement("canvas");c.width=c.height=1;const g=c.getContext("2d");g.drawImage(im,0,0,1,1,0,0,1,1);const d=g.getImageData(0,0,1,1).data;return`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){return bg}};
+  function size(){const r=el.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);draw()}
+  function near(i){for(let k=0;k<n;k++){const a=(i+k)%n,b=(i-k+n)%n;if(ok[a])return a;if(ok[b])return b}return -1}
+  function fit(im){const W=cv.width,H=cv.height,r=im.naturalWidth/im.naturalHeight,s=(Math.abs(r-W/H)<.12?Math.max:Math.min)(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;return[(W-w)/2,(H-h)/2,w,h]}
+  function draw(){
+    const f=((pos%n)+n)%n,i=Math.floor(f),j=(i+1)%n,t=f-i,a=ok[i]?i:near(i);if(a<0)return;
+    cx.globalAlpha=1;cx.fillStyle=bg;cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(imgs[a],...fit(imgs[a]));
+    if(a===i&&ok[j]&&t>.02){cx.globalAlpha=t;cx.drawImage(imgs[j],...fit(imgs[j]))}
+    const deg=Math.round(f*360/n)%360;el.setAttribute("aria-valuenow",String(deg));el.setAttribute("aria-valuetext",`${deg} grader`);
+  }
+  function tick(t){
+    if(!alive)return;const dt=Math.min(50,t-(last||t));last=t;
+    if(!drag){if(Math.abs(vel)>.0004){pos+=vel*dt;vel*=Math.pow(.94,dt/16)}else{vel=0;if(auto&&loaded===n)pos+=dt*.0035;else pos+=(Math.round(pos)-pos)*Math.min(1,dt*.012)}} /* stannar alltid på en hel bild, aldrig mitt i en övertoning */
+    draw();raf=requestAnimationFrame(tick);
+  }
+  /* Första bilden först, sedan var fjärde, sedan resten: man kan börja vrida innan allt är laddat */
+  const order=[...Array(n).keys()].sort((a,b)=>(a%4?1:0)-(b%4?1:0)||a-b);
+  order.forEach(i=>{const im=new Image();im.decoding="async";im.onload=()=>{if(!alive)return;ok[i]=true;if(i===0)bg=corner(im);loaded++;bar.style.width=`${loaded/n*100}%`;if(loaded===n)el.classList.add("ready");if(i===0)draw()};im.src=src(i);imgs[i]=im});
+  const stopAuto=()=>{auto=false;if(!touched){touched=true;hint.classList.add("gone")}};
+  const per=()=>el.clientWidth*1.1/n; /* en hel varv på ungefär en bredd */
+  el.addEventListener("pointerdown",e=>{stopAuto();drag={x:e.clientX,p:pos,t:e.timeStamp,v:0};vel=0;el.setPointerCapture(e.pointerId);el.classList.add("grab")});
+  el.addEventListener("pointermove",e=>{if(!drag)return;const np=drag.p-(e.clientX-drag.x)/per(),dt=Math.max(1,e.timeStamp-drag.t);drag.v=(np-pos)/dt*.8+drag.v*.2;drag.t=e.timeStamp;pos=np});
+  const up=()=>{if(!drag)return;vel=Math.max(-.03,Math.min(.03,drag.v));drag=null;el.classList.remove("grab")};
+  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+  el.addEventListener("keydown",e=>{const k={ArrowLeft:-1,ArrowRight:1,Home:0,End:0}[e.key];if(k===undefined)return;e.preventDefault();stopAuto();vel=0;pos=e.key==="Home"?0:e.key==="End"?n-1:Math.round(pos)+k});
+  const ro=new ResizeObserver(size);ro.observe(el);size();raf=requestAnimationFrame(tick);
+  return{setFill(){},stop(){alive=false;cancelAnimationFrame(raf);ro.disconnect();imgs.forEach(im=>{if(im)im.onload=null})}};
 }
 
 /* ---------- 3D med three.js ---------- */
