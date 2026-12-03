@@ -31,6 +31,8 @@ with sync_playwright() as p:
         assert num("#coShip") == 49 and num("#coTotal") == 699 + 49, (pg.inner_text("#coShip"), pg.inner_text("#coTotal"))
         pg.check("#coForm input[value=hem]")
         assert num("#coShip") == 89 and num("#coTotal") == 699 + 89
+        pg.fill("#coName", "Test Person"); pg.fill("#coMail", "test@example.com")
+        pg.fill("#coStreet", "Exempelgatan 1"); pg.fill("#coZip", "111 22"); pg.fill("#coCity", "Stockholm")
         pg.click("#coForm button.btn-primary"); pg.wait_for_timeout(300)
         order = pg.evaluate("JSON.parse(localStorage.getItem('skal-glasskap-v1')).orders[0]")
         assert order["total"] == 788 and order["ship"] == 89, order

@@ -29,7 +29,7 @@
 <script>try{if(localStorage.getItem("skal-lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("lang-wait")}}catch(e){}</script>
 <script>try{var s=localStorage.getItem("skal-skin");if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SKÅL & CO","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/","description":"Glas, koppar och karaffer från Europas glasbruk. Visningsversion."}</script>
-<link rel="stylesheet" href="assets/site.css?v=22">
+<link rel="stylesheet" href="assets/site.css?v=24">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/"},{"@type":"ListItem","position":2,"name":"Färdiga set","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/set/"}]}</script>
 </head>
 <body>
@@ -61,7 +61,7 @@
 </nav>
 <div class="mmenu" id="mmenu" aria-hidden="true" inert>
   <div class="mm-tools"><button type="button" data-mm="search">Sök</button><a href="glasskap/" data-gtab="sparat">Favoriter</a><button type="button" data-mm="skin">Ljust eller mörkt</button><button type="button" data-lang data-long data-notr lang="en">In English</button></div>
-  <a href="handla/">Handla</a><a href="glasguiden/">Glasguiden</a><a href="upptack/">Glas-swipe</a><a href="glasvaggen/">Glasväggen</a><a href="dukning/">Dukningsstudion</a><a href="barstudion/">Barstudion</a><a href="provladan/">Provlådan</a><a href="present/">Presentguiden</a><a href="varumarken/">Varumärken</a><a href="journal/">Glasjournalen</a><div class="sep"></div><a href="glasskap/">Mitt glasskåp</a><a href="om/">Om oss och kontakt</a><a href="villkor/">Villkor och integritet</a>
+  <a href="handla/">Handla</a><a href="glasguiden/">Glasguiden</a><a href="upptack/">Glas-swipe</a><a href="glasvaggen/">Glasväggen</a><a href="dukning/">Dukningsstudion</a><a href="barstudion/">Barstudion</a><a href="provladan/">Provlådan</a><a href="present/">Presentguiden</a><a href="set/">Färdiga set</a><a href="varumarken/">Varumärken</a><a href="journal/">Glasjournalen</a><div class="sep"></div><a href="glasskap/">Mitt glasskåp</a><a href="om/">Om oss och kontakt</a><a href="villkor/">Villkor och integritet</a>
 </div>
 
 <main id="main">
@@ -256,6 +256,7 @@
           <button class="sbtn yes" data-sw="yes" aria-label="Gillar"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
         </div>
         <p class="note kbd-hint" style="text-align:center">Tangenter: vänsterpil, högerpil och uppåtpil. Backsteg ångrar.</p>
+        <p class="note touch-hint" style="text-align:center;display:none">Dra höger på det du gillar, vänster på det du inte gillar, uppåt för att spara.</p>
       </div>
       <aside class="profile-card" id="profile"></aside>
     </div>
@@ -370,7 +371,7 @@
           <label>Present<select id="gSet"><option value="en">En sak</option><option value="set">Ett helt set</option></select></label>
         </div>
         <p class="note">Gravyr, presentinslagning och hälsningskort väljer du på produktsidan.</p>
-        <div class="inline-form" id="dateForm"><input id="dName" placeholder="Vems dag?" aria-label="Vems dag"><input id="dDate" type="date" aria-label="Datum"><button class="btn btn-ink" style="padding:10px 16px">Spara datum</button></div>
+        <form class="inline-form" id="dateForm" novalidate><input id="dName" placeholder="Vems dag?" aria-label="Vems dag" maxlength="40"><input id="dDate" type="date" aria-label="Datum"><button class="btn btn-ink" style="padding:10px 16px">Spara datum</button></form>
       </div>
       <div class="gres" id="gRes" aria-live="polite"></div>
     </div>
@@ -471,7 +472,7 @@
         </section>
         <section id="l-cookies"><h2>Cookies och lagring</h2>
           <p>Vi sparar bara det som behövs för att sidan ska fungera, plus statistik om du säger ja.</p>
-          <table class="spectable legal-table"><tr><th>Ljust eller mörkt läge</th><td>Nödvändig. Kommer ihåg ditt val.</td></tr><tr><th>Varukorg</th><td>Nödvändig. Behåller varorna tills du betalar.</td></tr><tr><th>Mitt glasskåp och inloggning</th><td>Nödvändig för funktionen du använder. Inloggningen sparar en nyckel hos Firebase så att du förblir inloggad.</td></tr><tr><th>Ditt samtycke</th><td>Nödvändig. Kommer ihåg vad du valt här.</td></tr><tr><th>Statistik</th><td>Bara med samtycke. Ingen statistiktjänst är kopplad i visningsversionen.</td></tr></table>
+          <table class="spectable legal-table"><tr><th>Ljust eller mörkt läge och språk</th><td>Nödvändig. Kommer ihåg dina val.</td></tr><tr><th>Varukorg</th><td>Nödvändig. Behåller varorna tills du betalar.</td></tr><tr><th>Mitt glasskåp och inloggning</th><td>Nödvändig för funktionen du använder. Här ligger också dina senaste sökningar och senast visade glas. Inloggningen sparar en nyckel hos Firebase så att du förblir inloggad.</td></tr><tr><th>Ditt samtycke</th><td>Nödvändig. Kommer ihåg vad du valt här.</td></tr><tr><th>Statistik</th><td>Bara med samtycke. Ingen statistiktjänst är kopplad i visningsversionen.</td></tr></table>
           <button class="small-btn" data-consent-open>Ändra cookieinställningar</button>
         </section>
         <section id="l-sakerhet"><h2>Produktsäkerhet och material</h2>
@@ -535,6 +536,6 @@
 <script>try{if(localStorage.getItem("skal-consent"))document.getElementById("consent").hidden=true}catch(e){}</script>
 <input type="file" id="photoIn" accept="image/*" hidden>
 
-<script src="assets/site.js?v=20" defer></script>
+<script src="assets/site.js?v=21" defer></script>
 </body>
 </html>

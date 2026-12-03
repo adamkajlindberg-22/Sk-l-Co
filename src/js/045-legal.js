@@ -46,7 +46,7 @@ function openAnger(orderId){
   openModal(`<div class="co"><span class="mono">Ångerrätt</span><h2 style="margin:8px 0 10px">Ångra ett köp.</h2><p class="lead" style="font-size:17px">Du har 14 dagars ångerrätt enligt lag och 60 dagars öppet köp hos oss. Fyll i uppgifterna, så får du ett kvitto direkt.</p>
   <form id="angerForm" style="display:grid;gap:10px;margin-top:16px;max-width:520px">
     <label class="note" style="margin:0" for="aName">Ditt namn</label><input class="field" id="aName" autocomplete="name" required>
-    <label class="note" style="margin:0" for="aOrder">Vilket köp</label>
+    <label class="note" style="margin:0" for="${open.length?"aOrder":"aOrderTxt"}">Vilket köp</label>
     ${open.length?`<select class="field" id="aOrder">${open.map(o=>`<option value="${esc(o.id)}" ${o.id===orderId?"selected":""}>${esc(o.id)}, ${fmtDate(o.ts)}, ${kr(o.total)}</option>`).join("")}<option value="">Annat ordernummer</option></select>`:""}
     <input class="field" id="aOrderTxt" placeholder="Ordernummer, till exempel SK123456" ${open.length?"hidden":""} aria-label="Ordernummer">
     <fieldset style="border:0;display:grid;gap:6px"><legend class="note" style="margin:0 0 6px">Hur vill du få bekräftelsen?</legend>

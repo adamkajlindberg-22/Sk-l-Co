@@ -46,15 +46,15 @@ function qa(p){return [
 let pState={};
 function openProduct(id){
   const p=byId[id]; if(!p)return;
-  pushRecent(id);track("view_item",{items:[itemOf(p)]});
+  pushRecent(id);track("view_item",{items:[itemOf(p)]});document.title=p.name+" · SKÅL & CO";
   const fam=FAMILY[p.shape];
   const similar=P.filter(x=>x.id!==id&&FAMILY[x.shape]===fam).sort((a,b)=>Math.abs(per(a)-per(p))-Math.abs(per(b)-per(p))).slice(0,3);
   const complete=P.filter(x=>x.id!==id&&(x.series===p.series||x.occ.some(o=>p.occ.includes(o)))&&FAMILY[x.shape]!==fam).slice(0,4);
-  const specs=[["Glastyp",p.mat],["Volym",p.vol+" cl ("+p.vol*10+" ml)"],["Prisnivå",TIERN[tier(p)]],["Vikt","Uppgift saknas än. Vi gissar aldrig."],["Tillverkningsland","Visas när uppgiften är verifierad"],["Höjd",cm(p.h)],["Diameter",cm(p.d)],["Förpackning",packTxt(p)],["Diskmaskin",p.props.includes("diskmaskin")?"Ja, enligt tillverkaren":"Nej, handdisk rekommenderas"],["Tillverkning",p.props.includes("munblast")?"Munblåst":"Maskintillverkat"],["Serie",p.series],["Produkt-ID","SK-"+p.id.toUpperCase()],["Tillverkare och ansvarig i EU","Visas när avtalet med glasbruket är klart"]];
+  const specs=[["Glastyp",p.mat],["Volym",p.vol+" cl ("+p.vol*10+" ml)"],["Prisnivå",TIERN[tier(p)]],["Vikt","Uppgift saknas än. Vi gissar aldrig."],["Tillverkningsland","Visas när uppgiften är verifierad"],["Höjd",cm(p.h)],["Diameter",cm(p.d)],["Förpackning",packTxt(p)],["Diskmaskin",p.props.includes("diskmaskin")?"Ja, enligt tillverkaren":"Nej, handdisk rekommenderas"],["Tillverkning",p.props.includes("munblast")?"Munblåst":"Uppgift saknas än"],["Serie",p.series],["Produkt-ID","SK-"+p.id.toUpperCase()],["Tillverkare och ansvarig i EU","Visas när avtalet med glasbruket är klart"]];
   const mine=S.reviews.filter(r=>r.id===id);
   const watching=S.watches.some(w=>w.series===p.series);
   const owned=S.owned.some(o=>o.id===id);
-  const canEngrave=p.props.includes("kristall");
+  const canEngrave=p.props.includes("kristall")&&p.cat!=="karaff",engraveOn=fam==="stjalk"?"foten":"glaset";
   const series=P.filter(x=>x.id!==id&&x.series===p.series);
   const pairs=(PAIRS[p.cat]||[]).filter(x=>x!==id&&!series.some(y=>y.id===x)).map(x=>byId[x]).filter(Boolean).slice(0,2);
   pState={id,tab:"foto",lightOn:light(),pour:0,shot:0,model:false};
@@ -66,7 +66,7 @@ function openProduct(id){
   <div class="body"><span class="brand">${esc(p.mat)} · Serie ${esc(p.series)}</span><h2>${esc(p.name)}</h2><div class="stars">★★★★★<span>${p.rating} av 5 · ${p.reviews} omdömen</span></div>
   <div class="price" style="margin-top:14px"><b style="font-size:26px" id="pPrice">${kr(p.price)}</b>${p.pack>1?`<span>${kr(per(p))} per glas · ${p.pack} i förpackningen</span>`:""}</div>
   <div class="opts">
-    ${canEngrave?`<label class="opt"><input type="checkbox" id="oGrav"> Gravyr på foten, +149 kr</label><label class="opt" id="oGravRow" hidden><input type="text" id="oGravTxt" maxlength="20" placeholder="Max 20 tecken, till exempel E &amp; J 2026" aria-label="Text för gravyr"></label>`:""}
+    ${canEngrave?`<label class="opt"><input type="checkbox" id="oGrav"> Gravyr på ${engraveOn}, +149 kr</label><label class="opt" id="oGravRow" hidden><input type="text" id="oGravTxt" maxlength="20" placeholder="Max 20 tecken, till exempel E &amp; J 2026" aria-label="Text för gravyr"></label>`:""}
     <label class="opt"><input type="checkbox" id="oWrap"> Presentinslagning med kort, +49 kr</label>
   </div>
   <div class="buy"><div class="pq" role="group" aria-label="Antal"><button type="button" id="qMinus" aria-label="Färre">−</button><output id="qN">1</output><button type="button" id="qPlus" aria-label="Fler">+</button></div><button class="btn btn-primary" id="pAdd">Lägg i varukorg</button><button class="small-btn" data-fav="${p.id}" aria-pressed="${isFav(p.id)}">${heartSvg} Spara</button><label class="small-btn" style="cursor:pointer"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label></div>
@@ -98,28 +98,35 @@ function openProduct(id){
   const mb=$("#mbody");
   $$("[data-mt]",mb).forEach(b=>b.addEventListener("click",()=>{pState.tab=b.dataset.mt;$$("[data-mt]",mb).forEach(x=>x.setAttribute("aria-selected",String(x===b)));renderStage()}));
   $$("[data-shot]",mb).forEach(b=>b.addEventListener("click",()=>{pState.shot=+b.dataset.shot;pState.tab="foto";$$("[data-mt]",mb).forEach(x=>x.setAttribute("aria-selected",String(x.dataset.mt==="foto")));$$("[data-shot]",mb).forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderStage()}));
-  const upd=()=>{const g=$("#oGrav",mb)?.checked,w=$("#oWrap",mb).checked;if($("#oGravRow",mb))$("#oGravRow",mb).hidden=!g;$("#pPrice",mb).textContent=kr(p.price+(g?149:0)+(w?49:0))};
+  const upd=()=>{const g=$("#oGrav",mb)?.checked,w=$("#oWrap",mb).checked;if($("#oGravRow",mb))$("#oGravRow",mb).hidden=!g;const pr=kr(p.price+(g?149:0)+(w?49:0));$("#pPrice",mb).textContent=pr;const bb=$(".buybar b",mb);if(bb)bb.textContent=pr};
   $("#oGrav",mb)?.addEventListener("change",upd);$("#oWrap",mb).addEventListener("change",upd);
   let qty=1;const setQ=n=>{qty=Math.max(1,Math.min(24,n));$("#qN",mb).textContent=qty};
   $("#qMinus",mb).addEventListener("click",()=>setQ(qty-1));$("#qPlus",mb).addEventListener("click",()=>setQ(qty+1));
-  const buy=()=>{const g=$("#oGrav",mb)?.checked,txt=($("#oGravTxt",mb)?.value||"").trim();if(g&&!txt){toast("Skriv texten för gravyren");$("#oGravTxt",mb).focus();return}addCart(p.id,qty,true,{grav:g?txt:"",wrap:$("#oWrap",mb).checked});toast(`${qty} × ${p.name} ligger i varukorgen`)};
+  const addMain=n=>{const g=$("#oGrav",mb)?.checked,txt=($("#oGravTxt",mb)?.value||"").trim();if(g&&!txt){toast("Skriv texten för gravyren");$("#oGravTxt",mb).focus();return false}addCart(p.id,n,true,{grav:g?txt:"",wrap:$("#oWrap",mb).checked});return true};
+  const buy=()=>{if(addMain(qty))toast(`${qty} × ${p.name} ligger i varukorgen`)};
   $("#pTable",mb).addEventListener("click",()=>{const role=ROLEOF[p.cat];if(role){T.pick[role]=p.id;T.on.add(role)}pendingSeason=null;closeModal();goto("dukning")});
-  $("#pQ",mb).addEventListener("click",()=>openConc(`Jag har en fråga om ${p.name}: `));
-  $("#pSeries",mb)?.addEventListener("click",()=>{[p,...series].forEach(x=>addCart(x.id,1,true));toast("Hela serien "+p.series+" ligger i varukorgen")});
-  $("#pPairs",mb)?.addEventListener("click",()=>{addCart(p.id,qty,true);$$("[data-pair]",mb).filter(c=>c.checked).forEach(c=>addCart(c.dataset.pair,1,true));toast("Allt ligger i varukorgen")});
+  $("#pQ",mb).addEventListener("click",()=>openConc(null,`Jag har en fråga om ${p.name}: `));
+  $("#pSeries",mb)?.addEventListener("click",()=>{if(!addMain(1))return;series.forEach(x=>addCart(x.id,1,true));toast("Hela serien "+qn(p.series)+" ligger i varukorgen")});
+  $("#pPairs",mb)?.addEventListener("click",()=>{if(!addMain(qty))return;$$("[data-pair]",mb).filter(c=>c.checked).forEach(c=>addCart(c.dataset.pair,1,true));toast("Allt ligger i varukorgen")});
   $("#pAdd",mb).addEventListener("click",buy);$("[data-pbuy]",mb).addEventListener("click",buy);
   $("#pTrial",mb).addEventListener("click",()=>{trialAdd(p.id)});
-  $("#pWatch",mb).addEventListener("click",e=>{const i=S.watches.findIndex(w=>w.series===p.series);if(i>=0){S.watches.splice(i,1);toast("Du bevakar inte längre "+p.series)}else{S.watches.push({series:p.series,id:p.id,price:p.price,ts:Date.now()});toast("Du får veta när det kommer nytt i serien "+p.series)}save();e.currentTarget.setAttribute("aria-pressed",String(i<0))});
-  $("#pOwn",mb).addEventListener("click",e=>{if(!S.owned.some(o=>o.id===p.id)){S.owned.push({id:p.id,name:p.name,shape:p.shape,count:p.pack});save();toast(p.name+" finns nu i ditt glasskåp")}e.currentTarget.textContent="Finns i mitt glasskåp";e.currentTarget.setAttribute("aria-pressed","true")});
+  $("#pWatch",mb).addEventListener("click",e=>{const i=S.watches.findIndex(w=>w.series===p.series);if(i>=0){S.watches.splice(i,1);toast("Du bevakar inte längre "+qn(p.series))}else{S.watches.push({series:p.series,id:p.id,price:p.price,ts:Date.now()});toast("Du får veta när det kommer nytt i serien "+qn(p.series))}save();e.currentTarget.setAttribute("aria-pressed",String(i<0))});
+  $("#pOwn",mb).addEventListener("click",e=>{const i=S.owned.findIndex(o=>o.id===p.id),b=e.currentTarget;
+    if(i>=0){S.owned.splice(i,1);toast(p.name+" är borttaget ur ditt glasskåp")}else{S.owned.push({id:p.id,name:p.name,shape:p.shape,count:p.pack});toast(p.name+" finns nu i ditt glasskåp");nudgeLogin("sparat")}
+    save();b.textContent=i>=0?"Jag har detta glas":"Finns i mitt glasskåp";b.setAttribute("aria-pressed",String(i<0))});
   $("#pAsk",mb).addEventListener("click",()=>openConc(`Berätta om ${p.name}. Vad passar det till och hur sköter jag det?`));
   $("#pList",mb).addEventListener("change",e=>{$("#pListNew",mb).hidden=e.target.value!=="__ny";if(e.target.value==="__ny")$("#pListNew",mb).focus()});
   $("#pListGo",mb).addEventListener("click",()=>{let lid=$("#pList",mb).value;
-    if(lid==="__ny"){const name=$("#pListNew",mb).value.trim();if(!name){toast("Ge listan ett namn");return}lid="l"+Date.now();S.lists.push({id:lid,name:name.slice(0,40),type:/bröllop/i.test(name)?"brollop":"egen",items:[]})}
-    const L=S.lists.find(l=>l.id===lid);if(!L.items.includes(p.id))L.items.push(p.id);save();toast(p.name+" sparad i "+L.name)});
+    if(lid==="__ny"){const inp=$("#pListNew",mb),sel=$("#pList",mb),name=inp.value.trim().slice(0,40);if(!name){toast("Ge listan ett namn");inp.focus();return}
+      const old=S.lists.find(l=>l.name.toLowerCase()===name.toLowerCase());
+      if(old)lid=old.id;else{lid="l"+Date.now();S.lists.push({id:lid,name,type:/bröllop/i.test(name)?"brollop":"egen",items:[]});const o=document.createElement("option");o.value=lid;o.textContent=name;sel.insertBefore(o,sel.lastElementChild)}
+      sel.value=lid;inp.value="";inp.hidden=true}
+    const L=S.lists.find(l=>l.id===lid);if(L.items.includes(p.id)){toast(p.name+" finns redan i "+qn(L.name));return}L.items.push(p.id);save();toast(p.name+" sparad i "+qn(L.name))});
   let stars=0;
   $$("[data-star]",mb).forEach(b=>b.addEventListener("click",()=>{stars=+b.dataset.star;$$("[data-star]",mb).forEach(x=>x.classList.toggle("on",+x.dataset.star<=stars))}));
   $("#revForm",mb).addEventListener("submit",e=>{e.preventDefault();const t=$("#revTxt",mb).value.trim();if(!stars||t.length<5){toast("Välj betyg och skriv några ord");return}
-    S.reviews=S.reviews.filter(r=>r.id!==p.id);S.reviews.push({id:p.id,stars,text:t.slice(0,600),ts:Date.now()});addPoints(50,"Recension av "+p.name);save();toast("Tack! 50 skålpoäng tillagda");openProduct(p.id)});
+    const first=!S.reviews.some(r=>r.id===p.id)&&!S.pointsLog.some(l=>l.why==="Recension av "+p.name);
+    S.reviews=S.reviews.filter(r=>r.id!==p.id);S.reviews.push({id:p.id,stars,text:t.slice(0,600),ts:Date.now()});if(first)addPoints(50,"Recension av "+p.name);save();toast(first?"Tack! 50 skålpoäng tillagda":"Tack! Din recension är uppdaterad");openProduct(p.id)});
 }
 function renderStage(){
   const p=byId[pState.id],st=$("#mstage");if(!st)return;stop3d();
@@ -267,17 +274,20 @@ function addCart(id,q=1,quiet,opt={}){
 }
 document.addEventListener("click",e=>{
   const a=e.target.closest("[data-add]");if(a){e.preventDefault();addCart(a.dataset.add,+(a.dataset.qty||1),false);return}
-  const q=e.target.closest("[data-q]");if(q){const [k,d]=q.dataset.q.split("~");const L=cart.find(l=>l.key===k);if(L){L.q+=+d;if(+d<0&&byId[L.id])track("remove_from_cart",{items:[itemOf(byId[L.id],1)]});if(L.q<=0)cart=cart.filter(x=>x!==L)}saveCart();renderCart()}
+  const q=e.target.closest("[data-q]");if(q){const cut=q.dataset.q.lastIndexOf("~"),k=q.dataset.q.slice(0,cut),d=q.dataset.q.slice(cut+1);const L=cart.find(l=>l.key===k);if(L){if(+d>0&&L.q>=24){toast("Högst 24 av samma vara. Hör av dig om du behöver fler.");return}L.q+=+d;if(+d<0&&byId[L.id])track("remove_from_cart",{items:[itemOf(byId[L.id],1)]});if(L.q<=0)cart=cart.filter(x=>x!==L)}saveCart();renderCart()}
   if(e.target.closest("[data-close]"))openCart(false);
 });
 $("#cartBtn").addEventListener("click",()=>openCart(true));
-function openCart(on){drawer.classList.toggle("open",on);drawer.setAttribute("aria-hidden",String(!on));drawer.inert=!on;if(on){lastFocus=document.activeElement;$("[data-close].icon-btn",drawer).focus()}}
-function renderCart(){
+function openCart(on){const was=drawer.classList.contains("open");drawer.classList.toggle("open",on);drawer.setAttribute("aria-hidden",String(!on));drawer.inert=!on;document.documentElement.classList.toggle("lock",on);
+  if(on){if(!was)cartFrom=document.activeElement;$("[data-close].icon-btn",drawer).focus()}else if(was){const t=cartFrom&&document.contains(cartFrom)&&cartFrom.offsetParent!==null?cartFrom:$("#cartBtn");t.focus({preventScroll:true})}}
+let cartFrom=null;
+function renderCart(){refocus($("#lines"),drawCart)}
+function drawCart(){
   let n=0;const sups=new Set();
   const rows=cart.map(l=>{n+=l.q;
-    if(l.id==="provlada"){sups.add("A");return `<div class="line"><img src="assets/s-ask.webp" alt=""><div><b>Provlåda</b><span>${l.items.map(i=>byId[i]?.name).filter(Boolean).map(esc).join(", ")}</span><div class="qty"><button data-q="${esc(l.key)}~-1" aria-label="Ta bort">−</button>${l.q}<button data-q="${esc(l.key)}~1" aria-label="En till">+</button></div></div><span>${kr(149*l.q)}</span></div>`}
+    if(l.id==="provlada"){sups.add("A");return `<div class="line"><img src="assets/s-ask.webp" alt=""><div><b>Provlåda</b><span>${l.items.map(i=>byId[i]?.name).filter(Boolean).map(esc).join(", ")}</span><div class="qty"><button data-q="${esc(l.key)}~-1" aria-label="Minska antalet provlådor">−</button>${l.q}<button data-q="${esc(l.key)}~1" aria-label="Öka antalet provlådor">+</button></div></div><span>${kr(149*l.q)}</span></div>`}
     const p=byId[l.id];sups.add(p.sup);
-    return `<div class="line"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><div><b>${esc(p.name)}</b><span>${packTxt(p)}${l.grav?` · gravyr: ”${esc(l.grav)}”`:""}${l.wrap?" · presentinslagning":""}</span><div class="qty"><button data-q="${esc(l.key)}~-1" aria-label="En färre">−</button>${l.q}<button data-q="${esc(l.key)}~1" aria-label="En till">+</button></div></div><span>${kr(unit(l)*l.q)}</span></div>`});
+    return `<div class="line"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><div><b>${esc(p.name)}</b><span>${packTxt(p)}${l.grav?` · gravyr: ”${esc(l.grav)}”`:""}${l.wrap?" · presentinslagning":""}</span><div class="qty"><button data-q="${esc(l.key)}~-1" aria-label="Minska antalet ${esc(p.name)}">−</button>${l.q}<button data-q="${esc(l.key)}~1" aria-label="Öka antalet ${esc(p.name)}"${l.q>=24?" disabled":""}>+</button></div></div><span>${kr(unit(l)*l.q)}</span></div>`});
   const t=cartTotal();
   badge.textContent=n;badge.classList.toggle("on",n>0);$("#cartBtn").setAttribute("aria-label",`Varukorg, ${n} varor`);
   $("#lines").innerHTML=(rows.join("")||`<div class="cart-empty"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 94 V44 A30 30 0 0 1 80 44 V94 Z" fill="none" stroke="currentColor" stroke-width="2.5"/><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M35 36 C34 60 42 67 50 67 C58 67 66 60 65 36"/><path d="M50 67 V83"/><path d="M41 86 H59"/></g></svg><h3>Här är det tomt än.</h3><p>Glasguiden hjälper dig att hitta rätt glas på en minut.</p><div class="cart-empty-go"><a class="btn btn-primary" href="glasguiden/" data-close>Hitta ditt glas</a><a class="btn btn-ghost" href="handla/" data-close>Se hela butiken</a></div></div>`)+(sups.size>1?`<p class="split">Din order skickas i ${sups.size} paket direkt från glasbruken. Du får spårning för varje paket.</p>`:"");
@@ -299,9 +309,11 @@ $("#checkout").addEventListener("click",()=>{
   openModal(`<div class="co"><span class="mono">Kassa · visningsversion</span><h2 style="margin:8px 0 6px;font-size:clamp(28px,3vw,40px)">Nästan klart.</h2><p class="note" style="margin-bottom:10px">Inget köp genomförs och ingen betalning tas. Så här kommer kassan att fungera.</p>
   <form id="coForm" class="co-grid"><div>
     <h3>Dina uppgifter</h3><p class="note" style="margin:0 0 8px">Du kan handla som gäst. Konto behövs inte.</p>
-    <input class="field" id="coMail" type="email" placeholder="E-post för orderbekräftelse" aria-label="E-post" style="margin-bottom:8px">
+    <input class="field" id="coName" autocomplete="name" required placeholder="För- och efternamn" aria-label="För- och efternamn" style="margin-bottom:8px">
+    <input class="field" id="coMail" type="email" autocomplete="email" required placeholder="E-post för orderbekräftelse" aria-label="E-post" style="margin-bottom:8px">
     <h3>Leverans</h3>
     ${DEL.map((o,i)=>`<label class="radio"><input type="radio" name="del" value="${o[0]}" data-fee="${o[2]}" ${i===0?"checked":""}> ${o[1]}<span>${o[2]?kr(o[2]):"Fri frakt"}</span></label>`).join("")}
+    <div id="coAddr" class="co-addr" hidden><input class="field" id="coStreet" autocomplete="street-address" placeholder="Gatuadress" aria-label="Gatuadress"><input class="field" id="coZip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9 ]{5,6}" placeholder="Postnummer" aria-label="Postnummer"><input class="field" id="coCity" autocomplete="address-level2" placeholder="Ort" aria-label="Ort"></div>
     <h3>Betalning</h3>
     ${[["klarna","Klarna, betala senare"],["swish","Swish"],["kort","Kort, Apple Pay eller Google Pay"]].map((o,i)=>`<label class="radio"><input type="radio" name="pay" value="${o[0]}" ${i===0?"checked":""}> ${o[1]}</label>`).join("")}
   </div><div>
@@ -314,13 +326,16 @@ $("#checkout").addEventListener("click",()=>{
     <button class="btn btn-primary" style="width:100%;margin-top:10px">Slutför köp (visning)</button>
   </div></form></div>`,"Kassa","co");
   const fee=()=>+($('#coForm input[name="del"]:checked')?.dataset.fee||0);
-  $("#coForm").addEventListener("change",e=>{if(e.target.name!=="del")return;$("#coShip").textContent=fee()?kr(fee()):"Fri frakt";$("#coTotal").textContent=kr(t+fee())});
+  $("#coForm").addEventListener("change",e=>{if(e.target.name!=="del")return;$("#coShip").textContent=fee()?kr(fee()):"Fri frakt";$("#coTotal").textContent=kr(t+fee());
+    const home=e.target.value==="hem";$("#coAddr").hidden=!home;$$("#coAddr input").forEach(i=>i.required=home)});
   $("#coForm").addEventListener("submit",e=>{e.preventDefault();
-    const order={id:"SK"+String(Date.now()).slice(-6),ts:Date.now(),total:t+fee(),ship:fee(),lines:cart.map(l=>({id:l.id,q:l.q,grav:l.grav,wrap:l.wrap,items:l.items}))};
+    const pick=n=>($(`#coForm input[name="${n}"]:checked`)||{}).value||"";
+    const order={id:"SK"+String(Date.now()).slice(-6),ts:Date.now(),total:t+fee(),ship:fee(),del:pick("del"),pay:pick("pay"),lines:cart.map(l=>({id:l.id,q:l.q,grav:l.grav,wrap:l.wrap,items:l.items}))};
     S.orders.unshift(order);
     cart.forEach(l=>{if(l.id==="provlada")return;const p=byId[l.id],o=S.owned.find(x=>x.id===p.id);if(o)o.count+=p.pack*l.q;else S.owned.push({id:p.id,name:p.name,shape:p.shape,count:p.pack*l.q})});
-    addPoints(Math.floor(t/10),"Köp "+order.id);track("purchase",{transaction_id:order.id,value:t,currency:"SEK"});
+    addPoints(Math.floor(t/10),"Köp "+order.id);track("purchase",{transaction_id:order.id,value:t,shipping:order.ship,currency:"SEK"});
     cart=[];saveCart();renderCart();save();
-    $("#mbody").innerHTML=`<div class="co" style="text-align:center;padding:clamp(40px,6vw,80px)"><span class="mono">Order ${order.id} · visning</span><h2 style="margin:12px 0">Tack! Glasen är på väg.</h2><p class="lead" style="margin:0 auto">Glasen finns nu i Mitt glasskåp. Där kan du ersätta ett trasigt glas med två klick och se vad som saknas i serien.</p><div class="ctas" style="justify-content:center;margin-top:24px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="glasskap/" data-mclose>Öppna Mitt glasskåp</a><button class="btn btn-ghost" data-mclose>Fortsätt handla</button></div></div>`;
+    $("#mbody").innerHTML=`<div class="co" style="text-align:center;padding:clamp(40px,6vw,80px)"><span class="mono">Order ${order.id} · visning</span><h2 style="margin:12px 0" tabindex="-1" id="coDone">Tack! Glasen är på väg.</h2><p class="lead" style="margin:0 auto">Glasen finns nu i Mitt glasskåp. Där kan du ersätta ett trasigt glas med två klick och se vad som saknas i serien.</p><div class="ctas" style="justify-content:center;margin-top:24px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="glasskap/" data-mclose data-gkgo="kop">Se köpet i Mitt glasskåp</a><button class="btn btn-ghost" data-mclose>Fortsätt handla</button></div></div>`;
+    $(".box",modal).scrollTop=0;$("#coDone").focus({preventScroll:true});
   });
 });
