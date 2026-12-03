@@ -1,6 +1,7 @@
 """Renderar en 360-snurr av ett glas med Blender Cycles (ljuset räknas som i en riktig kamera).
 Glasets form kommer från PROF i src/js/03-product.js och måtten från P i 01-core.js.
-Kör: blender -b -P scripts/render360.py -- --id bourgogne (eller python med bpy: python scripts/render360.py --id bourgogne) [--frames 36] [--samples 128] [--size 880] [--only 0]
+Kör: blender -b -P scripts/render360.py -- --id bourgogne (eller python med bpy: python scripts/render360.py --id bourgogne) [--frames 36] [--samples 64] [--size 880] [--only 0] [--force]
+Alla glas som saknar bilder: npm run render360 (scripts/render360-all.sh)
 PNG-bilderna hamnar i media/360/{id}/ (ignoreras av git). Gör sedan WebP: python3 scripts/render360-webp.py {id}"""
 import bpy, bmesh, math, sys, json, os, argparse, re, subprocess
 from mathutils import Vector
@@ -9,10 +10,11 @@ argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 ap = argparse.ArgumentParser()
 ap.add_argument("--id", required=True)
 ap.add_argument("--frames", type=int, default=36)
-ap.add_argument("--samples", type=int, default=128)
+ap.add_argument("--samples", type=int, default=64)
 ap.add_argument("--size", type=int, default=880)  # bredd, höjden blir 5:4
 ap.add_argument("--only", type=int, default=-1)   # rendera bara en bild (för prov)
 ap.add_argument("--out", default="")
+ap.add_argument("--force", action="store_true")  # rendera om bilder som redan finns
 a = ap.parse_args(argv)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,8 +24,14 @@ const fs=require('fs');const c=fs.readFileSync('src/js/01-core.js','utf8');const
 const P=new Function('return '+c.slice(i+8,e+2))();const s=fs.readFileSync('src/js/03-product.js','utf8');const j=s.indexOf('const PROF=');const k=s.indexOf('\n};',j);
 const PROF=new Function('return '+s.slice(j+11,k+3))();console.log(JSON.stringify({P,PROF}))"""
 data = json.loads(subprocess.check_output(["node", "-e", js], cwd=ROOT))
-p = next(x for x in data["P"] if x["id"] == a.id)
-prof = data["PROF"].get(p["shape"]) or data["PROF"]["tumbler"]
+p = next((x for x in data["P"] if x["id"] == a.id), None)
+if not p: raise SystemExit(f"Hittar inget glas med id {a.id} i P")
+for k in ("shape", "h", "d", "mat", "drinks"):
+    if not p.get(k): raise SystemExit(f"{a.id} saknar {k} i P, det behövs för att bygga glaset")
+prof = data["PROF"].get(p["shape"])
+if not prof:
+    print(f"OBS: formen {p['shape']} finns inte i PROF, använder tumbler. Lägg till en profil i 03-product.js", flush=True)
+    prof = data["PROF"]["tumbler"]
 CM = 0.01
 H, R = p["h"] * CM, p["d"] / 2 * CM
 
@@ -251,5 +259,6 @@ frames = [a.only] if a.only >= 0 else range(a.frames)
 for f in frames:
     pivot.rotation_euler = (0, 0, 2 * math.pi * f / a.frames)
     sc.render.filepath = os.path.join(out, f"{f:02d}.png")
+    if a.only < 0 and not a.force and os.path.exists(sc.render.filepath): continue  # fortsätt där en avbruten körning slutade
     bpy.ops.render.render(write_still=True)
     print("klar", f, flush=True)

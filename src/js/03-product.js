@@ -143,7 +143,7 @@ function renderStage(){
       <div class="pourbar" role="group" aria-label="Häll upp">${pl.map((x,i)=>`<button data-pour="${i}" aria-pressed="${i===pState.pour}">${esc(x[0])}</button>`).join("")}</div>`;
     $$("[data-pour]",st).forEach(b=>b.addEventListener("click",()=>{pState.pour=+b.dataset.pour;renderStage()}));
   } else if(SPIN[p.id]&&!pState.model){
-    st.innerHTML=`<div class="turn" tabindex="0" role="slider" aria-label="Gå runt glaset" aria-valuemin="0" aria-valuemax="350" aria-valuenow="0" aria-valuetext="0 grader"><canvas></canvas><div class="turn-load" aria-hidden="true"><i></i></div><div class="turn-hint" aria-hidden="true"><span></span>Dra för att gå runt</div></div><p class="mnote">Renderad bild från glasets mått, inte ett foto.</p><div class="pourbar" role="group" aria-label="Visning"><button data-sv="0" aria-pressed="true">Runt glaset</button><button data-sv="1" aria-pressed="false">Modell med häll upp</button></div>`;
+    st.innerHTML=`<div class="turn" tabindex="0" role="slider" aria-label="Gå runt glaset" aria-valuemin="0" aria-valuemax="${360-Math.round(360/SPIN[p.id].n)}" aria-valuenow="0" aria-valuetext="0 grader"><canvas></canvas><div class="turn-load" aria-hidden="true"><i></i></div><div class="turn-hint" aria-hidden="true"><span></span>Dra för att gå runt</div></div><p class="mnote">${p.foto360?"Foton tagna runt glaset.":"Renderad bild från glasets mått, inte ett foto."}</p><div class="pourbar" role="group" aria-label="Visning"><button data-sv="0" aria-pressed="true">Runt glaset</button><button data-sv="1" aria-pressed="false">Modell med häll upp</button></div>`;
     $("[data-sv='1']",st).addEventListener("click",()=>{pState.model=true;renderStage()});
     g3=startSpin($(".turn",st),p);
   } else {
@@ -154,19 +154,23 @@ function renderStage(){
   }
 }
 
-/* ---------- Runt glaset: renderade bilder (Blender Cycles, scripts/render360.py) som man drar runt ----------
-   Bilderna ligger i assets/360/{id}/{nn}.webp. Mellan två bilder tonas nästa in, så att vridningen blir mjuk. */
-const SPIN={bourgogne:36};
+/* ---------- Runt glaset: bilder runt glaset som man drar ----------
+   Bilderna ligger i assets/360/{id}/00.webp, 01.webp ... och kommer antingen från Blender (scripts/render360.py)
+   eller från leverantörens egna 360-foton (scripts/render360-webp.py). Bygget fyller i SPIN själv:
+   {id:{n:antal bilder,w,h}}. foto360:true i P betyder riktiga foton, då byts texten om rendering bort.
+   Mellan två bilder tonas nästa in, så att vridningen blir mjuk. */
+const SPIN=/*SPIN*/{};
 function startSpin(el,p){
-  const n=SPIN[p.id],cv=$("canvas",el),cx=cv.getContext("2d"),bar=$(".turn-load i",el),hint=$(".turn-hint",el);
+  const n=SPIN[p.id].n,cv=$("canvas",el),cx=cv.getContext("2d"),bar=$(".turn-load i",el),hint=$(".turn-hint",el);
   const imgs=new Array(n),ok=new Array(n).fill(false);let pos=0,vel=0,alive=true,raf=0,drag=null,last=0,auto=!matchMedia("(prefers-reduced-motion: reduce)").matches,loaded=0,touched=false;
   const src=i=>`assets/360/${p.id}/${String(i).padStart(2,"0")}.webp`;
+  let bg="#140e0b";const corner=im=>{try{const c=document.createElement("canvas");c.width=c.height=1;const g=c.getContext("2d");g.drawImage(im,0,0,1,1,0,0,1,1);const d=g.getImageData(0,0,1,1).data;return`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){return bg}};
   function size(){const r=el.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);draw()}
   function near(i){for(let k=0;k<n;k++){const a=(i+k)%n,b=(i-k+n)%n;if(ok[a])return a;if(ok[b])return b}return -1}
-  function fit(im){const W=cv.width,H=cv.height,s=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;return[(W-w)/2,(H-h)/2,w,h]}
+  function fit(im){const W=cv.width,H=cv.height,r=im.naturalWidth/im.naturalHeight,s=(Math.abs(r-W/H)<.12?Math.max:Math.min)(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;return[(W-w)/2,(H-h)/2,w,h]}
   function draw(){
     const f=((pos%n)+n)%n,i=Math.floor(f),j=(i+1)%n,t=f-i,a=ok[i]?i:near(i);if(a<0)return;
-    cx.globalAlpha=1;cx.drawImage(imgs[a],...fit(imgs[a]));
+    cx.globalAlpha=1;cx.fillStyle=bg;cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(imgs[a],...fit(imgs[a]));
     if(a===i&&ok[j]&&t>.02){cx.globalAlpha=t;cx.drawImage(imgs[j],...fit(imgs[j]))}
     const deg=Math.round(f*360/n)%360;el.setAttribute("aria-valuenow",String(deg));el.setAttribute("aria-valuetext",`${deg} grader`);
   }
@@ -177,7 +181,7 @@ function startSpin(el,p){
   }
   /* Första bilden först, sedan var fjärde, sedan resten: man kan börja vrida innan allt är laddat */
   const order=[...Array(n).keys()].sort((a,b)=>(a%4?1:0)-(b%4?1:0)||a-b);
-  order.forEach(i=>{const im=new Image();im.decoding="async";im.onload=()=>{if(!alive)return;ok[i]=true;loaded++;bar.style.width=`${loaded/n*100}%`;if(loaded===n)el.classList.add("ready");if(i===0)draw()};im.src=src(i);imgs[i]=im});
+  order.forEach(i=>{const im=new Image();im.decoding="async";im.onload=()=>{if(!alive)return;ok[i]=true;if(i===0)bg=corner(im);loaded++;bar.style.width=`${loaded/n*100}%`;if(loaded===n)el.classList.add("ready");if(i===0)draw()};im.src=src(i);imgs[i]=im});
   const stopAuto=()=>{auto=false;if(!touched){touched=true;hint.classList.add("gone")}};
   const per=()=>el.clientWidth*1.1/n; /* en hel varv på ungefär en bredd */
   el.addEventListener("pointerdown",e=>{stopAuto();drag={x:e.clientX,p:pos,t:e.timeStamp,v:0};vel=0;el.setPointerCapture(e.pointerId);el.classList.add("grab")});
