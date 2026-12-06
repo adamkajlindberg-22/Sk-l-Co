@@ -1,7 +1,7 @@
 // Slår ihop delarna i src/js till docs/assets/site.js i rätt ordning.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
-const parts = ["01-core.js", "02-pages.js", "03-product.js", "04-tools.js", "045-legal.js", "046-auth.js","047-tillsammans.js","048-delat.js", "049-shopify.js", "05-account.js", "055-lux.js", "06-i18n.js"];
+const parts = ["01-core.js", "02-pages.js", "03-product.js", "04-tools.js", "045-legal.js", "046-auth.js","047-tillsammans.js","048-delat.js", "049-shopify.js", "05-account.js", "055-lux.js", "056-motion.js", "06-i18n.js"];
 let out = parts.map(p => readFileSync(new URL(`../src/js/${p}`, import.meta.url), "utf8")).join("");
 // Runt glaset: varje mapp docs/assets/360/{id}/ med 00.webp, 01.webp ... i följd blir ett glas i SPIN.
 // Bredd och höjd läses ur första bilden (WebP VP8/VP8L/VP8X), så att visaren vet bildens form.
