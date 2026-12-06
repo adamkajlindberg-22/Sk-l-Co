@@ -2,7 +2,7 @@
 
 Webbutik för glas, koppar och karaffer utan eget lager. Vi säljer andras glas på ett unikt sätt: guidning från dryck och tillfälle till rätt glas, över alla varumärken.
 
-**Status:** visningsversion 13 (3 dec 2026). Sajten ligger på https://adamkajlindberg-22.github.io/Sk-l-Co/ (GitHub Pages från `main`, mappen `docs`). 14 exempelglas med AI-bilder, påhittade priser och betyg. Kassan är inte kopplad och inget säljs. Shopify och Google Tag Manager är förberedda men inte påslagna (tomma `SHOPIFY` och `GTM_ID`). Inloggning, grupper, delade listor och röstning går mot en riktig Firebase-databas.
+**Status:** visningsversion 14 (6 dec 2026). Sajten ligger på https://adamkajlindberg-22.github.io/Sk-l-Co/ (GitHub Pages från `main`, mappen `docs`). 14 exempelglas med AI-bilder, påhittade priser och betyg. Kassan är inte kopplad och inget säljs. Shopify och Google Tag Manager är förberedda men inte påslagna (tomma `SHOPIFY` och `GTM_ID`). Inloggning, grupper, delade listor och röstning går mot en riktig Firebase-databas.
 
 ## Kom igång (Claude Code)
 
@@ -43,7 +43,7 @@ npm run spin:import -- {id} --src mapp/ --frames 36  # leverantörens egna 360-f
 
 Testerna kräver att `npm run dev` körs (utom `test:all`, som startar servern själv). `CHROME=/sökväg` väljer en egen webbläsare. `BROWSER=webkit python3 tests/routes.py` kör adresstestet i Safaris motor.
 
-Tester: `turn.py` (Runt glaset och import av 360-foton), `routes.py` (adresser), `i18n.py` (engelska), `flows.py`, `legal_and_consent.py`, `group.py` och `shared.py` (låtsas-Firebase), `shopify.py` (låtsasbutik), `tools.py` (Glass Match och Presentguiden), `polish.py` (tom varukorg, frakt i kassan, produktsidans val, Glasväggen), `fixes.py` (rättningar från genomgången av alla flöden, dator, mobil och engelska), `a11y.py` (axe).
+Tester: `turn.py` (Runt glaset och import av 360-foton), `routes.py` (adresser), `i18n.py` (engelska), `flows.py`, `legal_and_consent.py`, `group.py` och `shared.py` (låtsas-Firebase), `shopify.py` (låtsasbutik), `tools.py` (Glass Match och Presentguiden), `polish.py` (tom varukorg, frakt i kassan, produktsidans val, Glasväggen), `fixes.py` (rättningar från genomgången av alla flöden, dator, mobil och engelska), `motion.py` (Rörelsen på startsidan, dator, mobil och reducerad rörelse), `a11y.py` (axe).
 
 Ändra alltid i `src/js/`, aldrig direkt i `docs/assets/site.js`. Kör `npm run build` efter varje ändring.
 
@@ -71,6 +71,7 @@ src/js/               Källkod, sätts ihop i denna ordning:
   049-shopify.js      Shopify Storefront API: priser, lager och kassa när SHOPIFY är ifyllt
   05-account.js       Mitt glasskåp, glassommelieren (AI), tema, meny, hjältefilm, start
   055-lux.js          Känslan: sidbyten, bilder som tonar in, produktbilden som glider in, bildvisning, lupp, snabbmeny på mobil, bakåtknappen
+  056-motion.js       Rörelsen: scrollstyrda kapitel på startsidan, glaset som vrider sig, siffror, parallax, lutande kort
   06-i18n.js          Engelska: språkknappen och översättningen av allt som visas. Stänger funktionen som omsluter allt
 scripts/build.mjs     Byggskript. Kör också pages.mjs
 scripts/pages.mjs     En HTML-fil per sida, kategori och produkt med egen titel, beskrivning, kanonisk adress och strukturerad data. SITE=https://... byter domän
@@ -140,6 +141,7 @@ tests/                Playwright och axe. Skärmbilder hamnar i tests/out/ (igno
 - **Dukningsstudion:** "Beskriv middagen" läser hela ord, förstår "inget vin" och "utan alkohol" och visar högst 12 kuvert. Ett set från Färdiga set öppnas med alla sina glas. Tom dukning går inte att spara eller dela.
 - **Glas-swipe:** ett svep i taget (`swBusy`, `swNext`), ångra tar också bort favoriten, och Spara vilar på stämningsbilder. På mobil ryms kortet och knapparna ovanför snabbmenyn.
 - **Känslan (055-lux.js):** nya sidor tonar in och lyfter (`viewEnter`, körs av showView). Bilder i kort, kategorier och produktsidan tonar in när de är avkodade (klassen `ok`). Ett klick på ett produktkort låter bilden glida från kortet in i produktsidan (`morphIn`). Produktbilden öppnar en bildvisning i helskärm (`LB`) med nyp, dubbeltryck, hjul, dra, svep åt sidan och ner för att stänga, piltangenter och miniatyrer. Med mus förstoras bilden där pekaren är (lupp). På mobil byter ett svep produktbild, och en snabbmeny (`#dock`) ligger i botten, glider undan när man scrollar ner och är borta över filmen på startsidan. Bakåtknappen stänger varukorg, sök, meny, sommelieren, bildvisningen och rutor i stället för att lämna sidan. Tillbaka hamnar på samma scrollplats (`scrolls`). Reducerad rörelse stänger av animationerna.
+- **Rörelsen (056-motion.js):** startsidan har två scrollstyrda scener. "Från dryck till glas" (`#show`) visar sex kapitel, ett glas per dryck: avsnittet är högt, scenen ligger fast (sticky), nästa bild dras upp över den förra (`clip-path`) och texten lyfter fram rad för rad (`.show-ch.on`). Knapparna 01 till 06 hoppar mellan kapitlen. "Gå runt glaset" (`#anat`) ritar bilderna från Runt glaset (`SPIN.bourgogne`) på en canvas efter hur långt man har scrollat och tänder Kanten, Kupan och Benet i tur och ordning. Allt står som vanlig HTML i index.html: utan skript eller med reducerad rörelse visas kapitlen som ett stilla rutnät (klasserna `show-on` och `anat-on` på `<html>` slår på scenerna). Dessutom: linjen högst upp som följer scrollen (`.sbar`), rubriker som lyfter ur en mask (`.motion .head.rv`), siffror som räknar upp (`data-count`, värdet står också i HTML), parallax (`data-plx`), kort som lutar efter pekaren (`.tilt`) och det stora namnet i sidfoten (`.wordmark`). Nya kapitel: lägg en `<article class="show-ch">` i index.html och ändra talet 6 i höjden för `.show-on .show` i CSS. Texterna i kapitlen ska komma från glasets `why`, inga nya påståenden.
 - **llms.txt** byggs av pages.mjs: en kort karta över sidor, kategorier och glas för AI-tjänster.
 - **Runt glaset** (fliken 3D, `SPIN` och `startSpin` i 03-product.js): bilder runt glaset som man drar (eller vrider med piltangenterna), glaset fortsätter en bit med fart och nästa bild tonas in, så att vridningen blir mjuk. När det stannar glider det till närmaste hela bild. Bilderna laddas först när fliken öppnas, bild 0 först och sedan var fjärde. Knappen "Modell med häll upp" visar three.js-modellen. Glas utan bilder visar modellen direkt.
   - **Bygget fyller i `SPIN` själv** (build.mjs ersätter `/*SPIN*/{}`): varje mapp `docs/assets/360/{id}/` med `00.webp`, `01.webp` ... i följd (minst 8) blir ett glas, med bildernas bredd och höjd. Mappens namn ska vara glasets `id` i P.

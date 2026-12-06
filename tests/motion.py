@@ -1,0 +1,63 @@
+"""Rörelsen på startsidan: kapitlen från dryck till glas, glaset som vrider sig, siffrorna och namnet i sidfoten.
+Kör på dator, mobil och med reducerad rörelse."""
+import os, sys
+from playwright.sync_api import sync_playwright
+
+B = "http://localhost:8765/"
+fails = []
+def ok(c, msg):
+    if not c: fails.append(msg)
+
+def run(p, name, opts, reduce=False):
+    b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
+    ctx = b.new_context(**opts, reduced_motion="reduce" if reduce else "no-preference")
+    ctx.add_init_script("localStorage.setItem('skal-consent','no')")
+    pg = ctx.new_page(); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.route("**/*", lambda r: r.abort() if any(h in r.request.url for h in ("jsdelivr", "gstatic", "googletagmanager")) else r.continue_())
+    js = pg.evaluate; wait = pg.wait_for_timeout
+    pg.goto(B, wait_until="networkidle"); wait(600)
+    def at(sel, f):
+        js("([s,f])=>{const e=document.querySelector(s),r=e.getBoundingClientRect();scrollTo(0,r.top+scrollY+(r.height-innerHeight)*f)}", [sel, f]); wait(900)
+    on = "(()=>{const c=document.querySelector('#show .show-ch.on');return c?+c.dataset.ch:-1})()"
+    if reduce:
+        ok(not js("document.documentElement.classList.contains('show-on')"), f"{name}: kapitlen ska vara stilla med reducerad rörelse")
+        ok(js("[...document.querySelectorAll('#show .show-ch h3')].every(h=>getComputedStyle(h.firstElementChild).opacity==='1')"), f"{name}: alla kapitel ska synas")
+        ok(js("getComputedStyle(document.querySelector('#anat')).height") != "", f"{name}: glaset saknas")
+        js("document.querySelector('.facts').scrollIntoView()"); wait(500)
+        ok(js("document.querySelector('.facts b').textContent") == "14", f"{name}: siffran ska stå still")
+    else:
+        ok(js("document.documentElement.classList.contains('show-on')"), f"{name}: kapitlen slogs inte på")
+        at("#show", .05); ok(js(on) == 0, f"{name}: första kapitlet ska visas")
+        at("#show", .55); ok(js(on) == 3, f"{name}: fjärde kapitlet vid 55 procent, fick {js(on)}")
+        ok(js("(()=>{const r=document.querySelector('#show .show-ch.on .btn').getBoundingClientRect();return r.top>60&&r.bottom<innerHeight})()"), f"{name}: kapitlets knapp ska synas på skärmen")
+        js("document.querySelector('[data-showgo=\"1\"]').click()"); wait(1500)
+        ok(js(on) == 1, f"{name}: knappen 02 ska visa bubbel, fick {js(on)}")
+        ok(js("document.querySelector('[data-showgo=\"1\"]').getAttribute('aria-current')") == "true", f"{name}: aktiv knapp ska märkas")
+        js("document.querySelector('#show .show-ch.on .btn').click()"); wait(900)
+        ok("glas/perla" in pg.url, f"{name}: länken ska öppna glaset, fick {pg.url}")
+        pg.keyboard.press("Escape"); wait(500)
+        at("#anat", .1); wait(1200)
+        first = js("document.querySelector('#anatCv').toDataURL().length")
+        ok(js("document.querySelector('#anat .anat-pts li.on b').textContent") == "Kanten", f"{name}: Kanten ska vara aktiv först")
+        at("#anat", .6); wait(1200)
+        ok(js("document.querySelector('#anat .anat-pts li.on b').textContent") == "Kupan", f"{name}: Kupan ska vara aktiv i mitten")
+        ok(js("document.querySelector('#anatCv').toDataURL().length") != first and first > 5000, f"{name}: glaset ska ha vridit sig")
+        js("document.querySelector('.facts').scrollIntoView({block:'center'})"); wait(2200)
+        ok(js("[...document.querySelectorAll('.facts b')].map(b=>b.textContent).join()") == "14,8,60,799", f"{name}: siffrorna ska räkna upp till sina värden")
+        ok(js("document.querySelector('.sbar').style.transform") not in ("", "scaleX(0)"), f"{name}: linjen högst upp ska följa scrollen")
+    js("scrollTo(0,document.documentElement.scrollHeight)"); wait(700)
+    ok(js("document.querySelector('.wordmark').getBoundingClientRect().height") > 40, f"{name}: namnet i sidfoten saknas")
+    ok(js("document.documentElement.scrollWidth<=innerWidth+1"), f"{name}: sidan ska inte gå att scrolla i sidled")
+    ok(not errs, f"{name}: skriptfel {errs[:2]}")
+    pg.screenshot(path=f"tests/out/motion-{name}.png")
+    ctx.close(); b.close()
+
+os.makedirs("tests/out", exist_ok=True)
+with sync_playwright() as p:
+    run(p, "dator", {"viewport": {"width": 1366, "height": 800}})
+    run(p, "mobil", {**p.devices["iPhone 13"]})
+    run(p, "stilla", {"viewport": {"width": 1366, "height": 800}}, reduce=True)
+for f in fails: print("FEL", f)
+print("motion.py:", "OK" if not fails else f"{len(fails)} fel")
+sys.exit(1 if fails else 0)
