@@ -13,7 +13,7 @@ Visningsversion av en webbutik för glas, koppar och karaffer. Rätt glas för v
 - Glasguiden med flera drycker, stilar och krav, ett glas per dryck
 - Glas-swipe, själv eller tillsammans med vänner i en grupp med kod och länk
 - Glasväggen, Dukningsstudion (dela och rösta), Barstudion, Provlådan, Presentguiden
-- Produktsida med Form och storlek, förenklad 3D, gravyr, frågor och svar
+- Produktsida med Form och storlek, gravyr, frågor och svar
 - Mitt glasskåp med inloggning (Google och e-post), favoriter, listor att dela med gäster, egna glas
 - Glassommelieren som utgår från din stil, villkor med ångerfunktion, samtyckesruta och förberedd mätning
 

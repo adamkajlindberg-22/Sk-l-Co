@@ -368,7 +368,7 @@ function openModal(html,label,kind){
 function closeModal(fromRoute){
   if(!modal.classList.contains("open"))return;
   const wasProduct=modal.dataset.kind==="product";
-  modal.classList.remove("open");modal.setAttribute("aria-hidden","true");modal.inert=true;stop3d();
+  modal.classList.remove("open");modal.setAttribute("aria-hidden","true");modal.inert=true;
   if(wasProduct&&curView)document.title=viewTitle();
   if(wasProduct&&!fromRoute&&(keyOf(location.href)||"").startsWith("p-")){
     if(openedByUs){openedByUs=false;history.back()}else history.replaceState(null,"",urlFor(curView));

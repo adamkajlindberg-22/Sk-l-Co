@@ -506,7 +506,7 @@ function openModal(html,label,kind){
 function closeModal(fromRoute){
   if(!modal.classList.contains("open"))return;
   const wasProduct=modal.dataset.kind==="product";
-  modal.classList.remove("open");modal.setAttribute("aria-hidden","true");modal.inert=true;stop3d();
+  modal.classList.remove("open");modal.setAttribute("aria-hidden","true");modal.inert=true;
   if(wasProduct&&curView)document.title=viewTitle();
   if(wasProduct&&!fromRoute&&(keyOf(location.href)||"").startsWith("p-")){
     if(openedByUs){openedByUs=false;history.back()}else history.replaceState(null,"",urlFor(curView));
@@ -641,7 +641,7 @@ async function aiParse(){
 const POUR={vin:[["Vin, 15 cl",15],["Provsmakning, 8 cl",8]],champagne:[["Bubbel, 12 cl",12]],whisky:[["Whisky, 4 cl",4],["Whisky med vatten, 6 cl",6]],cocktail:[["Martini, 9 cl",9]],vatten:[["Vatten, 25 cl",25],["Gin & tonic, 20 cl",20]],kaffe:[["Espresso, 3 cl",3],["Kaffe, 15 cl",15],["Latte, 20 cl",20]],te:[["Te, 20 cl",20]],karaff:[["En flaska, 75 cl",75]]};
 const pours=p=>{if(p.cat==="karaff")return POUR.karaff;const L=[];[p.cat,...p.drinks].forEach(d=>(POUR[d]||[]).forEach(x=>{if(!L.some(y=>y[0]===x[0])&&x[1]<=p.vol)L.push(x)}));return L.length?L:[["Halvfullt",p.vol/2]]};
 const FAMILY={rott:"stjalk",vitt:"stjalk",flojt:"stjalk",coupe:"stjalk",cocktail:"stjalk",dessert:"stjalk",tumbler:"lag",whisky:"lag",kaffe:"varm",dubbel:"varm",te:"varm",karaff:"karaff",ol:"stjalk",highball:"lag"};
-/* Profiler för 3D och fyllnadsgrad: [radie 0..1, höjd 0..1], b = var skålen börjar */
+/* Profiler för fyllnadsgrad i Form och storlek och för renderingen (scripts/render360.py): [radie 0..1, höjd 0..1], b = var skålen börjar */
 const PROF={
  rott:{b:4,pts:[[.62,0],[.62,.012],[.07,.03],[.05,.4],[.18,.43],[.72,.5],[.98,.62],[1,.72],[.9,.88],[.76,1]]},
  vitt:{b:4,pts:[[.6,0],[.6,.012],[.07,.03],[.05,.42],[.2,.45],[.8,.55],[1,.7],[.92,.88],[.8,1]]},
@@ -695,9 +695,9 @@ function openProduct(id){
   const canEngrave=p.props.includes("kristall")&&p.cat!=="karaff",engraveOn=fam==="stjalk"?"foten":"glaset";
   const series=P.filter(x=>x.id!==id&&x.series===p.series);
   const pairs=(PAIRS[p.cat]||[]).filter(x=>x!==id&&!series.some(y=>y.id===x)).map(x=>byId[x]).filter(Boolean).slice(0,2);
-  pState={id,tab:"foto",lightOn:light(),pour:0,shot:0,model:false};
+  pState={id,tab:"foto",lightOn:light(),pour:0,shot:0};
   openModal(`<div class="pdp">
-  <div class="gal"><div class="mtabs" role="tablist">${[["foto","Foto"],["form","Form och storlek"],["3d","3D"]].map(([k,l])=>`<button role="tab" data-mt="${k}" aria-selected="${k==="foto"}">${l}</button>`).join("")}</div>
+  <div class="gal"><div class="mtabs" role="tablist">${[["foto","Foto"],["form","Form och storlek"]].map(([k,l])=>`<button role="tab" data-mt="${k}" aria-selected="${k==="foto"}">${l}</button>`).join("")}</div>
     <div class="mstage" id="mstage"></div>
     <div class="thumbs" id="pThumbs">${[["prod","Produktbild"],["scene","I miljö"],["pack","Så packas det"]].map(([k,l],i)=>`<button data-shot="${i}" aria-pressed="${i===0}" aria-label="${l}"><img src="${k==="prod"?img(p,true):k==="scene"?scene(p):"assets/s-ask.webp"}" alt=""></button>`).join("")}</div>
   </div>
@@ -767,7 +767,7 @@ function openProduct(id){
     S.reviews=S.reviews.filter(r=>r.id!==p.id);S.reviews.push({id:p.id,stars,text:t.slice(0,600),ts:Date.now()});if(first)addPoints(50,"Recension av "+p.name);save();toast(first?"Tack! 50 skålpoäng tillagda":"Tack! Din recension är uppdaterad");openProduct(p.id)});
 }
 function renderStage(){
-  const p=byId[pState.id],st=$("#mstage");if(!st)return;stop3d();
+  const p=byId[pState.id],st=$("#mstage");if(!st)return;
   $("#pThumbs").hidden=pState.tab!=="foto";
   if(pState.tab==="foto"){
     const src=pState.shot===0?(pState.lightOn?"assets/d-"+p.img+".webp":"assets/p-"+p.img+".webp"):pState.shot===1?scene(p):"assets/s-ask.webp";
@@ -788,111 +788,15 @@ function renderStage(){
       </svg></div>
       <div class="pourbar" role="group" aria-label="Häll upp">${pl.map((x,i)=>`<button data-pour="${i}" aria-pressed="${i===pState.pour}">${esc(x[0])}</button>`).join("")}</div>`;
     $$("[data-pour]",st).forEach(b=>b.addEventListener("click",()=>{pState.pour=+b.dataset.pour;renderStage()}));
-  } else if(SPIN[p.id]&&!pState.model){
-    st.innerHTML=`<div class="turn" tabindex="0" role="slider" aria-label="Gå runt glaset" aria-valuemin="0" aria-valuemax="${360-Math.round(360/SPIN[p.id].n)}" aria-valuenow="0" aria-valuetext="0 grader"><canvas></canvas><div class="turn-load" aria-hidden="true"><i></i></div><div class="turn-hint" aria-hidden="true"><span></span>Dra för att gå runt</div></div><p class="mnote">${p.foto360?"Foton tagna runt glaset.":"Renderad bild från glasets mått, inte ett foto."}</p><div class="pourbar" role="group" aria-label="Visning"><button data-sv="0" aria-pressed="true">Runt glaset</button><button data-sv="1" aria-pressed="false">Modell med häll upp</button></div>`;
-    $("[data-sv='1']",st).addEventListener("click",()=>{pState.model=true;renderStage()});
-    g3=startSpin($(".turn",st),p);
-  } else {
-    st.innerHTML=`<p class="mnote">Förenklad 3D-modell byggd från måtten. Dra för att vrida.${SPIN[p.id]?` <button class="mnote-btn" data-sv="0">Visa runt glaset</button>`:""}</p><div class="pourbar" role="group" aria-label="Häll upp">${pours(p).map((x,i)=>`<button data-pour="${i}" aria-pressed="${i===pState.pour}">${esc(x[0])}</button>`).join("")}</div>`;
-    $$("[data-pour]",st).forEach(b=>b.addEventListener("click",()=>{pState.pour=+b.dataset.pour;$$("[data-pour]",st).forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if(g3)g3.setFill()}));
-    const sv=$("[data-sv='0']",st);if(sv)sv.addEventListener("click",()=>{pState.model=false;renderStage()});
-    start3d(st,p).catch(err=>{console.warn(err);st.insertAdjacentHTML("beforeend",`<div class="form"><p style="color:#d9cfbf;max-width:30ch;text-align:center">3D kunde inte laddas här. Prova fliken Form och storlek.</p></div>`)});
   }
 }
 
-/* ---------- Runt glaset: bilder runt glaset som man drar ----------
+/* ---------- Bilder runt glaset ----------
    Bilderna ligger i assets/360/{id}/00.webp, 01.webp ... och kommer antingen från Blender (scripts/render360.py)
    eller från leverantörens egna 360-foton (scripts/render360-webp.py). Bygget fyller i SPIN själv:
-   {id:{n:antal bilder,w,h}}. foto360:true i P betyder riktiga foton, då byts texten om rendering bort.
-   Mellan två bilder tonas nästa in, så att vridningen blir mjuk. */
+   {id:{n:antal bilder,w,h}}. Produktsidan visar dem inte längre. De används av scenen "Gå runt glaset"
+   på startsidan (056-motion.js). */
 const SPIN={"bourgogne":{"n":36,"w":880,"h":1100}};
-function startSpin(el,p){
-  const n=SPIN[p.id].n,cv=$("canvas",el),cx=cv.getContext("2d"),bar=$(".turn-load i",el),hint=$(".turn-hint",el);
-  const imgs=new Array(n),ok=new Array(n).fill(false);let pos=0,vel=0,alive=true,raf=0,drag=null,last=0,auto=!matchMedia("(prefers-reduced-motion: reduce)").matches,loaded=0,touched=false;
-  const src=i=>`assets/360/${p.id}/${String(i).padStart(2,"0")}.webp`;
-  let bg="#140e0b";const corner=im=>{try{const c=document.createElement("canvas");c.width=c.height=1;const g=c.getContext("2d");g.drawImage(im,0,0,1,1,0,0,1,1);const d=g.getImageData(0,0,1,1).data;return`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){return bg}};
-  function size(){const r=el.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);draw()}
-  function near(i){for(let k=0;k<n;k++){const a=(i+k)%n,b=(i-k+n)%n;if(ok[a])return a;if(ok[b])return b}return -1}
-  function fit(im){const W=cv.width,H=cv.height,r=im.naturalWidth/im.naturalHeight,s=(Math.abs(r-W/H)<.12?Math.max:Math.min)(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;return[(W-w)/2,(H-h)/2,w,h]}
-  function draw(){
-    const f=((pos%n)+n)%n,i=Math.floor(f),j=(i+1)%n,t=f-i,a=ok[i]?i:near(i);if(a<0)return;
-    cx.globalAlpha=1;cx.fillStyle=bg;cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(imgs[a],...fit(imgs[a]));
-    if(a===i&&ok[j]&&t>.02){cx.globalAlpha=t;cx.drawImage(imgs[j],...fit(imgs[j]))}
-    const deg=Math.round(f*360/n)%360;el.setAttribute("aria-valuenow",String(deg));el.setAttribute("aria-valuetext",`${deg} grader`);
-  }
-  function tick(t){
-    if(!alive)return;const dt=Math.min(50,t-(last||t));last=t;
-    if(!drag){if(Math.abs(vel)>.0004){pos+=vel*dt;vel*=Math.pow(.94,dt/16)}else{vel=0;if(auto&&loaded===n)pos+=dt*.0035;else pos+=(Math.round(pos)-pos)*Math.min(1,dt*.012)}} /* stannar alltid på en hel bild, aldrig mitt i en övertoning */
-    draw();raf=requestAnimationFrame(tick);
-  }
-  /* Första bilden först, sedan var fjärde, sedan resten: man kan börja vrida innan allt är laddat */
-  const order=[...Array(n).keys()].sort((a,b)=>(a%4?1:0)-(b%4?1:0)||a-b);
-  order.forEach(i=>{const im=new Image();im.decoding="async";im.onload=()=>{if(!alive)return;ok[i]=true;if(i===0)bg=corner(im);loaded++;bar.style.width=`${loaded/n*100}%`;if(loaded===n)el.classList.add("ready");if(i===0)draw()};im.src=src(i);imgs[i]=im});
-  const stopAuto=()=>{auto=false;if(!touched){touched=true;hint.classList.add("gone")}};
-  const per=()=>el.clientWidth*1.1/n; /* en hel varv på ungefär en bredd */
-  el.addEventListener("pointerdown",e=>{stopAuto();drag={x:e.clientX,p:pos,t:e.timeStamp,v:0};vel=0;el.setPointerCapture(e.pointerId);el.classList.add("grab")});
-  el.addEventListener("pointermove",e=>{if(!drag)return;const np=drag.p-(e.clientX-drag.x)/per(),dt=Math.max(1,e.timeStamp-drag.t);drag.v=(np-pos)/dt*.8+drag.v*.2;drag.t=e.timeStamp;pos=np});
-  const up=()=>{if(!drag)return;vel=Math.max(-.03,Math.min(.03,drag.v));drag=null;el.classList.remove("grab")};
-  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
-  el.addEventListener("keydown",e=>{const k={ArrowLeft:-1,ArrowRight:1,Home:0,End:0}[e.key];if(k===undefined)return;e.preventDefault();stopAuto();vel=0;pos=e.key==="Home"?0:e.key==="End"?n-1:Math.round(pos)+k});
-  const ro=new ResizeObserver(size);ro.observe(el);size();raf=requestAnimationFrame(tick);
-  return{setFill(){},stop(){alive=false;cancelAnimationFrame(raf);ro.disconnect();imgs.forEach(im=>{if(im)im.onload=null})}};
-}
-
-/* ---------- 3D med three.js ---------- */
-let THREE=null,g3=null;
-function stop3d(){if(g3){g3.stop();g3=null}}
-async function start3d(st,p){
-  if(!THREE)THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
-  if(!st.isConnected||pState.tab!=="3d")return;
-  const T=THREE,W=st.clientWidth,H=st.clientHeight;
-  const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
-  renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(W,H);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;renderer.outputColorSpace=T.SRGBColorSpace;
-  st.prepend(renderer.domElement);
-  const sc=new T.Scene();
-  /* Egen miljö: varma ljusplattor i ett mörkt rum */
-  const env=new T.Scene();env.background=new T.Color(0x0d0a08);
-  /* Ljusplattor starkare än 1 ger skarpa, smala reflexer i glaset, som i en fotostudio */
-  const panel=(c,k,x,y,z,w,h,ry,rx)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry||0;m.rotation.x=rx||0;env.add(m)};
-  panel(0xffe6bf,6,-3.2,1.5,.6,.5,6,Math.PI/2);panel(0xffcf94,4,3.2,1.2,.8,.35,5,-Math.PI/2);panel(0xfff4e0,3,0,4.5,0,5,1.2,0,Math.PI/2);panel(0xfff0dc,1.6,0,1.6,-4,1.2,5);panel(0x7c1e2c,1,0,-1.5,-4,8,1.5);
-  const pm=new T.PMREMGenerator(renderer);sc.environment=pm.fromScene(env,.02).texture;
-  const cam=new T.PerspectiveCamera(30,W/H,.1,100);
-  const h=p.h/10,R=p.d/20,{pts,b}=profOf(p.shape);
-  cam.position.set(0,h*.55,h*3.1+R*2);cam.lookAt(0,h*.45,0);
-  /* Mjuk kurva genom profilens punkter (centripetal, så att den inte slår över vid foten och stjälken) */
-  const raw=pts.map(([r,y])=>new T.Vector3(Math.max(.002,r*R),y*h,0));
-  const k0=Math.max(0,b-1),bowl=new T.CatmullRomCurve3(raw.slice(k0),false,"centripetal").getPoints(80);
-  const glassPts=[...raw.slice(0,k0),...bowl].map(v=>new T.Vector2(Math.max(.002,v.x),v.y));
-  const glassMat=new T.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.03,transmission:1,thickness:.04,ior:1.5,transparent:true,opacity:1,side:T.DoubleSide,envMapIntensity:2,clearcoat:1,clearcoatRoughness:.02,specularIntensity:1,depthWrite:false});
-  if(p.mat==="Stengods"){glassMat.transmission=0;glassMat.opacity=1;glassMat.depthWrite=true;glassMat.color.set(0x5a4636);glassMat.roughness=.45;glassMat.clearcoat=.5;glassMat.clearcoatRoughness=.2;glassMat.envMapIntensity=.9}
-  const group=new T.Group();sc.add(group);
-  const gm=new T.Mesh(new T.LatheGeometry(glassPts,96),glassMat);gm.renderOrder=2;group.add(gm);
-  const liqCol=p.shape==="vitt"?0xe6cf7c:{dessert:0xb8732a,ol:0xd99a2b,vin:0x6a1220,champagne:0xe0c27a,whisky:0xa8611e,cocktail:0xd8cfa8,vatten:0xcfe3e8,kaffe:0x2b170c,te:0x9a5d1e,karaff:0x6a1220}[p.drinks[0]]||0xcfe3e8;
-  const water=p.drinks[0]==="vatten",liqMat=water?new T.MeshPhysicalMaterial({color:0xe6f2f4,roughness:.02,transmission:1,thickness:.3,ior:1.33,transparent:true,envMapIntensity:1.6}):new T.MeshPhysicalMaterial({color:liqCol,roughness:.08,transparent:true,opacity:.8,envMapIntensity:1.4,clearcoat:.6,emissive:liqCol,emissiveIntensity:.12});
-  let liq=null;
-  const setFill=()=>{
-    if(liq){group.remove(liq);liq.geometry.dispose()}
-    const pl=pours(p),[,cl]=pl[pState.pour]||pl[0],fy=fillY(p.shape,Math.min(1,cl/p.vol));
-    const y0=pts[b-1]?pts[b-1][1]:0,L=[new T.Vector2(.001,y0*h+.003)];
-    pts.slice(b-1).forEach(([r,y])=>{if(y<fy)L.push(new T.Vector2(Math.max(.002,r*R*.94),y*h+.003))});
-    L.push(new T.Vector2(rAt(pts,fy)*R*.94,fy*h),new T.Vector2(.001,fy*h));
-    liq=new T.Mesh(new T.LatheGeometry(L,64),liqMat);liq.renderOrder=0;group.add(liq);
-  };
-  if(p.mat!=="Stengods")setFill();
-  /* Mjuk skugga i stället för en mörk skiva */
-  const sh=document.createElement("canvas");sh.width=sh.height=128;const sx=sh.getContext("2d"),gr=sx.createRadialGradient(64,64,0,64,64,64);
-  gr.addColorStop(0,"rgba(0,0,0,.55)");gr.addColorStop(.45,"rgba(0,0,0,.25)");gr.addColorStop(1,"rgba(0,0,0,0)");sx.fillStyle=gr;sx.fillRect(0,0,128,128);
-  const floor=new T.Mesh(new T.PlaneGeometry(R*5,R*5),new T.MeshBasicMaterial({map:new T.CanvasTexture(sh),transparent:true,depthWrite:false}));floor.rotation.x=-Math.PI/2;floor.position.y=.001;sc.add(floor);
-  sc.add(new T.HemisphereLight(0xfff1dc,0x1a1310,.5));const key=new T.DirectionalLight(0xffe0b0,1.4);key.position.set(-2,4,3);sc.add(key);
-  let rot=.4,vel=reduce?0:.004,drag=false,lx=0,raf=0,alive=true;
-  const cv=renderer.domElement;cv.style.touchAction="none";
-  cv.addEventListener("pointerdown",e=>{drag=true;lx=e.clientX;cv.setPointerCapture(e.pointerId)});
-  cv.addEventListener("pointermove",e=>{if(!drag)return;const d=(e.clientX-lx)*.01;lx=e.clientX;rot+=d;vel=d*.3});
-  const up=()=>{drag=false};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
-  const loop=()=>{if(!alive)return;raf=requestAnimationFrame(loop);if(!drag){rot+=vel;vel=vel*.98+(reduce?0:.004)*.02}group.rotation.y=rot;renderer.render(sc,cam)};
-  loop();
-  g3={setFill:()=>{if(p.mat!=="Stengods")setFill()},stop(){alive=false;cancelAnimationFrame(raf);renderer.dispose();pm.dispose();cv.remove()}};
-}
 
 /* ---------- Varukorg ---------- */
 let cart=[];
@@ -2979,7 +2883,7 @@ new MutationObserver(ms=>{for(const m of ms){
 const titleEl=$("title");if(titleEl)new MutationObserver(tTitle).observe(titleEl,{childList:true,characterData:true,subtree:true});
 function loadI18n(){
   if(I18N)return Promise.resolve();
-  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=54ad024c").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
+  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=95674fb0").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
   return i18nLoading;
 }
 async function setLang(l,quiet){
