@@ -2840,6 +2840,9 @@ function motionTick(){
   motionRaf=0;
   const max=root.scrollHeight-innerHeight;
   barEl.style.transform=`scaleX(${max>0?clamp01(scrollY/max).toFixed(4):0})`;
+  /* I en scen som ligger fast ska inget ligga ovanpå: sommelierknappen glider undan på mobil */
+  const pinned=curView==="hem"&&!reduce&&[showEl,anatEl].some(el=>{if(!el||!el.offsetParent)return false;const r=el.getBoundingClientRect();return r.top<=innerHeight*.35&&r.bottom>=innerHeight*.65});
+  root.classList.toggle("in-scene",pinned);
   if(curView!=="hem")return;
   if(showEl&&!reduce)showTick();
   if(anatEl&&anatSpin&&!reduce)anatTick();
