@@ -9,7 +9,9 @@ def ok(c, msg):
     if not c: fails.append(msg)
 
 def run(p, name, opts, reduce=False):
-    b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
+    # BROWSER=webkit kör testet i Safaris motor (kräver python -m playwright install webkit)
+    kind = os.environ.get("BROWSER", "chromium")
+    b = getattr(p, kind).launch(executable_path=(os.environ.get("CHROME") or None) if kind == "chromium" else None)
     ctx = b.new_context(**opts, reduced_motion="reduce" if reduce else "no-preference")
     ctx.add_init_script("localStorage.setItem('skal-consent','no')")
     pg = ctx.new_page(); errs = []

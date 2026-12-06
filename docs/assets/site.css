@@ -1448,7 +1448,7 @@ body:has(.modal.open[data-kind="cmp"]) .cmpbar{visibility:hidden}
 @media (max-width:900px){.show-chs{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.show-chs{grid-template-columns:1fr}}
 
-.show-on .show{padding:0;height:calc(100vh + 6 * 82vh)}
+.show-on .show{padding:0;height:calc(100vh + var(--n,6) * 58vh)}
 .show-on .show-stage{position:sticky;top:0;height:100vh;height:100svh;max-width:none;padding:0;overflow:hidden;background:radial-gradient(60% 70% at 72% 55%,rgba(196,154,94,.16),transparent 70%),#141110}
 .show-on .show-top{position:absolute;z-index:3;left:max(28px,calc((100vw - var(--max))/2 + 28px));top:clamp(84px,13vh,128px)}
 .show-on .show-top h2{font-size:clamp(20px,1.7vw,24px);font-family:var(--sans);font-weight:500;letter-spacing:0;color:#cfc4b3;margin-top:8px}
@@ -1479,7 +1479,7 @@ body:has(.modal.open[data-kind="cmp"]) .cmpbar{visibility:hidden}
 .show-nav button[aria-current]{color:#e0bd85}
 .show-nav button[aria-current]::after{width:54px;background:#c49a5e}
 @media (max-width:820px){
-  .show-on .show{height:calc(100svh + 6 * 74svh)}
+  .show-on .show{height:calc(100svh + var(--n,6) * 54svh)}
   .show-on .show-ch img{inset:0;right:auto;top:0;width:100%;height:100%;margin:0;object-fit:cover}
   .show-on .show-chs::after{display:none}
   .show-on .show-top{top:78px;left:22px;right:22px}
@@ -1520,7 +1520,7 @@ body:has(.modal.open[data-kind="cmp"]) .cmpbar{visibility:hidden}
 .anat-fig{margin:0;justify-self:center;width:min(100%,460px)}
 .anat-fig canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:26px;background:#221c18 url(360/bourgogne/00.webp) center/cover}
 .anat-fig figcaption{margin-top:12px;font-size:13px;color:#a89d8d;text-align:center}
-.anat-on .anat{height:340vh}
+.anat-on .anat{height:250vh}
 .anat-on .anat-stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;align-items:center;overflow:hidden;background:radial-gradient(50% 60% at 74% 50%,rgba(196,154,94,.14),transparent 70%)}
 .anat-on .anat-in{padding-top:70px;padding-bottom:20px;width:100%}
 .anat-on .anat-fig{width:auto}
@@ -1533,7 +1533,7 @@ body:has(.modal.open[data-kind="cmp"]) .cmpbar{visibility:hidden}
 @media (max-width:820px){
   .anat-in{grid-template-columns:1fr}
   .anat-fig{order:-1;width:min(74%,320px)}
-  .anat-on .anat{height:300svh}
+  .anat-on .anat{height:230svh}
   .anat-on .anat-in{gap:10px;padding-top:70px;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
   .anat-on .anat-fig{display:grid;justify-items:center;width:100%}
   .anat-on .anat-fig canvas{height:min(21svh,200px);border-radius:16px}
