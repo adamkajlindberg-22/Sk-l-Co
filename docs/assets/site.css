@@ -128,7 +128,13 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--acce
 .cat .t{position:absolute;left:22px;right:22px;bottom:20px;z-index:1}
 .cat b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(22px,2vw,30px)}
 .cat small{color:#d9cfbf;font-size:14px}
-.mini-cats{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+/* Genvägar under kategorierna: en lugn rad med länkar, inte knappar */
+.mini-cats{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 30px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
+.mini-cats .mono{color:var(--accent);margin-right:6px}
+.mini-cats a{font-family:var(--serif);font-size:20px;color:var(--ink);text-decoration:none;padding:6px 0;background:linear-gradient(var(--accent),var(--accent)) 0 100%/0 1px no-repeat;transition:background-size .5s var(--ease),color .3s}
+.mini-cats a:hover,.mini-cats a:focus-visible{color:var(--accent);background-size:100% 1px}
+[data-skin="light"] section.block:has(#miniCats){padding-bottom:clamp(64px,8vw,110px)}
+@media (max-width:700px){.mini-cats{gap:4px 22px;margin-top:26px;padding-top:18px}.mini-cats .mono{flex-basis:100%;margin-bottom:4px}.mini-cats a{font-size:18px;padding:8px 0}}
 
 /* Handla efter: flikar */
 .shopby{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto;scrollbar-width:none}
