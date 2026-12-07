@@ -400,7 +400,8 @@ async function loadVideo(){
   duration=video.duration||6;ready=true;video.classList.add("ready");loader.classList.remove("on");onScroll();
 }
 function startHero(){if(heroStarted)return;heroStarted=true;
-  if(heroPortrait()){startLoop();return}
+  // Reducerad rörelse: en skärm hög med stillbilden och den sista texten, även på dator
+  if(heroPortrait()||reduce){startLoop();return}
   if(staticMode)root.classList.add("static");
   else loadVideo().catch(()=>{staticMode=true;root.classList.add("static");loader.classList.remove("on");onScroll()});
 }

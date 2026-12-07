@@ -49,15 +49,21 @@ const P=[
  {id:"boljahigh",name:"Bölja Highball",mat:"Färgat glas",series:"Bölja",cat:"cocktail",shape:"highball",drinks:["cocktail","vatten"],occ:["hemmabar","fest","vardag"],style:["fargstark","skandinavisk","modern"],props:["diskmaskin","stapelbart","fargat"],vol:40,h:15,d:7,pack:4,price:449,img:"high",tag:"Färg",rating:"4,8",reviews:58,isNew:true,pop:7,sup:"C",colors:["#6f8f5c","#b9853a"],why:"Högt och smalt håller kolsyran kvar. Räfflorna ger greppet när glaset är kallt.",story:"Samma räfflade glas som Bölja Tumbler, i högre form för gin och tonic, long drinks och vatten med is."},
  {id:"karaff",name:"Kupa Karaff",mat:"Munblåst kristall",series:"Kupa",cat:"karaff",shape:"karaff",drinks:["vin","vatten"],occ:["middag","fest","present"],style:["klassisk","lyx","skandinavisk"],props:["munblast","kristall"],vol:150,h:30,d:22,pack:1,price:899,img:"karaff",tag:"Kristall",rating:"4,9",reviews:58,isNew:true,pop:7,sup:"A",why:"Bred botten ger vinet stor yta mot luften, den smala halsen gör det lätt att hälla.",story:"Samma glasbruk och formspråk som Kupa Bourgogne. Diskas för hand."}
 ];
+/* En form som saknar silhuett ritas som tumbler, så att inget går sönder när ett nytt glas läggs in */
+P.forEach(p=>{if(!SH[p.shape])p.shape="tumbler"});
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const per=p=>p.price/p.pack;
 const PROPS={munblast:"Munblåst",kristall:"Kristall",diskmaskin:"Tål diskmaskin",stapelbart:"Stapelbart",fargat:"Färgat",dubbelvaggat:"Dubbelväggat"};
 const STYLEN={skandinavisk:"Skandinavisk",klassisk:"Klassisk kristall",modern:"Modern",fargstark:"Färgstarkt",vintage:"Vintage",lyx:"Lyx",rustik:"Rustikt"};
 const DRINKN={vin:"Vin",champagne:"Champagne",whisky:"Whisky",cocktail:"Cocktail",vatten:"Vatten",kaffe:"Kaffe",te:"Te",ol:"Öl",dessert:"Dessert",karaff:"Karaffer"};
 const light=()=>root.dataset.skin==="light";
-const img=(p,small)=>`assets/${light()?"d-":"p-"}${p.img}${small?"-480":""}.webp`;
-const altImg=p=>`assets/${light()?"p-":"d-"}${p.img}-480.webp`;
-const scene=p=>p.cat==="kaffe"?"assets/l-kaffe.webp":(p.cat==="whisky"||p.cat==="cocktail")?"assets/l-bar.webp":"assets/l-middag.webp";
+/* Ett glas med bara en bild (leverantörens foto) har day:false. Då visas samma bild i båda lägena och ljusknappen göms. */
+const hasDay=p=>p.day!==false;
+const img=(p,small)=>`assets/${light()&&hasDay(p)?"d-":"p-"}${p.img}${small?"-480":""}.webp`;
+const altImg=p=>hasDay(p)?`assets/${light()?"p-":"d-"}${p.img}-480.webp`:img(p,true);
+/* Bilderna i produktsidans rad: [stor bild, namn, miniatyr]. Först glasets egen bild, sedan glasets egna extra bilder
+   (p.gallery: adresser från leverantören), sist hur det packas. Ingen allmän miljöbild: ett glas visas bara med sina egna bilder. */
+const pShots=p=>[["assets/p-"+p.img+".webp","Produktbild",img(p,true)],...(p.gallery||[]).map((u,i)=>[u,"Bild "+(i+2),u]),["assets/s-ask.webp","Så packas det","assets/s-ask-800.webp"]];
 const SUP={A:[2,4],B:[3,5],C:[4,7]};
 /* Shopify (Storefront API). Tomt = visningsversion med priserna i P.
    Ifyllt = priser, lagerstatus och kassa kommer från Shopify (049-shopify.js).
@@ -127,8 +133,8 @@ let tt;function toast(m){const el=$("#toast");el.textContent=m;el.classList.add(
 const heartSvg=`<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;
 function card(p,why,eager){
   const sw=p.colors?`<div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join("")}</div>`:"";
-  return `<article class="card"><div class="ph" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="${esc(p.name)}, ${esc(p.mat.toLowerCase())}" ${eager?'fetchpriority="high"':'loading="lazy"'} width="480" height="600"><img class="alt" data-palt="${p.id}" alt="" aria-hidden="true"><span class="tag">${p.was?"Kampanj":p.tag}</span><button class="heart" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="Spara ${esc(p.name)} i favoriter">${heartSvg}</button><label class="cmp"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label><button class="add" data-add="${p.id}">Lägg i varukorg</button></div>
-  <div class="info" data-open="${p.id}"><div class="brand">${esc(p.mat)}</div><h3>${esc(p.name)}</h3><div class="spec">${p.vol} cl · ${packTxt(p)}${p.props.includes("diskmaskin")?" · tål diskmaskin":""}</div><div class="stars">★★★★★<span>${p.rating} (${p.reviews})</span></div>${sw}<div class="price"><b>${kr(p.price)}</b>${p.was?`<s>${kr(p.was)}</s>`:""}${p.pack>1?`<span>${kr(per(p))} per glas</span>`:""}</div><div class="stock${STOCK[p.id]?" low":""}">${stockTxt(p)}</div>${why?`<div class="why">${esc(why)}</div>`:""}</div></article>`;
+  return `<article class="card"><div class="ph" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="${esc(p.name)}, ${esc(p.mat.toLowerCase())}" ${eager?'fetchpriority="high"':'loading="lazy"'} width="480" height="600"><img class="alt" data-palt="${p.id}" alt="" aria-hidden="true">${(t=>t?`<span class="tag">${esc(t)}</span>`:"")(p.was?"Kampanj":p.tag||(p.isNew?"Nyhet":""))}<button class="heart" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="Spara ${esc(p.name)} i favoriter">${heartSvg}</button><label class="cmp"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label><button class="add" data-add="${p.id}">Lägg i varukorg</button></div>
+  <div class="info" data-open="${p.id}"><div class="brand">${esc(p.brand||p.mat)}</div><h3>${esc(p.name)}</h3><div class="spec">${p.vol} cl · ${packTxt(p)}${p.props.includes("diskmaskin")?" · tål diskmaskin":""}</div>${p.rating?`<div class="stars">★★★★★<span>${esc(p.rating)} (${+p.reviews||0})</span></div>`:""}${sw}<div class="price"><b>${kr(p.price)}</b>${p.was?`<s>${kr(p.was)}</s>`:""}${p.pack>1?`<span>${kr(per(p))} per glas</span>`:""}</div><div class="stock${STOCK[p.id]?" low":""}">${stockTxt(p)}</div>${why?`<div class="why">${esc(why)}</div>`:""}</div></article>`;
 }
 const cmpSet=new Set();
 function refreshHearts(){$$("[data-fav]").forEach(b=>b.setAttribute("aria-pressed",String(isFav(b.dataset.fav))));const n=S.favs.length,fb=$("#favBadge");fb.textContent=n;fb.classList.toggle("on",n>0);try{renderUserBtn()}catch(e){}}

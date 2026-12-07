@@ -20,7 +20,7 @@
 
 ## Kategorier
 
-- [Vinglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/vinglas/): Hitta rätt vinglas.
+- [Vinglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/vinglas/): En form för varje vin.
 - [Champagneglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/champagneglas/): Glas för fest och middag.
 - [Whiskyglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/whiskyglas/): Glas med rätt näsa.
 - [Cocktailglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/cocktailglas/): Glas till hemmabaren.
