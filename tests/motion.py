@@ -25,7 +25,6 @@ def run(p, name, opts, reduce=False):
     if reduce:
         ok(not js("document.documentElement.classList.contains('show-on')"), f"{name}: kapitlen ska vara stilla med reducerad rörelse")
         ok(js("[...document.querySelectorAll('#show .show-ch h3')].every(h=>getComputedStyle(h.firstElementChild).opacity==='1')"), f"{name}: alla kapitel ska synas")
-        ok(js("getComputedStyle(document.querySelector('#anat')).height") != "", f"{name}: glaset saknas")
         js("document.querySelector('.facts').scrollIntoView()"); wait(500)
         ok(js("document.querySelector('.facts b').textContent") == "14", f"{name}: siffran ska stå still")
     else:
@@ -39,15 +38,9 @@ def run(p, name, opts, reduce=False):
         js("document.querySelector('#show .show-ch.on .btn').click()"); wait(900)
         ok("glas/perla" in pg.url, f"{name}: länken ska öppna glaset, fick {pg.url}")
         pg.keyboard.press("Escape"); wait(500)
-        at("#anat", .1); wait(1200)
-        first = js("document.querySelector('#anatCv').toDataURL().length")
-        ok(js("document.querySelector('#anat .anat-pts li.on b').textContent") == "Kanten", f"{name}: Kanten ska vara aktiv först")
-        at("#anat", .6); wait(1200)
+        at("#show", .5); wait(900)
         if name == "mobil":
             ok(js("getComputedStyle(document.querySelector('.conc-btn')).visibility") == "hidden", f"{name}: sommelierknappen ska glida undan i scenen")
-            ok(js("(()=>{const r=document.querySelector('#anat .anat-in .btn').getBoundingClientRect();return r.bottom<=innerHeight-76})()"), f"{name}: hela listan och knappen ska rymmas ovanför snabbmenyn")
-        ok(js("document.querySelector('#anat .anat-pts li.on b').textContent") == "Kupan", f"{name}: Kupan ska vara aktiv i mitten")
-        ok(js("document.querySelector('#anatCv').toDataURL().length") != first and first > 5000, f"{name}: glaset ska ha vridit sig")
         js("document.querySelector('.facts').scrollIntoView({block:'center'})"); wait(2200)
         ok(js("[...document.querySelectorAll('.facts b')].map(b=>b.textContent).join()") == "14,8,60,799", f"{name}: siffrorna ska räkna upp till sina värden")
         ok(js("document.querySelector('.sbar').style.transform") not in ("", "scaleX(0)"), f"{name}: linjen högst upp ska följa scrollen")

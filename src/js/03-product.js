@@ -3,7 +3,7 @@
 const POUR={vin:[["Vin, 15 cl",15],["Provsmakning, 8 cl",8]],champagne:[["Bubbel, 12 cl",12]],whisky:[["Whisky, 4 cl",4],["Whisky med vatten, 6 cl",6]],cocktail:[["Martini, 9 cl",9]],vatten:[["Vatten, 25 cl",25],["Gin & tonic, 20 cl",20]],kaffe:[["Espresso, 3 cl",3],["Kaffe, 15 cl",15],["Latte, 20 cl",20]],te:[["Te, 20 cl",20]],karaff:[["En flaska, 75 cl",75]]};
 const pours=p=>{if(p.cat==="karaff")return POUR.karaff;const L=[];[p.cat,...p.drinks].forEach(d=>(POUR[d]||[]).forEach(x=>{if(!L.some(y=>y[0]===x[0])&&x[1]<=p.vol)L.push(x)}));return L.length?L:[["Halvfullt",p.vol/2]]};
 const FAMILY={rott:"stjalk",vitt:"stjalk",flojt:"stjalk",coupe:"stjalk",cocktail:"stjalk",dessert:"stjalk",tumbler:"lag",whisky:"lag",kaffe:"varm",dubbel:"varm",te:"varm",karaff:"karaff",ol:"stjalk",highball:"lag"};
-/* Profiler för fyllnadsgrad i Form och storlek och för renderingen (scripts/render360.py): [radie 0..1, höjd 0..1], b = var skålen börjar */
+/* Profiler för fyllnadsgrad i Form och storlek: [radie 0..1, höjd 0..1], b = var skålen börjar */
 const PROF={
  rott:{b:4,pts:[[.62,0],[.62,.012],[.07,.03],[.05,.4],[.18,.43],[.72,.5],[.98,.62],[1,.72],[.9,.88],[.76,1]]},
  vitt:{b:4,pts:[[.6,0],[.6,.012],[.07,.03],[.05,.42],[.2,.45],[.8,.55],[1,.7],[.92,.88],[.8,1]]},
@@ -153,12 +153,6 @@ function renderStage(){
   }
 }
 
-/* ---------- Bilder runt glaset ----------
-   Bilderna ligger i assets/360/{id}/00.webp, 01.webp ... och kommer antingen från Blender (scripts/render360.py)
-   eller från leverantörens egna 360-foton (scripts/render360-webp.py). Bygget fyller i SPIN själv:
-   {id:{n:antal bilder,w,h}}. Produktsidan visar dem inte längre. De används av scenen "Gå runt glaset"
-   på startsidan (056-motion.js). */
-const SPIN=/*SPIN*/{};
 
 /* ---------- Varukorg ---------- */
 let cart=[];

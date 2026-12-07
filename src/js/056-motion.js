@@ -4,7 +4,7 @@
    kort som lutar efter pekaren och linjen som visar hur långt man har scrollat.
    Med reducerad rörelse visas allt som vanliga, stilla avsnitt. */
 const clamp01=x=>x<0?0:x>1?1:x, smooth=x=>{x=clamp01(x);return x*x*(3-2*x)};
-const showEl=$("#show"), anatEl=$("#anat"), barEl=document.createElement("i");
+const showEl=$("#show"), barEl=document.createElement("i");
 barEl.className="sbar";barEl.setAttribute("aria-hidden","true");document.body.append(barEl);
 
 /* Kapitlen: ett glas per dryck. Nästa bild dras upp över den förra medan man scrollar. */
@@ -34,42 +34,6 @@ if(showEl&&!reduce){
   showEl.addEventListener("focusin",e=>{const c=e.target.closest(".show-ch");if(c&&!c.classList.contains("on"))showGo(+c.dataset.ch)});
 }
 
-/* Glaset som vrider sig: bilderna från Runt glaset ritas efter hur långt man har scrollat */
-const anatCv=$("#anatCv"), anatPts=anatEl?$$(".anat-pts li",anatEl):[], anatSpin=SPIN.bourgogne;
-let anatImgs=null, anatPos=0, anatGoal=0, anatDrawn=-1, anatRaf=0;
-function anatLoad(){
-  if(anatImgs||!anatSpin)return;
-  anatImgs=[];
-  const order=[...Array(anatSpin.n).keys()].sort((a,b)=>(a%4)-(b%4)||a-b);
-  order.forEach(k=>{const im=new Image();im.decoding="async";im.onload=()=>{im.ok=true;if(k===0||anatDrawn<0)anatDraw(true)};im.src=`assets/360/bourgogne/${String(k).padStart(2,"0")}.webp`;anatImgs[k]=im});
-}
-function anatDraw(force){
-  if(!anatImgs)return;
-  const n=anatSpin.n;let k=((Math.round(anatPos)%n)+n)%n;
-  for(let d=0;d<n&&!(anatImgs[k]&&anatImgs[k].ok);d++)k=(k+n-1)%n;
-  if(!anatImgs[k]||!anatImgs[k].ok||(k===anatDrawn&&!force))return;
-  anatDrawn=k;anatCv.getContext("2d").drawImage(anatImgs[k],0,0,anatCv.width,anatCv.height);
-}
-function anatStep(){
-  anatRaf=0;anatPos+=(anatGoal-anatPos)*.16;
-  if(Math.abs(anatGoal-anatPos)<.02)anatPos=anatGoal;else anatRaf=requestAnimationFrame(anatStep);
-  anatDraw();
-}
-function anatTick(){
-  if(!anatEl.offsetParent)return;
-  const r=anatEl.getBoundingClientRect(), p=clamp01(-r.top/Math.max(1,r.height-innerHeight));
-  if(r.top<innerHeight*1.5&&r.bottom>-innerHeight*.5)anatLoad();
-  anatGoal=p*anatSpin.n;if(!anatRaf)anatRaf=requestAnimationFrame(anatStep);
-  const at=Math.min(anatPts.length-1,Math.floor(p*anatPts.length*.999));
-  anatPts.forEach((li,k)=>{li.classList.toggle("on",k===at);li.classList.toggle("done",k<at)});
-  anatEl.style.setProperty("--ap",p.toFixed(4));
-}
-if(anatEl){
-  if(!anatSpin)anatEl.hidden=true;
-  else if(reduce)new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){anatLoad();o.disconnect()}},{rootMargin:"600px"}).observe(anatEl);
-  else root.classList.add("anat-on");
-}
-
 /* Antalet glas och verktyg räknas från sortimentet och verktygslistan, så att siffrorna aldrig blir gamla */
 $$("[data-countof]").forEach(el=>{const n=el.dataset.countof==="glas"?P.length:TOOLS.length;el.dataset.count=n;el.textContent=n});
 if(SHOPIFY.domain&&$("#factGlas"))$("#factGlas").textContent="glas i sortimentet";
@@ -97,11 +61,10 @@ function motionTick(){
   const max=root.scrollHeight-innerHeight;
   barEl.style.transform=`scaleX(${max>0?clamp01(scrollY/max).toFixed(4):0})`;
   /* I en scen som ligger fast ska inget ligga ovanpå: sommelierknappen glider undan på mobil */
-  const pinned=curView==="hem"&&!reduce&&[showEl,anatEl].some(el=>{if(!el||!el.offsetParent)return false;const r=el.getBoundingClientRect();return r.top<=innerHeight*.35&&r.bottom>=innerHeight*.65});
+  const pinned=curView==="hem"&&!reduce&&[showEl].some(el=>{if(!el||!el.offsetParent)return false;const r=el.getBoundingClientRect();return r.top<=innerHeight*.35&&r.bottom>=innerHeight*.65});
   root.classList.toggle("in-scene",pinned);
   if(curView!=="hem")return;
   if(showEl&&!reduce)showTick();
-  if(anatEl&&anatSpin&&!reduce)anatTick();
   plxTick();
 }
 const motionAsk=()=>{if(!motionRaf)motionRaf=requestAnimationFrame(motionTick)};
