@@ -128,12 +128,12 @@ function saveOnce(o,msg){const k=JSON.stringify(o.data),i=S.saved.findIndex(x=>x
 
 /* ---------- Glas-swipe ---------- */
 const MOOD=[
- {mood:"l-middag",title:"Långa middagar",sub:"Levande ljus och kristall",t:{"s:klassisk":1,"s:lyx":.6,"d:vin":1}},
- {mood:"s-tre-glas",title:"Ren nordisk form",sub:"Enkla linjer, klart glas",t:{"s:skandinavisk":1,"s:modern":.8,"c:klar":.6}},
- {mood:"l-bar",title:"Hemmabaren",sub:"Whisky och mörkt trä",t:{"d:whisky":1,"d:cocktail":.6,"t:high":.5}},
- {mood:"l-kaffe",title:"Lugna morgnar",sub:"Kaffe i solen",t:{"d:kaffe":1,"s:skandinavisk":.5,"t:low":.5}},
- {mood:"s-ask",title:"Presenten som imponerar",sub:"Silkespapper och tung ask",t:{"s:lyx":1,"t:high":1}},
- {mood:"d-coupe",title:"1920-talets fest",sub:"Champagneskål och jazz",t:{"s:vintage":1,"d:champagne":1}}
+ {mood:"m-middag",title:"Långa middagar",sub:"Levande ljus och kristall",t:{"s:klassisk":1,"s:lyx":.6,"d:vin":1}},
+ {mood:"m-nordisk",title:"Ren nordisk form",sub:"Enkla linjer, klart glas",t:{"s:skandinavisk":1,"s:modern":.8,"c:klar":.6}},
+ {mood:"m-bar",title:"Hemmabaren",sub:"Whisky och mörkt trä",t:{"d:whisky":1,"d:cocktail":.6,"t:high":.5}},
+ {mood:"m-morgon",title:"Lugna morgnar",sub:"Kaffe i solen",t:{"d:kaffe":1,"s:skandinavisk":.5,"t:low":.5}},
+ {mood:"m-present",title:"Presenten som imponerar",sub:"Silkespapper och tung ask",t:{"s:lyx":1,"t:high":1}},
+ {mood:"m-1920",title:"1920-talets fest",sub:"Champagneskål och jazz",t:{"s:vintage":1,"d:champagne":1}}
 ];
 const SWDECK=[];["bourgogne","coupe","whisky","kaffe","nora","bolja","perla","svavar","boljahigh","humle"].map(id=>byId[id]).forEach((p,i)=>{SWDECK.push({p});if(MOOD[i])SWDECK.push(MOOD[i])});
 let swI=0,swW={},swLog=[];
@@ -144,7 +144,7 @@ function renderDeck(){
   const deck=$("#deck");$("#sprog").style.width=(i/Math.max(1,D.length)*100)+"%";
   if(i>=D.length){grp?gDone():finishSwipe();return}
   const show=D.slice(i,i+3).reverse();
-  deck.innerHTML=show.map((c,k)=>{const top=k===show.length-1,depth=show.length-1-k;const src=c.p?img(c.p):"assets/"+c.mood+".webp";
+  deck.innerHTML=show.map((c,k)=>{const top=k===show.length-1,depth=show.length-1-k;const src=c.p?img(c.p):"assets/"+c.mood+"-800.webp";
     return `<div class="scard" data-top="${top}" style="transform:translateY(${depth*12}px) scale(${1-depth*.04});z-index:${k}" ${top?`tabindex="0" aria-label="${esc(c.p?c.p.name:c.title)}"`:"aria-hidden=\"true\""}><img src="${src}" alt=""><span class="stamp yes">GILLAR</span><span class="stamp no">NEJ</span><span class="stamp save">${c.p?"SPARA":"GILLAR"}</span><div class="t"><b>${esc(c.p?c.p.name:c.title)}</b><span>${esc(c.p?c.p.mat+" · "+kr(per(c.p))+" per glas":c.sub)}</span></div></div>`}).join("");
   const el=$('.scard[data-top="true"]',deck);if(el)bindDrag(el);
   /* En stämningsbild går inte att spara som favorit. Då vilar knappen, och uppåt räknas som gillar */
@@ -206,7 +206,7 @@ function renderProfile(done){
   }
 }
 function finishSwipe(){
-  $("#deck").innerHTML=`<div class="scard" style="cursor:default;display:grid;place-items:center;text-align:center;padding:30px"><img src="assets/s-tre-glas.webp" alt=""><div class="t" style="position:relative;inset:auto"><b>Klart!</b><span>${authOn()&&!AUTH.user?"Logga in för att spara din stil på kontot.":"Din stil är sparad i Mitt glasskåp."}</span></div></div>`;
+  $("#deck").innerHTML=`<div class="scard" style="cursor:default;display:grid;place-items:center;text-align:center;padding:30px"><div class="t" style="position:relative;inset:auto"><b>Klart!</b><span>${authOn()&&!AUTH.user?"Logga in för att spara din stil på kontot.":"Din stil är sparad i Mitt glasskåp."}</span></div></div>`;
   S.profile=buildProfile(swW);track("tool_complete",{tool:"glas-swipe",style:buildProfile(swW).name});S.saved=S.saved.filter(x=>x.type!=="swipe");S.saved.unshift({type:"swipe",title:"Glas-swipe: "+S.profile.name,data:{log:swLog.slice(-20)},ts:Date.now()});save();nudgeLogin("stil");
   renderProfile(true);
 }
@@ -481,7 +481,6 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-art]");if(
   const rel=P.filter(p=>p.cat===x[0]||p.drinks.includes(x[0])||(x[0]==="kristall"&&p.props.includes("kristall"))||(x[0]==="middag"&&p.occ.includes("middag"))).slice(0,3);
   openModal(`<article class="article"><span class="mono">Glasjournalen · ${x[1]}</span><h2>${x[2]}</h2>${x[4].map(t=>`<p>${t}</p>`).join("")}${rel.length?`<div class="story"><h3>Glas som passar</h3><div class="complete">${rel.map(p=>`<button data-open="${p.id}"><img src="${img(p,true)}" alt=""><b style="display:block;font-weight:500">${esc(p.name)}</b><span style="color:var(--muted)">${kr(p.price)}</span></button>`).join("")}</div></div>`:""}</article>`,x[2],"art");
 });
-$("#ugc").innerHTML=["l-middag","p-gron","l-kaffe","p-coupe","l-bar","s-tre-glas"].map(f=>`<img src="assets/${f}.webp" alt="" loading="lazy">`).join("");
 const FAQ=[["Vad händer om ett glas kommer trasigt?","Ta en bild och skicka den till oss. Vi skickar ett nytt glas inom ett dygn. Har du glaset i Mitt glasskåp går det på två klick."],["Behöver jag ett konto?","Nej. Du kan handla som gäst. Mitt glasskåp sparar dina val i webbläsaren, och om du är inloggad via Claude följer det med mellan enheter."],["Varför kan min order komma i flera paket?","Många glas skickas direkt från glasbruket eller deras lager i Europa. Det går snabbare och glasen hanteras färre gånger. Du ser antal paket i varukorgen och får spårning för varje."],["Tål glasen diskmaskin?","Det står på varje glas, enligt tillverkarens egen information. Finns uppgiften inte skriver vi det, vi gissar aldrig."],["Kan jag köpa ett enstaka glas?","Ja, i de flesta serier. Bra när ett glas i setet har gått sönder."],["Hur fungerar Provlådan?","Du väljer tre glas och provar dem hemma i 14 dagar. Returen är förbetald och lådans pris dras av när du köper ett set."],["Vad är skålpoäng?","Du får poäng när du handlar, skriver recensioner och delar dukningar. Poängen kan bli gravyr eller presentinslagning. Värdet är ett exempel i visningsversionen."],["Vem ansvarar om något är fel?","Vi. Det är SKÅL & CO du handlar av, och det är oss du vänder dig till vid ånger, retur eller reklamation."],["Hur kan jag betala?","Klarna, Swish, kort, Apple Pay och Google Pay."]];
 const faqHtml=L=>L.map(f=>`<details><summary>${f[0]}<i></i></summary><div class="a">${f[1]}</div></details>`).join("");
 $("#faqHome").innerHTML=faqHtml(FAQ.slice(0,4));$("#faqAll").innerHTML=faqHtml(FAQ);
@@ -490,12 +489,12 @@ $("#faqHome").innerHTML=faqHtml(FAQ.slice(0,4));$("#faqAll").innerHTML=faqHtml(F
    it: [produkt, "gäst"] = en per gäst, [produkt, n] = n per påbörjat sextal gäster (karaff).
    Inget eget setpris: summan av förpackningarna som behövs. */
 const SETS=[
- {k:"vinkvallen",name:"Vinkvällen",when:"Middag",img:"assets/l-middag-800.webp",lead:"Rött och vitt i var sitt glas, vatten bredvid och en karaff som låter vinet öppna sig.",guests:6,season:"middag",it:[["bourgogne","gäst"],["vitvin","gäst"],["bolja","gäst"],["karaff",1]]},
- {k:"bubbel",name:"Bubbel för festen",when:"Fest och nyår",img:"assets/p-flojt.webp",lead:"Flöjten håller bubblorna länge. Highballglaset tar vatten och drinkar när skålen är över.",guests:8,season:"nyar",it:[["perla","gäst"],["boljahigh","gäst"]]},
- {k:"julbordet",name:"Julbordet",when:"Jul",img:"assets/p-coupe.webp",lead:"Vatten, vin, bubbel till skålen och ett litet glas till avecen. Allt som behövs för en lång kväll.",guests:10,season:"julbord",it:[["bolja","gäst"],["bourgogne","gäst"],["perla","gäst"],["whisky","gäst"],["karaff",1]]},
- {k:"whiskyhornan",name:"Whiskyhörnan",when:"Hemmabar",img:"assets/l-bar-800.webp",lead:"Provglas som samlar doften och en tumbler för whisky med is eller ett glas vatten bredvid.",guests:4,it:[["whisky","gäst"],["bolja","gäst"]]},
- {k:"cocktailbaren",name:"Cocktailbaren",when:"Hemmabar",img:"assets/p-nicknora.webp",lead:"Ett glas på fot för drinkar utan is och ett högt glas för allt med is och tonic.",guests:4,season:"nyar",it:[["nora","gäst"],["boljahigh","gäst"]]},
- {k:"langfrukost",name:"Långfrukosten",when:"Helg",img:"assets/l-kaffe-800.webp",lead:"Espresso, te och en stor kopp för den som vill ha mer. Dubbla väggar håller värmen.",guests:4,it:[["svavar","gäst"],["anga","gäst"],["kaffe","gäst"]]}
+ {k:"vinkvallen",name:"Vinkvällen",when:"Middag",img:"assets/l-middag.webp",lead:"Rött och vitt i var sitt glas, vatten bredvid och en karaff som låter vinet öppna sig.",guests:6,season:"middag",it:[["bourgogne","gäst"],["vitvin","gäst"],["bolja","gäst"],["karaff",1]]},
+ {k:"bubbel",name:"Bubbel för festen",when:"Fest och nyår",img:"assets/set-bubbel.webp",lead:"Flöjten håller bubblorna länge. Highballglaset tar vatten och drinkar när skålen är över.",guests:8,season:"nyar",it:[["perla","gäst"],["boljahigh","gäst"]]},
+ {k:"julbordet",name:"Julbordet",when:"Jul",img:"assets/set-jul.webp",lead:"Vatten, vin, bubbel till skålen och ett litet glas till avecen. Allt som behövs för en lång kväll.",guests:10,season:"julbord",it:[["bolja","gäst"],["bourgogne","gäst"],["perla","gäst"],["whisky","gäst"],["karaff",1]]},
+ {k:"whiskyhornan",name:"Whiskyhörnan",when:"Hemmabar",img:"assets/set-whisky.webp",lead:"Provglas som samlar doften och en tumbler för whisky med is eller ett glas vatten bredvid.",guests:4,it:[["whisky","gäst"],["bolja","gäst"]]},
+ {k:"cocktailbaren",name:"Cocktailbaren",when:"Hemmabar",img:"assets/set-cocktail.webp",lead:"Ett glas på fot för drinkar utan is och ett högt glas för allt med is och tonic.",guests:4,season:"nyar",it:[["nora","gäst"],["boljahigh","gäst"]]},
+ {k:"langfrukost",name:"Långfrukosten",when:"Helg",img:"assets/l-kaffe.webp",lead:"Espresso, te och en stor kopp för den som vill ha mer. Dubbla väggar håller värmen.",guests:4,it:[["svavar","gäst"],["anga","gäst"],["kaffe","gäst"]]}
 ];
 const setG={};SETS.forEach(x=>setG[x.k]=x.guests);
 function setLines(x,g){return x.it.map(([id,n])=>{const p=byId[id];if(!p)return null;const need=n==="gäst"?g:Math.ceil(g/6)*n;const packs=Math.ceil(need/p.pack);return {p,need,packs,sum:packs*p.price}}).filter(Boolean)}

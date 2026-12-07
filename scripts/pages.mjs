@@ -109,10 +109,10 @@ const catOf = p => Object.entries(CATPAGE).find(([, f]) => f[0] === "dryck" && f
 for (const p of P) {
   const url = SITE + "glas/" + p.id + "/";
   const image = SITE + "assets/p-" + p.img + ".webp";
-  const desc = `${p.name}. ${p.mat}, ${p.vol} cl, ${p.pack === 1 ? "1 st" : p.pack + " st i förpackningen"}. ${p.why}`;
+  const desc = `${p.name}. ${p.mat}, ${p.vol} cl, ${p.pack === 1 ? "1 st" : p.pack + " st i förpackningen"}.${p.why ? " " + p.why : ""}`;
   // Samma uppgifter som produktsidan visar. Inga betyg i strukturerad data.
   const product = {
-    "@type": "Product", name: p.name, sku: p.id, url, image, description: p.why,
+    "@type": "Product", name: p.name, sku: p.id, url, image, description: p.why || desc,
     material: p.mat,
     offers: { "@type": "Offer", price: p.price, priceCurrency: "SEK", availability: "https://schema.org/InStock", url },
   };
@@ -141,7 +141,7 @@ writeFileSync(new URL("llms.txt", docs), [
   "## Kategorier", "",
   ...Object.entries(CATPAGE).map(([slug, f]) => `- [${CATINTRO[f[1]][0]}](${SITE}handla/${slug}/): ${CATINTRO[f[1]][1]}`), "",
   "## Glas (exempel)", "",
-  ...P.map(p => `- [${p.name}](${SITE}glas/${p.id}/): ${p.mat}, ${p.vol} cl. ${p.why}`), "",
+  ...P.map(p => `- [${p.name}](${SITE}glas/${p.id}/): ${p.mat}, ${p.vol} cl.${p.why ? " " + p.why : ""}`), "",
 ].join("\n"));
 writeFileSync(new URL("robots.txt", docs), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 

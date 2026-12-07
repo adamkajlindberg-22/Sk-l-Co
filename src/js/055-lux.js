@@ -10,7 +10,7 @@ function viewEnter(v){
 }
 
 /* Bilder tonar in när de är avkodade, i stället för att ritas uppifrån */
-const FADE=".card .ph img:not(.alt),.cat img,.coll img,.setc-img img,.mstage>img,.moment img,.lb-img";
+const FADE=".card .ph img:not(.alt),.cat img,.coll img,.setc-img img,.mstage>img,.lb-img";
 const fadeOk=im=>im.classList.add("ok");
 document.addEventListener("load",e=>{const t=e.target;if(t.tagName==="IMG"&&t.matches(FADE))fadeOk(t)},true);
 document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG")fadeOk(t)},true);
@@ -123,10 +123,10 @@ const LB=(()=>{
 /* Produktbilderna: alla vyer i bildvisningen, lupp med mus, svep mellan bilder på mobil */
 function productShots(p){return [
   {src:"assets/p-"+p.img+".webp",thumb:img(p,true),alt:p.name+", kvällsljus"},
-  {src:"assets/d-"+p.img+".webp",thumb:"assets/d-"+p.img+"-480.webp",alt:p.name+", dagsljus"},
-  {src:scene(p),thumb:scene(p),alt:p.name+" i miljö"},
-  {src:"assets/s-ask.webp",thumb:"assets/s-ask.webp",alt:"Så packas det"}]}
-function shotIndex(){return pState.shot===0?(pState.lightOn?1:0):pState.shot+1}
+  ...(hasDay(p)?[{src:"assets/d-"+p.img+".webp",thumb:"assets/d-"+p.img+"-480.webp",alt:p.name+", dagsljus"}]:[]),
+  ...(p.gallery||[]).map((u,i)=>({src:u,thumb:u,alt:p.name+", bild "+(i+2)})),
+  {src:"assets/s-ask.webp",thumb:"assets/s-ask-800.webp",alt:"Så packas det"}]}
+function shotIndex(){const d=hasDay(byId[pState.id]);return pState.shot===0?(pState.lightOn&&d?1:0):pState.shot+(d?1:0)}
 function luxStage(){
   const st=$("#mstage"),p=byId[pState.id];if(!st||!p||pState.tab!=="foto")return;
   const im=$(":scope>img",st);if(!im)return;
@@ -158,7 +158,7 @@ let luxSwiped=false;
     if(!on)return;on=false;const dx=e.clientX-sx,dy=e.clientY-sy;
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4){
       luxSwiped=true;setTimeout(()=>luxSwiped=false,350);
-      const n=Math.max(0,Math.min(2,pState.shot+(dx<0?1:-1)));const b=$(`[data-shot="${n}"]`);if(b&&n!==pState.shot){b.click();const im=$("#mstage>img");if(im&&im.animate&&!reduce)im.animate([{opacity:.3,transform:`translateX(${dx<0?24:-24}px)`},{opacity:1,transform:"none"}],{duration:380,easing:EASE})}
+      const n=Math.max(0,Math.min(pShots(byId[pState.id]).length-1,pState.shot+(dx<0?1:-1)));const b=$(`[data-shot="${n}"]`);if(b&&n!==pState.shot){b.click();const im=$("#mstage>img");if(im&&im.animate&&!reduce)im.animate([{opacity:.3,transform:`translateX(${dx<0?24:-24}px)`},{opacity:1,transform:"none"}],{duration:380,easing:EASE})}
     }
   },{passive:true});
   document.addEventListener("pointercancel",()=>{on=false},{passive:true});
