@@ -1,33 +1,10 @@
-"""Bilder runt glaset: bygget hittar bildmapparna och leverantörsfoton i en annan form går att importera.
-Produktsidan har ingen flik 3D längre: bara Foto och Form och storlek, och three.js hämtas aldrig."""
+"""Produktsidans bildyta: bara flikarna Foto och Form och storlek. Ingen flik 3D, och three.js hämtas aldrig."""
 import os, re, json, shutil, subprocess, tempfile
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = "http://localhost:8765/"
-js = open(os.path.join(ROOT, "docs/assets/site.js"), encoding="utf8").read()
-spin = json.loads(re.search(r"const SPIN=(\{.*?\});", js).group(1))
-
-# Import av leverantörsfoton: 48 kvadratiska JPG med vit bakgrund blir 24 WebP i följd
-tmp = tempfile.mkdtemp()
-try:
-    for i in range(48):
-        im = Image.new("RGB", (600, 600), "white"); ImageDraw.Draw(im).ellipse((200 + i, 100, 400 + i, 500), outline="black", width=8)
-        im.save(os.path.join(tmp, f"IMG_{i + 1}.jpg"))
-    subprocess.run(["python3", "scripts/render360-webp.py", "testglas", "--src", tmp, "--frames", "24"], cwd=ROOT, check=True, capture_output=True)
-    out = os.path.join(ROOT, "docs/assets/360/testglas")
-    files = sorted(os.listdir(out))
-    assert files == [f"{i:02d}.webp" for i in range(24)], files
-    assert Image.open(os.path.join(out, "00.webp")).size == (880, 880)
-finally:
-    shutil.rmtree(tmp); shutil.rmtree(os.path.join(ROOT, "docs/assets/360/testglas"), ignore_errors=True)
-
-if not spin:
-    print("turn: inga glas med bilder i docs/assets/360, import av leverantörsfoton ok")
-gid, info = (next(iter(spin.items())) if spin else ("bourgogne", None))
-assert not info or info["n"] >= 8 and info["w"] > 0 and info["h"] > 0, info
-
+gid = "bourgogne"
 errs, three = [], []
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
@@ -55,4 +32,4 @@ with sync_playwright() as p:
     b.close()
 assert not errs, errs
 assert not three, three
-print(f"turn: ok (ingen flik 3D, import av leverantörsfoton, {len(spin)} glas med bilder för startsidan)")
+print("turn: ok (Foto och Form och storlek, ingen flik 3D)")

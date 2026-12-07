@@ -649,7 +649,7 @@ async function aiParse(){
 const POUR={vin:[["Vin, 15 cl",15],["Provsmakning, 8 cl",8]],champagne:[["Bubbel, 12 cl",12]],whisky:[["Whisky, 4 cl",4],["Whisky med vatten, 6 cl",6]],cocktail:[["Martini, 9 cl",9]],vatten:[["Vatten, 25 cl",25],["Gin & tonic, 20 cl",20]],kaffe:[["Espresso, 3 cl",3],["Kaffe, 15 cl",15],["Latte, 20 cl",20]],te:[["Te, 20 cl",20]],karaff:[["En flaska, 75 cl",75]]};
 const pours=p=>{if(p.cat==="karaff")return POUR.karaff;const L=[];[p.cat,...p.drinks].forEach(d=>(POUR[d]||[]).forEach(x=>{if(!L.some(y=>y[0]===x[0])&&x[1]<=p.vol)L.push(x)}));return L.length?L:[["Halvfullt",p.vol/2]]};
 const FAMILY={rott:"stjalk",vitt:"stjalk",flojt:"stjalk",coupe:"stjalk",cocktail:"stjalk",dessert:"stjalk",tumbler:"lag",whisky:"lag",kaffe:"varm",dubbel:"varm",te:"varm",karaff:"karaff",ol:"stjalk",highball:"lag"};
-/* Profiler för fyllnadsgrad i Form och storlek och för renderingen (scripts/render360.py): [radie 0..1, höjd 0..1], b = var skålen börjar */
+/* Profiler för fyllnadsgrad i Form och storlek: [radie 0..1, höjd 0..1], b = var skålen börjar */
 const PROF={
  rott:{b:4,pts:[[.62,0],[.62,.012],[.07,.03],[.05,.4],[.18,.43],[.72,.5],[.98,.62],[1,.72],[.9,.88],[.76,1]]},
  vitt:{b:4,pts:[[.6,0],[.6,.012],[.07,.03],[.05,.42],[.2,.45],[.8,.55],[1,.7],[.92,.88],[.8,1]]},
@@ -799,12 +799,6 @@ function renderStage(){
   }
 }
 
-/* ---------- Bilder runt glaset ----------
-   Bilderna ligger i assets/360/{id}/00.webp, 01.webp ... och kommer antingen från Blender (scripts/render360.py)
-   eller från leverantörens egna 360-foton (scripts/render360-webp.py). Bygget fyller i SPIN själv:
-   {id:{n:antal bilder,w,h}}. Produktsidan visar dem inte längre. De används av scenen "Gå runt glaset"
-   på startsidan (056-motion.js). */
-const SPIN={"bourgogne":{"n":36,"w":880,"h":1100}};
 
 /* ---------- Varukorg ---------- */
 let cart=[];
@@ -2664,7 +2658,7 @@ addEventListener("popstate",e=>{
    kort som lutar efter pekaren och linjen som visar hur långt man har scrollat.
    Med reducerad rörelse visas allt som vanliga, stilla avsnitt. */
 const clamp01=x=>x<0?0:x>1?1:x, smooth=x=>{x=clamp01(x);return x*x*(3-2*x)};
-const showEl=$("#show"), anatEl=$("#anat"), barEl=document.createElement("i");
+const showEl=$("#show"), barEl=document.createElement("i");
 barEl.className="sbar";barEl.setAttribute("aria-hidden","true");document.body.append(barEl);
 
 /* Kapitlen: ett glas per dryck. Nästa bild dras upp över den förra medan man scrollar. */
@@ -2694,42 +2688,6 @@ if(showEl&&!reduce){
   showEl.addEventListener("focusin",e=>{const c=e.target.closest(".show-ch");if(c&&!c.classList.contains("on"))showGo(+c.dataset.ch)});
 }
 
-/* Glaset som vrider sig: bilderna från Runt glaset ritas efter hur långt man har scrollat */
-const anatCv=$("#anatCv"), anatPts=anatEl?$$(".anat-pts li",anatEl):[], anatSpin=SPIN.bourgogne;
-let anatImgs=null, anatPos=0, anatGoal=0, anatDrawn=-1, anatRaf=0;
-function anatLoad(){
-  if(anatImgs||!anatSpin)return;
-  anatImgs=[];
-  const order=[...Array(anatSpin.n).keys()].sort((a,b)=>(a%4)-(b%4)||a-b);
-  order.forEach(k=>{const im=new Image();im.decoding="async";im.onload=()=>{im.ok=true;if(k===0||anatDrawn<0)anatDraw(true)};im.src=`assets/360/bourgogne/${String(k).padStart(2,"0")}.webp`;anatImgs[k]=im});
-}
-function anatDraw(force){
-  if(!anatImgs)return;
-  const n=anatSpin.n;let k=((Math.round(anatPos)%n)+n)%n;
-  for(let d=0;d<n&&!(anatImgs[k]&&anatImgs[k].ok);d++)k=(k+n-1)%n;
-  if(!anatImgs[k]||!anatImgs[k].ok||(k===anatDrawn&&!force))return;
-  anatDrawn=k;anatCv.getContext("2d").drawImage(anatImgs[k],0,0,anatCv.width,anatCv.height);
-}
-function anatStep(){
-  anatRaf=0;anatPos+=(anatGoal-anatPos)*.16;
-  if(Math.abs(anatGoal-anatPos)<.02)anatPos=anatGoal;else anatRaf=requestAnimationFrame(anatStep);
-  anatDraw();
-}
-function anatTick(){
-  if(!anatEl.offsetParent)return;
-  const r=anatEl.getBoundingClientRect(), p=clamp01(-r.top/Math.max(1,r.height-innerHeight));
-  if(r.top<innerHeight*1.5&&r.bottom>-innerHeight*.5)anatLoad();
-  anatGoal=p*anatSpin.n;if(!anatRaf)anatRaf=requestAnimationFrame(anatStep);
-  const at=Math.min(anatPts.length-1,Math.floor(p*anatPts.length*.999));
-  anatPts.forEach((li,k)=>{li.classList.toggle("on",k===at);li.classList.toggle("done",k<at)});
-  anatEl.style.setProperty("--ap",p.toFixed(4));
-}
-if(anatEl){
-  if(!anatSpin)anatEl.hidden=true;
-  else if(reduce)new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){anatLoad();o.disconnect()}},{rootMargin:"600px"}).observe(anatEl);
-  else root.classList.add("anat-on");
-}
-
 /* Antalet glas och verktyg räknas från sortimentet och verktygslistan, så att siffrorna aldrig blir gamla */
 $$("[data-countof]").forEach(el=>{const n=el.dataset.countof==="glas"?P.length:TOOLS.length;el.dataset.count=n;el.textContent=n});
 if(SHOPIFY.domain&&$("#factGlas"))$("#factGlas").textContent="glas i sortimentet";
@@ -2757,11 +2715,10 @@ function motionTick(){
   const max=root.scrollHeight-innerHeight;
   barEl.style.transform=`scaleX(${max>0?clamp01(scrollY/max).toFixed(4):0})`;
   /* I en scen som ligger fast ska inget ligga ovanpå: sommelierknappen glider undan på mobil */
-  const pinned=curView==="hem"&&!reduce&&[showEl,anatEl].some(el=>{if(!el||!el.offsetParent)return false;const r=el.getBoundingClientRect();return r.top<=innerHeight*.35&&r.bottom>=innerHeight*.65});
+  const pinned=curView==="hem"&&!reduce&&[showEl].some(el=>{if(!el||!el.offsetParent)return false;const r=el.getBoundingClientRect();return r.top<=innerHeight*.35&&r.bottom>=innerHeight*.65});
   root.classList.toggle("in-scene",pinned);
   if(curView!=="hem")return;
   if(showEl&&!reduce)showTick();
-  if(anatEl&&anatSpin&&!reduce)anatTick();
   plxTick();
 }
 const motionAsk=()=>{if(!motionRaf)motionRaf=requestAnimationFrame(motionTick)};
@@ -2891,7 +2848,7 @@ new MutationObserver(ms=>{for(const m of ms){
 const titleEl=$("title");if(titleEl)new MutationObserver(tTitle).observe(titleEl,{childList:true,characterData:true,subtree:true});
 function loadI18n(){
   if(I18N)return Promise.resolve();
-  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=c2b5ff52").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
+  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=d8f9b378").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
   return i18nLoading;
 }
 async function setLang(l,quiet){

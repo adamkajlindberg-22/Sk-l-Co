@@ -2,7 +2,7 @@
 
 Webbutik för glas, koppar och karaffer utan eget lager. Vi säljer andras glas på ett unikt sätt: guidning från dryck och tillfälle till rätt glas, över alla varumärken.
 
-**Status:** visningsversion 15 (7 dec 2026). Sajten ligger på https://adamkajlindberg-22.github.io/Sk-l-Co/ (GitHub Pages från `main`, mappen `docs`). 14 exempelglas med AI-bilder, påhittade priser och betyg. Kassan är inte kopplad och inget säljs. Shopify och Google Tag Manager är förberedda men inte påslagna (tomma `SHOPIFY` och `GTM_ID`). Inloggning, grupper, delade listor och röstning går mot en riktig Firebase-databas.
+**Status:** visningsversion 16 (7 dec 2026). Sajten ligger på https://adamkajlindberg-22.github.io/Sk-l-Co/ (GitHub Pages från `main`, mappen `docs`). 14 exempelglas med AI-bilder, påhittade priser och betyg. Kassan är inte kopplad och inget säljs. Shopify och Google Tag Manager är förberedda men inte påslagna (tomma `SHOPIFY` och `GTM_ID`). Inloggning, grupper, delade listor och röstning går mot en riktig Firebase-databas.
 
 ## Kom igång (Claude Code)
 
@@ -38,13 +38,11 @@ npm run test:a11y  # axe-granskning av alla sidor (kräver npm install)
 npm run test:all   # allt ovan, med egen server
 npm run hero       # gör om hjältefilmens filer från media/ (kräver ffmpeg)
 npm run shopify:csv  # produktfil för Shopifys import (shopify/produkter.csv)
-npm run render360  # Bilder runt glaset för alla glas i P som saknar bilder (Blender eller pip-paketet bpy, Python 3.11)
-npm run spin:import -- {id} --src mapp/ --frames 36  # leverantörens egna 360-foton till docs/assets/360/{id}
 ```
 
 Testerna kräver att `npm run dev` körs (utom `test:all`, som startar servern själv). `CHROME=/sökväg` väljer en egen webbläsare. `BROWSER=webkit python3 tests/routes.py` kör adresstestet i Safaris motor.
 
-Tester: `turn.py` (produktsidans flikar utan 3D och import av 360-foton), `routes.py` (adresser), `i18n.py` (engelska), `flows.py`, `legal_and_consent.py`, `group.py` och `shared.py` (låtsas-Firebase), `shopify.py` (låtsasbutik), `tools.py` (Glass Match och Presentguiden), `polish.py` (tom varukorg, frakt i kassan, produktsidans val, Glasväggen), `fixes.py` (rättningar från genomgången av alla flöden, dator, mobil och engelska), `motion.py` (Rörelsen på startsidan, dator, mobil och reducerad rörelse), `a11y.py` (axe).
+Tester: `turn.py` (produktsidans flikar utan 3D), `routes.py` (adresser), `i18n.py` (engelska), `flows.py`, `legal_and_consent.py`, `group.py` och `shared.py` (låtsas-Firebase), `shopify.py` (låtsasbutik), `tools.py` (Glass Match och Presentguiden), `polish.py` (tom varukorg, frakt i kassan, produktsidans val, Glasväggen), `fixes.py` (rättningar från genomgången av alla flöden, dator, mobil och engelska), `motion.py` (Rörelsen på startsidan, dator, mobil och reducerad rörelse), `a11y.py` (axe).
 
 Ändra alltid i `src/js/`, aldrig direkt i `docs/assets/site.js`. Kör `npm run build` efter varje ändring.
 
@@ -59,7 +57,6 @@ docs/                 Publicerad sajt (GitHub Pages läser härifrån)
   assets/site.js      BYGGD fil, redigera inte
   assets/*.webp       Bilder. p-* kvällsljus, d-* dagsljus, -480 för kort, -800 för rutnät. Stämningsbilder, en egen per plats: c-* kategorier, k-* kollektioner, set-* färdiga set, sa-* säsong, m-* Glas-swipe, fin (sista bilden på startsidan), l-* (vinkväll, långfrukost, barstudion), s-ask (så packas det)
   assets/hero*.mp4    Hjältefilmen från 4K-originalet (Higgsfield, Topaz). Väljs efter fysiska pixlar: hero-2560 (2560x1440) från 2200, hero (1920) från 1400, annars hero-1280. Stående skärmar (mobil) får hero-m.mp4, ett stående utsnitt i 1080x1920, och egna stillbilder (hero-start-m, hero-end-m). Alla startbilder tas från filmens första ruta, så att inget zoomar eller hoppar när filmen tonas in. Kodade med nyckelbild var sjätte ruta och utan B-rutor (-g 6 -bf 0) så att scrollningen går lätt, CRF 20, aq-mode=3 och lätt skärpning. Se scripts/hero.sh
-  assets/360/{id}/    Bilder runt glaset i följd, används av scenen "Gå runt glaset" på startsidan (00.webp, 01.webp ...). Renderade är 36 st i 880x1100, en var tionde grad
 src/js/               Källkod, sätts ihop i denna ordning:
   01-core.js          Hjälpfunktioner, glasformer (SH, FILL), produktdata (P), lagring (S), produktkort
   02-pages.js         Sidor och adresser, startsida, Handla med filter, varumärken, megameny, sök
@@ -72,7 +69,7 @@ src/js/               Källkod, sätts ihop i denna ordning:
   049-shopify.js      Shopify Storefront API: priser, lager och kassa när SHOPIFY är ifyllt
   05-account.js       Mitt glasskåp, glassommelieren (AI), tema, meny, hjältefilm, start
   055-lux.js          Känslan: sidbyten, bilder som tonar in, produktbilden som glider in, bildvisning, lupp, snabbmeny på mobil, bakåtknappen
-  056-motion.js       Rörelsen: scrollstyrda kapitel på startsidan, glaset som vrider sig, siffror, parallax, lutande kort
+  056-motion.js       Rörelsen: scrollstyrda kapitel på startsidan, siffror, parallax, lutande kort
   06-i18n.js          Engelska: språkknappen och översättningen av allt som visas. Stänger funktionen som omsluter allt
 scripts/build.mjs     Byggskript. Kör också pages.mjs
 scripts/pages.mjs     En HTML-fil per sida, kategori och produkt med egen titel, beskrivning, kanonisk adress och strukturerad data. SITE=https://... byter domän
@@ -82,9 +79,6 @@ i18n/en.json          Engelska översättningar, svensk mening som nyckel. delar
 scripts/i18n-*.py     Samla texter, göra nycklar, slå ihop översättningar (se Språk nedan)
 brand/                Logotypen Rent valv: SVG, PNG, typsnitt och koncept (se brand/README.md). Byggs med scripts/brand.py och scripts/brand-png.py
 scripts/hero.sh       Gör om hjältefilmens filer från media/
-scripts/render360.py  Renderar bilder runt glaset i Blender Cycles från PROF och P (fortsätter där en avbruten körning slutade)
-scripts/render360-all.sh  Renderar alla glas som saknar bilder och gör WebP (npm run render360)
-scripts/render360-webp.py  PNG eller leverantörsfoton till WebP i docs/assets/360/{id} (npm run spin:import)
 scripts/test-all.sh   Bygger, startar server och kör alla tester
 media/                Original för hjältefilmen (4K-film och startbild), används inte av sajten
 tests/                Playwright och axe. Skärmbilder hamnar i tests/out/ (ignoreras av git)
@@ -143,11 +137,10 @@ tests/                Playwright och axe. Skärmbilder hamnar i tests/out/ (igno
 - **Dukningsstudion:** "Beskriv middagen" läser hela ord, förstår "inget vin" och "utan alkohol" och visar högst 12 kuvert. Ett set från Färdiga set öppnas med alla sina glas. Tom dukning går inte att spara eller dela.
 - **Glas-swipe:** ett svep i taget (`swBusy`, `swNext`), ångra tar också bort favoriten, och Spara vilar på stämningsbilder. På mobil ryms kortet och knapparna ovanför snabbmenyn.
 - **Känslan (055-lux.js):** nya sidor tonar in och lyfter (`viewEnter`, körs av showView). Bilder i kort, kategorier och produktsidan tonar in när de är avkodade (klassen `ok`). Ett klick på ett produktkort låter bilden glida från kortet in i produktsidan (`morphIn`). Produktbilden öppnar en bildvisning i helskärm (`LB`) med nyp, dubbeltryck, hjul, dra, svep åt sidan och ner för att stänga, piltangenter och miniatyrer. Med mus förstoras bilden där pekaren är (lupp). På mobil byter ett svep produktbild, och en snabbmeny (`#dock`) ligger i botten, glider undan när man scrollar ner och är borta över filmen på startsidan. Bakåtknappen stänger varukorg, sök, meny, sommelieren, bildvisningen och rutor i stället för att lämna sidan. Tillbaka hamnar på samma scrollplats (`scrolls`). Reducerad rörelse stänger av animationerna.
-- **Rörelsen (056-motion.js):** startsidan har två scrollstyrda scener. "Från dryck till glas" (`#show`) visar sex kapitel, ett glas per dryck: avsnittet är högt, scenen ligger fast (sticky), nästa bild dras upp över den förra (`clip-path`) och texten lyfter fram rad för rad (`.show-ch.on`). Knapparna 01 till 06 hoppar mellan kapitlen. "Gå runt glaset" (`#anat`) ritar bilderna runt glaset (`SPIN.bourgogne`) på en canvas efter hur långt man har scrollat och tänder Kanten, Kupan och Benet i tur och ordning. Allt står som vanlig HTML i index.html: utan skript eller med reducerad rörelse visas kapitlen som ett stilla rutnät (klasserna `show-on` och `anat-on` på `<html>` slår på scenerna). Dessutom: linjen högst upp som följer scrollen (`.sbar`), rubriker som lyfter ur en mask (`.motion .head.rv`), siffror som räknar upp (`data-count`, värdet står också i HTML), parallax (`data-plx`), kort som lutar efter pekaren (`.tilt`) och det stora namnet i sidfoten (`.wordmark`). Nya kapitel: lägg en `<article class="show-ch">` och en knapp i `.show-nav` i index.html, höjden räknas från antalet (`--n`). Antalet glas och verktyg i siffrorna räknas från `P` och `TOOLS` (`data-countof`), och texten blir "glas i sortimentet" när `SHOPIFY` är ifyllt. Kategorierna ligger före scenerna, så att den som vill handla når butiken direkt. `BROWSER=webkit python3 tests/motion.py` kör testet i Safaris motor. Texterna i kapitlen ska komma från glasets `why`, inga nya påståenden.
+- **Rörelsen (056-motion.js):** startsidan har en scrollstyrd scen. "Från dryck till glas" (`#show`) visar sex kapitel, ett glas per dryck: avsnittet är högt, scenen ligger fast (sticky), nästa bild dras upp över den förra (`clip-path`) och texten lyfter fram rad för rad (`.show-ch.on`). Knapparna 01 till 06 hoppar mellan kapitlen. Allt står som vanlig HTML i index.html: utan skript eller med reducerad rörelse visas kapitlen som ett stilla rutnät (klassen `show-on` på `<html>` slår på scenen). Dessutom: linjen högst upp som följer scrollen (`.sbar`), rubriker som lyfter ur en mask (`.motion .head.rv`), siffror som räknar upp (`data-count`, värdet står också i HTML), parallax (`data-plx`), kort som lutar efter pekaren (`.tilt`) och det stora namnet i sidfoten (`.wordmark`). Nya kapitel: lägg en `<article class="show-ch">` och en knapp i `.show-nav` i index.html, höjden räknas från antalet (`--n`). Antalet glas och verktyg i siffrorna räknas från `P` och `TOOLS` (`data-countof`), och texten blir "glas i sortimentet" när `SHOPIFY` är ifyllt. Kategorierna ligger före scenen, så att den som vill handla når butiken direkt. `BROWSER=webkit python3 tests/motion.py` kör testet i Safaris motor. Texterna i kapitlen ska komma från glasets `why`, inga nya påståenden.
 - **Varumärken och Glasjournalen** är register i rader (`#brandList`, `#journalGrid`): bokstav eller nummer till vänster, tätt, i stället för rutor.
 - **llms.txt** byggs av pages.mjs: en kort karta över sidor, kategorier och glas för AI-tjänster.
-- **Produktsidans bildyta** har två flikar: Foto och Form och storlek (silhuett i skala med häll upp, `fillY` och `PROF`). Fliken 3D är borttagen (three.js-modellen och Runt glaset på produktsidan), eftersom bilderna räcker. three.js laddas inte längre.
-- **Bilder runt glaset** (`SPIN` i 03-product.js) används bara av scenen "Gå runt glaset" på startsidan, som visar `SPIN.bourgogne`. Bygget fyller i `SPIN` själv (build.mjs ersätter `/*SPIN*/{}`): varje mapp `docs/assets/360/{id}/` med `00.webp`, `01.webp` ... i följd (minst 8) blir ett glas, med bildernas bredd och höjd. Källor: `npm run render360` (Blender Cycles ur `PROF` och måtten i P, ungefär 50 minuter per glas på 4 kärnor) eller `npm run spin:import -- {id} --src mapp/ --frames 36` för leverantörens foton (`--reverse`, `--start`). Råa renderingar i `media/360/` ignoreras av git. Ny form: lägg en profil i `PROF`, annars blir fyllnadsgraden och renderingen en tumbler.
+- **Produktsidans bildyta** har två flikar: Foto och Form och storlek (silhuett i skala med häll upp, `fillY` och `PROF`). Fliken 3D är borttagen, och likaså scenen "Gå runt glaset" på startsidan med sina renderade bilder (`SPIN`, `docs/assets/360`, render360-skripten), eftersom fotona räcker och renderingarna såg mindre äkta ut. three.js laddas inte längre.
 - **Hjältefilmen "Svävet"** (mörk, åtta glasmodeller med dryck svävar i luften och en kupa häller ut bubbel på sten). På dator (liggande skärm) hämtas den som Blob och scrubbas med scrollen (`requestAnimationFrame`). På mobil och andra stående skärmar (`heroPortrait()`, `startLoop()`) är startbilden en skärm hög: filmen rullar av sig själv i 0,7 gångers fart och tonas mjukt över till början, och texterna visas efter varandra tills den sista med knapparna ligger kvar (`html.hero-loop`). Reducerad rörelse visar stillbilden och den sista texten direkt, en skärm hög, även på dator. Sparat data-läge på dator ger stillbild som tonas.
 
 ## Produktdata (`P` i 01-core.js)
@@ -156,7 +149,7 @@ tests/                Playwright och axe. Skärmbilder hamnar i tests/out/ (igno
 
 Fält med frågetecken får saknas, och då visas ingenting i stället (inga stjärnor utan `rating`, ingen etikett utan `tag`, ingen serierad utan `series`). `brand` visas på kortet och produktsidan. `day:false` betyder att glaset bara har en bild (leverantörens foto, sparad som `p-{img}.webp` och `-480`): då visas samma bild i båda lägena och knappen Kvällsljus/Dagsljus göms. `gallery` är adresser till glasets egna extra bilder, som visas i bildraden (`pShots`) och bildvisningen. En okänd `shape` ritas som tumbler. Prova ett nytt glas genom att lägga in det i `P`, bygga och gå igenom alla sidor.
 
-`shape` styr silhuetten (`SH`), profilen för fyllnadsgrad och rendering (`PROF`) och familjen (`FAMILY`). `img` är filnamnets stam: `p-{img}.webp`, `d-{img}.webp`, `-480`. Nya kategorier läggs till i `DRINKN`, `CATS`, `FACETS`, `CATINTRO`.
+`shape` styr silhuetten (`SH`), profilen för fyllnadsgrad (`PROF`) och familjen (`FAMILY`). `img` är filnamnets stam: `p-{img}.webp`, `d-{img}.webp`, `-480`. Nya kategorier läggs till i `DRINKN`, `CATS`, `FACETS`, `CATINTRO`.
 
 ## Regler för all text och kod
 

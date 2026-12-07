@@ -1,7 +1,7 @@
 {
   "name": "sk-l-co",
   "private": true,
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "SKÅL & CO, visningsversion av en webbutik för glas, koppar och karaffer.",
   "type": "module",
   "scripts": {
@@ -12,9 +12,7 @@
     "test:a11y": "python3 tests/a11y.py",
     "test:all": "bash scripts/test-all.sh",
     "hero": "bash scripts/hero.sh",
-    "shopify:csv": "node scripts/shopify-csv.mjs",
-    "render360": "bash scripts/render360-all.sh",
-    "spin:import": "python3 scripts/render360-webp.py"
+    "shopify:csv": "node scripts/shopify-csv.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.10.0"

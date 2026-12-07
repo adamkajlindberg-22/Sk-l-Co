@@ -1495,47 +1495,7 @@ body:has(.modal.open[data-kind="cmp"]) .cmpbar{visibility:hidden}
 @media (max-width:760px){.facts{grid-template-columns:1fr 1fr}.facts li{padding:22px 14px 22px 0}.facts li+li{padding-left:0;border-left:0}.facts li:nth-child(even){padding-left:18px;border-left:1px solid var(--line)}.facts li:nth-child(n+3){border-top:1px solid var(--line)}}
 
 /* Glaset som vrider sig */
-.anat{background:#141110;color:#eee5d6;margin-top:clamp(80px,10vw,140px)}
-.anat .mono{color:#c49a5e}
-.anat-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(30px,6vw,90px);align-items:center;padding-top:clamp(70px,9vw,120px);padding-bottom:clamp(70px,9vw,120px)}
-.anat h2{margin-top:10px;font-size:clamp(40px,5.4vw,80px)}
-.anat .lead{color:#cfc4b3;margin-top:14px}
-.anat-pts{list-style:none;margin:34px 0 30px;display:grid}
-.anat-pts li{position:relative;display:grid;gap:4px;padding:18px 0 18px 26px;border-top:1px solid rgba(238,229,214,.12)}
-.anat-pts li::before{content:"";position:absolute;left:0;top:27px;width:9px;height:9px;border-radius:50%;border:1px solid #c49a5e}
-.anat-pts b{font-family:var(--serif);font-weight:400;font-size:26px}
-.anat-pts span{color:#cfc4b3;max-width:42ch}
-.anat .btn{color:#eee5d6;border-color:rgba(238,229,214,.34)}
-.anat-fig{margin:0;justify-self:center;width:min(100%,460px)}
-.anat-fig canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:26px;background:#221c18 url(360/bourgogne/00.webp) center/cover}
-.anat-fig figcaption{margin-top:12px;font-size:13px;color:#a89d8d;text-align:center}
-.anat-on .anat{height:250vh}
-.anat-on .anat-stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;align-items:center;overflow:hidden;background:radial-gradient(50% 60% at 74% 50%,rgba(196,154,94,.14),transparent 70%)}
-.anat-on .anat-in{padding-top:70px;padding-bottom:20px;width:100%}
-.anat-on .anat-fig{width:auto}
-.anat-on .anat-fig canvas{width:auto;height:min(72vh,720px)}
-.anat-on .anat-pts li{opacity:.38;transition:opacity .6s var(--ease)}
-.anat-on .anat-pts li::before{transition:background .5s,box-shadow .5s}
-.anat-on .anat-pts li.on,.anat-on .anat-pts li.done{opacity:1}
-.anat-on .anat-pts li.on::before{background:#c49a5e;box-shadow:0 0 0 6px rgba(196,154,94,.18)}
-.anat-on .anat-pts li.done::before{background:#c49a5e}
 @media (max-width:820px){
-  .anat-in{grid-template-columns:1fr}
-  .anat-fig{order:-1;width:min(74%,320px)}
-  .anat-on .anat{height:230svh}
-  .anat-on .anat-in{gap:10px;padding-top:70px;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
-  .anat-on .anat-fig{display:grid;justify-items:center;width:100%}
-  .anat-on .anat-fig canvas{height:min(21svh,200px);border-radius:16px}
-  .anat-on .anat .lead{display:none}
-  .anat-on .anat .btn{padding:10px 16px;font-size:14px}
-  .anat-on .anat .lead,.anat-on .anat-fig figcaption{font-size:12.5px;margin-top:6px}
-  .anat-on .anat h2{font-size:30px;margin-top:4px}
-  .anat-on .anat-pts{margin:6px 0 8px}
-  .anat-on .anat-pts li{padding:7px 0 7px 24px;gap:1px}
-  .anat-on .anat-pts li::before{top:15px}
-  .anat-on .anat-pts b{font-size:19px}
-  .anat-on .anat-pts span{font-size:14px;line-height:1.35}
-  .anat-on .anat .btn{padding:11px 18px}
 }
 
 /* Parallax och kort som lutar */
@@ -1555,12 +1515,6 @@ footer{padding-bottom:0;overflow:hidden}
 /* Sommelierknappen glider undan på mobil medan en scen ligger fast, så att den inte täcker texten */
 @media (max-width:820px){.in-scene .conc-btn{opacity:0;transform:translateY(24px);pointer-events:none;visibility:hidden;transition:transform .5s var(--ease),opacity .4s,visibility 0s .4s}}
 @media (max-width:820px) and (max-height:640px){
-  .anat-on .anat-fig canvas{height:15svh;border-radius:12px}
-  .anat-on .anat h2{font-size:26px}
-  .anat-on .anat-pts li{padding:5px 0 5px 24px}
-  .anat-on .anat-pts li::before{top:12px}
-  .anat-on .anat-pts b{font-size:17px}
-  .anat-on .anat-pts span{font-size:13px}
 }
 
 /* Glasjournalen som ett register: nummer, rubrik, ingress och lästid i rader, i stället för nio likadana rutor */

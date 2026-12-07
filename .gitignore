@@ -7,5 +7,3 @@ __pycache__/
 # Skapas av scripts/brand-social.py
 brand/*.zip
 
-# Råa renderingar från scripts/render360.py (för stora för repot, WebP-bilderna ligger i docs/assets/360)
-media/360/
