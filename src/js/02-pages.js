@@ -396,7 +396,7 @@ const search=$("#search"), sIn=$("#sIn");
 let sFilters=[], sTimer=0, sAbort=null;
 function openSearch(on){
   search.classList.toggle("open",on);search.setAttribute("aria-hidden",String(!on));search.inert=!on;
-  if(on){lastFocus=document.activeElement;sIn.value="";sFilters=[];renderSearch();setTimeout(()=>sIn.focus(),60)}
+  if(on){lastFocus=document.activeElement;sIn.value="";sFilters=[];renderSearch();sIn.focus({preventScroll:true});setTimeout(()=>{if(search.classList.contains("open")&&document.activeElement!==sIn)sIn.focus({preventScroll:true})},60)}
   else if(lastFocus)lastFocus.focus();
 }
 $("#searchBtn").addEventListener("click",()=>openSearch(true));
