@@ -1534,3 +1534,5 @@ footer{padding-bottom:0;overflow:hidden}
   #journalGrid .art .more{margin-top:6px}
   #journalGrid .art:hover{padding-left:2px;padding-right:2px;background:none}
 }
+/* v17: menyraden bryts aldrig, även på engelska */
+.nav-links a,.nav-links button{white-space:nowrap}
