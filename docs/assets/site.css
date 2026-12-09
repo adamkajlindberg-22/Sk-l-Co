@@ -1547,3 +1547,33 @@ footer{padding-bottom:0;overflow:hidden}
 .app-help ol{margin:0 0 14px;padding-left:20px;display:grid;gap:8px;line-height:1.5}
 .app-help .note{font-size:14px;opacity:.8;margin:0 0 18px;line-height:1.5}
 .app-help .btn{width:100%}
+/* v19: startbilden i appen. Loggan ritas fram, drycken fylls upp och namnet tonar fram */
+.splash{display:none}
+html.splash-on{overflow:hidden}
+.splash-on .splash{display:grid;place-items:center;position:fixed;inset:0;z-index:9999;background:#141110;color:#eee5d6;
+  background-image:radial-gradient(ellipse 60% 45% at 50% 44%,rgba(196,154,94,.14),transparent 70%);
+  animation:spAway .6s ease 4.2s forwards} /* reserv om skriptet aldrig kör */
+.splash-in{display:grid;justify-items:center;gap:22px;transform:translateY(-4vh)}
+.splash-mark{width:min(30vw,132px);height:auto;overflow:visible}
+.splash-mark path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.sp-arch{stroke-width:4.2;stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw .9s cubic-bezier(.6,0,.2,1) .15s both}
+.sp-glass path{stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw .7s cubic-bezier(.6,0,.2,1) .55s both}
+.sp-glass path:nth-child(2){animation-delay:1.05s;animation-duration:.3s}
+.sp-glass path:nth-child(3){animation-delay:1.2s;animation-duration:.3s}
+.splash-mark .sp-drink{fill:#c49a5e;stroke:none;clip-path:inset(100% 0 0 0);animation:spFill .75s cubic-bezier(.3,0,.2,1) 1.15s forwards}
+.splash-name{margin:0;font-family:var(--serif);font-size:clamp(22px,6.4vw,30px);letter-spacing:.42em;padding-left:.42em;opacity:0;animation:spName 1s cubic-bezier(.2,.7,.2,1) .9s forwards}
+.splash-name span{color:#c49a5e}
+.splash-bar{display:block;width:96px;height:1px;background:rgba(238,229,214,.14);position:relative;overflow:hidden}
+.splash-bar::after{content:"";position:absolute;inset:0;background:#c49a5e;transform:scaleX(0);transform-origin:left;animation:spBar 1.6s cubic-bezier(.5,0,.2,1) .2s forwards}
+html.splash-out .splash{opacity:0;transform:scale(1.04);transition:opacity .6s ease,transform .7s ease;pointer-events:none}
+@keyframes spDraw{0%{stroke-dashoffset:1;opacity:0}2%{opacity:1}100%{stroke-dashoffset:0;opacity:1}} /* opacity: ingen prick från linjens runda ände före start */
+@keyframes spFill{to{clip-path:inset(0 0 0 0)}}
+@keyframes spName{from{opacity:0;letter-spacing:.7em}to{opacity:1;letter-spacing:.42em}}
+@keyframes spBar{to{transform:scaleX(1)}}
+@keyframes spAway{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){
+  .sp-arch,.sp-glass path{stroke-dashoffset:0;opacity:1;animation:none}
+  .splash-mark .sp-drink{clip-path:none;animation:none}
+  .splash-name{opacity:1;animation:none}
+  .splash-bar::after{transform:none;animation:none}
+}
