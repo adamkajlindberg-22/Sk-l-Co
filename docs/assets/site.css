@@ -1536,3 +1536,14 @@ footer{padding-bottom:0;overflow:hidden}
 }
 /* v17: menyraden bryts aldrig, även på engelska */
 .nav-links a,.nav-links button{white-space:nowrap}
+/* v18: appen. Hämta appen i sidfoten och mobilmenyn, hjälpruta för iPhone */
+[data-install][hidden]{display:none!important}
+.foot-app{display:inline-block;padding:7px 0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;opacity:inherit}
+.foot-app::after{content:" \2193";color:var(--accent)}
+.app-help{margin:auto;max-height:calc(100dvh - 32px);overflow:auto;width:min(440px,calc(100% - 32px));border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink);padding:28px 26px 24px;box-shadow:0 40px 90px -30px rgba(0,0,0,.7)}
+.app-help::backdrop{background:rgba(10,8,7,.62);backdrop-filter:blur(4px)}
+.app-help .mono{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.app-help h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.15;margin:0 0 16px}
+.app-help ol{margin:0 0 14px;padding-left:20px;display:grid;gap:8px;line-height:1.5}
+.app-help .note{font-size:14px;opacity:.8;margin:0 0 18px;line-height:1.5}
+.app-help .btn{width:100%}
