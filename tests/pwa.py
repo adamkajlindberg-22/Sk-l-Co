@@ -68,6 +68,18 @@ with sync_playwright() as p:
     ok(not pg.evaluate("document.getElementById('appHelp').open"), "hjälprutan stängs inte")
     ok(pg.evaluate("document.activeElement.id")=="menuBtn", "fokus kommer inte tillbaka till menyknappen")
 
+    # Startbilden: syns med ?splash, stänger själv och tas bort. Syns inte på vanliga sajten
+    ctx3 = br.new_context(**p.devices["iPhone 13"])
+    pg3 = ctx3.new_page()
+    pg3.goto(B + "?splash", wait_until="commit"); pg3.wait_for_selector("#splash", state="attached")
+    ok(pg3.evaluate("document.documentElement.classList.contains('splash-on')"), "startbilden visas inte med ?splash")
+    pg3.wait_for_timeout(4800)
+    ok(pg3.locator("#splash").count() == 0, "startbilden stängs inte")
+    ok(not pg3.evaluate("document.documentElement.classList.contains('splash-on')"), "sidan är låst efter startbilden")
+    pg3.goto(B); pg3.wait_for_timeout(500)
+    ok(pg3.locator("#splash").count() == 0, "startbilden syns på vanliga sajten")
+    ctx3.close()
+
     # I appläge göms knappen
     ctx2 = br.new_context(**p.devices["iPhone 13"])
     pg2 = ctx2.new_page()
@@ -75,6 +87,9 @@ with sync_playwright() as p:
     pg2.goto(B); pg2.wait_for_timeout(800)
     ok(pg2.locator("[data-install]:visible").count() == 0, "Hämta appen syns inne i appen")
     ok(pg2.evaluate("document.documentElement.classList.contains('app')"), "klassen app saknas i appläge")
+    ok(pg2.evaluate("document.documentElement.classList.contains('splash-on')||!document.getElementById('splash')"), "ingen startbild när appen startar")
+    pg2.wait_for_timeout(4500); pg2.reload(); pg2.wait_for_timeout(300)
+    ok(pg2.locator("#splash").count() == 0, "startbilden visas igen i samma körning av appen")
     br.close()
 
 assert not errs, errs
