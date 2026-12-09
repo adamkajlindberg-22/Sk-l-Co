@@ -194,8 +194,8 @@ def run(p, name, opts, lang="sv"):
     js("document.querySelector('[data-gkgo]').click()"); wait(700)
     assert pg.url.endswith("/glasskap/") and pg.get_attribute('#gk [data-gtab="kop"]', "aria-pressed") == "true", pg.url
     assert o["id"] in pg.inner_text("#gk")
-    # Ångrat köp: glasen och poängen följer med tillbaka
-    assert js(STORE + ".owned.some(x=>x.id==='bourgogne')") and js(STORE + ".points") > 0
+    # Ångrat köp: glasen följer med tillbaka. Poängen är gömda (POINTS_ON) och ska stå på noll
+    assert js(STORE + ".owned.some(x=>x.id==='bourgogne')") and js(STORE + ".points") == 0
     js("document.querySelector('#gk [data-anger]').click()"); wait(400)
     pg.fill("#aName", "Test Person"); js("document.querySelector('[name=aForm][value=fil]').click()")
     js("document.querySelector('#angerForm').requestSubmit()"); wait(300)

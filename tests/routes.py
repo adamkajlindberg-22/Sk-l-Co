@@ -30,12 +30,12 @@ with sync_playwright() as p:
 
     # Klick i menyn byter sida utan omladdning
     pg.evaluate("window.__still=1")
-    pg.click(".nav-links a[href='glasguiden/']")
+    pg.click(".nav-links a[href='set/']")
     pg.wait_for_timeout(300)
-    check(pg.url == B + "glasguiden/", pg.url)
+    check(pg.url == B + "set/", pg.url)
     check(pg.evaluate("window.__still") == 1, "sidan laddades om")
-    check(visible_view(pg) == "glasguiden", "glasguiden visas inte")
-    check(pg.get_attribute(".nav-links a[href='glasguiden/']", "aria-current") == "page", "aria-current saknas")
+    check(visible_view(pg) == "set", "set visas inte")
+    check(pg.get_attribute(".nav-links a[href='set/']", "aria-current") == "page", "aria-current saknas")
 
     # Bakåt
     pg.go_back(); pg.wait_for_timeout(300)

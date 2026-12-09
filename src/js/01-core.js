@@ -74,6 +74,8 @@ const shopOn=()=>!!(SHOPIFY.domain&&SHOPIFY.token);
 if(shopOn())P.forEach(p=>{delete p.rating;delete p.reviews});
 // Provlådan är pausad tills leverantörerna godkänt prov och returer. true slår på den igen.
 const TRIAL_ON=false;
+/* Skålpoängen är gömda tills det finns en butik och regler för vad poängen är värda. true slår på allt igen. */
+const POINTS_ON=false;
 const STOCK=shopOn()?{}:{nora:"Få kvar",svala:"Få kvar"};
 const stockTxt=p=>p.avail===false?"Slut just nu":STOCK[p.id]||"I lager hos glasbruket";
 const TIERN={low:"Vardag",mid:"Design",high:"Premium"};
@@ -123,7 +125,7 @@ async function connectCloud(){
     if(!snap||!snap.exists){cloud.dirty=true;flush()}
   }catch(e){console.warn("Kontot svarade inte, sparar lokalt",e)}
 }
-function addPoints(n,why){S.points=(S.points||0)+n;S.pointsLog.unshift({n,why,ts:Date.now()});S.pointsLog=S.pointsLog.slice(0,30)}
+function addPoints(n,why){if(!POINTS_ON)return;S.points=(S.points||0)+n;S.pointsLog.unshift({n,why,ts:Date.now()});S.pointsLog=S.pointsLog.slice(0,30)}
 function isFav(id){return S.favs.includes(id)}
 function toggleFav(id){const i=S.favs.indexOf(id);if(i>=0)S.favs.splice(i,1);else{S.favs.unshift(id);toast(byId[id].name+" sparad i favoriter");track("add_to_wishlist",{items:[itemOf(byId[id])]});nudgeLogin("fav")}save()}
 function pushRecent(id){S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,12);save(true);renderRecent()}

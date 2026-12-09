@@ -35,7 +35,7 @@ if(showEl&&!reduce){
 }
 
 /* Antalet glas och verktyg räknas från sortimentet och verktygslistan, så att siffrorna aldrig blir gamla */
-$$("[data-countof]").forEach(el=>{const n=el.dataset.countof==="glas"?P.length:TOOLS.length;el.dataset.count=n;el.textContent=n});
+$$("[data-countof]").forEach(el=>{const c=el.dataset.countof,n=c==="glas"?P.length:c==="guider"?ART.length:TOOLS.length;el.dataset.count=n;el.textContent=n});
 if(SHOPIFY.domain&&$("#factGlas"))$("#factGlas").textContent="glas i sortimentet";
 /* Siffror som räknar upp när de syns */
 const countIo=new IntersectionObserver(es=>es.forEach(e=>{

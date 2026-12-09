@@ -74,6 +74,8 @@ const shopOn=()=>!!(SHOPIFY.domain&&SHOPIFY.token);
 if(shopOn())P.forEach(p=>{delete p.rating;delete p.reviews});
 // Provlådan är pausad tills leverantörerna godkänt prov och returer. true slår på den igen.
 const TRIAL_ON=false;
+/* Skålpoängen är gömda tills det finns en butik och regler för vad poängen är värda. true slår på allt igen. */
+const POINTS_ON=false;
 const STOCK=shopOn()?{}:{nora:"Få kvar",svala:"Få kvar"};
 const stockTxt=p=>p.avail===false?"Slut just nu":STOCK[p.id]||"I lager hos glasbruket";
 const TIERN={low:"Vardag",mid:"Design",high:"Premium"};
@@ -123,7 +125,7 @@ async function connectCloud(){
     if(!snap||!snap.exists){cloud.dirty=true;flush()}
   }catch(e){console.warn("Kontot svarade inte, sparar lokalt",e)}
 }
-function addPoints(n,why){S.points=(S.points||0)+n;S.pointsLog.unshift({n,why,ts:Date.now()});S.pointsLog=S.pointsLog.slice(0,30)}
+function addPoints(n,why){if(!POINTS_ON)return;S.points=(S.points||0)+n;S.pointsLog.unshift({n,why,ts:Date.now()});S.pointsLog=S.pointsLog.slice(0,30)}
 function isFav(id){return S.favs.includes(id)}
 function toggleFav(id){const i=S.favs.indexOf(id);if(i>=0)S.favs.splice(i,1);else{S.favs.unshift(id);toast(byId[id].name+" sparad i favoriter");track("add_to_wishlist",{items:[itemOf(byId[id])]});nudgeLogin("fav")}save()}
 function pushRecent(id){S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,12);save(true);renderRecent()}
@@ -725,7 +727,7 @@ function openProduct(id){
     <label class="opt"><input type="checkbox" id="oWrap"> Presentinslagning med kort, +49 kr</label>
   </div>
   <div class="buy"><div class="pq" role="group" aria-label="Antal"><button type="button" id="qMinus" aria-label="Färre">−</button><output id="qN">1</output><button type="button" id="qPlus" aria-label="Fler">+</button></div><button class="btn btn-primary" id="pAdd">Lägg i varukorg</button><button class="small-btn" data-fav="${p.id}" aria-pressed="${isFav(p.id)}">${heartSvg} Spara</button><label class="small-btn" style="cursor:pointer"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label></div>
-  <p class="deliv"><i${STOCK[p.id]?' style="background:#d9a55a"':""}></i>${stockTxt(p)}. Beställ i dag, hemma senast ${deliveryDate(SUP[p.sup][1])}. Skickas med krossgaranti.</p>${xmasLine(p)}
+  <p class="deliv"><i${STOCK[p.id]?' style="background:#d9a55a"':""}></i>${stockTxt(p)}. Beställ i dag, hemma senast ${deliveryDate(SUP[p.sup][1])}.</p>${xmasLine(p)}
   <div class="pdp-tools" role="group" aria-label="Mer med glaset">
     ${TRIAL_ON?'<button type="button" class="pt" id="pTrial">Lägg i provlådan</button>':""}
     <button type="button" class="pt" id="pTable">Se i en dukning</button>
@@ -781,7 +783,7 @@ function openProduct(id){
   $$("[data-star]",mb).forEach(b=>b.addEventListener("click",()=>{stars=+b.dataset.star;$$("[data-star]",mb).forEach(x=>x.classList.toggle("on",+x.dataset.star<=stars))}));
   $("#revForm",mb).addEventListener("submit",e=>{e.preventDefault();const t=$("#revTxt",mb).value.trim();if(!stars||t.length<5){toast("Välj betyg och skriv några ord");return}
     const first=!S.reviews.some(r=>r.id===p.id)&&!S.pointsLog.some(l=>l.why==="Recension av "+p.name);
-    S.reviews=S.reviews.filter(r=>r.id!==p.id);S.reviews.push({id:p.id,stars,text:t.slice(0,600),ts:Date.now()});if(first)addPoints(50,"Recension av "+p.name);save();toast(first?"Tack! 50 skålpoäng tillagda":"Tack! Din recension är uppdaterad");openProduct(p.id)});
+    S.reviews=S.reviews.filter(r=>r.id!==p.id);S.reviews.push({id:p.id,stars,text:t.slice(0,600),ts:Date.now()});if(first)addPoints(50,"Recension av "+p.name);save();toast(first&&POINTS_ON?"Tack! 50 skålpoäng tillagda":first?"Tack för din recension":"Tack! Din recension är uppdaterad");openProduct(p.id)});
 }
 function renderStage(){
   const p=byId[pState.id],st=$("#mstage");if(!st)return;
@@ -875,7 +877,7 @@ $("#checkout").addEventListener("click",()=>{
     <div class="co-row"><span>Frakt</span><span id="coShip">${DEL[0][2]?kr(DEL[0][2]):"Fri frakt"}</span></div>
     <div class="co-row co-sum" aria-live="polite"><b>Totalt</b><b id="coTotal">${kr(t+DEL[0][2])}</b></div>
     ${sups.size>1?`<p class="split" style="margin:0 0 12px">Kommer i ${sups.size} paket, med spårning för varje.</p>`:""}
-    <p class="note">Du får ${Math.floor(t/10)} skålpoäng för köpet.</p><p class="note">Du kan ångra köpet i 60 dagar med knappen Ångra avtalet här i sidfoten eller vid köpet i Mitt glasskåp. Läs <a href="villkor/" data-lj="l-kop">köpvillkoren</a>.</p>
+    ${POINTS_ON?`<p class="note">Du får ${Math.floor(t/10)} skålpoäng för köpet.</p>`:""}<p class="note">Du kan ångra köpet i 60 dagar med knappen Ångra avtalet här i sidfoten eller vid köpet i Mitt glasskåp. Läs <a href="villkor/" data-lj="l-kop">köpvillkoren</a>.</p>
     <button class="btn btn-primary" style="width:100%;margin-top:10px">Slutför köp (visning)</button>
   </div></form></div>`,"Kassa","co");
   const fee=()=>+($('#coForm input[name="del"]:checked')?.dataset.fee||0);
@@ -1229,7 +1231,7 @@ function topSvg(s,items){
 $("#tAdd").addEventListener("click",()=>{track("tool_add_all",{tool:"dukning",guests:T.guests});tableBuy().forEach(x=>addCart(x.p.id,x.packs,true));toast("Hela dukningen ligger i varukorgen")});
 $("#tSave").addEventListener("click",()=>{if(!T.on.size)return;saveOnce({type:"dukning",title:`${SEASONS[T.season][0]} för ${T.guests}, ${STY[T.style][0].toLowerCase()}`,data:{season:T.season,style:T.style,guests:T.guests,on:[...T.on],pick:{...T.pick},table:T.table}},"Dukningen är sparad i Mitt glasskåp")});
 $("#tCopy").addEventListener("click",()=>{const it=tableBuy();if(!it.length)return;const txt=`Dukning från SKÅL & CO: ${SEASONS[T.season][0]} för ${T.guests}\n`+it.map(x=>`${x.packs} × ${x.p.name} (${packTxt(x.p)}) ${kr(x.packs*x.p.price)}`).join("\n")+`\nTotalt ${kr(it.reduce((a,x)=>a+x.packs*x.p.price,0))}`;
-  const pts=!S.pointsLog.some(l=>l.why==="Delad dukning"&&Date.now()-l.ts<864e5);if(pts){addPoints(25,"Delad dukning");save(true)}
+  const pts=POINTS_ON&&!S.pointsLog.some(l=>l.why==="Delad dukning"&&Date.now()-l.ts<864e5);if(pts){addPoints(25,"Delad dukning");save(true)}
   copy(txt,pts?"Inköpslistan är kopierad. 25 skålpoäng för att du delar.":"Inköpslistan är kopierad.")});
 function loadDukning(d){T.season=d.season;T.style=d.style;T.guests=Math.min(12,Math.max(2,+d.guests||6));T.on=new Set(d.on);Object.assign(T.pick,d.pick);T.table=TABLES[d.table]?d.table:"stil";T.why="";renderTable()}
 $("#menuGo").addEventListener("click",async()=>{
@@ -1378,7 +1380,17 @@ const ART=[
  ["kaffe","3 min","Vilket glas till kaffe och latte?","Värme, tyngd och att se lagren. Välj efter hur du dricker.",["Ett dubbelväggat glas håller espresson varm och utsidan sval, så det går att hålla i glaset direkt.","Till latte och cortado är ett vanligt glas fint. Mjölken, kaffet och skummet syns i lager.","En kopp i stengods har tyngd och håller värmen länge. Den passar bryggkaffe och långa morgnar."],"glas-till-kaffe"],
  ["dessert","3 min","Vilket glas till dessertvin och avec?","Små glas och små mängder. Doften gör jobbet.",["Dessertvin är sött och fylligt, och man dricker lite åt gången. Ett litet tulpanformat glas samlar doften utan att mängden ser snål ut.","Till avec som konjak och calvados fungerar ett provglas eller en liten kupa. Handen värmer drycken lite, vilket lyfter doften.","Häll ungefär 6 till 8 cl dessertvin, och 2 till 4 cl avec."],"glas-till-dessertvin"],
  ["vatten","3 min","Vilket glas till vatten vid middagen?","Det glas som används mest. Välj ett som tål vardag.",["Vattenglaset står närmast tallriken. Ett glas runt 30 cl räcker, så det inte behöver fyllas på hela tiden.","En tumbler passar till vardag och de flesta middagar. Ett vattenglas på fot gör bordet högtidligare.","Välj ett vattenglas som tål diskmaskin om du kan. Det är det glas som diskas oftast."],"glas-till-vatten"],
- ["kristall","3 min","Tål kristall diskmaskin?","Det beror på glaset. Så vet du, och så diskar du skonsamt.",["Svaret står hos tillverkaren. Hos oss står det på varje glas. Saknas uppgiften skriver vi det, vi gissar aldrig.","Även glas som tål diskmaskin håller längre med ett skonsamt program, lägre värme och glas som inte står mot varandra.","Munblåst glas och tunna kanter diskas oftast för hand. Ljummet vatten, lite diskmedel och en luddfri duk räcker."],"tal-kristall-diskmaskin"]
+ ["kristall","3 min","Tål kristall diskmaskin?","Det beror på glaset. Så vet du, och så diskar du skonsamt.",["Svaret står hos tillverkaren. Hos oss står det på varje glas. Saknas uppgiften skriver vi det, vi gissar aldrig.","Även glas som tål diskmaskin håller längre med ett skonsamt program, lägre värme och glas som inte står mot varandra.","Munblåst glas och tunna kanter diskas oftast för hand. Ljummet vatten, lite diskmedel och en luddfri duk räcker."],"tal-kristall-diskmaskin"],
+ ["cocktail","4 min","Vilket glas till cocktails?","Tre former täcker nästan alla drinkar.",["Ett lågt glas med tjock botten passar drinkar som serveras på is, som Old Fashioned och Negroni. Det rymmer en stor isbit och ligger stadigt i handen.","Ett högt och rakt glas passar långa drinkar med is och kolsyra, som Mojito och Tom Collins. Höjden håller kvar bubblorna längre.","Ett glas på fot passar drinkar som serveras kalla utan is, som Martini och Daiquiri. Foten gör att handen inte värmer drycken."],"glas-till-cocktails"],
+ ["champagne","3 min","Champagne, prosecco och cava: samma glas?","Ja, samma glas fungerar. Välj efter vad du vill få ut av vinet.",["Alla mousserande viner har det gemensamt att bubblorna och doften ska bevaras. Därför fungerar samma glas till champagne, prosecco, cava och crémant.","Ett tulpanformat glas är det säkraste valet. Kupan ger doften plats och den smalare mynningen håller kvar bubblorna.","En flöjt visar bubblorna bäst och passar till skålen. Ett vitvinsglas fungerar bra till lagrade viner med mycket doft."],"glas-till-mousserande"],
+ ["vin","3 min","Vilket glas till vitt vin?","En mindre kupa håller vinet kallt och doften samlad.",["Vitt vin serveras kallt. Ett glas med mindre kupa än rödvinsglaset gör att vinet hinner drickas innan det blir varmt.","Friska och lätta viner, som Riesling och Sauvignon Blanc, passar i en smal kupa som samlar doften.","Fylliga viner som lagrats på ekfat, till exempel många Chardonnay, får mer plats i en bredare kupa. Håll i foten, så värmer handen inte vinet."],"glas-till-vitt-vin"],
+ ["vin","3 min","Vilket glas till rött vin?","Två former räcker: en hög och en bred.",["Rött vin behöver luft. En stor kupa ger vinet yta, och doften får plats ovanför.","Kraftiga viner med mycket strävhet, som Cabernet Sauvignon och Syrah, passar i en hög kupa med rakare sidor.","Lättare viner med mycket doft, som Pinot Noir, passar i en bred kupa med smalare mynning. Fyll till kupans bredaste punkt, inte högre."],"glas-till-rott-vin"],
+ ["servis","3 min","Hur många glas behöver du hemma?","Räkna från hur många ni brukar vara vid bordet.",["Utgå från det största sällskap du brukar bjuda hem, och lägg till två glas. Då klarar du ett trasigt glas och en extra gäst.","Många glas säljs i förpackningar om två, fyra eller sex. Det avgör ofta antalet mer än något annat.","Börja med vattenglas och ett vinglas som fungerar till både rött och vitt. Bygg på med glas för bubbel och drinkar när du märker att de saknas."],"hur-manga-glas"],
+ ["vatten","3 min","Vilket glas till alkoholfritt?","Samma glas som till drycken det liknar.",["Alkoholfritt vin och alkoholfritt bubbel serveras i samma glas som vin och bubbel. Formen gör samma jobb för doften och bubblorna.","Alkoholfria drinkar passar i samma glas som drinken de liknar. Ett högt glas med is till det långa och friska, ett glas på fot till det som serveras utan is.","Ställ fram samma sorts glas till alla vid bordet. Då blir det alkoholfria ett lika självklart val som resten."],"glas-till-alkoholfritt"],
+ ["kaffe","3 min","Vilket glas till te?","Glas visar färgen. Välj ett som tål värmen.",["Te i glas visar färgen, från ljust grönt till djupt rött. Välj ett glas som är gjort för varma drycker.","Ett dubbelväggat glas håller teet varmt längre, och utsidan blir inte het. Ett glas med öra är lättare att hålla i.","Iste passar i ett högt glas med gott om plats för is. Vanliga dricksglas är inte alltid gjorda för kokhett vatten, så läs vad tillverkaren skriver."],"glas-till-te"],
+ ["kaffe","2 min","Vilket glas till glögg?","Små glas som tål värme, och gärna med öra.",["Glögg serveras varm och i små mängder. En liten mugg eller ett litet glas med öra gör att du slipper bränna fingrarna.","Välj glas som är gjorda för varma drycker. Ett dubbelväggat glas håller värmen och visar färgen.","Fyll bara till hälften, så får russin och mandel plats, och glöggen hinner inte kallna innan den är slut."],"glas-till-glogg"],
+ ["vin","3 min","Karaff: när ska vinet luftas?","Unga och strama viner vinner mest. Gamla viner hälls varsamt.",["Luft öppnar upp vinet. Unga röda viner med mycket strävhet blir ofta mjukare av en stund i karaff.","Äldre viner kan ha bottensats. Häll dem långsamt över i en karaff strax före servering, och sluta när bottensatsen når flaskhalsen.","En karaff med bred botten ger vinet mest yta. Har du ingen karaff hjälper det att hälla upp vinet i stora glas en stund innan ni dricker."],"karaff-och-luftning"],
+ ["skotsel","3 min","Så får du bort fläckar och beläggning på glas","Kalk går att få bort. Repor och etsning gör det inte.",["En vit hinna efter disken är oftast kalk. Lägg glaset en stund i ljummet vatten med lite ättika eller citronsyra, skölj och torka.","Är glaset fortfarande grumligt efter det kan ytan vara etsad av många diskar i maskin. Det går inte att polera bort.","Torka glasen med en luddfri duk medan de är lite fuktiga, så slipper du vattenfläckar. Håll i kupan när du torkar, inte i foten."],"flackar-pa-glas"]
 ];
 const artOf=slug=>ART.find(a=>a[5]===slug);
 let curArt=null;
@@ -1400,7 +1412,7 @@ function renderArticle(slug){
 viewHooks.artikel=renderArticle;
 // Gamla knappar med data-art (glasskåpet) öppnar guidens sida
 document.addEventListener("click",e=>{const a=e.target.closest("button[data-art]");if(!a)return;const x=ART[+a.dataset.art];if(x)goto("journal/"+x[5])});
-const FAQ=[["Vad händer om ett glas kommer trasigt?","Ta en bild och skicka den till oss. Vi skickar ett nytt glas inom ett dygn. Har du glaset i Mitt glasskåp går det på två klick."],["Behöver jag ett konto?","Nej. Du kan handla som gäst. Mitt glasskåp sparar dina val i webbläsaren, och om du är inloggad via Claude följer det med mellan enheter."],["Varför kan min order komma i flera paket?","Många glas skickas direkt från glasbruket eller deras lager i Europa. Det går snabbare och glasen hanteras färre gånger. Du ser antal paket i varukorgen och får spårning för varje."],["Tål glasen diskmaskin?","Det står på varje glas, enligt tillverkarens egen information. Finns uppgiften inte skriver vi det, vi gissar aldrig."],["Kan jag köpa ett enstaka glas?","Ja, i de flesta serier. Bra när ett glas i setet har gått sönder."],["Kan jag prova glasen hemma först?","Provlådan är pausad tills leverantörerna är med på upplägget. Jämför glasen sida vid sida i butiken, eller se dem i skala på Glasväggen."],["Vad är skålpoäng?","Du får poäng när du handlar, skriver recensioner och delar dukningar. Poängen kan bli gravyr eller presentinslagning. Värdet är ett exempel i visningsversionen."],["Vem ansvarar om något är fel?","Vi. Det är SKÅL & CO du handlar av, och det är oss du vänder dig till vid ånger, retur eller reklamation."],["Hur kan jag betala?","Klarna, Swish, kort, Apple Pay och Google Pay."]];
+const FAQ=[["Vad händer om ett glas kommer trasigt?","Ta en bild och skicka den till oss. Vi skickar ett nytt glas. Har du glaset i Mitt glasskåp går det på två klick."],["Behöver jag ett konto?","Nej. Du kan handla som gäst. Mitt glasskåp sparar dina val i webbläsaren, och om du är inloggad via Claude följer det med mellan enheter."],["Varför kan min order komma i flera paket?","Många glas skickas direkt från glasbruket eller deras lager i Europa. Det går snabbare och glasen hanteras färre gånger. Du ser antal paket i varukorgen och får spårning för varje."],["Tål glasen diskmaskin?","Det står på varje glas, enligt tillverkarens egen information. Finns uppgiften inte skriver vi det, vi gissar aldrig."],["Kan jag köpa ett enstaka glas?","Ja, i de flesta serier. Bra när ett glas i setet har gått sönder."],["Kan jag prova glasen hemma först?","Provlådan är pausad tills leverantörerna är med på upplägget. Jämför glasen sida vid sida i butiken, eller se dem i skala på Glasväggen."],...(POINTS_ON?[["Vad är skålpoäng?","Du får poäng när du handlar, skriver recensioner och delar dukningar. Poängen kan bli gravyr eller presentinslagning. Värdet är ett exempel i visningsversionen."]]:[]),["Vem ansvarar om något är fel?","Vi. Det är SKÅL & CO du handlar av, och det är oss du vänder dig till vid ånger, retur eller reklamation."],["Hur kan jag betala?","Klarna, Swish, kort, Apple Pay och Google Pay."]];
 const faqHtml=L=>L.map(f=>`<details><summary>${f[0]}<i></i></summary><div class="a">${f[1]}</div></details>`).join("");
 $("#faqHome").innerHTML=faqHtml(FAQ.slice(0,4));$("#faqAll").innerHTML=faqHtml(FAQ);
 
@@ -2059,7 +2071,7 @@ const gkGate=()=>authOn()&&!AUTH.user&&!gkGuest;
 function gkLanding(){
   const local=S.favs.length+S.owned.length+S.saved.length+S.lists.reduce((n,l)=>n+l.items.length,0)+(S.profile?1:0)+S.orders.length;
   const arch=["perla","bourgogne","whisky"].map(id=>byId[id]).filter(Boolean);
-  const perks=[["Din stil","Swipea eller svara på Glasguiden. Vi lär oss vad du gillar och visar glas som passar dig över hela sidan."],["Dina glas hemma","Lägg in glasen du har. Se vad som saknas i serien och ersätt ett trasigt glas på två klick."],["Favoriter och listor","Spara glas, gör en önskelista eller en bröllopslista och dela den med gästerna."],["Dukningar och barkit","Spara bordet du byggt i Dukningsstudion och kiten från Barstudion."],["Presentkalendern","Spara födelsedagar och bröllop. Vi påminner i god tid med förslag."],["Kvitton och skålpoäng","Alla köp, krossgarantier och poäng samlade på ett ställe."]];
+  const perks=[["Din stil","Swipea eller svara på Glasguiden. Vi lär oss vad du gillar och visar glas som passar dig över hela sidan."],["Dina glas hemma","Lägg in glasen du har. Se vad som saknas i serien och ersätt ett trasigt glas på två klick."],["Favoriter och listor","Spara glas, gör en önskelista eller en bröllopslista och dela den med gästerna."],["Dukningar och barkit","Spara bordet du byggt i Dukningsstudion och kiten från Barstudion."],["Presentkalendern","Spara födelsedagar och bröllop. Vi påminner i god tid med förslag."],["Kvitton","Alla köp samlade på ett ställe, med knappen för att ångra."]];
   const roman=["I","II","III","IV","V","VI"];
   return `<section class="gkl">
     <div class="gkl-copy">
@@ -2096,20 +2108,20 @@ function renderGlasskap(){
   const head=`<header class="gkd-head">
     <div class="gkd-id"><span class="gkd-av" aria-hidden="true">${name?esc(name[0].toUpperCase()):`<svg viewBox="0 0 24 24"><path d="M5.5 21V10.5a6.5 6.5 0 0 1 13 0V21"/><path d="M3.5 21h17"/><path d="M9.8 9.5h4.4c0 2.4-1 3.6-2.2 3.6s-2.2-1.2-2.2-3.6z"/><path d="M12 13.1v3.6M10.4 16.7h3.2"/></svg>`}</span>
       <div><span class="mono">Mitt glasskåp</span><h1>${name?"Hej "+esc(name)+".":"Välkommen."}</h1><p class="gkd-sub ${cloud.on?"on":""}"><i></i>${status}</p></div></div>
-    <dl class="gkd-stats"><div><dt>Favoriter</dt><dd>${S.favs.length}</dd></div><div><dt>Glas hemma</dt><dd>${nGlas}</dd></div><div><dt>Skålpoäng</dt><dd>${S.points||0}</dd></div></dl>
+    <dl class="gkd-stats"><div><dt>Favoriter</dt><dd>${S.favs.length}</dd></div><div><dt>Glas hemma</dt><dd>${nGlas}</dd></div>${POINTS_ON?`<div><dt>Skålpoäng</dt><dd>${S.points||0}</dd></div>`:`<div><dt>Listor</dt><dd>${S.lists.length}</dd></div>`}</dl>
   </header>`;
   const guestBar=authOn()&&!u?`<div class="gkd-guest"><p><b>Du använder glasskåpet utan konto.</b> Logga in så sparas din stil och allt du sparat på kontot.</p><div class="pdp-actions"><button class="btn btn-google btn-sm" data-login="google">${GSVG} Fortsätt med Google</button><button class="small-btn" data-login="in">E-post</button></div></div>`:"";
   const tabs=`<div class="gkd-tabs" role="group" aria-label="Delar av Mitt glasskåp">${GKTABS.map(([k,v])=>`<button type="button" data-gtab="${k}" aria-pressed="${gkTab===k}">${v}</button>`).join("")}</div>`;
   const T={};
-  T.oversikt=`<section class="gk span8 gk-feature"><span class="mono">Din stil</span>${prof?`<h2 class="gk-h">${esc(prof.name)}</h2><p style="color:var(--ink2)">Du gillar ${esc(prof.summary)}.</p>`:`<h2 class="gk-h">Vi känner dig inte än.</h2><p style="color:var(--ink2)">Swipea tio bilder eller svara på Glasguiden. Sedan anpassas förslagen på hela sidan efter dig.</p>`}
+  T.oversikt=`<section class="gk ${POINTS_ON?"span8":"wide"} gk-feature"><span class="mono">Din stil</span>${prof?`<h2 class="gk-h">${esc(prof.name)}</h2><p style="color:var(--ink2)">Du gillar ${esc(prof.summary)}.</p>`:`<h2 class="gk-h">Vi känner dig inte än.</h2><p style="color:var(--ink2)">Swipea tio bilder eller svara på Glasguiden. Sedan anpassas förslagen på hela sidan efter dig.</p>`}
     ${S.finder?`<p class="note">Glasguiden: ${esc(finderSummary(S.finder))}. <a href="glasguiden/">Se förslagen</a></p>`:""}
     <div class="pdp-actions"><a class="small-btn" href="upptack/">${prof?"Swipea igen":"Starta Glas-swipe"}</a><a class="small-btn" href="glasguiden/">Glasguiden</a></div>
     ${recs.length&&(prof||S.finder||owned.length)?`<div class="gk-list">${recs.map(r=>`<div class="gk-item" data-open="${r.p.id}" style="cursor:pointer"><img src="${img(r.p,true)}" data-pimg="${r.p.id}" alt=""><div><b>${esc(r.p.name)}</b><small>${esc(r.why||r.p.why)}</small></div><span>${kr(r.p.price)}</span></div>`).join("")}</div>`:""}
   </section>
-  <section class="gk span4"><span class="mono">Skålpoäng</span><div class="points" style="margin:10px 0 6px">${S.points||0}</div><p style="color:var(--ink2)">500 poäng ger fri gravyr. 300 poäng ger presentinslagning.</p>
+  ${POINTS_ON?`<section class="gk span4"><span class="mono">Skålpoäng</span><div class="points" style="margin:10px 0 6px">${S.points||0}</div><p style="color:var(--ink2)">500 poäng ger fri gravyr. 300 poäng ger presentinslagning.</p>
     <div class="gk-list">${S.pointsLog.slice(0,3).map(l=>`<div style="display:flex;justify-content:space-between;font-size:14px;color:var(--ink2)"><span>${esc(l.why)}</span><span>${l.n>0?"+"+l.n:"−"+Math.abs(l.n)}</span></div>`).join("")||'<p class="gk-empty">Du får poäng när du handlar, skriver recensioner och delar dukningar.</p>'}</div>
     <p class="note">Poängvärdet är ett exempel i visningsversionen.</p>
-  </section>
+  </section>`:""}
   <section class="gk wide g-gk"><div><span class="mono">Swipea tillsammans</span><h2 class="gk-h">${(S.rooms||[]).length?"Dina grupper":"Välj glas ihop med andra."}</h2>${(S.rooms||[]).length?`<div class="g-mine">${S.rooms.slice(0,4).map(r=>`<a class="g-room" href="#rum-${esc(r.code)}"><span><b>${esc(r.name)}</b><small>Kod ${esc(r.code)}</small></span><span aria-hidden="true">→</span></a>`).join("")}</div>`:`<p style="color:var(--ink2)">Bjud in familj eller vänner, swipea samma glas och se vilka ni alla gillar. Perfekt inför bröllop, flytt eller julbord.</p>`}</div><a class="btn btn-ghost" href="#tillsammans">${(S.rooms||[]).length?"Ny grupp":"Starta en grupp"}</a></section>
   <section class="gk"><span class="mono">Ett glas gick sönder?</span><h2 class="gk-h">${owned.length?"Ersätt det på två klick.":"Lägg in glasen du har."}</h2>
     ${owned.length?`<div class="gk-list">${owned.slice(0,4).map(o=>`<div class="gk-item">${byId[o.id]?`<img src="${img(byId[o.id],true)}" data-pimg="${o.id}" alt="">`:silBox(o.shape)}<div><b>${esc(o.name)}</b><small>${o.count} st hemma</small></div><button class="small-btn" data-broke="${S.owned.indexOf(o)}">Ett gick sönder<span class="sr-only">, ${esc(o.name)}</span></button></div>`).join("")}</div>${owned.length>4?`<a class="small-btn" href="glasskap/" data-gtab="glas">Alla ${owned.length} glas</a>`:""}`
@@ -2764,7 +2776,7 @@ if(showEl&&!reduce){
 }
 
 /* Antalet glas och verktyg räknas från sortimentet och verktygslistan, så att siffrorna aldrig blir gamla */
-$$("[data-countof]").forEach(el=>{const n=el.dataset.countof==="glas"?P.length:TOOLS.length;el.dataset.count=n;el.textContent=n});
+$$("[data-countof]").forEach(el=>{const c=el.dataset.countof,n=c==="glas"?P.length:c==="guider"?ART.length:TOOLS.length;el.dataset.count=n;el.textContent=n});
 if(SHOPIFY.domain&&$("#factGlas"))$("#factGlas").textContent="glas i sortimentet";
 /* Siffror som räknar upp när de syns */
 const countIo=new IntersectionObserver(es=>es.forEach(e=>{
@@ -2968,7 +2980,7 @@ new MutationObserver(ms=>{for(const m of ms){
 const titleEl=$("title");if(titleEl)new MutationObserver(tTitle).observe(titleEl,{childList:true,characterData:true,subtree:true});
 function loadI18n(){
   if(I18N)return Promise.resolve();
-  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=62db0a82").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
+  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=eee7c812").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
   return i18nLoading;
 }
 async function setLang(l,quiet){

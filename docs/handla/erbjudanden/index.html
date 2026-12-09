@@ -34,7 +34,7 @@
 <script>try{if(localStorage.getItem("skal-lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("lang-wait")}}catch(e){}</script>
 <script>try{var s=localStorage.getItem("skal-skin");if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SKÅL & CO","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/","description":"Glas, koppar och karaffer från Europas glasbruk. Visningsversion."}</script>
-<link rel="stylesheet" href="assets/site.css?v=37">
+<link rel="stylesheet" href="assets/site.css?v=38">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/"},{"@type":"ListItem","position":2,"name":"Handla","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/handla/"},{"@type":"ListItem","position":3,"name":"Erbjudanden","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/handla/erbjudanden/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Erbjudanden","itemListElement":[{"@type":"ListItem","position":1,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/svavar/","name":"Svävar Espressoglas"}]}</script>
 </head>
@@ -65,7 +65,6 @@
     <ul class="nav-links">
       <li class="has-mega"><button id="megaBtn" aria-expanded="false" aria-controls="mega">Handla <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button></li>
       <li><a href="hitta/">Hitta ditt glas</a></li>
-      <li><a href="glasguiden/">Glasguiden</a></li>
       <li><a href="set/">Färdiga set</a></li>
       <li><a href="brollop/">Bröllopslistan</a></li>
       <li><a href="journal/">Journal</a></li>
@@ -83,7 +82,7 @@
 <div class="mmenu" id="mmenu" aria-hidden="true" inert>
   <div class="mm-tools"><button type="button" data-mm="search">Sök</button><a href="glasskap/" data-gtab="sparat">Favoriter</a><button type="button" data-mm="skin">Ljust eller mörkt</button><button type="button" data-install hidden>Hämta appen</button><button type="button" data-lang data-long data-notr lang="en">In English</button></div>
   <a href="handla/">Handla</a><a href="hitta/">Hitta ditt glas</a><a href="set/">Färdiga set</a><a href="brollop/">Bröllopslistan</a><a href="journal/">Glasjournalen</a>
-  <span class="mono mm-h" aria-hidden="true">Verktyg</span><div class="mm-sub" role="group" aria-label="Verktyg"><a href="glasguiden/">Glasguiden</a><a href="upptack/">Glas-swipe</a><a href="glasvaggen/">Glasväggen</a><a href="dukning/">Dukningsstudion</a><a href="barstudion/">Barstudion</a><a href="present/">Presentguiden</a><a href="varumarken/">Varumärken</a></div><div class="sep"></div><a href="glasskap/">Mitt glasskåp</a><a href="om/">Om oss och kontakt</a><a href="villkor/">Villkor och integritet</a>
+  <span class="mono mm-h" aria-hidden="true">Verktyg</span><div class="mm-sub" role="group" aria-label="Verktyg"><a href="glasguiden/">Glasguiden</a><a href="upptack/">Glas-swipe</a><a href="glasvaggen/">Glasväggen</a><a href="dukning/">Dukningsstudion</a><a href="present/">Presentguiden</a><a href="varumarken/">Varumärken</a></div><div class="sep"></div><a href="glasskap/">Mitt glasskåp</a><a href="om/">Om oss och kontakt</a><a href="villkor/">Villkor och integritet</a>
 </div>
 
 <main id="main">
@@ -149,7 +148,7 @@
     <ul class="facts rv">
       <li><b data-count="14" data-countof="glas" data-notr>14</b><span id="factGlas">exempelglas i visningen</span></li>
       <li><b data-count="7" data-countof="verktyg" data-notr>7</b><span>verktyg som hjälper dig välja</span></li>
-      <li><b data-count="60" data-notr>60</b><span>dagars öppet köp</span></li>
+      <li><b data-count="26" data-countof="guider" data-notr>26</b><span>guider i Glasjournalen</span></li>
       <li><b data-count="799" data-notr>799</b><span>kronor till fri frakt</span></li>
     </ul>
   </div>
@@ -214,7 +213,7 @@
           <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg><div><b>60 dagars öppet köp</b><span>Lagen ger dig 14 dagars ångerrätt. Vi ger dig 60.</span></div></li>
           <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg><div><b>Flera paket? Du ser det innan du betalar.</b><span>Glasen kan skickas direkt från olika glasbruk. Du får spårning för varje paket.</span></div></li>
         </ul>
-        <div class="ctas" style="margin-top:22px"><a class="btn btn-ghost" href="villkor/" data-lj="l-kop">Läs alla villkor</a></div>
+        <p class="note">Visningsversion: krossgaranti, öppet köp och returpris är exempel. De bestäms när leverantörsavtalen är klara.</p><div class="ctas" style="margin-top:22px"><a class="btn btn-ghost" href="villkor/" data-lj="l-kop">Läs alla villkor</a></div>
       </div>
     </div>
   </div>
@@ -491,7 +490,7 @@
           <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg><div><b>Flera paket? Du ser det innan du betalar.</b><span>Glasen kan skickas direkt från olika glasbruk. Du får spårning för varje paket.</span></div></li>
           <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg><div><b>Godkänt för mat och dryck</b><span>Vi säljer bara glas med dokumentation för livsmedelskontakt.</span></div></li>
           <li><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg><div><b>Vi ansvarar</b><span>Det är oss du handlar av, och oss du vänder dig till vid ånger, retur eller reklamation.</span></div></li>
-        </ul>
+        </ul><p class="note">Visningsversion: krossgaranti, öppet köp och returpris är exempel. De bestäms när leverantörsavtalen är klara.</p>
       </div>
     </div>
     <section class="block">
@@ -519,10 +518,10 @@
           <h3>Avtalet</h3><p>Avtalet gäller mellan dig och SKÅL &amp; CO AB. Vi säljer glas från andra tillverkare, men det är vi som är din motpart och som du vänder dig till vid frågor, ånger, retur och reklamation.</p>
           <h3>Priser och betalning</h3><p>Alla priser är i svenska kronor och inklusive moms. Fraktkostnaden visas innan du betalar. Du kan betala med Klarna, Swish, kort, Apple Pay eller Google Pay.</p>
           <h3>Leverans</h3><p>Glasen skickas direkt från glasbruket eller deras lager, ofta inom 2 till 7 vardagar. Leveranstiden står på varje produkt. Kommer glasen från flera glasbruk får du flera paket. Det ser du i varukorgen innan du betalar, och du får spårning för varje paket.</p>
-          <h3>Om något kommer trasigt</h3><p>Skicka en bild till oss, så skickar vi ett nytt glas. Du behöver inte skicka tillbaka skärvorna. Krossgarantin gäller utöver dina rättigheter enligt lag.</p>
+          <h3>Om något kommer trasigt</h3><p>Skicka en bild till oss, så skickar vi ett nytt glas. Du behöver inte skicka tillbaka skärvorna. Krossgarantin gäller utöver dina rättigheter enligt lag.</p><p class="note">Visningsversion: krossgaranti, öppet köp och returpris är exempel. De bestäms när leverantörsavtalen är klara.</p>
         </section>
         <section id="l-anger"><h2>Ångerrätt och öppet köp</h2>
-          <p>Enligt lagen om distansavtal har du 14 dagars ångerrätt från den dag du tar emot varan. Hos oss har du dessutom 60 dagars öppet köp.</p>
+          <p>Enligt lagen om distansavtal har du 14 dagars ångerrätt från den dag du tar emot varan. Hos oss har du dessutom 60 dagars öppet köp.</p><p class="note">Visningsversion: krossgaranti, öppet köp och returpris är exempel. De bestäms när leverantörsavtalen är klara.</p>
           <div class="anger-box"><div><b>Ångra ett köp</b><p>Fyll i ditt namn och ordernummer och bekräfta. Du får ett kvitto med tidpunkten direkt.</p></div><button class="btn btn-primary" data-anger>Ångra avtalet här</button></div>
           <h3>Så går det till</h3><p>Använd knappen ovan, knappen i sidfoten eller knappen vid ditt köp i Mitt glasskåp. Du kan också skicka ångerblanketten nedan eller ett eget meddelande till hej@skalochco.se.</p>
           <h3>Retur och återbetalning</h3><p>Skicka tillbaka varan inom 14 dagar efter att du ångrat dig. Returen kostar 0 kr när ordern var över 799 kr, annars 59 kr. Vi betalar tillbaka inom 14 dagar från att vi fick veta att du ångrat dig, men vi får vänta tills varan kommit tillbaka. Har varan använts mer än vad som behövs för att pröva den kan vi göra ett avdrag för värdeminskningen.</p>
@@ -565,7 +564,7 @@
     <div class="foot">
       <div><a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M20 94 V44 A30 30 0 0 1 80 44 V94 Z" fill="none" stroke="currentColor" stroke-width="6"/><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M35 36 C34 60 42 67 50 67 C58 67 66 60 65 36"/><path d="M50 67 V83"/><path d="M41 86 H59"/></g><path d="M35.4 49 H64.6 C63.5 60 57 65.5 50 65.5 C43 65.5 36.5 60 35.4 49 Z" fill="var(--accent)"/></svg><span class="logo-txt">SKÅL <span>&amp;</span> CO</span></a><p style="margin-top:12px;max-width:34ch">Glas, koppar och karaffer för varje skål. Valda från Europas glasbruk och skickade med krossgaranti.</p><div class="pay"><span>Klarna</span><span>Swish</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span></div></div>
       <div><h2 class="foot-h">Handla</h2><ul><li><a href="set/">Färdiga set</a></li><li><a href="handla/vinglas/" data-go="dryck:vin">Vinglas</a></li><li><a href="handla/champagneglas/" data-go="dryck:champagne">Champagneglas</a></li><li><a href="handla/whiskyglas/" data-go="dryck:whisky">Whiskyglas</a></li><li><a href="handla/cocktailglas/" data-go="dryck:cocktail">Cocktailglas</a></li><li><a href="handla/kaffeglas/" data-go="dryck:kaffe">Kaffe och te</a></li><li><a href="present/">Presenter</a></li><li><a href="brollop/">Bröllopslistan</a></li></ul></div>
-      <div><h2 class="foot-h">Hitta ditt glas</h2><ul><li><a href="hitta/">Var ska jag börja?</a></li><li><a href="glasguiden/">Glasguiden</a></li><li><a href="upptack/">Glas-swipe</a></li><li><a href="glasvaggen/">Glasväggen</a></li><li><a href="dukning/">Dukningsstudion</a></li><li><a href="barstudion/">Barstudion</a></li></ul></div>
+      <div><h2 class="foot-h">Hitta ditt glas</h2><ul><li><a href="hitta/">Var ska jag börja?</a></li><li><a href="glasguiden/">Glasguiden</a></li><li><a href="upptack/">Glas-swipe</a></li><li><a href="glasvaggen/">Glasväggen</a></li><li><a href="dukning/">Dukningsstudion</a></li><li><a href="present/">Presentguiden</a></li></ul></div>
       <div><h2 class="foot-h">Hjälp</h2><ul><li><a href="glasskap/">Mitt glasskåp</a></li><li><a href="villkor/" data-lj="l-kop">Krossgaranti</a></li><li><a href="villkor/" data-lj="l-anger">Frakt och retur</a></li><li><a href="om/">Kontakt</a></li><li><a href="journal/">Glasjournalen</a></li><li><a href="varumarken/">Varumärken</a></li><li><button type="button" class="foot-app" data-install hidden>Hämta appen</button></li></ul></div>
     </div>
     <form class="news-form foot-news" data-news><label for="footMail">Nyhetsbrevet: ett glas i veckan</label><div class="news-row"><input id="footMail" type="email" autocomplete="email" placeholder="namn@exempel.se"><button class="btn btn-ghost">Prenumerera</button></div></form>
@@ -622,6 +621,6 @@
 <script>try{if(localStorage.getItem("skal-consent"))document.getElementById("consent").hidden=true}catch(e){}</script>
 <input type="file" id="photoIn" accept="image/*" hidden>
 
-<script src="assets/site.js?v=33" defer></script>
+<script src="assets/site.js?v=34" defer></script>
 </body>
 </html>
