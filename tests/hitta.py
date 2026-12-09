@@ -25,10 +25,10 @@ with sync_playwright() as p:
     req = []
     pg.on("request", lambda r: req.append(r.url))
 
-    # Menyraden: Handla, Hitta ditt glas, Glasguiden, Färdiga set, Bröllopslistan, Journal
+    # Menyraden: Handla, Hitta ditt glas, Färdiga set, Bröllopslistan, Journal
     pg.goto(B, wait_until="networkidle")
     links = pg.eval_on_selector_all(".nav-links > li", "L=>L.map(x=>x.innerText.trim())")
-    check(links == ["Handla", "Hitta ditt glas", "Glasguiden", "Färdiga set", "Bröllopslistan", "Journal"], links)
+    check(links == ["Handla", "Hitta ditt glas", "Färdiga set", "Bröllopslistan", "Journal"], links)
     check(not any("hero-end" in u for u in req), "slutbilden hämtades fast filmen spelas")
     check(pg.locator("#tools a[href='provladan/']").count() == 0, "Provlådan ligger kvar bland verktygen")
 
