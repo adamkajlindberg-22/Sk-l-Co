@@ -1594,8 +1594,9 @@ html.splash-out .splash{opacity:0;transform:scale(1.04);transition:opacity .6s e
 .paused{padding:clamp(22px,3vw,36px);border-radius:20px;border:1px solid var(--accent);background:var(--card);max-width:760px}
 .paused h2{font-size:clamp(26px,2.6vw,34px);margin-bottom:10px}
 .paused p{color:var(--ink2);margin-bottom:10px}
-.mmenu .mm-sub{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 6px}
-.mmenu .mm-sub a{font-family:var(--sans);font-size:15px;padding:8px 14px;border:1px solid var(--line2);border-radius:999px}
+.mmenu .mm-h{display:block;margin:26px 0 4px;color:var(--accent)}
+.mmenu .mm-sub{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;padding:0 0 6px}
+.mmenu .mm-sub a{font-size:clamp(17px,5vw,21px);padding:11px 0;overflow-wrap:anywhere}
 .wed{margin:10px 0 24px}
 .wed h2{font-size:clamp(24px,2.4vw,32px);margin-bottom:14px}
 .wed section{margin-top:clamp(28px,4vw,44px)}
