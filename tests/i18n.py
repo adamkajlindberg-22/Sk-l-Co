@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 B = "http://localhost:8765/"
 # Svenska småord som inte ska synas i engelsk text (egennamn som Kupa och Näsa är okej)
 SV = re.compile(r"\b(och|för|inte|är|du|vi|med|eller|till|på|av|som|glaset|glasen)\b")
-VIEWS = ["hem", "handla", "glasguiden", "upptack", "glasvaggen", "dukning", "barstudion", "provladan", "present", "glasskap", "journal", "om", "varumarken", "villkor"]
+VIEWS = ["hem", "handla", "glasguiden", "upptack", "glasvaggen", "dukning", "barstudion", "provladan", "hitta", "brollop", "present", "glasskap", "journal", "om", "varumarken", "villkor"]
 errs = []
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)

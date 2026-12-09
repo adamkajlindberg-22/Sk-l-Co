@@ -63,6 +63,11 @@ function renderGlasskap(){
     <p class="note">Poängvärdet är ett exempel i visningsversionen.</p>
   </section>
   <section class="gk wide g-gk"><div><span class="mono">Swipea tillsammans</span><h2 class="gk-h">${(S.rooms||[]).length?"Dina grupper":"Välj glas ihop med andra."}</h2>${(S.rooms||[]).length?`<div class="g-mine">${S.rooms.slice(0,4).map(r=>`<a class="g-room" href="#rum-${esc(r.code)}"><span><b>${esc(r.name)}</b><small>Kod ${esc(r.code)}</small></span><span aria-hidden="true">→</span></a>`).join("")}</div>`:`<p style="color:var(--ink2)">Bjud in familj eller vänner, swipea samma glas och se vilka ni alla gillar. Perfekt inför bröllop, flytt eller julbord.</p>`}</div><a class="btn btn-ghost" href="#tillsammans">${(S.rooms||[]).length?"Ny grupp":"Starta en grupp"}</a></section>
+  <section class="gk"><span class="mono">Ett glas gick sönder?</span><h2 class="gk-h">${owned.length?"Ersätt det på två klick.":"Lägg in glasen du har."}</h2>
+    ${owned.length?`<div class="gk-list">${owned.slice(0,4).map(o=>`<div class="gk-item">${byId[o.id]?`<img src="${img(byId[o.id],true)}" data-pimg="${o.id}" alt="">`:silBox(o.shape)}<div><b>${esc(o.name)}</b><small>${o.count} st hemma</small></div><button class="small-btn" data-broke="${S.owned.indexOf(o)}">Ett gick sönder<span class="sr-only">, ${esc(o.name)}</span></button></div>`).join("")}</div>${owned.length>4?`<a class="small-btn" href="glasskap/" data-gtab="glas">Alla ${owned.length} glas</a>`:""}`
+    :`<p style="color:var(--ink2)">Då ser du vad som saknas i serien, och går något sönder hittar du samma glas direkt.</p><a class="small-btn" href="glasskap/" data-gtab="glas">Lägg till glas</a>`}
+  </section>
+  ${missing.length?`<section class="gk"><span class="mono">Komplettera din serie</span><h2 class="gk-h">Hör ihop med det du har.</h2><div class="gk-list">${missing.slice(0,3).map(p=>`<div class="gk-item"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" data-open="${p.id}" style="cursor:pointer"><div><b>${esc(p.name)}</b><small>Serie ${esc(p.series)} · ${kr(p.price)}</small></div><button class="small-btn" data-add="${p.id}">Köp<span class="sr-only"> ${esc(p.name)}</span></button></div>`).join("")}</div></section>`:""}
   <section class="gk"><span class="mono">Kalender</span><h2 class="gk-h">Kommande presenter</h2>
     <div class="gk-list">${upcoming.map(d=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${esc(d.name)}<small style="display:block;color:var(--muted)">${d.days>=0?(d.days===0?"I dag":"Om "+d.days+" dagar"):"Har passerat"} · ${esc(d.date)}</small></span><span style="display:flex;gap:6px"><a class="small-btn" href="present/">Hitta present</a><button class="small-btn" data-ddel="${S.dates.indexOf(S.dates.find(x=>x.name===d.name&&x.date===d.date))}" aria-label="Ta bort">×</button></span></div>`).join("")||'<p class="gk-empty">Spara födelsedagar och bröllop i Presentguiden.</p>'}</div>
     <p class="note">I butiken får du en påminnelse två veckor innan.</p>
@@ -337,6 +342,8 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 
 /* ---------- Hjälte: film som följer scrollen ---------- */
 const hero=$("#hero"),video=$("#heroVideo"),bands=$$(".band"),cue=$("#cue"),loader=$("#loader"),bar=$("#loaderBar"),endImg=$(".hero-media img.end");
+// Slutbilden hämtas bara när den visas (stillbildsläget)
+function endLoad(){const s=endImg.previousElementSibling;if(s&&s.dataset.srcset){s.srcset=s.dataset.srcset;s.removeAttribute("data-srcset")}if(endImg.dataset.src){endImg.src=endImg.dataset.src;endImg.removeAttribute("data-src")}}
 let staticMode=reduce||(navigator.connection&&navigator.connection.saveData)||location.protocol==="file:";
 const heroPortrait=()=>matchMedia("(max-aspect-ratio: 1/1)").matches;
 let duration=0,target=0,shown=0,ready=false,raf=0,heroStarted=false;
@@ -404,8 +411,8 @@ async function loadVideo(){
 function startHero(){if(heroStarted)return;heroStarted=true;
   // Reducerad rörelse: en skärm hög med stillbilden och den sista texten, även på dator
   if(heroPortrait()||reduce){startLoop();return}
-  if(staticMode)root.classList.add("static");
-  else loadVideo().catch(()=>{staticMode=true;root.classList.add("static");loader.classList.remove("on");onScroll()});
+  if(staticMode){endLoad();root.classList.add("static")}
+  else loadVideo().catch(()=>{staticMode=true;endLoad();root.classList.add("static");loader.classList.remove("on");onScroll()});
 }
 
 /* ---------- Svävande partiklar ---------- */

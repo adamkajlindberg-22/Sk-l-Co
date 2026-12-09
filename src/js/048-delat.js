@@ -156,3 +156,35 @@ onState(()=>{
   if(bordPending&&AUTH.user&&AUTH.rt)openBord(bordPending);else if(bordPending&&AUTH.ready&&AUTH.api&&!AUTH.user&&curView==="dukning")openBord(bordPending);
   if(AUTH.user&&AUTH.rt&&!roomsChecked)setTimeout(checkRooms,1500);
 });
+
+/* ---------- Bröllopslistan (brollop/): en delad lista av typen "brollop" ----------
+   Samma lista som i Mitt glasskåp, med en egen sida för att skapa, fylla och dela den. */
+const wedList=()=>(S.lists||[]).find(l=>l.type==="brollop");
+function renderWed(){refocus($("#wed"),drawWed)}
+function drawWed(){
+  const el=$("#wed");if(!el)return;const L=wedList();
+  if(!L){el.innerHTML=`<form class="wed-new" id="wedNew" novalidate><h2>Skapa er lista</h2><div class="row"><label>Era namn<input id="wedNames" maxlength="30" placeholder="Till exempel Anna och Kim" autocomplete="off"></label><label>Bröllopsdagen<input id="wedDate" type="date"></label></div><button class="btn btn-primary">Skapa bröllopslistan</button><p class="note">Listan sparas i Mitt glasskåp. För att dela den behöver du logga in.</p></form>`;
+    $("#wedDate").min=new Date().toISOString().slice(0,10);return}
+  const items=L.items.map(id=>byId[id]).filter(Boolean),sum=items.reduce((n,p)=>n+p.price,0),bought=L.pub?listBought(L.pub):null;
+  const days=L.date?Math.ceil((new Date(L.date)-new Date().setHours(0,0,0,0))/864e5):null;
+  el.innerHTML=`<section class="wed-head"><div><span class="mono">${L.date?(days>0?"Om "+days+" dagar":days===0?"I dag":"Dagen har varit")+" · "+esc(L.date):"Er lista"}</span><h2 data-notr>${esc(L.name)}</h2><p>${items.length?items.length+" glas på listan, "+kr(sum)+" totalt"+(bought!=null?". "+bought+" av "+items.length+" köpta.":"."):"Inga glas än. Välj nedan, eller börja med ett färdigt set."}</p></div>
+    <div class="pdp-actions">${items.length?`<button class="btn btn-primary" data-lpub="${esc(L.id)}">${L.pub?"Dela länken igen":"Dela med gästerna"}</button>`:""}${L.pub?`<a class="btn btn-ghost" href="#lista-${esc(L.pub)}">Se listan som gäst</a>`:""}<a class="small-btn" href="glasskap/" data-gtab="sparat">Ändra i Mitt glasskåp</a></div></section>
+  <section class="wed-sets"><h2>Börja med ett set</h2><div class="wed-chips">${SETS.map((x,i)=>`<button type="button" class="chip" data-wedset="${i}">${esc(x.name)}</button>`).join("")}</div></section>
+  <section><h2>Välj glasen</h2><div class="wed-grid">${P.filter(p=>p.avail!==false).map(p=>{const on=L.items.includes(p.id);return `<div class="wed-p"><a href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" loading="lazy"><b>${esc(p.name)}</b><small>${kr(p.price)}</small></a><button type="button" class="small-btn" data-wed="${p.id}" aria-pressed="${on}">${on?"På listan":"Lägg till"}<span class="sr-only"> ${esc(p.name)}</span></button></div>`}).join("")}</div></section>`;
+}
+document.addEventListener("submit",e=>{if(e.target.id!=="wedNew")return;e.preventDefault();
+  const n=$("#wedNames").value.trim(),d=$("#wedDate").value;
+  if(!n){toast("Skriv era namn");$("#wedNames").focus();return}
+  if(d&&d<new Date().toISOString().slice(0,10)){toast("Välj ett datum som inte har varit");return}
+  S.lists.push({id:"l"+Date.now(),name:("Bröllop "+n).slice(0,40),type:"brollop",date:d||"",items:[]});save();nudgeLogin("list");
+  track("tool_use",{tool:"brollopslistan"});toast("Bröllopslistan är skapad");
+  requestAnimationFrame(()=>{const h=$("#wed h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}})});
+document.addEventListener("click",e=>{
+  const w=e.target.closest("[data-wed]");if(w){const L=wedList();if(!L)return;const id=w.dataset.wed;
+    if(L.items.includes(id)){L.items=L.items.filter(x=>x!==id);toast(byId[id].name+" är borttaget från listan")}else{L.items.push(id);toast(byId[id].name+" ligger på listan")}save();return}
+  const ws=e.target.closest("[data-wedset]");if(ws){const L=wedList(),x=SETS[+ws.dataset.wedset];if(!L||!x)return;
+    const add=x.it.map(i=>i[0]).filter(id=>byId[id]&&!L.items.includes(id));L.items.push(...add);save();
+    toast(add.length?add.length+" glas från "+qn(x.name)+" ligger på listan":"Allt i setet finns redan på listan")}
+});
+viewHooks.brollop=renderWed;
+onState(()=>{if(curView==="brollop")renderWed()});

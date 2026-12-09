@@ -72,7 +72,7 @@ function openProduct(id){
   <div class="buy"><div class="pq" role="group" aria-label="Antal"><button type="button" id="qMinus" aria-label="Färre">−</button><output id="qN">1</output><button type="button" id="qPlus" aria-label="Fler">+</button></div><button class="btn btn-primary" id="pAdd">Lägg i varukorg</button><button class="small-btn" data-fav="${p.id}" aria-pressed="${isFav(p.id)}">${heartSvg} Spara</button><label class="small-btn" style="cursor:pointer"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label></div>
   <p class="deliv"><i${STOCK[p.id]?' style="background:#d9a55a"':""}></i>${stockTxt(p)}. Beställ i dag, hemma senast ${deliveryDate(SUP[p.sup][1])}. Skickas med krossgaranti.</p>${xmasLine(p)}
   <div class="pdp-tools" role="group" aria-label="Mer med glaset">
-    <button type="button" class="pt" id="pTrial">Lägg i provlådan</button>
+    ${TRIAL_ON?'<button type="button" class="pt" id="pTrial">Lägg i provlådan</button>':""}
     <button type="button" class="pt" id="pTable">Se i en dukning</button>
     <button type="button" class="pt" id="pAsk">Fråga sommelieren</button>
     <button type="button" class="pt" id="pOwn" aria-pressed="${owned}">${owned?"Finns i mitt glasskåp":"Jag har detta glas"}</button>
@@ -109,7 +109,7 @@ function openProduct(id){
   $("#pSeries",mb)?.addEventListener("click",()=>{if(!addMain(1))return;series.forEach(x=>addCart(x.id,1,true));toast("Hela serien "+qn(p.series)+" ligger i varukorgen")});
   $("#pPairs",mb)?.addEventListener("click",()=>{if(!addMain(qty))return;$$("[data-pair]",mb).filter(c=>c.checked).forEach(c=>addCart(c.dataset.pair,1,true));toast("Allt ligger i varukorgen")});
   $("#pAdd",mb).addEventListener("click",buy);$("[data-pbuy]",mb).addEventListener("click",buy);
-  $("#pTrial",mb).addEventListener("click",()=>{trialAdd(p.id)});
+  $("#pTrial",mb)?.addEventListener("click",()=>{trialAdd(p.id)});
   $("#pWatch",mb)?.addEventListener("click",e=>{const i=S.watches.findIndex(w=>w.series===p.series);if(i>=0){S.watches.splice(i,1);toast("Du bevakar inte längre "+qn(p.series))}else{S.watches.push({series:p.series,id:p.id,price:p.price,ts:Date.now()});toast("Du får veta när det kommer nytt i serien "+qn(p.series))}save();e.currentTarget.setAttribute("aria-pressed",String(i<0))});
   $("#pOwn",mb).addEventListener("click",e=>{const i=S.owned.findIndex(o=>o.id===p.id),b=e.currentTarget;
     if(i>=0){S.owned.splice(i,1);toast(p.name+" är borttaget ur ditt glasskåp")}else{S.owned.push({id:p.id,name:p.name,shape:p.shape,count:p.pack});toast(p.name+" finns nu i ditt glasskåp");nudgeLogin("sparat")}
