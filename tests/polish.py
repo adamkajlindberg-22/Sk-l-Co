@@ -40,7 +40,7 @@ with sync_playwright() as p:
 
         # Produktsidan: valen finns kvar som knappar, och ett glas man har blir markerat
         pg.goto(B + "glas/coupe/", wait_until="networkidle")
-        assert pg.locator(".pdp-tools .pt").count() == 5
+        assert pg.locator(".pdp-tools .pt").count() == 4  # Provlådan är pausad (TRIAL_ON)
         pg.evaluate("document.querySelector('#pOwn').click()")
         assert pg.get_attribute("#pOwn", "aria-pressed") == "true"
 

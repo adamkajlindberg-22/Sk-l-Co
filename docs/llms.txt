@@ -5,14 +5,15 @@
 ## Sidor
 
 - [Handla glas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/)
+- [Hitta ditt glas](https://adamkajlindberg-22.github.io/Sk-l-Co/hitta/)
 - [Glasguiden](https://adamkajlindberg-22.github.io/Sk-l-Co/glasguiden/)
 - [Glas-swipe](https://adamkajlindberg-22.github.io/Sk-l-Co/upptack/)
 - [Glasväggen](https://adamkajlindberg-22.github.io/Sk-l-Co/glasvaggen/)
 - [Dukningsstudion](https://adamkajlindberg-22.github.io/Sk-l-Co/dukning/)
 - [Barstudion](https://adamkajlindberg-22.github.io/Sk-l-Co/barstudion/)
-- [Provlådan](https://adamkajlindberg-22.github.io/Sk-l-Co/provladan/)
 - [Presentguiden](https://adamkajlindberg-22.github.io/Sk-l-Co/present/)
 - [Färdiga set](https://adamkajlindberg-22.github.io/Sk-l-Co/set/)
+- [Bröllopslistan](https://adamkajlindberg-22.github.io/Sk-l-Co/brollop/)
 - [Glasjournalen](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/)
 - [Om oss och kontakt](https://adamkajlindberg-22.github.io/Sk-l-Co/om/)
 - [Varumärken A till Ö](https://adamkajlindberg-22.github.io/Sk-l-Co/varumarken/)
@@ -33,6 +34,25 @@
 - [Kristallglas](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/kristallglas/): Klart, tunt och klingande.
 - [Nyheter](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/nyheter/): Nytt i sortimentet.
 - [Erbjudanden](https://adamkajlindberg-22.github.io/Sk-l-Co/handla/erbjudanden/): Glas till sänkt pris.
+
+## Glasjournalen
+
+- [Vilka vinglas passar till vilka viner?](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/vinglas-till-vilka-viner/): Två eller tre former räcker långt. Så väljer du dem.
+- [Kristall eller vanligt glas?](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/kristall-eller-glas/): Vad du märker i handen och i munnen, och när det är värt pengarna.
+- [Så dukar du ett elegant middagsbord](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/duka-middagsbord/): Ordningen på glasen, avstånden och vad som faktiskt behövs.
+- [Whiskyglas du bör ha hemma](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/whiskyglas/): Provglas, tumbler eller båda? Det beror på hur du dricker.
+- [Så tar du hand om dina glas](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/skota-glas/): Diskmaskin, handdisk och torkning som får glasen att hålla.
+- [Glas mot glas: flöjt eller coupe?](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/flojt-eller-coupe/): Två klassiker, olika styrkor. Så väljer du till din fest.
+- [Fem glas varje hem bör ha](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/fem-glas-hemma/): En grund som klarar nästan allt, från vardag till middag.
+- [Den perfekta hällningen](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/hallningen/): Hur mycket ska det vara i glaset? Mindre än du tror.
+- [Bygg en komplett glasservis](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/glasservis/): Från fyra glas till en hel servis, steg för steg.
+- [Vilket glas till gin och tonic?](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/glas-till-gin-och-tonic/): Högt och smalt, eller stort och runt. Båda är rätt, men de ger olika drink.
+- [Vilket glas till rosévin?](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/glas-till-rose/): Ett mellanstort glas som håller vinet svalt.
+- [Vilket glas till öl?](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/glas-till-ol/): Formen styr skummet och doften. Tre former räcker till det mesta.
+- [Vilket glas till kaffe och latte?](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/glas-till-kaffe/): Värme, tyngd och att se lagren. Välj efter hur du dricker.
+- [Vilket glas till dessertvin och avec?](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/glas-till-dessertvin/): Små glas och små mängder. Doften gör jobbet.
+- [Vilket glas till vatten vid middagen?](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/glas-till-vatten/): Det glas som används mest. Välj ett som tål vardag.
+- [Tål kristall diskmaskin?](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/tal-kristall-diskmaskin/): Det beror på glaset. Så vet du, och så diskar du skonsamt.
 
 ## Glas (exempel)
 

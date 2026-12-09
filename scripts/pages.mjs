@@ -23,17 +23,20 @@ const literal = (src, name, close) => {
 };
 const CATPAGE = literal(pagesJs, "CATPAGE", "};");
 const CATINTRO = literal(pagesJs, "CATINTRO", "\n};");
+// Glasjournalens guider läses ur 04-tools.js: [ämne, lästid, rubrik, ingress, stycken, adress]
+const ART = literal(readFileSync(new URL("../src/js/04-tools.js", import.meta.url), "utf8"), "ART", "\n];");
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...o }).replace(/</g, "\\u003c")}</script>`;
 const crumbs = list => ld({ "@type": "BreadcrumbList", itemListElement: list.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
 const inCat = (p, [t, f]) => t === "dryck" ? [...p.drinks, p.cat].includes(f) : t === "aktuellt" ? (f === "nytt" ? p.isNew : !!p.was) : p.props.includes(f);
 
 const VIEWS = {
-  handla: "Handla glas", glasguiden: "Glasguiden", upptack: "Glas-swipe", glasvaggen: "Glasväggen",
-  dukning: "Dukningsstudion", barstudion: "Barstudion", provladan: "Provlådan", present: "Presentguiden", set: "Färdiga set",
+  handla: "Handla glas", hitta: "Hitta ditt glas", glasguiden: "Glasguiden", upptack: "Glas-swipe", glasvaggen: "Glasväggen",
+  dukning: "Dukningsstudion", barstudion: "Barstudion", provladan: "Provlådan", present: "Presentguiden", set: "Färdiga set", brollop: "Bröllopslistan",
   glasskap: "Mitt glasskåp", journal: "Glasjournalen", om: "Om oss och kontakt",
   varumarken: "Varumärken A till Ö", villkor: "Villkor och integritet",
 };
-const NOT_IN_SITEMAP = new Set(["glasskap"]);
+// Provlådan är pausad (TRIAL_ON i 01-core.js) och visas inte för sökmotorer
+const NOT_IN_SITEMAP = new Set(["glasskap", "provladan"]);
 // För sidor vars ingress skrivs av JavaScript
 const DESC = {
   handla: "Vinglas, champagneglas, whiskyglas, cocktailglas, vardagsglas, koppar och karaffer. Kombinera dryck, tillfälle, stil, egenskaper, prisnivå och storlek.",
@@ -87,7 +90,7 @@ function write(rel, html) {
 const urls = [SITE];
 for (const [v, name] of Object.entries(VIEWS)) {
   const url = SITE + v + "/";
-  write(v + "/index.html", page({ depth: 1, title: `SKÅL & CO · ${name}`, desc: lead(v) || DESC[v] || name, url, show: v,
+  write(v + "/index.html", page({ depth: 1, title: `SKÅL & CO · ${name}`, desc: lead(v) || DESC[v] || name, url, show: v, noindex: NOT_IN_SITEMAP.has(v) && v !== "glasskap",
     extraHead: crumbs([["Start", SITE], [name, url]]) }));
   if (!NOT_IN_SITEMAP.has(v)) urls.push(url);
 }
@@ -101,6 +104,20 @@ for (const [slug, filter] of Object.entries(CATPAGE)) {
     extraHead: crumbs([["Start", SITE], ["Handla", SITE + "handla/"], [name, url]]) + "\n" +
       ld({ "@type": "ItemList", name, itemListElement: items.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + "glas/" + p.id + "/", name: p.name })) }),
   }));
+  urls.push(url);
+}
+
+
+// En sida per guide i Glasjournalen. Texten står i HTML, så att den syns utan skript och för sökmotorer.
+const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+for (const [, time, title, intro, paras, slug] of ART) {
+  const url = SITE + "journal/" + slug + "/";
+  let h = page({ depth: 2, title: `${title} · SKÅL & CO`, desc: intro, url, show: "artikel",
+    extraHead: ld({ "@type": "Article", headline: title, description: intro, url, inLanguage: "sv", publisher: { "@type": "Organization", name: "SKÅL & CO" } }) + "\n" +
+      crumbs([["Start", SITE], ["Glasjournalen", SITE + "journal/"], [title, url]]) });
+  const body = `<article class="article art-page"><nav class="crumbs" aria-label="Brödsmulor"><a href="journal/">Glasjournalen</a></nav><span class="mono">${esc(time)} läsning</span><h1>${esc(title)}</h1><p class="lead">${esc(intro)}</p>${paras.map(t => `<p>${esc(t)}</p>`).join("")}</article>`;
+  h = replaceTag(h, /<div class="wrap" id="artV"><\/div>/, `<div class="wrap" id="artV">${body}</div>`);
+  write(`journal/${slug}/index.html`, h);
   urls.push(url);
 }
 
@@ -140,9 +157,11 @@ writeFileSync(new URL("llms.txt", docs), [
   ...Object.entries(VIEWS).filter(([v]) => !NOT_IN_SITEMAP.has(v)).map(([v, name]) => `- [${name}](${SITE}${v}/)`), "",
   "## Kategorier", "",
   ...Object.entries(CATPAGE).map(([slug, f]) => `- [${CATINTRO[f[1]][0]}](${SITE}handla/${slug}/): ${CATINTRO[f[1]][1]}`), "",
+  "## Glasjournalen", "",
+  ...ART.map(a => `- [${a[2]}](${SITE}journal/${a[5]}/): ${a[3]}`), "",
   "## Glas (exempel)", "",
   ...P.map(p => `- [${p.name}](${SITE}glas/${p.id}/): ${p.mat}, ${p.vol} cl.${p.why ? " " + p.why : ""}`), "",
 ].join("\n"));
 writeFileSync(new URL("robots.txt", docs), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 
-console.log(`${Object.keys(VIEWS).length} sidor, ${Object.keys(CATPAGE).length} kategorier, ${P.length} produkter, sitemap med ${urls.length} adresser (${SITE})`);
+console.log(`${Object.keys(VIEWS).length} sidor, ${ART.length} guider, ${Object.keys(CATPAGE).length} kategorier, ${P.length} produkter, sitemap med ${urls.length} adresser (${SITE})`);

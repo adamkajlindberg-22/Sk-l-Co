@@ -2,7 +2,7 @@
 
 Webbutik för glas, koppar och karaffer utan eget lager. Vi säljer andras glas på ett unikt sätt: guidning från dryck och tillfälle till rätt glas, över alla varumärken.
 
-**Status:** visningsversion 19 (9 dec 2026). Sajten ligger på https://adamkajlindberg-22.github.io/Sk-l-Co/ (GitHub Pages från `main`, mappen `docs`). 14 exempelglas med AI-bilder, påhittade priser och betyg. Kassan är inte kopplad och inget säljs. Shopify och Google Tag Manager är förberedda men inte påslagna (tomma `SHOPIFY` och `GTM_ID`). Inloggning, grupper, delade listor och röstning går mot en riktig Firebase-databas. Sajten är också en webbapp som kan läggas på hemskärmen och fungerar utan nät för det man redan har öppnat. Någon app i App Store eller Google Play finns inte än.
+**Status:** visningsversion 20 (9 dec 2026). Sajten ligger på https://adamkajlindberg-22.github.io/Sk-l-Co/ (GitHub Pages från `main`, mappen `docs`). 14 exempelglas med AI-bilder, påhittade priser och betyg. Kassan är inte kopplad och inget säljs. Shopify och Google Tag Manager är förberedda men inte påslagna (tomma `SHOPIFY` och `GTM_ID`). Inloggning, grupper, delade listor och röstning går mot en riktig Firebase-databas. Sajten är också en webbapp som kan läggas på hemskärmen och fungerar utan nät för det man redan har öppnat. Någon app i App Store eller Google Play finns inte än.
 
 ## Kom igång (Claude Code)
 
@@ -42,7 +42,7 @@ npm run shopify:csv  # produktfil för Shopifys import (shopify/produkter.csv)
 
 Testerna kräver att `npm run dev` körs (utom `test:all`, som startar servern själv). `CHROME=/sökväg` väljer en egen webbläsare. `BROWSER=webkit python3 tests/routes.py` kör adresstestet i Safaris motor.
 
-Tester: `turn.py` (produktsidans flikar utan 3D), `routes.py` (adresser), `i18n.py` (engelska), `flows.py`, `legal_and_consent.py`, `group.py` och `shared.py` (låtsas-Firebase), `shopify.py` (låtsasbutik), `tools.py` (Glass Match och Presentguiden), `polish.py` (tom varukorg, frakt i kassan, produktsidans val, Glasväggen), `fixes.py` (rättningar från genomgången av alla flöden, dator, mobil och engelska), `motion.py` (Rörelsen på startsidan, dator, mobil och reducerad rörelse), `pwa.py` (appen: service worker, sidor utan nät, Hämta appen på Chrome och iPhone, manifestet), `a11y.py` (axe).
+Tester: `turn.py` (produktsidans flikar utan 3D), `routes.py` (adresser), `i18n.py` (engelska), `flows.py`, `legal_and_consent.py`, `group.py` och `shared.py` (låtsas-Firebase), `shopify.py` (låtsasbutik), `tools.py` (Glass Match och Presentguiden), `polish.py` (tom varukorg, frakt i kassan, produktsidans val, Glasväggen), `fixes.py` (rättningar från genomgången av alla flöden, dator, mobil och engelska), `motion.py` (Rörelsen på startsidan, dator, mobil och reducerad rörelse), `pwa.py` (appen: service worker, sidor utan nät, Hämta appen på Chrome och iPhone, manifestet), `hitta.py` (Hitta ditt glas, menyn, Bröllopslistan, guider som egna sidor, pausad Provlåda, glasskåpets översikt), `a11y.py` (axe).
 
 Ändra alltid i `src/js/`, aldrig direkt i `docs/assets/site.js`. Kör `npm run build` efter varje ändring.
 
@@ -64,7 +64,7 @@ src/js/               Källkod, sätts ihop i denna ordning:
   01-core.js          Hjälpfunktioner, glasformer (SH, FILL), produktdata (P), lagring (S), produktkort
   02-pages.js         Sidor och adresser, startsida, Handla med filter, varumärken, megameny, sök
   03-product.js       Produktsida, Form och storlek, varukorg, kassa
-  04-tools.js         Glasguiden, Glas-swipe, Glasväggen, Dukningsstudion, Barstudion, Provlådan, Present, Journal, Färdiga set
+  04-tools.js         Glasguiden, Glas-swipe, Glasväggen, Dukningsstudion, Barstudion, Provlådan (pausad), Present, Journal och guidernas sidor (ART), Färdiga set
   045-legal.js        Villkor, samtycke, mätpunkter (track), ångerfunktion
   046-auth.js         Inloggning till Mitt glasskåp (Firebase: Google och e-post)
   047-tillsammans.js  Swipea tillsammans: grupper med kod och länk (#rum-KOD, #tillsammans)
@@ -131,6 +131,12 @@ tests/                Playwright och axe. Skärmbilder hamnar i tests/out/ (igno
     }}
   }}
   ```
+- **Menyn och Hitta ditt glas (version 20):** menyraden är Handla (megamenyn, med Hela sortimentet, Glasväggen och Varumärken), Hitta ditt glas, Glasguiden, Färdiga set, Bröllopslistan och Journal. `hitta/` är ingången till alla verktyg: tre vägar (vet vad jag ska dricka, middag eller fest, ge bort) och Glas-swipe, glassommelieren (`[data-ask]`) och Jämför. I mobilmenyn ligger verktygen som små knappar (`.mm-sub`). Sidfotens kolumn heter Hitta ditt glas. Jämför (förr Glass Match) är kryssrutan på kort och produktsidan.
+- **Provlådan är pausad** (`TRIAL_ON=false` i 01-core.js), eftersom tre glas hem och två tillbaka från olika glasbruk blir dyrt utan leverantörsavtal. Sidan `provladan/` finns kvar med ett besked (`#trialPaused`), har `noindex` och ligger inte i sitemapen. Knappen på produktsidan och raden i verktygen är borta. `true` slår på allt igen.
+- **Betyg:** stjärnorna i `P` är påhittade. När `SHOPIFY` är ifyllt tas `rating` och `reviews` bort, så att en riktig butik inte visar falska omdömen.
+- **Bröllopslistan** (`brollop/`, i 048-delat.js): skapar en lista av typen `brollop` (namn och datum) i `S.lists`, med knappar för varje glas (`data-wed`), hela set (`data-wedset`) och delning som andra listor (`data-lpub`). Samma lista syns under Sparat i Mitt glasskåp.
+- **Glasjournalen:** varje guide har en egen sida `journal/{adress}/` (vyn `artikel`, `#artV`). `ART` i 04-tools.js är `[ämne, lästid, rubrik, ingress, stycken, adress]`. pages.mjs skriver guidens text i HTML med Article och brödsmulor, och lägger den i sitemapen och llms.txt. Nya guider läggs sist (`S.read` sparar platsen). Guiderna "Vilket glas till …" är allmän kunskap, aldrig produktfakta. `showView(vy, under)` bär guidens adress.
+- **Mitt glasskåp, översikten:** korten "Ett glas gick sönder?" (öppnar ersättningen, `data-broke`) och "Komplettera din serie" (glas i samma serie som det man har).
 - **Färdiga set** (`set/`, `SETS` i 04-tools.js): glas som hör ihop för en stund (vinkväll, julbord, hemmabar). `it` är `[produkt, "gäst"]` (ett per gäst) eller `[produkt, n]` (n per påbörjat sextal gäster). Antal gäster räknar om förpackningarna. Inget eget setpris, summan är förpackningarna. Knapparna lägger allt i varukorgen, öppnar setet i dukningsstudion (`season`) eller sparar det som lista. Veckans set på startsidan väljs efter veckonummer.
 - **Bilder upprepas inte.** Ett glas visas alltid med sin egen bild. Stämningsbilder (kategorier, kollektioner, set, säsong, Glas-swipe) har en egen bild per plats och får inte återanvändas på en annan plats. Säsongens bild väljs av `seasonImg()` och är densamma i megamenyn, eftersom det är samma erbjudande. Inga påhittade kundbilder eller allmänna miljöbilder på produktsidan.
 - **Aktuellt:** filtret `aktuellt` har `nytt` (`isNew`) och `rea` (`was`). Kategorisidorna `handla/nyheter/` och `handla/erbjudanden/`.
@@ -146,7 +152,7 @@ tests/                Playwright och axe. Skärmbilder hamnar i tests/out/ (igno
 - **Appen (webbapp):** `site.webmanifest` (appläge utan adressfält, ikoner, genvägar till Glasguiden, Handla och Mitt glasskåp) och en service worker. `docs/sw.js` byggs från `src/sw.js` med en version (hash av site.js, site.css och index.html) och en förlista: startsidan, stil, skript, ikon och korten (`p-*-480`). Sidor, skript, stil och ordlistan hämtas från nätet först och sparas, så att nya versioner syns direkt och det senaste fungerar utan nät. Bilder och typsnitt (Google Fonts) tas ur lagringen först (högst 220 bilder). Filmen, Firebase, Shopify och andra domäner går alltid direkt till nätet. En sida som aldrig öppnats får startsidans mall med `<base>` omskriven till roten, och sidan ritas efter adressen. Ingen service worker inne i Claude (`window.claude`). Knappen Hämta appen (`[data-install]`, i sidfoten och mobilmenyn) syns bara där appen går att lägga till: Chrome och Edge (`beforeinstallprompt`) och iPhone, där den öppnar hjälprutan `#appHelp` med stegen i Safari. I appläge göms knappen och `<html>` får klassen `app`. **Startbilden** (`#splash`, först i `<body>`) visas när appen startas från hemskärmen, en gång per körning (`sessionStorage` `skal-splash`), och med `?splash` i adressen för att förhandsvisa. Ett litet skript i `<head>` sätter `splash-on` innan något ritas. Valvet ritas från toppen ner längs båda sidor, sedan glaset, drycken fylls upp, namnet tonar fram och en tunn guldlinje växer. Bilden glider undan när drycken är fylld och sidan har laddat, högst efter 4 sekunder, och CSS döljer den själv efter 4,2 sekunder om skriptet aldrig kör. Reducerad rörelse visar den färdiga loggan en kort stund. Utan nät visas ett besked. En riktig app i App Store och Google Play (till exempel Capacitor) görs när företaget och Shopify finns.
 - **llms.txt** byggs av pages.mjs: en kort karta över sidor, kategorier och glas för AI-tjänster.
 - **Produktsidans bildyta** har två flikar: Foto och Form och storlek (silhuett i skala med häll upp, `fillY` och `PROF`). Fliken 3D är borttagen, och likaså scenen "Gå runt glaset" på startsidan med sina renderade bilder (`SPIN`, `docs/assets/360`, render360-skripten), eftersom fotona räcker och renderingarna såg mindre äkta ut. three.js laddas inte längre.
-- **Hjältefilmen "Svävet"** (mörk, åtta glasmodeller med dryck svävar i luften och en kupa häller ut bubbel på sten). På dator (liggande skärm) hämtas den som Blob och scrubbas med scrollen (`requestAnimationFrame`). På mobil och andra stående skärmar (`heroPortrait()`, `startLoop()`) är startbilden en skärm hög: filmen rullar av sig själv i 0,7 gångers fart och tonas mjukt över till början, och texterna visas efter varandra tills den sista med knapparna ligger kvar (`html.hero-loop`). Reducerad rörelse visar stillbilden och den sista texten direkt, en skärm hög, även på dator. Sparat data-läge på dator ger stillbild som tonas.
+- **Hjältefilmen "Svävet"** (mörk, åtta glasmodeller med dryck svävar i luften och en kupa häller ut bubbel på sten). På dator (liggande skärm) hämtas den som Blob och scrubbas med scrollen (`requestAnimationFrame`). På mobil och andra stående skärmar (`heroPortrait()`, `startLoop()`) är startbilden en skärm hög: filmen rullar av sig själv i 0,7 gångers fart och tonas mjukt över till början, och texterna visas efter varandra tills den sista med knapparna ligger kvar (`html.hero-loop`). Reducerad rörelse visar stillbilden och den sista texten direkt, en skärm hög, även på dator. Sparat data-läge på dator ger stillbild som tonas. Slutbilden (`hero-end`) hämtas bara i stillbildsläget (`endLoad`), och de två stora kategorikorten har `srcset` med `-800`.
 
 ## Produktdata (`P` i 01-core.js)
 
@@ -189,7 +195,9 @@ Exportera 880x1100 och 480x600 i WebP (kvalitet cirka 80).
 
 ## Nästa steg (i ordning)
 
-Företaget sätts upp först. Det som går utan företag är gjort i version 11: riktiga adresser, kategorisidor, sitemap, Shopify och GTM förberedda, Glass Match, Presentguiden.
+Företaget sätts upp först. Det som går utan företag är gjort i version 11: riktiga adresser, kategorisidor, sitemap, Shopify och GTM förberedda, Glass Match, Presentguiden. Version 20 samlade verktygen under Hitta ditt glas, pausade Provlådan och lade till Bröllopslistan och guider som egna sidor.
+
+**Innan lansering:** skriv retur, öppet köp och krossgaranti efter vad leverantörsavtalen faktiskt ger, inte tvärtom. Slå på Provlådan (`TRIAL_ON`) bara om en leverantör går med på prov och returer.
 
 1. Riktiga produkter från leverantör (MYFUSION, Orrefors/Kosta Boda B2B, Barkonsult med flera), med verifierad produktdata. Lägg till märke (brand) i P.
 2. Shopify: skapa butiken, importera, fyll i `SHOPIFY` (se `shopify/README.md`). Bygg inte om kassan själv.

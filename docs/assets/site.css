@@ -1577,3 +1577,52 @@ html.splash-out .splash{opacity:0;transform:scale(1.04);transition:opacity .6s e
   .splash-name{opacity:1;animation:none}
   .splash-bar::after{transform:none;animation:none}
 }
+
+/* ===== Version 20: Hitta ditt glas, Bröllopslistan, guider som egna sidor, pausad Provlåda ===== */
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.path{display:flex;flex-direction:column;gap:12px;padding:clamp(22px,2.6vw,34px);border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.path h2{font-size:clamp(26px,2.4vw,34px)}
+.path p{color:var(--ink2)}
+.path .pdp-actions{margin-top:auto;padding-top:8px;flex-wrap:wrap}
+.hitta-more{margin:clamp(40px,6vw,72px) 0 20px}
+.hitta-more h2{font-size:clamp(26px,2.6vw,36px);margin-bottom:16px}
+.hitta-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hitta-card{display:flex;flex-direction:column;gap:6px;padding:20px 22px;border-radius:16px;border:1px solid var(--line);text-decoration:none;text-align:left;font:inherit;color:inherit;background:none;cursor:pointer;transition:border-color .3s,transform .4s var(--ease)}
+.hitta-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.hitta-card b{font-family:var(--serif);font-weight:400;font-size:21px}
+.hitta-card span{color:var(--muted);font-size:15px}
+.paused{padding:clamp(22px,3vw,36px);border-radius:20px;border:1px solid var(--accent);background:var(--card);max-width:760px}
+.paused h2{font-size:clamp(26px,2.6vw,34px);margin-bottom:10px}
+.paused p{color:var(--ink2);margin-bottom:10px}
+.mmenu .mm-sub{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 6px}
+.mmenu .mm-sub a{font-family:var(--sans);font-size:15px;padding:8px 14px;border:1px solid var(--line2);border-radius:999px}
+.wed{margin:10px 0 24px}
+.wed h2{font-size:clamp(24px,2.4vw,32px);margin-bottom:14px}
+.wed section{margin-top:clamp(28px,4vw,44px)}
+.wed-new{padding:clamp(22px,3vw,34px);border-radius:20px;border:1px solid var(--line);background:var(--card);max-width:720px}
+.wed-new .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.wed-new label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink2)}
+.wed-new input{padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:inherit}
+.wed-new .note{margin-top:12px}
+.wed-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:clamp(22px,3vw,34px);border-radius:20px;border:1px solid var(--line);background:var(--card);margin-top:0!important}
+.wed-head p{color:var(--ink2)}
+.wed-chips{display:flex;flex-wrap:wrap;gap:8px}
+.wed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.wed-p{display:flex;flex-direction:column;gap:8px}
+.wed-p a{text-decoration:none;display:flex;flex-direction:column;gap:3px}
+.wed-p img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;margin-bottom:6px}
+.wed-p small{color:var(--muted)}
+.wed-p [aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.art-page{padding:clamp(110px,12vw,150px) 0 40px}
+.art-page h1{font-size:clamp(36px,4.6vw,60px);margin:12px 0 16px}
+.art-page .lead{font-size:20px;color:var(--ink)}
+.art-page .pdp-actions{margin:26px 0 10px;flex-wrap:wrap}
+.art-page .story{margin-top:40px}
+.art-page .story h2{font-size:26px;margin-bottom:6px}
+.art-page .complete a{flex:none;width:130px;text-decoration:none;font-size:13px}
+.art-page .journal{display:grid;gap:14px;margin-top:12px}
+.crumbs{font-size:14px;margin-bottom:12px}
+.crumbs a{color:var(--muted)}
+.crumbs a::before{content:"← "}
+@media (max-width:900px){.paths,.hitta-row{grid-template-columns:1fr}.wed-new .row{grid-template-columns:1fr}}
+@media (max-width:560px){.wed-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}

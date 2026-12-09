@@ -1,7 +1,7 @@
 import asyncio,json,collections
 from playwright.async_api import async_playwright
 AXE=open("node_modules/axe-core/axe.min.js").read()
-VIEWS=["hem","handla","glasguiden","upptack","glasvaggen","dukning","barstudion","provladan","present","glasskap","journal","om","varumarken","villkor"]
+VIEWS=["hem","handla","glasguiden","upptack","glasvaggen","dukning","barstudion","provladan","hitta","brollop","present","glasskap","journal","om","varumarken","villkor"]
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=["--no-sandbox"])

@@ -42,7 +42,7 @@ def run(p, name, opts, reduce=False):
         if name == "mobil":
             ok(js("getComputedStyle(document.querySelector('.conc-btn')).visibility") == "hidden", f"{name}: sommelierknappen ska glida undan i scenen")
         js("document.querySelector('.facts').scrollIntoView({block:'center'})"); wait(2200)
-        ok(js("[...document.querySelectorAll('.facts b')].map(b=>b.textContent).join()") == "14,8,60,799", f"{name}: siffrorna ska räkna upp till sina värden")
+        ok(js("[...document.querySelectorAll('.facts b')].map(b=>b.textContent).join()") == "14,7,60,799", f"{name}: siffrorna ska räkna upp till sina värden")
         ok(js("document.querySelector('.sbar').style.transform") not in ("", "scaleX(0)"), f"{name}: linjen högst upp ska följa scrollen")
     js("scrollTo(0,document.documentElement.scrollHeight)"); wait(700)
     ok(js("getComputedStyle(document.querySelector('.conc-btn')).visibility") == "visible", f"{name}: sommelierknappen ska vara tillbaka efter scenerna")
