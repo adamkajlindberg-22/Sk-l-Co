@@ -36,11 +36,11 @@ with sync_playwright() as p:
     pg.evaluate("window.__still=1")
     pg.click(".nav-links a[href='hitta/']"); pg.wait_for_timeout(400)
     check(pg.url == B + "hitta/" and view(pg) == "hitta", pg.url)
-    check(pg.locator(".path").count() == 3, "tre vägar saknas")
+    check(pg.locator("[data-view=hitta] .path").count() == 3, "tre vägar saknas")
     pg.click(".hitta-card[data-ask]"); pg.wait_for_timeout(400)
     check("open" in pg.get_attribute("#conc", "class"), "sommelieren öppnades inte")
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
-    pg.click(".path a[href='glasguiden/']"); pg.wait_for_timeout(400)
+    pg.click("[data-view=hitta] .path a[href='glasguiden/']"); pg.wait_for_timeout(400)
     check(view(pg) == "glasguiden" and pg.evaluate("window.__still") == 1, "vägen till Glasguiden laddade om sidan")
 
     # Megamenyn har hela sortimentet och Glasväggen

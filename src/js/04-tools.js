@@ -2,7 +2,7 @@
 /* ---------- Öppna produkt via adress ---------- */
 function showProduct(id){
   if(modal.classList.contains("open")&&modal.dataset.kind==="product"){history.replaceState(null,"",urlFor("p-"+id));openProduct(id)}
-  else{openedByUs=true;history.pushState(null,"",urlFor("p-"+id));route()}
+  else{openedByUs=true;underHref=location.href;history.pushState(null,"",urlFor("p-"+id));route()}
 }
 document.addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(!o||e.target.closest("[data-add],.cmp,[data-fav]"))return;e.preventDefault();showProduct(o.dataset.open)});
 
@@ -518,7 +518,7 @@ viewHooks.artikel=renderArticle;
 document.addEventListener("click",e=>{const a=e.target.closest("button[data-art]");if(!a)return;const x=ART[+a.dataset.art];if(x)goto("journal/"+x[5])});
 const FAQ=[["Vad händer om ett glas kommer trasigt?","Ta en bild och skicka den till oss. Vi skickar ett nytt glas. Har du glaset i Mitt glasskåp går det på två klick."],["Behöver jag ett konto?","Nej. Du kan handla som gäst. Mitt glasskåp sparar dina val i webbläsaren, och om du är inloggad via Claude följer det med mellan enheter."],["Varför kan min order komma i flera paket?","Många glas skickas direkt från glasbruket eller deras lager i Europa. Det går snabbare och glasen hanteras färre gånger. Du ser antal paket i varukorgen och får spårning för varje."],["Tål glasen diskmaskin?","Det står på varje glas, enligt tillverkarens egen information. Finns uppgiften inte skriver vi det, vi gissar aldrig."],["Kan jag köpa ett enstaka glas?","Ja, i de flesta serier. Bra när ett glas i setet har gått sönder."],["Kan jag prova glasen hemma först?","Provlådan är pausad tills leverantörerna är med på upplägget. Jämför glasen sida vid sida i butiken, eller se dem i skala på Glasväggen."],...(POINTS_ON?[["Vad är skålpoäng?","Du får poäng när du handlar, skriver recensioner och delar dukningar. Poängen kan bli gravyr eller presentinslagning. Värdet är ett exempel i visningsversionen."]]:[]),["Vem ansvarar om något är fel?","Vi. Det är SKÅL & CO du handlar av, och det är oss du vänder dig till vid ånger, retur eller reklamation."],["Hur kan jag betala?","Klarna, Swish, kort, Apple Pay och Google Pay."]];
 const faqHtml=L=>L.map(f=>`<details><summary>${f[0]}<i></i></summary><div class="a">${f[1]}</div></details>`).join("");
-$("#faqHome").innerHTML=faqHtml(FAQ.slice(0,4));$("#faqAll").innerHTML=faqHtml(FAQ);
+$("#faqAll").innerHTML=faqHtml(FAQ);
 
 /* ---------- Färdiga set: glas som hör ihop, valda för en stund ----------
    it: [produkt, "gäst"] = en per gäst, [produkt, n] = n per påbörjat sextal gäster (karaff).

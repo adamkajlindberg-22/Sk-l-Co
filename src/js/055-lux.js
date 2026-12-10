@@ -174,12 +174,17 @@ dock.className="dock";dock.id="dock";dock.setAttribute("aria-label","Snabbmeny")
 dock.innerHTML=[
   ["","Start",'<path d="M4 20V10.5l8-6 8 6V20"/><path d="M9.5 20v-5.5h5V20"/>'],
   ["handla/","Handla",'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'],
-  ["glasguiden/","Guiden",'<path d="M8 21h8M12 21v-6M12 15c-4 0-5.5-3-5.5-6 0-2.5.5-4.5 1-6h9c.5 1.5 1 3.5 1 6 0 3-1.5 6-5.5 6z"/><path d="M7 9.5h10"/>'],
-  ["upptack/","Swipe",'<rect x="5" y="4" width="10" height="15" rx="2.5" transform="rotate(-8 10 11.5)"/><rect x="9.5" y="5" width="10" height="15" rx="2.5" transform="rotate(8 14.5 12.5)"/>'],
-  ["dukning/","Dukning",'<ellipse cx="12" cy="13" rx="9" ry="4.5"/><circle cx="6.5" cy="13" r="1.4"/><circle cx="12" cy="15.2" r="1.4"/><circle cx="17.5" cy="13" r="1.4"/><circle cx="12" cy="10.8" r="1.4"/>'],
+  ["hitta/","Hitta",'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'],
+  ["glasskap/","Glasskåp",'<path d="M6 21V10a6 6 0 0 1 12 0v11z"/><path d="M6 15h12"/>'],
 ].map(([h,l,ic])=>`<a href="${h||"./"}" data-dock="${h.replace("/","")||"hem"}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${l}</span></a>`).join("");
+dock.insertAdjacentHTML("beforeend",'<button type="button" id="dockCart" aria-label="Varukorg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span>Varukorg</span><i class="dock-n" id="dockN" hidden></i></button>');
 document.body.appendChild(dock);
-function dockMark(){$$("a",dock).forEach(a=>{if(a.dataset.dock===curView)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+$("#dockCart").addEventListener("click",()=>openCart(true));
+/* Antalet i varukorgen följer märket i menyraden */
+const dockN=$("#dockN"),syncDockN=()=>{const n=+$("#badge").textContent||0;dockN.textContent=n;dockN.hidden=!n;$("#dockCart").setAttribute("aria-label",`Varukorg, ${n} varor`)};
+new MutationObserver(syncDockN).observe($("#badge"),{childList:true,characterData:true,subtree:true});syncDockN();
+const DOCKTOOLS=["glasguiden","upptack","dukning","barstudion","present","glasvaggen","set","brollop"];
+function dockMark(){$$("a",dock).forEach(a=>{if(a.dataset.dock===curView||(a.dataset.dock==="hitta"&&DOCKTOOLS.includes(curView)))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
 (()=>{
   let lastY=scrollY,acc=0;
   const tick=()=>{

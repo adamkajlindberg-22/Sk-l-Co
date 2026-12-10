@@ -5,7 +5,7 @@
 // Gamla #-adresser (#handla, #p-bourgogne) flyttas till den riktiga adressen.
 const VIEWS=$$("[data-view]").map(v=>v.dataset.view);
 const nav=$("#nav");
-let curView="hem", openedByUs=false;
+let curView="hem", openedByUs=false, underHref="";
 // Var man var på varje adress, så att Tillbaka hamnar på samma ställe (popNav sätts i 055-lux.js)
 const scrolls={};let popNav=false,luxAfterView=()=>{},luxFirst=true;
 const FINE=matchMedia("(hover:hover) and (pointer:fine)").matches,EASE="cubic-bezier(.22,.8,.2,1)";
@@ -113,14 +113,8 @@ const I={
  home:'<svg viewBox="0 0 48 48"><path d="M8 40V18L24 8l16 10v22zM18 40V28h12v12"/></svg>'
 };
 const TOOLS=[["glasguiden","guide","Glasguiden","Flera drycker och stilar. Ett glas för varje."],["upptack","swipe","Glas-swipe","Swipea själv eller tillsammans med vänner."],["glasvaggen","wall","Glasväggen","Alla glas i skala, mot hand, flaska och hylla."],["dukning","table","Dukningsstudion","Bygg bordet, från sidan eller ovanifrån."],["barstudion","bar","Barstudion","Färdiga kit för hemmabaren."],["present","gift","Presentguiden","Rätt present, och en påminnelse i tid."],["glasskap","home","Mitt glasskåp","Dina glas, listor och ersättningar."]];
-$("#tools").innerHTML=TOOLS.map(t=>`<a class="tool" href="${t[0]}/">${I[t[1]]}<b>${t[2]}</b><span>${t[3]}</span><span class="go">Öppna →</span></a>`).join("");
 
-/* ---------- Dagens glas, för dig, senast visade ---------- */
-function dayOfYear(){const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)}
-function renderToday(){
-  const p=P[dayOfYear()%P.length];
-  $("#today").innerHTML=`<div class="ph" data-open="${p.id}"><img src="${img(p)}" data-pimg="${p.id}" alt="${esc(p.name)}" loading="lazy"></div><div class="txt"><span class="mono">Dagens glas · ${new Date().toLocaleDateString("sv-SE",{day:"numeric",month:"long"})}</span><h2>${esc(p.name)}</h2><p class="lead">${esc(p.why)}</p><p style="margin-top:14px;color:var(--ink2)">${esc(p.story)}</p><div class="ctas" style="margin-top:26px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" data-open="${p.id}">Se glaset</button><button class="btn btn-ghost" data-fav="${p.id}" aria-pressed="${isFav(p.id)}">Spara</button></div></div>`;
-}
+/* ---------- För dig, senast visade ---------- */
 function renderRecent(){
   const L=S.recent.map(id=>byId[id]).filter(Boolean);
   $("#recentWrap").hidden=L.length<2;
@@ -281,20 +275,6 @@ if(matchMedia("(hover:hover)").matches){
 }
 mega.addEventListener("click",e=>{if(e.target.closest("a"))closeMega()});
 
-/* ---------- En dryck, tre glas ---------- */
-const TRE={
- bubbel:["Bubbel",[["perla","Flöjten","Håller bubblorna längst och är klassisk till fest."],["coupe","Champagneskålen","Festligast och mest vintage. Bubblorna försvinner lite fortare."],["vitvin","Vitvinsglaset","Ger mest doft. Ett bra val till fin champagne."]]],
- gt:["Gin & tonic",[["boljahigh","Highballen","Hög och smal, så kolsyran håller längre."],["bolja","Tumblern","Kort och stabil. Mer is, mindre tonic."],["bourgogne","Ballongglaset","Spansk stil med stor kupa som samlar doften av gin och garnityr."]]],
- kaffe:["Kaffe",[["svavar","Dubbelväggat","Håller espresson varm och fingrarna svala."],["kaffe","Stengodskoppen","Tyngd i handen och värme som stannar."],["anga","Teglaset med fat","Visar lagren i en latte och är lätt att hålla."]]]
-};
-let treKey="bubbel";
-function renderTre(){
-  const [name,L]=TRE[treKey];
-  $("#treTabs").innerHTML=Object.entries(TRE).map(([k,v])=>`<button class="chip" data-tre="${k}" aria-pressed="${k===treKey}">${v[0]}</button>`).join("");
-  $("#treGrid").innerHTML=L.map(([id,t,txt])=>{const p=byId[id];return `<article class="tre" data-open="${id}"><div class="ph"><img src="${img(p,true)}" data-pimg="${id}" alt="${esc(p.name)}" loading="lazy"></div><span class="mono">${esc(name)} i</span><h3>${t}</h3><p>${txt}</p><span class="more">${esc(p.name)} · ${kr(p.price)} →</span></article>`}).join("");
-}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-tre]");if(b){treKey=b.dataset.tre;renderTre()}});
-
 /* ---------- Nyhetsbrev ---------- */
 document.addEventListener("submit",e=>{const f=e.target.closest("[data-news]");if(!f)return;e.preventDefault();const em=$("input",f).value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast("Skriv en giltig e-postadress");return}S.newsletter=true;save(true);track("sign_up",{method:"nyhetsbrev"});$("input",f).value="";toast("Tack! Visningsversion, så inget utskick görs.")});
 
@@ -354,7 +334,7 @@ function openMatch(){
 }
 $("#cmpGo").addEventListener("click",openMatch);
 // Knappar med data-ask öppnar glassommelieren (Hitta ditt glas)
-document.addEventListener("click",e=>{if(e.target.closest("[data-ask]"))openConc()});
+document.addEventListener("click",e=>{if(e.target.closest("[data-ask]")){if($("#mmenu").classList.contains("open"))closeMenu();openConc()}});
 document.addEventListener("change",e=>{if(e.target.id==="cmpOnly")$(".cmptable").classList.toggle("only-diff",e.target.checked)});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-addall]");if(!a)return;const ids=a.dataset.addall.split(",").filter(id=>byId[id]);ids.forEach(id=>addCart(id,1,true));toast(ids.length===1?byId[ids[0]].name+" ligger i varukorgen":"Alla "+ids.length+" ligger i varukorgen");track("tool_add_all",{tool:a.dataset.tool||"glass-match",count:ids.length})});
 
