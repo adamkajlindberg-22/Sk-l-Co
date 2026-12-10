@@ -34,7 +34,7 @@
 <script>try{if(localStorage.getItem("skal-lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("lang-wait")}}catch(e){}</script>
 <script>try{var s=localStorage.getItem("skal-skin");if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SKÅL & CO","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/","description":"Glas, koppar och karaffer från Europas glasbruk. Visningsversion."}</script>
-<link rel="stylesheet" href="assets/site.css?v=38">
+<link rel="stylesheet" href="assets/site.css?v=39">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/"},{"@type":"ListItem","position":2,"name":"Presentguiden","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/present/"}]}</script>
 </head>
 <body>
@@ -81,7 +81,7 @@
 <div class="mmenu" id="mmenu" aria-hidden="true" inert>
   <div class="mm-tools"><button type="button" data-mm="search">Sök</button><a href="glasskap/" data-gtab="sparat">Favoriter</a><button type="button" data-mm="skin">Ljust eller mörkt</button><button type="button" data-install hidden>Hämta appen</button><button type="button" data-lang data-long data-notr lang="en">In English</button></div>
   <a href="handla/">Handla</a><a href="hitta/">Hitta ditt glas</a><a href="set/">Färdiga set</a><a href="brollop/">Bröllopslistan</a><a href="journal/">Glasjournalen</a>
-  <span class="mono mm-h" aria-hidden="true">Verktyg</span><div class="mm-sub" role="group" aria-label="Verktyg"><a href="glasguiden/">Glasguiden</a><a href="upptack/">Glas-swipe</a><a href="glasvaggen/">Glasväggen</a><a href="dukning/">Dukningsstudion</a><a href="present/">Presentguiden</a><a href="varumarken/">Varumärken</a></div><div class="sep"></div><a href="glasskap/">Mitt glasskåp</a><a href="om/">Om oss och kontakt</a><a href="villkor/">Villkor och integritet</a>
+  <span class="mono mm-h" aria-hidden="true">Verktyg</span><div class="mm-sub" role="group" aria-label="Verktyg"><a href="glasguiden/">Glasguiden</a><a href="upptack/">Glas-swipe</a><a href="glasvaggen/">Glasväggen</a><a href="dukning/">Dukningsstudion</a><a href="present/">Presentguiden</a><a href="varumarken/">Varumärken</a><button type="button" data-ask>Glassommelieren</button></div><div class="sep"></div><a href="glasskap/">Mitt glasskåp</a><a href="om/">Om oss och kontakt</a><a href="villkor/">Villkor och integritet</a>
 </div>
 
 <main id="main">
@@ -153,34 +153,24 @@
   </div>
 </section>
 
+<section class="block" id="hemHitta">
+  <div class="wrap">
+    <div class="head rv"><div><span class="mono">Hitta ditt glas</span><h2>Var vill du börja?</h2></div><a class="btn btn-ghost" href="hitta/">Alla vägar</a></div>
+    <div class="paths rv">
+      <article class="path"><span class="mono">01</span><h3>Jag vet vad jag ska dricka.</h3><p>Välj drycker, stil och krav. Du får ett glas per dryck.</p><div class="pdp-actions"><a class="btn btn-ghost" href="glasguiden/">Starta Glasguiden</a></div></article>
+      <article class="path"><span class="mono">02</span><h3>Vi ska ha middag eller fest.</h3><p>Börja med ett färdigt set. Antal gäster räknar om förpackningarna.</p><div class="pdp-actions"><a class="btn btn-ghost" href="set/">Färdiga set</a></div></article>
+      <article class="path"><span class="mono">03</span><h3>Jag ska ge bort glas.</h3><p>Berätta om mottagaren och budgeten, så föreslår vi glas som passar.</p><div class="pdp-actions"><a class="btn btn-ghost" href="present/">Presentguiden</a></div></article>
+    </div>
+  </div>
+</section>
+
 <section class="block" id="forDig">
   <div class="wrap">
     <div class="head rv"><div><span class="mono">För dig</span><h2 id="forDigTitle">Glas som passar din smak.</h2></div><a class="btn btn-ghost" href="upptack/" id="forDigCta">Swipea fram din stil</a></div>
     <div id="forDigBody"></div>
-  </div>
-</section>
-
-<section class="block">
-  <div class="wrap">
-    <div class="today rv" id="today"></div>
     <div id="recentWrap" hidden style="margin-top:60px"><div class="head" style="margin-bottom:24px"><div><span class="mono">Senast visade</span><h2 style="font-size:30px;margin-top:8px">Där du slutade.</h2></div></div><div class="row-scroll" id="recent"></div></div>
   </div>
 </section>
-
-<section class="block">
-  <div class="wrap">
-    <div class="head rv"><div><span class="mono">Verktyg som hjälper dig välja</span><h2>Testa innan du bestämmer dig.</h2><p class="lead">Vet du inte var du ska börja? Svara på en fråga i <a href="hitta/">Hitta ditt glas</a>, så visar vi vägen.</p></div></div>
-    <div class="tools rv" id="tools"></div>
-  </div>
-</section>
-
-<section class="block">
-  <div class="wrap">
-    <div class="head rv"><div><span class="mono">En dryck, tre glas</span><h2>Samma dryck. Tre olika upplevelser.</h2><p class="lead">Formen ändrar doft, bubblor och temperatur. Välj en dryck och se skillnaden.</p></div><div class="chips" id="treTabs"></div></div>
-    <div class="tre-grid rv" id="treGrid"></div>
-  </div>
-</section>
-
 <section class="block">
   <div class="wrap">
     <div class="head rv"><div><span class="mono">Utvalda kollektioner</span><h2>Sammanställt för olika stunder.</h2></div></div>
@@ -224,24 +214,6 @@
     <div class="journal" id="journalHome"></div>
   </div>
 </section>
-
-<section class="block">
-  <div class="wrap">
-    <div class="head rv"><div><span class="mono">Frågor och svar</span><h2>Bra att veta.</h2></div></div>
-    <div class="faq rv" id="faqHome"></div>
-  </div>
-</section>
-
-<section class="block">
-  <div class="wrap">
-    <div class="news rv">
-      <div><span class="mono">Nyhetsbrevet</span><h2>Ett glas i veckan. Inget brus.</h2>
-        <ul><li>Nya kollektioner och glasbruk</li><li>Inspiration för dukning och hemmabar</li><li>Glas vi har upptäckt</li><li>Erbjudanden bara för prenumeranter</li></ul></div>
-      <form class="news-form" data-news><label for="newsMail" class="note" style="margin:0">Din e-post</label><div class="news-row"><input id="newsMail" type="email" autocomplete="email" placeholder="namn@exempel.se"><button class="btn btn-primary">Prenumerera</button></div><p class="note">Visningsversion: inget utskick görs. Du kan avsluta när du vill.</p></form>
-    </div>
-  </div>
-</section>
-
 <section class="final">
   <img data-plx src="assets/fin.webp" alt="" aria-hidden="true" loading="lazy">
   <div class="wrap rv"><span class="mono">Glasguiden</span><h2>Rätt glas finns. Vi hittar det med dig.</h2><p>Välj drycker, stil och krav. Vi sätter ihop ett glas för varje.</p><div class="ctas"><a class="btn btn-primary" href="glasguiden/">Hitta ditt glas <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
@@ -620,6 +592,6 @@
 <script>try{if(localStorage.getItem("skal-consent"))document.getElementById("consent").hidden=true}catch(e){}</script>
 <input type="file" id="photoIn" accept="image/*" hidden>
 
-<script src="assets/site.js?v=34" defer></script>
+<script src="assets/site.js?v=35" defer></script>
 </body>
 </html>

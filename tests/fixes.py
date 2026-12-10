@@ -159,6 +159,11 @@ def run(p, name, opts, lang="sv"):
     if mobile:
         assert pg.inner_text(".buybar b") == pg.inner_text("#pPrice"), "köpraden ska visa priset med tillval"
     js("document.querySelector('#pAdd').click()"); wait(300)
+    # Köpet öppnar varukorgen ovanpå produkten. Escape stänger den, och resten ligger under Mer med glaset
+    assert js("document.querySelector('#drawer').classList.contains('open')"), "varukorgen ska öppnas efter köp"
+    pg.keyboard.press("Escape"); wait(400)
+    assert js("document.querySelector('#modal').classList.contains('open')"), "produkten ska ligga kvar"
+    js("document.querySelector('.pdp-more').open=true"); wait(100)
     # Ny lista två gånger ger en lista
     js("(()=>{const s=document.querySelector('#pList');s.value='__ny';s.dispatchEvent(new Event('change',{bubbles:true}))})()")
     pg.fill("#pListNew", "Bröllop"); js("document.querySelector('#pListGo').click()"); wait(150)

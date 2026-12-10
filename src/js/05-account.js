@@ -335,7 +335,7 @@ function closeMenu(){mm.classList.remove("open");mm.setAttribute("aria-hidden","
 $("#menuBtn").addEventListener("click",()=>{const o=!mm.classList.contains("open");mm.classList.toggle("open",o);mm.setAttribute("aria-hidden",String(!o));mm.inert=!o;$("#menuBtn").setAttribute("aria-expanded",String(o));root.classList.toggle("lock-m",o);onScroll()});
 mm.addEventListener("click",e=>{if(e.target.closest("a"))closeMenu()});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
-  if(!mega.hidden){closeMega();megaBtn.focus()}else if(conc.classList.contains("open")&&conc.contains(document.activeElement))closeConc();else if(modal.classList.contains("open"))closeModal();else if($("#search").classList.contains("open"))openSearch(false);else if(drawer.classList.contains("open"))openCart(false);else if(conc.classList.contains("open"))closeConc();else closeMenu()});
+  if(!mega.hidden){closeMega();megaBtn.focus()}else if(conc.classList.contains("open")&&conc.contains(document.activeElement))closeConc();else if($("#search").classList.contains("open"))openSearch(false);else if(drawer.classList.contains("open"))openCart(false);else if(modal.classList.contains("open"))closeModal();else if(conc.classList.contains("open"))closeConc();else closeMenu()});
 
 /* ---------- Avslöjanden ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12,rootMargin:"0px 0px -6% 0px"});
@@ -432,7 +432,7 @@ if(!reduce&&cv.getContext){
 }
 
 /* ---------- Start ---------- */
-viewHooks.hem=()=>{startHero();renderForDig();renderToday();renderRecent();renderTre()};
+viewHooks.hem=()=>{startHero();renderForDig();renderRecent()};
 viewHooks.handla=renderShop;
 viewHooks.glasguiden=()=>{if(!$("#gLine").getAttribute("d"))drawShape("rott","Bourgogne")};
 viewHooks.upptack=()=>{if(swI<SWDECK.length)renderDeck()};
