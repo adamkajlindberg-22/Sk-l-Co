@@ -22,6 +22,24 @@ def run(p, name, opts, reduce=False):
     def at(sel, f):
         js("([s,f])=>{const e=document.querySelector(s),r=e.getBoundingClientRect();scrollTo(0,r.top+scrollY+(r.height-innerHeight)*f)}", [sel, f]); wait(900)
     on = "(()=>{const c=document.querySelector('#show .show-ch.on');return c?+c.dataset.ch:-1})()"
+    # Filmen följer scrollen på dator och mobil. Med reducerad rörelse är startbilden en skärm hög
+    loop = js("document.documentElement.classList.contains('hero-loop')")
+    ok(loop == reduce, f"{name}: filmen ska följa scrollen utom med reducerad rörelse")
+    if not reduce:
+        ok(js("document.querySelector('#hero').offsetHeight") > js("innerHeight") * 2.5, f"{name}: filmen ska ha en sträcka att scrolla")
+        try: pg.wait_for_selector("#heroVideo.ready", timeout=15000)
+        except Exception: ok(False, f"{name}: filmen laddades inte")
+        if name == "mobil":
+            ok(js("document.querySelector('#dock').classList.contains('away')"), f"{name}: snabbmenyn ska vänta tills filmens sista text")
+        at("#hero", .5)
+        ok(js("document.querySelector('#heroVideo').currentTime") > 1, f"{name}: filmen ska följa scrollen")
+        at("#hero", 1); wait(600)
+        ok(js("+document.querySelector('.band.settle').style.opacity") == 1, f"{name}: sista texten med knapparna ska synas i slutet av filmen")
+        if name == "mobil":
+            ok(not js("document.querySelector('#dock').classList.contains('away')"), f"{name}: snabbmenyn ska komma med filmens sista text")
+            box = js("(()=>{const a=document.querySelector('.band.settle .ctas').getBoundingClientRect(),d=document.querySelector('#dock').getBoundingClientRect();return [a.bottom,d.top]})()")
+            ok(box[0] <= box[1], f"{name}: knapparna ska ligga ovanför snabbmenyn, {box}")
+        js("scrollTo(0,0)"); wait(500)
     if reduce:
         ok(not js("document.documentElement.classList.contains('show-on')"), f"{name}: kapitlen ska vara stilla med reducerad rörelse")
         ok(js("[...document.querySelectorAll('#show .show-ch h3')].every(h=>getComputedStyle(h.firstElementChild).opacity==='1')"), f"{name}: alla kapitel ska synas")

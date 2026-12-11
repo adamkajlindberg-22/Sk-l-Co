@@ -189,9 +189,8 @@ function dockMark(){$$("a",dock).forEach(a=>{if(a.dataset.dock===curView||(a.dat
   let lastY=scrollY,acc=0;
   const tick=()=>{
     const y=scrollY,d=y-lastY;lastY=y;
-    // På startsidan får filmen vara ifred tills man scrollat förbi den
-    const heroTop=curView==="hem"&&y<innerHeight*.7;
-    if(heroTop){dock.classList.add("away");return}
+    // Startsidan: filmen får vara ifred. Snabbmenyn kommer med filmens sista text och knapparna
+    if(curView==="hem"&&y<hero.offsetHeight-innerHeight*.6){dock.classList.toggle("away",y<(hero.offsetHeight-innerHeight)*.78);acc=0;return}
     acc=(d>0)===(acc>0)?acc+d:d;
     if(acc>40&&y>120)dock.classList.add("away");else if(acc<-30||y<60)dock.classList.remove("away");
   };
