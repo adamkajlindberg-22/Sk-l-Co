@@ -51,7 +51,7 @@ with sync_playwright() as p:
     check(pg.evaluate("window.__still") == 1, "sidan laddades om")
 
     # Bilder och filer laddas från rätt adress även efter sidbyten
-    for v in ["hem", "glasvaggen", "barstudion", "glasskap", "journal"]:
+    for v in ["hem", "set", "dukning", "glasskap", "journal"]:
         pg.evaluate(f"document.querySelector('a[href=\\'{'./' if v == 'hem' else v + '/'}\\']').click()"); pg.wait_for_timeout(500)
     pg.evaluate("window.scrollTo(0,document.body.scrollHeight)"); pg.wait_for_timeout(600)
     pg.goto(B + "handla/", wait_until="networkidle"); pg.evaluate("window.__still=1")

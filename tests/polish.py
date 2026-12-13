@@ -1,4 +1,4 @@
-"""Genomgången i version 13: tom varukorg, frakt i kassan, Glasväggen i läsbar storlek och bordet som följer med i Dukningsstudion."""
+"""Genomgången i version 13: tom varukorg, frakt i kassan, glasen i skala i läsbar storlek och bordet som följer med i Dukningsstudion."""
 import os
 from playwright.sync_api import sync_playwright
 
@@ -44,14 +44,16 @@ with sync_playwright() as p:
         pg.evaluate("document.querySelector('#pOwn').click()")
         assert pg.get_attribute("#pOwn", "aria-pressed") == "true"
 
-        # Glasväggen: namnen är minst 10 px på skärmen, och väggen säger till när den rullar i sidled
-        pg.goto(B + "glasvaggen/", wait_until="networkidle"); pg.wait_for_timeout(500)
-        w = pg.evaluate("""(()=>{const w=document.querySelector('#wall'),t=w.querySelector('.g text');
-          return {fs:t.getBoundingClientRect().height,more:w.scrollWidth>w.clientWidth+4,hint:!document.querySelector('#wallMore').hidden,cls:w.className}})()""")
+        # Jämför: glasen i skala (förr Glasväggen). Namnen är minst 10 px, och skalan säger till när den rullar i sidled
+        pg.goto(B + "handla/", wait_until="networkidle"); pg.wait_for_timeout(500)
+        for i in ["bourgogne", "perla", "whisky", "karaff"]:
+            pg.evaluate("id=>{const c=document.querySelector(`[data-view=handla] [data-cmp='${id}']`);c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}", i)
+        pg.click("#cmpGo"); pg.wait_for_timeout(500)
+        w = pg.evaluate("""(()=>{const w=document.querySelector('#cmpWall'),t=[...w.querySelectorAll('text tspan')].find(x=>x.textContent.includes('Kupa'));
+          return {fs:t.getBoundingClientRect().height,more:w.scrollWidth>w.clientWidth+4,hint:!document.querySelector('#cmpMore').hidden,cls:w.className}})()""")
         assert w["fs"] >= 10, w
         assert w["more"] == w["hint"] and ("more-r" in w["cls"]) == w["more"], w
-        pg.click("[data-wc='karaff']"); pg.wait_for_timeout(300)
-        assert pg.evaluate("document.querySelector('#wallMore').hidden"), "en karaff ska få plats utan att rulla"
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
 
         # Dukningsstudion: bordet syns kvar när man rullar ner bland valen
         pg.goto(B + "dukning/", wait_until="networkidle"); pg.wait_for_timeout(500)

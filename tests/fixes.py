@@ -1,4 +1,4 @@
-"""Rättningar efter genomgången av alla flöden (version 13): Glasväggen, set till dukningen, Glasguiden,
+"""Rättningar efter genomgången av alla flöden (version 13): set till dukningen, Glasguiden,
 Glas-swipe, sök, butikens adresser, varukorg, kassa, produktsidan och glassommelierens reservsvar."""
 import os, json
 from playwright.sync_api import sync_playwright
@@ -39,18 +39,6 @@ def run(p, name, opts, lang="sv"):
         hits = js("[...document.querySelectorAll('#sRes .hit b')].map(x=>x.textContent)")
         assert hits and all("Dessert" not in h for h in hits), hits
         ctx.close(); b.close(); return
-
-    # Glasväggen: hela glaset går att klicka på, och Enter öppnar utan att stänga igen
-    go("glasvaggen/")
-    box = js("(()=>{const g=document.querySelector('#wall g.g');g.scrollIntoView({block:'center',behavior:'instant'});const r=g.querySelector('path').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
-    pg.mouse.click(*box); wait(700)
-    assert opened() and "/glas/" in pg.url, (name, "vägg klick", pg.url)
-    pg.keyboard.press("Escape"); wait(500)
-    if not mobile:
-        js("document.querySelector('#wall g.g').focus()")
-        pg.keyboard.press("Enter"); wait(700)
-        assert opened() and "/glas/" in pg.url, "Enter på glas ska hålla produkten öppen"
-        pg.keyboard.press("Escape"); wait(500)
 
     # Färdiga set till dukningen: alla glas följer med och antalet stannar vid studions tak
     go("set/")

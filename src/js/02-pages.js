@@ -12,6 +12,7 @@ const FINE=matchMedia("(hover:hover) and (pointer:fine)").matches,EASE="cubic-be
 const viewHooks={};
 const BASE=new URL(".",document.baseURI).href;
 const PRIVATE=/^(rum-[A-Za-z0-9]{6}|lista-[A-Za-z0-9]{10}|bord-[A-Za-z0-9]{10}|tillsammans)$/;
+const MOVED={glasvaggen:"handla",barstudion:"set"};
 function urlFor(k){
   if(!k||k==="hem"||k==="top")return BASE;
   if(PRIVATE.test(k))return BASE+"#"+k;
@@ -36,7 +37,9 @@ function route(){
   if(/^lista-[A-Za-z0-9]{10}$/.test(h)){showView("lista");openList(h.slice(6));return}
   if(/^bord-[A-Za-z0-9]{10}$/.test(h)){showView("dukning");openBord(h.slice(5));return}
   if(h==="tillsammans"){showView("upptack");setSwMode("group");return}
-  if(h==="top"||VIEWS.includes(h)||(h.startsWith("p-")&&byId[h.slice(2)]))history.replaceState(null,"",urlFor(h));
+  if(h==="top"||VIEWS.includes(h)||MOVED[h]||(h.startsWith("p-")&&byId[h.slice(2)]))history.replaceState(null,"",urlFor(MOVED[h]||h));
+  /* Glasväggen ligger nu i Jämför och Barstudion i Färdiga set */
+  {const mv=location.pathname.match(/\/(glasvaggen|barstudion)\/?(?:index\.html)?$/);if(mv)history.replaceState(null,"",urlFor(MOVED[mv[1]]))}
   const k=keyOf(location.href);
   if(k&&k.startsWith("p-")){
     if(!$("[data-view]:not([hidden])"))showView("hem");
@@ -51,7 +54,7 @@ function route(){
   }
   showView(k);
 }
-const TITLES={hem:"Rätt glas för varje skål",handla:"Handla glas",glasguiden:"Glasguiden",upptack:"Glas-swipe",glasvaggen:"Glasväggen",dukning:"Dukningsstudion",barstudion:"Barstudion",provladan:"Provlådan",hitta:"Hitta ditt glas",brollop:"Bröllopslistan",artikel:"Glasjournalen",present:"Presentguiden",glasskap:"Mitt glasskåp",journal:"Glasjournalen",om:"Om oss och kontakt",varumarken:"Varumärken A till Ö",lista:"Önskelista",set:"Färdiga set",villkor:"Villkor och integritet"};
+const TITLES={hem:"Rätt glas för varje skål",handla:"Handla glas",glasguiden:"Glasguiden",upptack:"Glas-swipe",dukning:"Dukningsstudion",provladan:"Provlådan",hitta:"Hitta ditt glas",brollop:"Bröllopslistan",artikel:"Glasjournalen",present:"Presentguiden",glasskap:"Mitt glasskåp",journal:"Glasjournalen",om:"Om oss och kontakt",varumarken:"Varumärken A till Ö",lista:"Önskelista",set:"Färdiga set",villkor:"Villkor och integritet"};
 /* Sidans titel utan öppen produkt. I butiken följer den en ensam kategori. */
 function viewTitle(){const one=curView==="handla"&&shopOne();if(curView==="artikel"&&curArt)return curArt[2]+" · SKÅL & CO";return one?one[0]+" · SKÅL & CO":"SKÅL & CO · "+(TITLES[curView]||"")}
 let curSub="";
@@ -112,7 +115,7 @@ const I={
  gift:'<svg viewBox="0 0 48 48"><rect x="8" y="18" width="32" height="24" rx="2"/><path d="M6 18h36M24 18v24M24 18c-4-8-12-8-12-3s8 3 12 3c4 0 12 2 12-3s-8-5-12 3"/></svg>',
  home:'<svg viewBox="0 0 48 48"><path d="M8 40V18L24 8l16 10v22zM18 40V28h12v12"/></svg>'
 };
-const TOOLS=[["glasguiden","guide","Glasguiden","Flera drycker och stilar. Ett glas för varje."],["upptack","swipe","Glas-swipe","Swipea själv eller tillsammans med vänner."],["glasvaggen","wall","Glasväggen","Alla glas i skala, mot hand, flaska och hylla."],["dukning","table","Dukningsstudion","Bygg bordet, från sidan eller ovanifrån."],["barstudion","bar","Barstudion","Färdiga kit för hemmabaren."],["present","gift","Presentguiden","Rätt present, och en påminnelse i tid."],["glasskap","home","Mitt glasskåp","Dina glas, listor och ersättningar."]];
+const TOOLS=[["glasguiden","guide","Glasguiden","Flera drycker och stilar. Ett glas för varje."],["upptack","swipe","Glas-swipe","Swipea själv eller tillsammans med vänner."],["dukning","table","Dukningsstudion","Bygg bordet, från sidan eller ovanifrån."],["present","gift","Presentguiden","Rätt present, och datumet sparat."],["glasskap","home","Mitt glasskåp","Dina glas, listor och ersättningar."]];
 
 /* ---------- För dig, senast visade ---------- */
 function renderRecent(){
@@ -246,7 +249,7 @@ function renderBrands(){
 }
 document.addEventListener("click",e=>{
   const l=e.target.closest("[data-letter]");if(l){e.preventDefault();const g=$("#b-"+l.dataset.letter);if(g)g.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});return}
-  const w=e.target.closest("[data-bwatch]");if(w){const n=w.dataset.bwatch,i=S.watches.findIndex(x=>x.series===n);if(i>=0){S.watches.splice(i,1);toast("Bevakningen av "+qn(n)+" är borttagen")}else{S.watches.push({series:n,brand:true,ts:Date.now()});toast("Du får veta när "+qn(n)+" finns hos oss")}save();refocus($("#brandList"),renderBrands)}
+  const w=e.target.closest("[data-bwatch]");if(w){const n=w.dataset.bwatch,i=S.watches.findIndex(x=>x.series===n);if(i>=0){S.watches.splice(i,1);toast("Bevakningen av "+qn(n)+" är borttagen")}else{S.watches.push({series:n,brand:true,ts:Date.now()});toast("Du bevakar nu "+qn(n)+". Det ligger i Mitt glasskåp.")}save();refocus($("#brandList"),renderBrands)}
 });
 
 /* ---------- Megameny ---------- */
@@ -256,7 +259,7 @@ function renderMega(){
   mega.innerHTML=`<div class="mega-in">
   <div><span class="mono">Kategorier</span><ul><li><a href="handla/">Hela sortimentet</a></li>${CATS.map(c=>`<li><a href="${shopHref("dryck:"+c[0])}" data-go="dryck:${c[0]}">${c[1]}</a></li>`).join("")}</ul></div>
   <div><span class="mono">Handla efter</span><ul>${[["tillfalle:middag","Middagsbjudning"],["tillfalle:hemmabar","Hemmabar"],["tillfalle:present","Presenter"],["stil:skandinavisk","Skandinavisk stil"],["stil:lyx","Modern lyx"],["egenskap:kristall","Kristallglas"],["egenskap:munblast","Handgjort glas"],["egenskap:fargat","Färgat glas"],["antal:4","Glas i set"]].map(x=>`<li><a href="${shopHref(x[0])}" data-go="${x[0]}">${x[1]}</a></li>`).join("")}</ul></div>
-  <div><span class="mono">Kollektioner</span><ul>${COLL.map(c=>`<li><a href="${shopHref(c[3])}" data-go="${c[3]}">${c[0]}</a></li>`).join("")}<li><a href="set/">Färdiga set</a></li><li><a href="glasvaggen/">Alla glas i skala</a></li><li><a href="varumarken/">Varumärken A till Ö</a></li><li><a href="hitta/">Hitta ditt glas</a></li></ul></div>
+  <div><span class="mono">Kollektioner</span><ul>${COLL.map(c=>`<li><a href="${shopHref(c[3])}" data-go="${c[3]}">${c[0]}</a></li>`).join("")}<li><a href="set/">Färdiga set</a></li><li><a href="varumarken/">Varumärken A till Ö</a></li><li><a href="hitta/">Hitta ditt glas</a></li></ul></div>
   <div class="mega-feat"><a class="mega-card" href="dukning/" data-season="${seasonKey()}"><img src="assets/${seasonImg()}-800.webp" alt="" loading="lazy"><span><span class="mono">Säsongen</span><b>Duka ${seasonName().toLowerCase()} på tio minuter</b></span></a>
    <span class="mono" style="display:block;margin:16px 0 8px">Trendar nu</span>${trend.map(p=>`<a class="mega-p" href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><span><b>${esc(p.name)}</b><small>${kr(p.price)}</small></span></a>`).join("")}</div></div>`;
 }
@@ -321,17 +324,31 @@ function openMatch(){
     ["Stil",p=>p.style.map(x=>STYLEN[x]||x).join(", ")],
     ["Lager",p=>stockTxt(p)]
   ];
-  const maxH=Math.max(...L.map(p=>p.h)),sum=L.reduce((a,p)=>a+p.price,0);
+  const sum=L.reduce((a,p)=>a+p.price,0);
   track("compare_items",{items:L.map(p=>itemOf(p))});
   openModal(`<div class="match"><span class="mono">Jämför glas</span><h2>Sida vid sida.</h2>
     <ul class="match-notes">${cmpNotes(L).map(n=>`<li>${esc(n)}</li>`).join("")}</ul>
+    <section class="match-scale" aria-label="Storlek i skala"><div class="wall-ctrl"><div class="chips" id="cmpRef" role="group" aria-label="Jämför storleken mot">${REFS.map(r=>`<button type="button" class="chip" data-cr="${r[0]}">${r[1]}</button>`).join("")}</div>
+      <label class="shelf">Hyllhöjd <input type="range" id="cmpShelf" min="10" max="40" value="${cmpShelf}"> <output id="cmpShelfOut">${cmpShelf} cm</output></label></div>
+      <div class="wall" id="cmpWall"></div><p class="note"><span id="cmpMore" hidden>Dra i sidled för att se fler.</span> Glasen i skala. Dra i reglaget för att se vilka som får plats på hyllan. Måtten är exempel i visningsversionen.</p></section>
     <label class="note match-only"><input type="checkbox" id="cmpOnly"> Visa bara det som skiljer</label>
     <div class="match-scroll"><table class="cmptable" style="--n:${L.length}"><thead><tr><th><span class="sr-only">Egenskap</span></th>${L.map(p=>`<td><a href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" alt=""><b>${esc(p.name)}</b></a></td>`).join("")}</tr></thead><tbody>
-    <tr><th>Storlek i skala</th>${L.map(p=>`<td><div class="match-sil"><div style="height:${p.h/maxH*120}px;width:${p.h/maxH*80}px">${sil(p.shape,"currentColor",5)}</div></div></td>`).join("")}</tr>
     ${rows.map(([l,f])=>{const v=L.map(p=>f(p)),diff=new Set(v).size>1;return `<tr class="${diff?"diff":"same"}"><th>${l}</th>${v.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`}).join("")}
     <tr><th><span class="sr-only">Köp</span></th>${L.map(p=>`<td><button class="btn btn-ink btn-sm" data-add="${p.id}">Lägg i varukorg</button></td>`).join("")}</tr></tbody></table></div>
     <div class="match-foot"><span>Alla ${L.length}: <b>${kr(sum)}</b></span><button class="btn btn-primary" data-addall="${L.map(p=>p.id).join(",")}">Lägg alla i varukorgen</button></div></div>`,"Jämför glas","cmp");
+  cmpScale(L);
 }
+/* Glasen i skala i Jämför (förr Glasväggen): mot en hand, en flaska eller en mobil, med hyllans höjd */
+let cmpRefK="hand",cmpShelf=28,cmpL=[];
+function cmpScale(L){if(L)cmpL=L;const w=$("#cmpWall");if(!w)return;
+  $$("#cmpRef [data-cr]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cr===cmpRefK)));
+  w.innerHTML=scaleSvg(cmpL,cmpRefK,cmpShelf);w.onscroll=cmpEdges;cmpEdges()}
+function cmpEdges(){const w=$("#cmpWall");if(!w)return;const more=w.scrollWidth>w.clientWidth+4;
+  w.classList.toggle("more-r",more&&w.scrollLeft<w.scrollWidth-w.clientWidth-4);w.classList.toggle("more-l",more&&w.scrollLeft>4);
+  const h=$("#cmpMore");if(h)h.hidden=!more}
+document.addEventListener("click",e=>{const b=e.target.closest("#cmpRef [data-cr]");if(b){cmpRefK=cmpRefK===b.dataset.cr?"":b.dataset.cr;cmpScale()}});
+document.addEventListener("input",e=>{if(e.target.id==="cmpShelf"){cmpShelf=+e.target.value;$("#cmpShelfOut").textContent=cmpShelf+" cm";cmpScale()}});
+
 $("#cmpGo").addEventListener("click",openMatch);
 // Knappar med data-ask öppnar glassommelieren (Hitta ditt glas)
 document.addEventListener("click",e=>{if(e.target.closest("[data-ask]")){if($("#mmenu").classList.contains("open"))closeMenu();openConc()}});

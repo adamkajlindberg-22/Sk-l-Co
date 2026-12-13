@@ -30,8 +30,8 @@ const crumbs = list => ld({ "@type": "BreadcrumbList", itemListElement: list.map
 const inCat = (p, [t, f]) => t === "dryck" ? [...p.drinks, p.cat].includes(f) : t === "aktuellt" ? (f === "nytt" ? p.isNew : !!p.was) : p.props.includes(f);
 
 const VIEWS = {
-  handla: "Handla glas", hitta: "Hitta ditt glas", glasguiden: "Glasguiden", upptack: "Glas-swipe", glasvaggen: "Glasväggen",
-  dukning: "Dukningsstudion", barstudion: "Barstudion", provladan: "Provlådan", present: "Presentguiden", set: "Färdiga set", brollop: "Bröllopslistan",
+  handla: "Handla glas", hitta: "Hitta ditt glas", glasguiden: "Glasguiden", upptack: "Glas-swipe",
+  dukning: "Dukningsstudion", provladan: "Provlådan", present: "Presentguiden", set: "Färdiga set", brollop: "Bröllopslistan",
   glasskap: "Mitt glasskåp", journal: "Glasjournalen", om: "Om oss och kontakt",
   varumarken: "Varumärken A till Ö", villkor: "Villkor och integritet",
 };
