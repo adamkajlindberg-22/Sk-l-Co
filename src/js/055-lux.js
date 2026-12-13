@@ -183,7 +183,7 @@ $("#dockCart").addEventListener("click",()=>openCart(true));
 /* Antalet i varukorgen följer märket i menyraden */
 const dockN=$("#dockN"),syncDockN=()=>{const n=+$("#badge").textContent||0;dockN.textContent=n;dockN.hidden=!n;$("#dockCart").setAttribute("aria-label",`Varukorg, ${n} varor`)};
 new MutationObserver(syncDockN).observe($("#badge"),{childList:true,characterData:true,subtree:true});syncDockN();
-const DOCKTOOLS=["glasguiden","upptack","dukning","barstudion","present","glasvaggen","set","brollop"];
+const DOCKTOOLS=["glasguiden","upptack","dukning","present","set","brollop"];
 function dockMark(){$$("a",dock).forEach(a=>{if(a.dataset.dock===curView||(a.dataset.dock==="hitta"&&DOCKTOOLS.includes(curView)))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
 (()=>{
   let lastY=scrollY,acc=0;

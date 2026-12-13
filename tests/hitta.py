@@ -43,9 +43,9 @@ with sync_playwright() as p:
     pg.click("[data-view=hitta] .path a[href='glasguiden/']"); pg.wait_for_timeout(400)
     check(view(pg) == "glasguiden" and pg.evaluate("window.__still") == 1, "vägen till Glasguiden laddade om sidan")
 
-    # Megamenyn har hela sortimentet och Glasväggen
+    # Megamenyn har hela sortimentet och Färdiga set. Glasväggen ligger nu i Jämför
     pg.focus("#megaBtn"); pg.keyboard.press("Enter"); pg.wait_for_timeout(400)
-    check(pg.inner_text("#mega a >> nth=0") == "Hela sortimentet" and pg.locator("#mega a[href='glasvaggen/']").count() == 1, "megamenyn saknar länkar")
+    check(pg.inner_text("#mega a >> nth=0") == "Hela sortimentet" and pg.locator("#mega a[href='glasvaggen/']").count() == 0 and pg.locator("#mega a[href='set/']").count() == 1, "megamenyn saknar länkar")
 
     # Provlådan är pausad, och produktsidan har ingen provlådeknapp
     pg.goto(B + "provladan/", wait_until="networkidle")
@@ -104,8 +104,8 @@ with sync_playwright() as p:
     m.click("#menuBtn"); m.wait_for_timeout(700)
     check(m.is_visible(".mmenu a[href='hitta/']") and m.is_visible(".mmenu a[href='brollop/']"), "mobilmenyn saknar sidor")
     check(m.locator(".mmenu a[href='provladan/']").count() == 0, "Provlådan ligger kvar i mobilmenyn")
-    m.click(".mmenu .mm-sub a[href='glasvaggen/']"); m.wait_for_timeout(500)
-    check(view(m) == "glasvaggen", "verktygsknappen i mobilmenyn fungerar inte")
+    m.click(".mmenu .mm-sub a[href='dukning/']"); m.wait_for_timeout(500)
+    check(view(m) == "dukning", "verktygsknappen i mobilmenyn fungerar inte")
 
     # Engelska: guiden och Hitta ditt glas är översatta
     e = b.new_context(viewport={"width": 1280, "height": 900}, service_workers="block")

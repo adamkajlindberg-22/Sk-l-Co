@@ -54,10 +54,12 @@ async def main():
                 await pg.click(a if a.startswith("#") else f"[data-fa='{a}']");await pg.wait_for_timeout(150)
             await pg.click("[data-fswap]");await pg.click("[data-fquick='disk']");await pg.wait_for_timeout(200)
             await pg.screenshot(path=OUT+name+"-guide.png")
+            # Glasväggen och Barstudion är flyttade: de gamla adresserna leder till Handla och Färdiga set
             await pg.evaluate("location.hash='glasvaggen'");await pg.wait_for_timeout(400)
-            await pg.screenshot(path=OUT+name+"-wall.png")
-            await pg.evaluate("location.hash='barstudion'");await pg.wait_for_timeout(300)
-            await pg.click("[data-kit='klassisk']")
+            assert await pg.evaluate("location.pathname.includes('/handla/')&&!document.querySelector('[data-view=handla]').hidden"), "#glasvaggen ska leda till Handla, gav "+await pg.evaluate("location.pathname")
+            await pg.evaluate("location.hash='barstudion'");await pg.wait_for_timeout(400)
+            assert await pg.evaluate("location.pathname.endsWith('/set/')&&!!document.querySelector('#setList [data-set=hemmabaren]')"), "#barstudion ska leda till Färdiga set"
+            await pg.screenshot(path=OUT+name+"-set.png")
             await pg.evaluate("document.querySelector('#skinBtn').click()");await pg.evaluate("location.hash='handla'");await pg.wait_for_timeout(500)
             await pg.screenshot(path=OUT+name+"-light-shop.png")
             await pg.evaluate("document.querySelector('#skinBtn').click()")
