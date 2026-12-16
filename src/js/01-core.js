@@ -54,6 +54,8 @@ P.forEach(p=>{if(!SH[p.shape])p.shape="tumbler"});
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const per=p=>p.price/p.pack;
 const PROPS={munblast:"Munblåst",kristall:"Kristall",diskmaskin:"Tål diskmaskin",stapelbart:"Stapelbart",fargat:"Färgat",dubbelvaggat:"Dubbelväggat",handdisk:"Handdisk"};
+/* Stilen som adjektiv, för skälen i Glasguiden: "klassisk och lyxig stil" */
+const STYLEA={skandinavisk:"skandinavisk",klassisk:"klassisk",modern:"modern",fargstark:"färgstark",vintage:"vintageinspirerad",lyx:"lyxig",rustik:"rustik"};
 const STYLEN={skandinavisk:"Skandinavisk",klassisk:"Klassisk kristall",modern:"Modern",fargstark:"Färgstarkt",vintage:"Vintage",lyx:"Lyx",rustik:"Rustikt"};
 const DRINKN={vin:"Vin",champagne:"Champagne",whisky:"Whisky",cocktail:"Cocktail",vatten:"Vatten",kaffe:"Kaffe",te:"Te",ol:"Öl",dessert:"Dessert",karaff:"Karaffer"};
 const light=()=>root.dataset.skin==="light";
@@ -83,6 +85,8 @@ const TIERN={low:"Vardag",mid:"Design",high:"Premium"};
 const dish=p=>p.props.includes("diskmaskin")?1:p.props.includes("handdisk")?0:null;
 const dishTxt=p=>dish(p)===1?"Ja, enligt tillverkaren":dish(p)===0?"Nej, handdisk":"Uppgift saknas än";
 const care=p=>[dish(p)===1?"Tål diskmaskin enligt tillverkaren. Ställ glasen så att de inte slår i varandra.":dish(p)===0?"Diska för hand i ljummet vatten med lite diskmedel.":"Diska för hand tills vi vet vad tillverkaren säger om diskmaskin.","Torka direkt med en luddfri linneduk, så blir glaset blankt.",p.shape==="rott"||p.shape==="vitt"||p.shape==="flojt"||p.shape==="coupe"||p.shape==="cocktail"?"Håll i foten, inte kupan, när du torkar.":"Undvik snabba temperaturskiften."];
+/* Frakten (exempel i visningsversionen). Används av varukorgen, kassan och glassommelieren. */
+const SHIP={skap:39,ombud:49,hem:89,free:799};
 const packTxt=p=>p.pack===1?"1 st":p.pack+"-pack";
 
 /* ---------- Lagring: webbläsaren först, sedan Claude-konto ---------- */
