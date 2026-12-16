@@ -22,6 +22,7 @@ Sajten är förberedd för Shopify som handelsmotor (headless). Så länge `SHOP
 - Gravyr och presentinslagning säljs som egna produkter med handle `gravyr` och `presentinslagning`. Provlådan heter `provlada`. Gravyrtexten följer med som radattribut.
 - Saknas en produkt i Shopify stoppas kassan med ett tydligt meddelande. Varukorgen finns kvar.
 - Betalning, moms, frakt och orderbekräftelse sköts av Shopify. Kontrollera vilka betalsätt som finns för Sverige (kort, Klarna, Apple Pay, Google Pay, Swish via app) när butiken skapas.
+- Fraktpriserna som sajten visar i varukorgen och som glassommelieren svarar med står i `SHIP` i `src/js/01-core.js`. Sätt dem till samma priser som i Shopify.
 - `tests/shopify.py` testar kopplingen mot en låtsasbutik.
 
 ## Innan något säljs

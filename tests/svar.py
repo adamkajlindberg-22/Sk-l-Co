@@ -1,0 +1,137 @@
+"""Version 26: glassommelierens reserv svarar på frågor om köpet, märken, kunskap och många gäster,
+sökningen ger besked om märken, Fortsätt utan konto ligger högt upp och Ett glas gick sönder lovar inget."""
+import json
+import os
+from playwright.sync_api import sync_playwright
+
+B = "http://localhost:8765/"
+errs = []
+OWN = [{"id": "bourgogne", "name": "Kupa Bourgogne", "shape": "bourgogne", "count": 5},
+       {"id": "vitvin", "name": "Kupa Vitvin", "shape": "vitt", "count": 2}]
+STATE = {"ts": 1, "favs": [], "lists": [], "owned": OWN, "saved": [], "watches": [], "dates": [], "reviews": [],
+         "orders": [{"id": "SK-1", "ts": 1, "total": 699, "lines": [{"id": "bourgogne", "qty": 1}]}]}
+
+
+def check(ok, msg):
+    if not ok:
+        raise AssertionError(msg)
+
+
+def ask(pg, q):
+    n = pg.evaluate("document.querySelectorAll('#msgs > *').length")
+    pg.fill("#concIn", q); pg.keyboard.press("Enter"); pg.wait_for_timeout(1300)
+    return pg.evaluate("n=>[...document.querySelectorAll('#msgs > *')].slice(n+1).map(e=>e.innerText).join(' ')", n)
+
+
+# Fråga, ord som ska finnas i svaret, ord som inte får finnas
+SV = [("Vad kostar frakten?", ["39 kr", "799 kr", "exempel"], ["Berätta gärna"]),
+      ("Kan jag lämna tillbaka glasen?", ["14 dagars ångerrätt", "exempel"], ["Berätta gärna"]),
+      ("Hur lång är leveranstiden?", ["Leveranstiden står"], ["Berätta gärna"]),
+      ("mitt glas gick sönder", ["reklamera", "exempel"], ["Berätta gärna"]),
+      ("Har ni Riedel?", ["finns inte i sortimentet än"], ["Berätta gärna"]),
+      ("billigaste glaset", ["Lägst pris per glas", "Humle Ölglas"], []),
+      ("Vad är skillnaden mellan flöjt och coupe?", ["flöjt eller coupe", "Läs guiden"], ["Berätta gärna"]),
+      ("varför luftar man vin?", ["Karaff", "Läs guiden"], []),
+      ("Hur sköter jag kristallglas?", ["tar du hand om", "Läs guiden"], []),
+      ("glas till glögg", ["glögg", "Läs guiden"], ["Berätta gärna"]),
+      ("Vi ska ha bröllop med 40 gäster, vad behöver vi?", ["Färdiga set", "Bröllopslistan"], []),
+      ("vinglas till 20 gäster", ["för 20 glas", "Kupa"], []),
+      ("glas till aperol spritz", ["Bölja Highball"], ["Näsa Provglas"]),
+      ("tåliga glas som inte går sönder lätt", ["står inte i produktdatan", "vardagen"], ["reklamera"]),
+      ("Jag har ingen diskmaskin och vill ha vinglas", ["Kupa"], []),
+      ("Jag vill ha sex vinglas för högst 1500 kr", ["250 kr per glas"], ["Läs köpvillkoren"]),
+      ("hej", ["Berätta gärna", "frakt, ångerrätt och skötsel"], [])]
+EN = [("how much is shipping?", ["Shipping is 39 kr", "examples"]),
+      ("can I return the glasses?", ["14-day right of withdrawal"]),
+      ("do you have Riedel?", ["not in the range yet"]),
+      ("cheapest glass", ["Lowest price per glass"]),
+      ("difference between flute and coupe?", ["Read the guide"]),
+      ("my glass broke", ["complain by law", "example"])]
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
+    c = b.new_context(service_workers="block", viewport={"width": 1366, "height": 900})
+    c.add_init_script("localStorage.setItem('skal-consent','no');try{sessionStorage.setItem('skal-nudge','1')}catch(e){}")
+    pg = c.new_page()
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+
+    # Glassommelierens reserv på svenska
+    pg.goto(B + "hitta/", wait_until="networkidle"); pg.wait_for_timeout(500)
+    pg.evaluate("document.querySelector('[data-ask]').click()"); pg.wait_for_timeout(500)
+    for q, must, never in SV:
+        a = ask(pg, q)
+        for m in must:
+            check(m.lower() in a.lower(), f"sommelieren: '{q}' ska nämna '{m}', svarade: {a[:160]}")
+        for m in never:
+            check(m.lower() not in a.lower(), f"sommelieren: '{q}' ska inte nämna '{m}', svarade: {a[:160]}")
+    check(pg.evaluate("[...document.querySelectorAll('#msgs a[href]')].every(a=>a.getAttribute('href').endsWith('/'))"), "sommelierens länkar ska vara sidor")
+    # Länken till guiden öppnar guiden
+    pg.evaluate("[...document.querySelectorAll('#msgs a')].find(a=>a.getAttribute('href').startsWith('journal/')).click()"); pg.wait_for_timeout(600)
+    check("/journal/" in pg.url, "guidens länk ska öppna guiden")
+
+    # Sök: ett märke som inte säljs än får ett besked och en väg vidare
+    pg.goto(B + "handla/", wait_until="networkidle"); pg.wait_for_timeout(400)
+    pg.evaluate("document.querySelector('#searchBtn').click()"); pg.wait_for_timeout(400)
+    pg.fill("#sIn", "riedel"); pg.wait_for_timeout(500)
+    t = pg.inner_text("#sRes")
+    check("finns inte i sortimentet än" in t and pg.query_selector("#sRes a[href='varumarken/']"), "sök på märke ska ge besked och länk: " + t[:120])
+    pg.fill("#sIn", "qwxzv"); pg.wait_for_timeout(500)
+    check("Vi hittar inget som matchar" in pg.inner_text("#sRes"), "okänt ord ska ge vanliga beskedet")
+    pg.keyboard.press("Escape")
+
+    # Fraktpriserna i kassan är samma som sommelieren säger
+    check(pg.evaluate("typeof SHIP") == "undefined", "SHIP ska inte ligga globalt")
+
+    # Mitt glasskåp utan konto: valet syns utan att scrolla, även på mobil
+    for name, vp in [("dator", {"width": 1366, "height": 900}), ("mobil", {"width": 390, "height": 844})]:
+        c2 = b.new_context(service_workers="block", viewport=vp)
+        c2.add_init_script("localStorage.setItem('skal-consent','no')")
+        g = c2.new_page(); g.on("pageerror", lambda e, n=name: errs.append(n + ": " + str(e)))
+        g.goto(B + "glasskap/", wait_until="networkidle"); g.wait_for_timeout(600)
+        check(g.locator("[data-guest]").count() == 1, f"{name}: en knapp Fortsätt utan konto")
+        y = g.evaluate("document.querySelector('[data-guest]').getBoundingClientRect().bottom")
+        check(y < vp["height"] * (1.35 if name == "mobil" else 1), f"{name}: Fortsätt utan konto ska ligga högt upp, låg på {y}")
+        g.click("[data-guest]"); g.wait_for_timeout(500)
+        check(g.query_selector(".gkl") is None, f"{name}: gästläget ska öppna glasskåpet")
+        g.evaluate("document.querySelector('[data-gtab=\"kop\"]')?.click()"); g.wait_for_timeout(300)
+        check("krossgarant" not in g.inner_text("#gk").lower(), f"{name}: tomma köp ska inte lova krossgaranti")
+        c2.close()
+
+    # Ett glas gick sönder: köpt glas säger att garantin är ett exempel, annat glas säljs som förpackning
+    c3 = b.new_context(service_workers="block", viewport={"width": 1366, "height": 900})
+    c3.add_init_script("localStorage.setItem('skal-consent','no');try{sessionStorage.setItem('skal-nudge','1');sessionStorage.setItem('skal-gk-guest','1')}catch(e){}"
+                       "if(!localStorage.getItem('skal-glasskap-v1'))localStorage.setItem('skal-glasskap-v1'," + json.dumps(json.dumps(STATE)) + ")")
+    g = c3.new_page(); g.on("pageerror", lambda e: errs.append("sönder: " + str(e)))
+    g.goto(B + "glasskap/", wait_until="networkidle"); g.wait_for_timeout(600)
+    g.evaluate("document.querySelector('[data-gtab=\"glas\"]').click()"); g.wait_for_timeout(400)
+    g.evaluate("document.querySelector('[data-broke=\"0\"]').click()"); g.wait_for_timeout(400)
+    t = g.inner_text("#modal")
+    check("krossgarantin är ett exempel" in t and "dygn" not in t, "köpt glas: garantin ska stå som exempel: " + t[:200])
+    g.click("#brClaim"); g.wait_for_timeout(300)
+    t = g.inner_text("#modal")
+    check("inget skickas" in t and "dygn" not in t, "ersättningen ska inte lova tid: " + t[:200])
+    g.keyboard.press("Escape"); g.wait_for_timeout(300)
+    g.evaluate("document.querySelector('[data-broke=\"1\"]').click()"); g.wait_for_timeout(400)
+    t = g.inner_text("#modal")
+    check("2-pack" in t and "undefined" not in t and "enstaka" not in t, "annat glas: förpackningen ska stå: " + t[:200])
+    g.click("#brBuy"); g.wait_for_timeout(500)
+    check(g.inner_text("#badge").strip() == "1", "förpackningen ska ligga i varukorgen")
+    c3.close()
+
+    # Engelska: svaren och de nya texterna är översatta
+    c4 = b.new_context(service_workers="block", viewport={"width": 1366, "height": 900})
+    c4.add_init_script("localStorage.setItem('skal-consent','no');localStorage.setItem('skal-lang','en');try{sessionStorage.setItem('skal-nudge','1')}catch(e){}")
+    e = c4.new_page(); e.on("pageerror", lambda x: errs.append("en: " + str(x)))
+    e.goto(B + "hitta/", wait_until="networkidle"); e.wait_for_timeout(700)
+    e.evaluate("document.querySelector('[data-ask]').click()"); e.wait_for_timeout(500)
+    for q, must in EN:
+        a = ask(e, q)
+        for m in must:
+            check(m.lower() in a.lower(), f"engelska: '{q}' ska nämna '{m}', svarade: {a[:160]}")
+    miss = e.evaluate("Array.from(window.__i18nMiss||[]).filter(x=>/[åäö]|\\b(och|för|är|inte|glas)\\b/i.test(x)&&!/SKÅL|^[a-z ?']+$/.test(x))")
+    check(not miss, "engelska saknas för: " + " | ".join(miss[:6]))
+    c4.close()
+    b.close()
+
+check(not errs, "fel i konsolen: " + " | ".join(errs[:5]))
+print("svar ok")

@@ -231,6 +231,16 @@ färgstarkt stil	colourful style
 vintage	vintage
 vintage stil	vintage style
 lyx stil	luxury style
+klassisk	classic
+klassisk stil	classic style
+färgstark	colourful
+färgstark stil	colourful style
+vintageinspirerad	vintage-inspired
+vintageinspirerad stil	vintage-inspired style
+lyxig	luxurious
+lyxig stil	luxurious style
+rustik	rustic
+rustik stil	rustic style
 rustikt	rustic
 rustikt stil	rustic style
 tål diskmaskin	dishwasher safe
