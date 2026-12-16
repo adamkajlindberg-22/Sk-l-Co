@@ -38,7 +38,7 @@ function deliveryDate(days=3){const d=new Date();let n=0;while(n<days){d.setDate
 const PAIRS={vin:["karaff","bolja","vitvin","bourgogne"],champagne:["vitvin","bolja","perla"],whisky:["karaff","bolja"],cocktail:["coupe","nora","boljahigh"],vatten:["boljahigh","karaff","bolja"],kaffe:["svavar","anga","kaffe"],te:["svavar","kaffe"],ol:["bolja","whisky"],dessert:["coupe","svavar"],karaff:["bourgogne","bolja"]};
 const ROLEOF={vin:"vin",champagne:"bubbel",cocktail:"drink",whisky:"avec",vatten:"vatten",karaff:"karaff",kaffe:"kaffe",te:"kaffe",dessert:"dessert",ol:"ol"};
 function qa(p){return [
- ["Tål glaset diskmaskin?",p.props.includes("diskmaskin")?"Ja, enligt tillverkaren. Ställ glasen så att de inte slår i varandra.":"Tillverkaren rekommenderar handdisk."],
+ ["Tål glaset diskmaskin?",dish(p)===1?"Ja, enligt tillverkaren. Ställ glasen så att de inte slår i varandra.":dish(p)===0?"Tillverkaren rekommenderar handdisk.":"Det vet vi inte än. Uppgiften visas när tillverkaren har bekräftat den."],
  ["Hur många glas ingår?",p.pack===1?"En karaff.":`${p.pack} glas i förpackningen. Det blir ${kr(per(p))} per glas.`],
  ["Kan jag köpa ett enstaka glas?","Ja, i de flesta serier. Bra om ett glas går sönder. Har du glaset i Mitt glasskåp går det på två klick."],
  ["Är glaset blyfritt?","Den uppgiften visar vi först när den är verifierad i tillverkarens produktblad. Vi gissar aldrig."],
@@ -50,8 +50,9 @@ function openProduct(id){
   const fam=FAMILY[p.shape];
   const similar=P.filter(x=>x.id!==id&&FAMILY[x.shape]===fam).sort((a,b)=>Math.abs(per(a)-per(p))-Math.abs(per(b)-per(p))).slice(0,3);
   const complete=P.filter(x=>x.id!==id&&(x.series===p.series||x.occ.some(o=>p.occ.includes(o)))&&FAMILY[x.shape]!==fam).slice(0,4);
-  const specs=[["Glastyp",p.mat],["Volym",p.vol+" cl ("+p.vol*10+" ml)"],["Prisnivå",TIERN[tier(p)]],["Vikt","Uppgift saknas än. Vi gissar aldrig."],["Tillverkningsland","Visas när uppgiften är verifierad"],["Höjd",cm(p.h)],["Diameter",cm(p.d)],["Förpackning",packTxt(p)],["Diskmaskin",p.props.includes("diskmaskin")?"Ja, enligt tillverkaren":"Nej, handdisk rekommenderas"],["Tillverkning",p.props.includes("munblast")?"Munblåst":"Uppgift saknas än"],["Serie",p.series],["Produkt-ID","SK-"+p.id.toUpperCase()],["Tillverkare och ansvarig i EU","Visas när avtalet med glasbruket är klart"]];
+  const specs=[["Glastyp",p.mat],["Volym",p.vol+" cl ("+p.vol*10+" ml)"],["Prisnivå",TIERN[tier(p)]],["Vikt","Uppgift saknas än. Vi gissar aldrig."],["Tillverkningsland","Visas när uppgiften är verifierad"],["Höjd",cm(p.h)],["Diameter",cm(p.d)],["Förpackning",packTxt(p)],["Diskmaskin",dishTxt(p)],["Tillverkning",p.props.includes("munblast")?"Munblåst":"Uppgift saknas än"],["Serie",p.series],["Produkt-ID","SK-"+p.id.toUpperCase()],["Tillverkare och ansvarig i EU","Visas när avtalet med glasbruket är klart"]];
   const mine=S.reviews.filter(r=>r.id===id);
+  const bought=S.orders.some(o=>!o.withdrawn&&(o.lines||[]).some(l=>l.id===id));
   const watching=S.watches.some(w=>w.series===p.series);
   const owned=S.owned.some(o=>o.id===id);
   const canEngrave=p.props.includes("kristall")&&p.cat!=="karaff",engraveOn=fam==="stjalk"?"foten":"glaset";
@@ -91,7 +92,7 @@ function openProduct(id){
   <div class="story"><h3>Komplettera samlingen</h3><div class="complete">${complete.map(x=>`<button data-open="${x.id}"><img src="${img(x,true)}" alt=""><b style="display:block;font-weight:500">${esc(x.name)}</b><span style="color:var(--muted)">${kr(x.price)}</span></button>`).join("")}</div></div>
   <div class="reviews"><h3 style="font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)">Omdömen</h3>
     <div id="pRevs">${mine.length?mine.map(r=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><span style="color:var(--accent)">${"★".repeat(r.stars)}</span> <b>Din recension</b><p style="color:var(--ink2)">${esc(r.text)}</p><small class="note">Visas för andra efter verifierat köp.</small></div>`).join(""):`<p class="note">Här visar vi bara omdömen från verifierade köp. Betyget ovan är ett exempel i visningsversionen.</p>`}</div>
-    <form class="revform" id="revForm"><div class="stars-in" role="radiogroup" aria-label="Betyg">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" aria-label="${n} av 5">★</button>`).join("")}</div><textarea id="revTxt" rows="3" placeholder="Hur fungerar glaset hos dig?" aria-label="Din recension"></textarea><button class="btn btn-ink" style="justify-self:start;padding:11px 18px">Skicka recension, +50 skålpoäng</button></form>
+    ${bought?`<form class="revform" id="revForm"><div class="stars-in" role="radiogroup" aria-label="Betyg">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" aria-label="${n} av 5">★</button>`).join("")}</div><textarea id="revTxt" rows="3" placeholder="Hur fungerar glaset hos dig?" aria-label="Din recension"></textarea><button class="btn btn-ink" style="justify-self:start;padding:11px 18px">${POINTS_ON?"Skicka recension, +50 skålpoäng":"Skicka recension"}</button></form>`:`<p class="note">Du kan skriva ett omdöme när du har köpt glaset här.</p>`}
   </div>
   <div class="story"><h3>Frågor och svar</h3><div class="faq qa">${qa(p).map(([q,a])=>`<details><summary>${q}<i></i></summary><div class="a">${a}</div></details>`).join("")}</div><button class="small-btn" id="pQ" style="margin-top:10px">Ställ en egen fråga</button></div>
   <p class="note">Måtten och betygen är exempel i visningsversionen. I butiken kommer de från tillverkarens verifierade produktdata och verifierade köp.</p></div></div>
@@ -126,7 +127,7 @@ function openProduct(id){
     const L=S.lists.find(l=>l.id===lid);if(L.items.includes(p.id)){toast(p.name+" finns redan i "+qn(L.name));return}L.items.push(p.id);save();toast(p.name+" sparad i "+qn(L.name))});
   let stars=0;
   $$("[data-star]",mb).forEach(b=>b.addEventListener("click",()=>{stars=+b.dataset.star;$$("[data-star]",mb).forEach(x=>x.classList.toggle("on",+x.dataset.star<=stars))}));
-  $("#revForm",mb).addEventListener("submit",e=>{e.preventDefault();const t=$("#revTxt",mb).value.trim();if(!stars||t.length<5){toast("Välj betyg och skriv några ord");return}
+  $("#revForm",mb)?.addEventListener("submit",e=>{e.preventDefault();const t=$("#revTxt",mb).value.trim();if(!stars||t.length<5){toast("Välj betyg och skriv några ord");return}
     const first=!S.reviews.some(r=>r.id===p.id)&&!S.pointsLog.some(l=>l.why==="Recension av "+p.name);
     S.reviews=S.reviews.filter(r=>r.id!==p.id);S.reviews.push({id:p.id,stars,text:t.slice(0,600),ts:Date.now()});if(first)addPoints(50,"Recension av "+p.name);save();toast(first&&POINTS_ON?"Tack! 50 skålpoäng tillagda":first?"Tack för din recension":"Tack! Din recension är uppdaterad");openProduct(p.id)});
 }
@@ -222,7 +223,7 @@ $("#checkout").addEventListener("click",()=>{
     <div class="co-row"><span>Frakt</span><span id="coShip">${DEL[0][2]?kr(DEL[0][2]):"Fri frakt"}</span></div>
     <div class="co-row co-sum" aria-live="polite"><b>Totalt</b><b id="coTotal">${kr(t+DEL[0][2])}</b></div>
     ${sups.size>1?`<p class="split" style="margin:0 0 12px">Kommer i ${sups.size} paket, med spårning för varje.</p>`:""}
-    ${POINTS_ON?`<p class="note">Du får ${Math.floor(t/10)} skålpoäng för köpet.</p>`:""}<p class="note">Du kan ångra köpet i 60 dagar med knappen Ångra avtalet här i sidfoten eller vid köpet i Mitt glasskåp. Läs <a href="villkor/" data-lj="l-kop">köpvillkoren</a>.</p>
+    ${POINTS_ON?`<p class="note">Du får ${Math.floor(t/10)} skålpoäng för köpet.</p>`:""}<p class="note">Du har 14 dagars ångerrätt enligt lag. Ångra med knappen Ångra avtalet här i sidfoten eller vid köpet i Mitt glasskåp. 60 dagars öppet köp är ett exempel i visningsversionen. Läs <a href="villkor/" data-lj="l-kop">köpvillkoren</a>.</p>
     <button class="btn btn-primary" style="width:100%;margin-top:10px">Slutför köp (visning)</button>
   </div></form></div>`,"Kassa","co");
   const fee=()=>+($('#coForm input[name="del"]:checked')?.dataset.fee||0);

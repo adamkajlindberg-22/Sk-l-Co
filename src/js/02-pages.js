@@ -301,9 +301,9 @@ function cmpNotes(L){
   most(p=>p.h,v=>cm(v),["är högst","lägst"],true);
   most(p=>p.d,v=>cm(v),["är bredast","smalast"],false);
   const cheap=[...L].sort((a,b)=>per(a)-per(b));if(per(cheap[0])!==per(cheap[cheap.length-1]))out.push(`${nm(cheap[0])} kostar minst per glas (${kr(per(cheap[0]))}).`);
-  const dish=L.filter(p=>p.props.includes("diskmaskin"));
-  if(dish.length&&dish.length<L.length)out.push(`${listJoin(dish.map(nm))} tål diskmaskin enligt tillverkaren. ${listJoin(L.filter(p=>!dish.includes(p)).map(nm))} ska diskas för hand.`);
-  else if(dish.length===L.length)out.push("Alla tål diskmaskin enligt tillverkaren.");
+  const yes=L.filter(p=>dish(p)===1),no=L.filter(p=>dish(p)===0),unk=L.filter(p=>dish(p)===null);
+  if(yes.length===L.length)out.push("Alla tål diskmaskin enligt tillverkaren.");
+  else{if(yes.length)out.push(`${listJoin(yes.map(nm))} tål diskmaskin enligt tillverkaren.`);if(no.length)out.push(`${listJoin(no.map(nm))} ska diskas för hand.`);if(unk.length)out.push(`För ${listJoin(unk.map(nm))} vet vi inte än om glaset tål diskmaskin.`)}
   const common=Object.keys(DRINKN).filter(d=>L.every(p=>p.drinks.includes(d)));
   if(common.length)out.push(`Alla passar till ${listJoin(common.map(d=>DRINKN[d].toLowerCase()))}.`);
   else out.push(L.map(p=>`${nm(p)} är gjort för ${listJoin(drinkList(p))}`).join(". ")+".");
@@ -318,7 +318,7 @@ function openMatch(){
     ["Serie",p=>p.series||"Uppgift saknas"],["Form",p=>SHNAME[p.shape]||p.shape],["Material",p=>p.mat],
     ["Tillverkning",p=>p.props.includes("munblast")?"Munblåst":"Uppgift saknas"],
     ["Volym",p=>p.vol+" cl"],["Höjd",p=>cm(p.h)],["Diameter",p=>cm(p.d)],
-    ["Diskmaskin",p=>p.props.includes("diskmaskin")?"Ja, enligt tillverkaren":"Handdisk"],
+    ["Diskmaskin",p=>dishTxt(p)],
     ["Passar till",p=>{const t=drinkList(p).join(", ");return t[0].toUpperCase()+t.slice(1)}],
     ["Tillfällen",p=>p.occ.map(o=>(FMAP.tillfalle[2].find(x=>x[0]===o)||[,o])[1]).join(", ")],
     ["Stil",p=>p.style.map(x=>STYLEN[x]||x).join(", ")],

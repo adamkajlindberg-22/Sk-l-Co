@@ -1723,3 +1723,42 @@ html.splash-out .splash{opacity:0;transform:scale(1.04);transition:opacity .6s e
   .tn-res .gk-item>.small-btn{grid-column:1/-1;justify-self:start}
   .gk-own .gk-item>.acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
 }
+
+/* Version 25 */
+.trust-ex{max-width:var(--max);margin:0 auto;padding:0 28px 12px;font-size:12px;color:var(--muted)}
+.hitta-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){.hitta-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.hitta-row{grid-template-columns:1fr}}
+/* Gissa glaset */
+.game{padding:clamp(22px,4vw,40px);max-width:760px;margin:0 auto}
+.game-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.game-dots{display:flex;gap:6px}.game-dots i{width:22px;height:3px;border-radius:2px;background:var(--line)}
+.game-dots i.on{background:var(--ink2)}.game-dots i.ok{background:var(--accent)}.game-dots i.no{background:var(--vin)}
+.game-h{font-family:var(--serif);font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.12;margin:14px 0 22px;outline:none}
+.game-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.game-opt{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;transition:border-color .25s,transform .25s,opacity .25s}
+.game-opt .use-sil{width:100%;max-width:150px;height:auto;color:var(--ink2)}
+.game-opt:hover:not([disabled]){border-color:var(--accent);transform:translateY(-2px)}
+.game-opt.right{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}.game-opt.right .use-sil{color:var(--accent)}
+.game-opt.wrong{border-color:var(--vin)}.game-opt.dim{opacity:.5}.game-opt[disabled]{cursor:default}
+.game-out{margin-top:20px;min-height:64px}.game-res{font-size:16px;line-height:1.55;color:var(--ink2);margin:0 0 14px}.game-res b{color:var(--ink)}
+.game-sum{display:grid;gap:8px;margin:20px 0 24px}
+.game-row{display:grid;grid-template-columns:56px 1fr auto;position:relative;gap:14px;align-items:center;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:none;color:inherit;font:inherit;cursor:pointer}
+.game-row .use-sil{width:56px;height:auto;color:var(--ink2)}.game-row b{display:block;font-weight:500}.game-row small{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+.game-row i{font-style:normal;color:var(--accent)}
+@media (max-width:640px){.game-opts{gap:8px}.game-opt{padding:12px 4px 10px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.game-opt{transition:none}}
+.game-row i.x{color:var(--muted)}
+/* Journalens ämnen */
+.jtopics{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.jtopics small{color:var(--muted);font-size:12px;margin-left:4px}
+.jtopics .chip[aria-pressed="true"] small{color:inherit;opacity:.7}
+@media (max-width:640px){.jtopics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px 18px;padding:0 18px}.jtopics::-webkit-scrollbar{display:none}.jtopics .chip{flex:none;font-size:14px;padding:9px 14px}}
+@media (max-width:640px){.bidx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px 22px;padding:8px 18px}.bidx::-webkit-scrollbar{display:none}.bidx span{display:none}.bidx a{flex:none}}
+
+/* Färdiga set: vad ingår kan fällas ihop */
+.setc-d>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;padding:10px 0;border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.setc-d>summary::-webkit-details-marker{display:none}
+.setc-d>summary::after{content:"+";font-family:var(--sans);font-size:18px;letter-spacing:0;color:var(--ink2);margin-left:4px}
+.setc-d[open]>summary::after{content:"\2212"}
+.setc-th{display:flex;margin-left:auto}.setc-th img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid var(--surface);margin-left:-8px}
+.setc-d[open] .setc-th{display:none}

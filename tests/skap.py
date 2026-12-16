@@ -68,7 +68,7 @@ with sync_playwright() as p:
         for word in ["PASSAR TILL", "Rött vin", "HÄLL UP", "Vin, 15 cl fyller ungefär 24 % av glaset", "Ja, enligt tillverkaren", "En bred kupa ger vinet luft"]:
             check(word.lower() in card.lower(), name + ": kortet saknar " + word + ": " + card)
         pg.click(".gk-own .use-d summary >> nth=2"); pg.wait_for_timeout(200)
-        check("Handdisk" in pg.inner_text(".gk-own .use-d >> nth=2"), name + ": karaffen ska diskas för hand")
+        check("handdisk" in pg.inner_text(".gk-own .use-d >> nth=2").lower(), name + ": karaffen ska diskas för hand")
         check(not pg.evaluate("document.documentElement.scrollWidth>innerWidth+1"), name + ": Mitt glasskåp rullar i sidled")
         if name == "mobil":
             r = pg.evaluate("(()=>{const b=document.querySelector('.gk-own .gk-item b').getBoundingClientRect();return b.width})()")

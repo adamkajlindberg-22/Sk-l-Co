@@ -43,7 +43,7 @@ $("#trackShow").addEventListener("click",()=>{
 /* ---------- Ångerfunktion ---------- */
 function openAnger(orderId){
   const open=S.orders.filter(o=>!o.withdrawn&&Date.now()-o.ts<60*864e5);
-  openModal(`<div class="co"><span class="mono">Ångerrätt</span><h2 style="margin:8px 0 10px">Ångra ett köp.</h2><p class="lead" style="font-size:17px">Du har 14 dagars ångerrätt enligt lag och 60 dagars öppet köp hos oss. Fyll i uppgifterna, så får du ett kvitto direkt.</p>
+  openModal(`<div class="co"><span class="mono">Ångerrätt</span><h2 style="margin:8px 0 10px">Ångra ett köp.</h2><p class="lead" style="font-size:17px">Du har 14 dagars ångerrätt enligt lag. 60 dagars öppet köp är ett exempel i visningsversionen. Fyll i uppgifterna, så får du ett kvitto direkt.</p>
   <form id="angerForm" style="display:grid;gap:10px;margin-top:16px;max-width:520px">
     <label class="note" style="margin:0" for="aName">Ditt namn</label><input class="field" id="aName" autocomplete="name" required>
     <label class="note" style="margin:0" for="${open.length?"aOrder":"aOrderTxt"}">Vilket köp</label>
