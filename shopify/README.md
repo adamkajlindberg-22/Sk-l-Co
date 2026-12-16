@@ -26,4 +26,4 @@ Sajten är förberedd för Shopify som handelsmotor (headless). Så länge `SHOP
 
 ## Innan något säljs
 
-Exempelglasen ska bytas mot leverantörens verifierade produktdata. Vikt, bly, ursprung och diskmaskinstålighet gissas aldrig.
+Exempelglasen ska bytas mot leverantörens verifierade produktdata. Vikt, bly, ursprung och diskmaskinstålighet gissas aldrig. Diskmaskin anges som egenskapen `diskmaskin` (ja) eller `handdisk` (nej). Saknas båda visar sajten att uppgiften saknas.

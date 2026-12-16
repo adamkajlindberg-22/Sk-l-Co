@@ -468,8 +468,14 @@ const ART=[
 ];
 const artOf=slug=>ART.find(a=>a[5]===slug);
 let curArt=null;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-jt]");if(!b)return;jTopic=b.dataset.jt;refocus($("#jTopics"),renderJournal)});
 function artCard(a){const i=ART.indexOf(a);return `<a class="art" href="journal/${a[5]}/" data-art="${i}"><span class="mono">${a[1]}${S.read.includes(i)?" · läst":""}</span><h3>${a[2]}</h3><p>${a[3]}</p><span class="more">Läs guiden →</span></a>`}
-function renderJournal(){$("#journalGrid").innerHTML=ART.map(artCard).join("");$("#journalHome").innerHTML=ART.slice(0,3).map(artCard).join("")}
+/* Ämnen i Journalen, så att listan blir kort på mobil */
+const JTOPIC=[["alla","Alla",null],["vin","Vin och bubbel",["vin","champagne","dessert"]],["bar","Bar, öl och sprit",["whisky","cocktail","ol"]],["kaffe","Kaffe, te och vatten",["kaffe","vatten"]],["hem","Hemma och skötsel",["servis","middag","skotsel","kristall"]]];
+let jTopic="alla";
+function renderJournal(){const t=JTOPIC.find(x=>x[0]===jTopic)||JTOPIC[0];
+  $("#jTopics").innerHTML=JTOPIC.map(([k,l,L])=>`<button type="button" class="chip" data-jt="${k}" aria-pressed="${k===jTopic}">${l} <small>${L?ART.filter(a=>L.includes(a[0])).length:ART.length}</small></button>`).join("");
+  $("#journalGrid").innerHTML=ART.filter(a=>!t[2]||t[2].includes(a[0])).map(artCard).join("");$("#journalHome").innerHTML=ART.slice(0,3).map(artCard).join("")}
 // Glas som hör till guidens ämne
 const artRel=x=>P.filter(p=>p.cat===x[0]||p.drinks.includes(x[0])||(x[0]==="kristall"&&p.props.includes("kristall"))||(x[0]==="middag"&&p.occ.includes("middag"))||(x[0]==="servis"&&p.occ.includes("vardag"))).slice(0,3);
 const ARTTOOL={vin:["glasguiden/","Starta Glasguiden"],champagne:["glasguiden/","Starta Glasguiden"],cocktail:["set/","Se färdiga set"],whisky:["set/","Se färdiga set"],middag:["dukning/","Öppna Dukningsstudion"],servis:["set/","Se Färdiga set"],kristall:["handla/kristallglas/","Se alla kristallglas"],skotsel:["glasskap/","Öppna Mitt glasskåp"]};
@@ -504,11 +510,13 @@ const SETS=[
 ];
 const setG={};SETS.forEach(x=>setG[x.k]=x.guests);
 function setLines(x,g){return x.it.map(([id,n])=>{const p=byId[id];if(!p)return null;const need=n==="gäst"?g:Math.ceil(g/6)*n;const packs=Math.ceil(need/p.pack);return {p,need,packs,sum:packs*p.price}}).filter(Boolean)}
-function setCard(x,big){
-  const g=setG[x.k],L=setLines(x,g),sum=L.reduce((a,l)=>a+l.sum,0);
+/* På mobil är listan över glasen hopfälld, så att sidan blir kortare. Bilderna i raden visar ändå vad som ingår. */
+const setOpenDefault=()=>!matchMedia("(max-width:640px)").matches;
+function setCard(x,big,open){
+  const g=setG[x.k],L=setLines(x,g),sum=L.reduce((a,l)=>a+l.sum,0);if(open==null)open=big||setOpenDefault();
   return `<article class="setc${big?" big":""}" data-set="${x.k}"><div class="setc-img"><img src="${esc(x.img)}" alt="" loading="lazy"><span class="mono">${esc(x.when)}</span></div>
   <div class="setc-b"><h3>${esc(x.name)}</h3><p>${esc(x.lead)}</p>
-  <ul class="setc-l">${L.map(l=>`<li><button type="button" data-open="${l.p.id}"><img src="${img(l.p,true)}" alt=""><span><b>${esc(l.p.name)}</b><small>${l.p.pack>1?`${l.packs} × ${esc(packTxt(l.p))}, ${l.packs*l.p.pack} glas${l.packs*l.p.pack>l.need?`, ${l.need} behövs`:""}`:`${l.need} st`}</small></span></button><span class="setc-p">${kr(l.sum)}</span></li>`).join("")}</ul>
+  <details class="setc-d"${open?" open":""}><summary><span>Vad ingår</span><span class="setc-th" aria-hidden="true">${L.map(l=>`<img src="${img(l.p,true)}" alt="">`).join("")}</span></summary><ul class="setc-l">${L.map(l=>`<li><button type="button" data-open="${l.p.id}"><img src="${img(l.p,true)}" alt=""><span><b>${esc(l.p.name)}</b><small>${l.p.pack>1?`${l.packs} × ${esc(packTxt(l.p))}, ${l.packs*l.p.pack} glas${l.packs*l.p.pack>l.need?`, ${l.need} behövs`:""}`:`${l.need} st`}</small></span></button><span class="setc-p">${kr(l.sum)}</span></li>`).join("")}</ul></details>
   <div class="setc-g" role="group" aria-label="Antal gäster för ${esc(x.name)}"><span>Antal gäster</span><button type="button" data-sg="${x.k}~-1" aria-label="Färre gäster"${g<=2?" disabled":""}>−</button><output aria-live="polite">${g}</output><button type="button" data-sg="${x.k}~1" aria-label="Fler gäster"${g>=24?" disabled":""}>+</button></div>
   <div class="setc-sum"><div><b>${kr(sum)}</b><small>${kr(Math.round(sum/g))} per gäst</small></div>
   <div class="setc-a"><button type="button" class="btn btn-primary" data-setbuy="${x.k}">Lägg hela setet i varukorgen</button>${x.season?`<button type="button" class="small-btn" data-settable="${x.k}">Öppna i dukningen</button>`:""}<button type="button" class="small-btn" data-setsave="${x.k}">Spara som lista</button></div></div></div></article>`;
@@ -521,7 +529,7 @@ document.addEventListener("click",e=>{
   const sg=e.target.closest("[data-sg]");
   if(sg){const [k,d]=sg.dataset.sg.split("~");setG[k]=Math.max(2,Math.min(24,setG[k]+ +d));
     const host=sg.closest("[data-set]").parentNode;
-    $$(`[data-set="${k}"]`).forEach(c=>{c.outerHTML=setCard(SETS.find(x=>x.k===k),c.classList.contains("big"))});
+    $$(`[data-set="${k}"]`).forEach(c=>{const d=c.querySelector(".setc-d");c.outerHTML=setCard(SETS.find(x=>x.k===k),c.classList.contains("big"),d?d.open:null)});
     const card=host.querySelector(`[data-set="${k}"]`),f=card&&(card.querySelector(`[data-sg="${sg.dataset.sg}"]:not([disabled])`)||card.querySelector("[data-sg]:not([disabled])"));if(f)f.focus();return}
   const b=e.target.closest("[data-setbuy]");
   if(b){const x=SETS.find(s=>s.k===b.dataset.setbuy);setLines(x,setG[x.k]).forEach(l=>addCart(l.p.id,l.packs,true));track("tool_add_all",{tool:"set",set:x.k});toast(`${x.name} för ${setG[x.k]} ligger i varukorgen`);return}
@@ -535,4 +543,52 @@ document.addEventListener("click",e=>{
   if(v){const x=SETS.find(s=>s.k===v.dataset.setsave),items=x.it.map(i=>i[0]).filter(i=>byId[i]),name=x.name.slice(0,40);
     if(S.lists.some(l=>l.name===name&&l.items.join()===items.join())){toast(x.name+" finns redan som lista i Mitt glasskåp");return}
     S.lists.push({id:"l"+Date.now(),name,type:"egen",items});save();toast(x.name+" är sparat som lista i Mitt glasskåp");nudgeLogin("list")}
+});
+
+/* ---------- Gissa glaset: fem snabba frågor om vilket glas som hör till drycken ----------
+   Rätt svar är ett glas som är gjort för drycken (tnFit 2). De andra två är gjorda för något annat och har en annan form.
+   Förklaringen är glasets egen why. Inga nya påståenden. */
+const GAME_N=5,GAME_KEY="skal-gissa";
+let GG=null;
+const gShuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function gameRounds(){
+  const out=[];
+  gShuffle(FQ[0].o).forEach(([d,label])=>{
+    if(out.length>=GAME_N)return;
+    const ok=P.filter(p=>p.cat!=="karaff"&&p.why&&p.avail!==false&&tnFit(p.drinks,d)===2);if(!ok.length)return;
+    const right=gShuffle(ok)[0],wrong=[];
+    gShuffle(P.filter(p=>p.cat!=="karaff"&&tnFit(p.drinks,d)===0&&p.shape!==right.shape)).forEach(p=>{if(wrong.length<2&&!wrong.some(w=>w.shape===p.shape))wrong.push(p)});
+    if(wrong.length<2)return;
+    out.push({d,label,right,opts:gShuffle([right,...wrong]),pick:null});
+  });
+  return out;
+}
+function gameBest(){try{return +localStorage.getItem(GAME_KEY)||0}catch(e){return 0}}
+function openGame(){
+  const R=gameRounds();
+  if(R.length<3){toast("Spelet behöver fler glas i sortimentet");return}
+  GG={R,i:0,score:0};openModal(`<div class="game" id="game"></div>`,"Gissa glaset","game");renderGame();track("tool_use",{tool:"gissa-glaset"});
+}
+function renderGame(){
+  const el=$("#game");if(!el||!GG)return;
+  if(GG.i>=GG.R.length){
+    const n=GG.score,all=GG.R.length,best=Math.max(gameBest(),n);try{localStorage.setItem(GAME_KEY,best)}catch(e){}
+    const msg=n===all?"Alla rätt. Du kan dina glas.":n>=all-1?"Nästan alla rätt. Bra öga.":n>=Math.ceil(all/2)?"Mer än hälften rätt. Glasguiden tar dig resten av vägen.":"Formen spelar större roll än man tror. Läs varför i korten nedan.";
+    el.innerHTML=`<span class="mono">Gissa glaset</span><h2 class="game-h" tabindex="-1">${n} av ${all} rätt.</h2><p class="lead">${msg}</p>${best>n?`<p class="note">Ditt bästa: ${best} av ${all}.</p>`:""}
+      <div class="game-sum">${GG.R.map(r=>`<button type="button" class="game-row" data-open="${r.right.id}">${useSil(r.right,0)}<span><span class="mono">${esc(r.label)}</span><b>${esc(r.right.name)}</b><small>${esc(r.right.why)}</small></span><i class="${r.pick===r.right?"":"x"}" aria-hidden="true">${r.pick===r.right?"✓":"✕"}</i><span class="sr-only">${r.pick===r.right?"Rätt":"Fel"}</span></button>`).join("")}</div>
+      <div class="pdp-actions"><button type="button" class="btn btn-primary" data-game>Spela igen</button><a class="btn btn-ghost" href="glasguiden/">Hitta dina glas med Glasguiden</a></div>`;
+    $(".game-h",el).focus();track("tool_complete",{tool:"gissa-glaset",score:n});return;
+  }
+  const r=GG.R[GG.i],done=!!r.pick;
+  el.innerHTML=`<div class="game-top"><span class="mono">Gissa glaset · ${GG.i+1} av ${GG.R.length}</span><span class="game-dots" aria-hidden="true">${GG.R.map((x,k)=>`<i class="${k<GG.i?(x.pick===x.right?"ok":"no"):k===GG.i?"on":""}"></i>`).join("")}</span></div>
+    <h2 class="game-h" tabindex="-1">Vilket glas är gjort för ${esc(r.label.toLowerCase())}?</h2>
+    <div class="game-opts" role="group" aria-label="Tre glas">${r.opts.map((p,k)=>`<button type="button" class="game-opt${done?(p===r.right?" right":p===r.pick?" wrong":" dim"):""}" data-gpick="${k}"${done?" disabled":""} aria-label="${done?esc(p.name):"Glas "+(k+1)}">${useSil(p,0)}<span>${done?esc(p.name):"Glas "+(k+1)}</span></button>`).join("")}</div>
+    <div class="game-out" aria-live="polite">${done?`<p class="game-res"><b>${r.pick===r.right?"Rätt.":"Inte riktigt."}</b> ${esc(r.right.name)}. ${esc(r.right.why)}</p><button type="button" class="btn btn-primary" id="gNext">${GG.i+1<GG.R.length?"Nästa glas":"Se resultatet"}</button>`:`<p class="note">Titta på formen. Svaret och skälet kommer när du har valt.</p>`}</div>`;
+  if(done)$("#gNext",el).focus();
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-game]")){e.preventDefault();if($("#mmenu").classList.contains("open"))closeMenu();openGame();return}
+  const o=e.target.closest("[data-gpick]");
+  if(o&&GG&&o.closest("#game")){const r=GG.R[GG.i];if(r.pick)return;r.pick=r.opts[+o.dataset.gpick];if(r.pick===r.right)GG.score++;renderGame();return}
+  if(e.target.closest("#gNext")&&GG){GG.i++;renderGame();const h=$("#game .game-h");if(h&&GG.i<GG.R.length)h.focus()}
 });
