@@ -118,6 +118,16 @@ with sync_playwright() as p:
     check(g.inner_text("#badge").strip() == "1", "förpackningen ska ligga i varukorgen")
     c3.close()
 
+    # Mobil: siffran för favoriter är liten och täcker inte knappen Glasskåp
+    c5 = b.new_context(service_workers="block", viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    c5.add_init_script("localStorage.setItem('skal-consent','no');if(!localStorage.getItem('skal-glasskap-v1'))localStorage.setItem('skal-glasskap-v1'," + json.dumps(json.dumps(dict(STATE, favs=["perla", "coupe"]))) + ")")
+    m = c5.new_page(); m.on("pageerror", lambda x: errs.append("mobil: " + str(x)))
+    m.goto(B + "handla/", wait_until="networkidle"); m.wait_for_timeout(500)
+    w = m.evaluate("document.querySelector('#favBadge').getBoundingClientRect().width")
+    check(0 < w <= 24, f"mobil: siffran för favoriter ska vara liten, var {w} px bred")
+    check(m.evaluate("(()=>{const r=document.querySelector('.card [data-fav]').getBoundingClientRect();return r.width>=42&&r.height>=42})()"), "mobil: hjärtat på kortet ska vara lätt att träffa")
+    c5.close()
+
     # Engelska: svaren och de nya texterna är översatta
     c4 = b.new_context(service_workers="block", viewport={"width": 1366, "height": 900})
     c4.add_init_script("localStorage.setItem('skal-consent','no');localStorage.setItem('skal-lang','en');try{sessionStorage.setItem('skal-nudge','1')}catch(e){}")

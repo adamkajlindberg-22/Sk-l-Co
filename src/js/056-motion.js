@@ -27,24 +27,13 @@ function showTick(){
 }
 function showGo(k){const s=showSpan();scrollTo({top:s.top+s.len*(k+.3)/showChs.length,behavior:reduce?"auto":"smooth"})}
 if(showEl)showEl.style.setProperty("--n",showChs.length);
-if(showEl&&!reduce){
+const sceneOn=showEl&&!reduce&&!filmSeen;
+if(sceneOn){
   root.classList.add("show-on");
   showEl.addEventListener("click",e=>{const b=e.target.closest("[data-showgo]");if(b)showGo(+b.dataset.showgo)});
   /* Tangentbord: en länk i ett kapitel som inte visas tar fram sitt kapitel */
   showEl.addEventListener("focusin",e=>{const c=e.target.closest(".show-ch");if(c&&!c.classList.contains("on"))showGo(+c.dataset.ch)});
 }
-
-/* Antalet glas och verktyg räknas från sortimentet och verktygslistan, så att siffrorna aldrig blir gamla */
-$$("[data-countof]").forEach(el=>{const c=el.dataset.countof,n=c==="glas"?P.length:c==="guider"?ART.length:TOOLS.length;el.dataset.count=n;el.textContent=n});
-if(SHOPIFY.domain&&$("#factGlas"))$("#factGlas").textContent="glas i sortimentet";
-/* Siffror som räknar upp när de syns */
-const countIo=new IntersectionObserver(es=>es.forEach(e=>{
-  if(!e.isIntersecting)return;countIo.unobserve(e.target);
-  const el=e.target,to=+el.dataset.count,t0=performance.now(),dur=1400;
-  if(reduce)return;
-  (function step(t){const x=clamp01((t-t0)/dur);el.textContent=Math.round(to*(1-Math.pow(1-x,4)));if(x<1)requestAnimationFrame(step)})(t0);
-}),{threshold:.6});
-$$("[data-count]").forEach(el=>countIo.observe(el));
 
 /* Parallax: bilder märkta data-plx rör sig lite långsammare än sidan */
 const plx=reduce?[]:$$("[data-plx]");
@@ -61,10 +50,10 @@ function motionTick(){
   const max=root.scrollHeight-innerHeight;
   barEl.style.transform=`scaleX(${max>0?clamp01(scrollY/max).toFixed(4):0})`;
   /* I en scen som ligger fast ska inget ligga ovanpå: sommelierknappen glider undan på mobil */
-  const pinned=curView==="hem"&&!reduce&&[showEl].some(el=>{if(!el||!el.offsetParent)return false;const r=el.getBoundingClientRect();return r.top<=innerHeight*.35&&r.bottom>=innerHeight*.65});
+  const pinned=curView==="hem"&&sceneOn&&[showEl].some(el=>{if(!el||!el.offsetParent)return false;const r=el.getBoundingClientRect();return r.top<=innerHeight*.35&&r.bottom>=innerHeight*.65});
   root.classList.toggle("in-scene",pinned);
   if(curView!=="hem")return;
-  if(showEl&&!reduce)showTick();
+  if(sceneOn)showTick();
   plxTick();
 }
 const motionAsk=()=>{if(!motionRaf)motionRaf=requestAnimationFrame(motionTick)};
