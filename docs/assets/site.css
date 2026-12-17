@@ -1811,3 +1811,4 @@ html.splash-out .splash{opacity:0;transform:scale(1.04);transition:opacity .6s e
   html:not(.show-on) .show-ch .btn{margin-top:10px;padding:0;border:0;border-radius:0;background:none;font-size:13.5px;text-decoration:underline;text-underline-offset:3px;white-space:normal;text-align:left;min-height:32px}
   html:not(.show-on) .show-ch .btn svg{display:none}
 }
+@media (min-width:641px){.band.settle{max-width:min(640px,52vw)}}
