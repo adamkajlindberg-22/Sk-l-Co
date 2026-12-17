@@ -27,7 +27,7 @@ function showTick(){
 }
 function showGo(k){const s=showSpan();scrollTo({top:s.top+s.len*(k+.3)/showChs.length,behavior:reduce?"auto":"smooth"})}
 if(showEl)showEl.style.setProperty("--n",showChs.length);
-const sceneOn=showEl&&!reduce&&!filmSeen;
+const sceneOn=showEl&&!reduce;
 if(sceneOn){
   root.classList.add("show-on");
   showEl.addEventListener("click",e=>{const b=e.target.closest("[data-showgo]");if(b)showGo(+b.dataset.showgo)});

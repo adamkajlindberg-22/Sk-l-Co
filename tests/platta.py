@@ -34,9 +34,9 @@ def page(b, opts, init="", brand=False):
     return ctx, pg
 
 
-SEEN = "localStorage.setItem('skal-film','1');"
-LAND = {"viewport": {"width": 1024, "height": 768}, "has_touch": True}
-PORT = {"viewport": {"width": 820, "height": 1180}, "has_touch": True, "is_mobile": True}
+SEEN = ""  # stillbilden kommer nu bara med Minska rörelse, se LAND och PORT
+LAND = {"viewport": {"width": 1024, "height": 768}, "has_touch": True, "reduced_motion": "reduce"}
+PORT = {"viewport": {"width": 820, "height": 1180}, "has_touch": True, "is_mobile": True, "reduced_motion": "reduce"}
 DESK = {"viewport": {"width": 1440, "height": 900}}
 ROW = """(()=>{const c=[...document.querySelectorAll('#products .card')];const t=c[0].getBoundingClientRect().top;
 const row=c.filter(x=>Math.abs(x.getBoundingClientRect().top-t)<4);
@@ -61,7 +61,6 @@ with sync_playwright() as p:
         check(c["sek"] < 2.2, f"{name}: kategorierna ska rymmas på två skärmar, fick {c['sek']:.1f}")
         check(c["sidor"] < max_sidor, f"{name}: startsidan är för lång, {c['sidor']:.1f} skärmar")
         check(c["x"], f"{name}: startsidan ska inte gå att scrolla i sidled")
-        check(pg.evaluate("(()=>{const r=document.querySelector('#heroReplay').getBoundingClientRect();return r.height>=44})()"), f"{name}: Se filmen igen ska vara lätt att träffa med fingret")
         if opts is PORT:
             check(pg.evaluate("document.querySelector('.band.settle').getBoundingClientRect().top>innerHeight*.5"), f"{name}: startbildens text ska ligga längst ner, inte över glasen")
             check(pg.evaluate("(()=>{const r=document.querySelector('.band.settle .ctas').getBoundingClientRect();return r.bottom<innerHeight&&r.top>0})()"), f"{name}: knapparna på startbilden ska synas")

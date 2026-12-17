@@ -54,31 +54,29 @@ return {bild:a.height,tomt:d.bottom-c.bottom,ruta:d.height,bred:a.width}})()""")
     check(pg.evaluate("document.querySelectorAll('.vows li').length") == 3, "startsidan ska ha tre löften")
     check(pg.evaluate("!document.querySelector('.facts')"), "siffrorna ska vara borta från startsidan")
     check(pg.evaluate("document.documentElement.classList.contains('show-on')&&!document.documentElement.classList.contains('hero-loop')"), "första besöket ska få filmen och scenen")
-    check(pg.evaluate("document.querySelector('#heroReplay').hidden"), "Se filmen igen ska inte synas första gången")
-    # Filmen räknas som sedd när den scrollats igenom, men samma besök behåller den
-    pg.evaluate("(()=>{const h=document.querySelector('#hero');scrollTo(0,h.offsetTop+h.offsetHeight-innerHeight)})()"); pg.wait_for_timeout(900)
-    check(pg.evaluate("localStorage.getItem('skal-film')") == "1", "filmen ska märkas som sedd i slutet")
-    pg.reload(wait_until="networkidle"); pg.wait_for_timeout(600)
-    check(pg.evaluate("document.documentElement.classList.contains('show-on')"), "samma besök ska ha kvar filmen efter omladdning")
     ctx.close()
 
-    # Dator, nytt besök efter sedd film: stillbild med knappar och kapitlen som rutnät
+    # Version 30: filmen och scenen kommer vid varje besök, även med en gammal markering från version 27
     ctx, pg = page(b, DESK, "localStorage.setItem('skal-film','1')")
     pg.goto(B, wait_until="networkidle"); pg.wait_for_timeout(700)
-    st = pg.evaluate("""(()=>{const d=document.documentElement,h=document.querySelector('#hero'),c=document.querySelector('.band.settle .ctas').getBoundingClientRect(),k=document.querySelector('[data-view="hem"] .cats, #cats, .cat-grid');
-return {loop:d.classList.contains('hero-loop'),scen:d.classList.contains('show-on'),hero:h.offsetHeight/innerHeight,knappar:c.top>0&&c.bottom<innerHeight,
-igen:!document.querySelector('#heroReplay').hidden,sidor:d.scrollHeight/innerHeight}})()""")
-    check(st["loop"] and not st["scen"], f"återbesök: filmen ska vara stillbild och scenen ett rutnät, fick {st}")
-    check(st["hero"] < 1.2, f"återbesök: startbilden ska vara en skärm hög, fick {st['hero']:.1f}")
-    check(st["knappar"], "återbesök: knapparna ska synas direkt")
-    check(st["igen"], "återbesök: Se filmen igen ska synas")
-    check(st["sidor"] < 15, f"återbesök: startsidan ska vara kortare, fick {st['sidor']:.1f} skärmar")
-    pg.click("#heroReplay"); pg.wait_for_load_state("networkidle"); pg.wait_for_timeout(700)
-    check(pg.evaluate("document.documentElement.classList.contains('show-on')&&!document.documentElement.classList.contains('hero-loop')"), "Se filmen igen ska ge filmen och scenen tillbaka")
+    st = pg.evaluate("({film:document.documentElement.classList.contains('show-on')&&!document.documentElement.classList.contains('hero-loop'),igen:!!document.querySelector('#heroReplay'),mark:localStorage.getItem('skal-film')})")
+    check(st["film"], f"återbesök: filmen och scenen ska visas varje gång, fick {st}")
+    check(not st["igen"], "Se filmen igen behövs inte längre")
+    check(st["mark"] is None, "den gamla markeringen ska tas bort")
+    ctx.close()
+
+    # Minska rörelse: stillbild med knappar och kapitlen som rutnät
+    ctx, pg = page(b, {**DESK, "reduced_motion": "reduce"})
+    pg.goto(B, wait_until="networkidle"); pg.wait_for_timeout(700)
+    st = pg.evaluate("""(()=>{const d=document.documentElement,h=document.querySelector('#hero'),c=document.querySelector('.band.settle .ctas').getBoundingClientRect();
+return {loop:d.classList.contains('hero-loop'),scen:d.classList.contains('show-on'),hero:h.offsetHeight/innerHeight,knappar:c.top>0&&c.bottom<innerHeight}})()""")
+    check(st["loop"] and not st["scen"], f"minska rörelse: stillbild och rutnät, fick {st}")
+    check(st["hero"] < 1.2, f"minska rörelse: startbilden ska vara en skärm hög, fick {st['hero']:.1f}")
+    check(st["knappar"], "minska rörelse: knapparna ska synas direkt")
     ctx.close()
 
     # Mobil: Handla, korten, flikarna och rutnätet
-    ctx, pg = page(b, MOB, "localStorage.setItem('skal-film','1');sessionStorage.setItem('skal-gk-guest','1')")
+    ctx, pg = page(b, {**MOB, "reduced_motion": "reduce"}, "sessionStorage.setItem('skal-gk-guest','1')")
     pg.goto(B + "handla/", wait_until="networkidle"); pg.wait_for_timeout(700)
     r = pg.evaluate(ROW)
     check(r["n"] == 2, f"mobil: Handla ska ha två kort per rad, fick {r['n']}")
@@ -99,10 +97,9 @@ return {n:b.length,inne:b.every(x=>x.getBoundingClientRect().right<=innerWidth+1
     ctx.close()
 
     # Engelska: de nya texterna och korten
-    ctx, pg = page(b, DESK, "localStorage.setItem('skal-lang','en');localStorage.setItem('skal-film','1')")
+    ctx, pg = page(b, DESK, "localStorage.setItem('skal-lang','en')")
     pg.goto(B, wait_until="networkidle"); pg.wait_for_timeout(1500)
     check("A glass for every drink." in pg.evaluate("document.querySelector('.vows').innerText"), "engelska: löftena ska vara översatta")
-    check(pg.evaluate("document.querySelector('#heroReplay').textContent") == "Watch the film again", "engelska: Se filmen igen ska vara översatt")
     pg.goto(B + "handla/", wait_until="networkidle"); pg.wait_for_timeout(1500)
     sv = pg.evaluate("[...document.querySelectorAll('#products .card .spec')].map(s=>s.textContent).filter(t=>/tål|diskmaskin/.test(t))")
     check(not sv, f"engelska: korten har kvar svensk text: {sv[:2]}")
