@@ -181,8 +181,11 @@ const FACETS=[
  ["niva","Prisnivå",[["low","Vardag, under 170 kr per glas"],["mid","Design, 170 till 300 kr"],["high","Premium, över 300 kr"]],p=>[tier(p)]],
  ["volym","Volym",[["s","Under 20 cl"],["m","20 till 40 cl"],["l","Över 40 cl"]],p=>[p.vol<20?"s":p.vol<=40?"m":"l"]],
  ["antal","Antal i förpackningen",[["1","1 st"],["2","2 st"],["4","4 st"]],p=>[String(p.pack)]],
- ["aktuellt","Aktuellt",[["nytt","Nyheter"],["rea","Erbjudanden"]],p=>[p.isNew&&"nytt",p.was&&"rea"].filter(Boolean)]
+ ["aktuellt","Aktuellt",[["nytt","Nyheter"],["rea","Erbjudanden"]],p=>[p.isNew&&"nytt",p.was&&"rea"].filter(Boolean)],
+ ["marke","Märke",[],p=>p.brand?[p.brand]:[]]
 ];
+/* Märkena hämtas från glasen varje gång butiken ritas, så filtret kommer av sig självt när riktiga glas har brand */
+function brandOpts(){const o=FMAP.marke[2];o.length=0;[...new Set(P.map(p=>p.brand).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"sv")).forEach(b=>o.push([b,b]))}
 const FMAP=Object.fromEntries(FACETS.map(f=>[f[0],f]));
 const F={};FACETS.forEach(f=>F[f[0]]=new Set());
 let sortBy="rek", facetsOpen=false;
@@ -215,12 +218,13 @@ function renderShop(){
   $("#shopKicker").textContent=one?"Handla · "+one[0]:"Handla";
   $("#shopTitle").textContent=one?one[0]+". "+one[1]:"Handla som du vill.";
   $("#shopLead").textContent=one?one[2]:"Kombinera dryck, tillfälle, stil, egenskaper, prisnivå och storlek. Eller beskriv vad du letar efter i sökfältet.";
-  $("#facets").innerHTML=FACETS.map(([k,label,opts,get])=>{
-    return `<details ${F[k].size||["dryck","tillfalle","niva"].includes(k)?"open":""}><summary>${label}${F[k].size?` · ${F[k].size}`:""}</summary><div class="fl">${opts.map(([v,l])=>{const n=P.filter(p=>matchF(p,k)&&get(p).includes(v)).length;return `<button data-fk="${k}" data-fv="${v}" aria-pressed="${F[k].has(v)}" ${!n&&!F[k].has(v)?"disabled":""}><span>${esc(l)}</span><small>${n}</small></button>`}).join("")}</div></details>`}).join("")
+  brandOpts();
+  $("#facets").innerHTML=FACETS.filter(f=>f[2].length).map(([k,label,opts,get])=>{
+    return `<details ${F[k].size||["dryck","tillfalle","niva"].includes(k)?"open":""}><summary>${label}${F[k].size?` · ${F[k].size}`:""}</summary><div class="fl">${opts.map(([v,l])=>{const n=P.filter(p=>matchF(p,k)&&get(p).includes(v)).length;return `<button data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${F[k].has(v)}" ${!n&&!F[k].has(v)?"disabled":""}><span${k==="marke"?" data-notr":""}>${esc(l)}</span><small>${n}</small></button>`}).join("")}</div></details>`}).join("")
     +`<p class="note" style="margin-top:16px">Varumärken hittar du under <a href="varumarken/">Varumärken A till Ö</a>.</p><button type="button" class="btn btn-primary f-show" data-fshow>Visa ${(n=>n+(n===1?" produkt":" produkter"))(P.filter(p=>matchF(p)).length)}</button>`;
   $("#facets").classList.toggle("open",facetsOpen);
   const act=[];FACETS.forEach(([k,,opts])=>F[k].forEach(v=>act.push([k,v,(opts.find(o=>o[0]===v)||[,v])[1]])));
-  $("#activeF").innerHTML=act.map(([k,v,l])=>`<span class="ichip">${esc(l.split(",")[0])}<button data-fx="${k}~${v}" aria-label="Ta bort filtret ${esc(l)}">×</button></span>`).join("")+(act.length>1?`<button class="small-btn" data-fclear>Rensa alla</button>`:"");
+  $("#activeF").innerHTML=act.map(([k,v,l])=>`<span class="ichip"${k==="marke"?" data-notr":""}>${esc(l.split(",")[0])}<button data-fx="${k}~${esc(v)}" aria-label="Ta bort filtret ${esc(l)}">×</button></span>`).join("")+(act.length>1?`<button class="small-btn" data-fclear>Rensa alla</button>`:"");
   $("#fToggle").textContent="Filter"+(act.length?` (${act.length})`:"");
   let list=P.filter(p=>matchF(p));
   const rate=p=>parseFloat(String(p.rating||0).replace(",","."))||0;
@@ -233,7 +237,7 @@ function renderShop(){
 function facetsShow(on){facetsOpen=on;$("#facets").classList.toggle("open",on);$("#fToggle").setAttribute("aria-expanded",String(on))}
 $("#facets").addEventListener("click",e=>{if(e.target.closest("[data-fshow]")){facetsShow(false);const t=$("#fToggle");t.focus({preventScroll:true});t.scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"});return}
   const b=e.target.closest("[data-fk]");if(!b)return;const set=F[b.dataset.fk],v=b.dataset.fv;set.has(v)?set.delete(v):(set.add(v),track("filter_apply",{filter:b.dataset.fk,value:v}));refocus($("#facets"),renderShop)});
-$("#activeF").addEventListener("click",e=>{const x=e.target.closest("[data-fx]");if(x){const [k,v]=x.dataset.fx.split("~");F[k].delete(v);renderShop()}if(e.target.closest("[data-fclear]")){FACETS.forEach(f=>F[f[0]].clear());renderShop()}});
+$("#activeF").addEventListener("click",e=>{const x=e.target.closest("[data-fx]");if(x){const [k,...r]=x.dataset.fx.split("~");F[k].delete(r.join("~"));renderShop()}if(e.target.closest("[data-fclear]")){FACETS.forEach(f=>F[f[0]].clear());renderShop()}});
 $("#fToggle").addEventListener("click",()=>facetsShow(!facetsOpen));
 $("#sort").addEventListener("change",e=>{sortBy=e.target.value;renderShop()});
 function go(str){const [t,f]=str.split(":");if(FMAP[t]){FACETS.forEach(x=>F[x[0]].clear());F[t].add(f);sortBy=$("#sort").value}}

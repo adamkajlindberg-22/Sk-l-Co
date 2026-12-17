@@ -1812,3 +1812,42 @@ html.splash-out .splash{opacity:0;transform:scale(1.04);transition:opacity .6s e
   html:not(.show-on) .show-ch .btn svg{display:none}
 }
 @media (min-width:641px){.band.settle{max-width:min(640px,52vw)}}
+
+/* Version 28: surfplatta, tryckytor och små rättningar */
+/* Kategorierna: mellan 641 och 1080 px blev åtta av tio kort en hel rad breda. Nu fyra i rad, de två första dubbelt så breda */
+@media (min-width:641px) and (max-width:1080px){
+  .cats{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .cat:nth-child(1),.cat:nth-child(2){grid-column:span 2;aspect-ratio:16/10}
+  .cat:nth-child(n+3){grid-column:span 1;aspect-ratio:3/4}
+  .cat:nth-child(n+3) .t{left:14px;right:14px;bottom:14px}
+  .cat:nth-child(n+3) b{font-size:19px}
+  .cat:nth-child(n+3) small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+/* Handla på surfplatta: tre kort per rad när filtren ligger bakom knappen */
+@media (min-width:700px) and (max-width:899px){.shop .products{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px}}
+@media (min-width:900px) and (max-width:1080px){.shop .products{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 16px}.shop .card h3{font-size:19px}}
+/* Produktrutan på surfplatta: bild och text bredvid varandra, så att pris och köpknapp syns direkt */
+@media (min-width:760px) and (max-width:1080px){
+  .pdp{grid-template-columns:min(48%,calc((100dvh - 190px)*.8)) minmax(0,1fr);align-items:start}
+  .pdp .gal{position:sticky;top:0;align-self:start}
+}
+/* Startbilden på stående surfplatta: texten längst ner som på mobil, inte mitt över glasen */
+@media (min-width:641px) and (max-width:1080px) and (orientation:portrait){
+  .band{top:auto;bottom:13vh;display:block;left:40px;right:40px}
+  #hero .hero-scrim{background:linear-gradient(180deg,rgba(20,17,16,.6) 0%,rgba(20,17,16,0) 14%),linear-gradient(0deg,rgba(20,17,16,.95) 0%,rgba(20,17,16,.72) 34%,rgba(20,17,16,.05) 60%)}
+}
+/* Tryckytor för fingrar: Se filmen igen och krysset på ett valt filter */
+@media (pointer:coarse){
+  .hero-replay{padding:13px 0;margin-top:6px}
+  .ichip button{position:relative}
+  .ichip button::after{content:"";position:absolute;inset:-13px}
+}
+/* Notisen ligger till vänster när varukorgen är öppen, så att den inte täcker Till kassan (på mobil ligger den redan överst) */
+@media (min-width:641px){body:has(.drawer.open) .toast{left:24px;right:auto;margin:0}}
+/* Sommelierknappen är bara en ikon utanför startsidan, så att den inte täcker pris och lager på korten */
+body:has(.view[data-view="hem"][hidden]) .conc-btn:not(:hover):not(:focus-visible) span{max-width:0;opacity:0;margin-left:0}
+/* Ljust läge: raden med flikar och raden med småbilder i produktrutan är ljusa som resten av rutan. Själva bildytan är mörk som förut */
+[data-skin="light"] .pdp .gal{background:var(--surface)}
+[data-skin="light"] .pdp .mtabs{background:none}
+[data-skin="light"] .pdp .mtabs button:not([aria-selected="true"]){color:var(--ink)}
+[data-skin="light"] .pdp .mtabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
