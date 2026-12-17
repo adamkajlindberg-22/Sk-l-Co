@@ -1399,7 +1399,7 @@ body:has(.modal.open[data-kind="cmp"]) .cmpbar{visibility:hidden}
   .foot-legal{gap:4px 22px}
   .foot-legal a,.foot-legal button{padding:9px 0}
   .pick-acts label,.match-diff{min-height:40px}
-  .fav,.card [data-fav]{min-width:42px;min-height:42px}
+  .fav:not(.badge),.card [data-fav]{min-width:42px;min-height:42px}
 }
 @media (prefers-reduced-motion:reduce){html{scrollbar-gutter:auto}}
 .sbtn:disabled{opacity:.3;cursor:default}
