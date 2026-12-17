@@ -57,7 +57,7 @@ docs/                 Publicerad sajt (GitHub Pages läser härifrån)
   site.webmanifest    Appens namn, ikoner, färger och genvägar
   assets/site.css     All CSS (bas + tillägg per version längst ner)
   assets/site.js      BYGGD fil, redigera inte
-  assets/*.webp       Bilder. p-* kvällsljus, d-* dagsljus, -480 för kort, -800 för rutnät. Stämningsbilder, en egen per plats: c-* kategorier, k-* kollektioner, set-* färdiga set, sa-* säsong, m-* Glas-swipe, fin (sista bilden på startsidan), l-* (vinkväll, långfrukost, hemmabaren), s-ask (så packas det)
+  assets/*.webp       Bilder. p-* kvällsljus, d-* dagsljus, -480 för kort, -800 för rutnät. Stämningsbilder, en egen per plats: c-* kategorier, k-* kollektioner, set-* färdiga set, sa-* säsong, m-* Glas-swipe, fin (sista bilden på startsidan, i 4K med `srcset`: fin-800, fin, fin-2560, fin-3840), l-* (vinkväll, långfrukost, hemmabaren), s-ask (så packas det)
   assets/hero*.mp4    Hjältefilmen från 4K-originalet (Higgsfield, gjord direkt i 4K). Väljs efter fysiska pixlar: hero-2560 (2560x1440) från 2200, hero (1920) från 1400, annars hero-1280. Stående skärmar (mobil) får hero-m.mp4, ett stående utsnitt i 1080x1920, och egna stillbilder (hero-start-m, hero-end-m). Alla startbilder tas från filmens första ruta, så att inget zoomar eller hoppar när filmen tonas in. Kodade med nyckelbild var sjätte ruta och utan B-rutor (-g 6 -bf 0) så att scrollningen går lätt, CRF 20, aq-mode=3 och lätt skärpning. Se scripts/hero.sh
 src/sw.js             Mall för service workern. build.mjs fyller i version och förlista och skriver docs/sw.js
 src/js/               Källkod, sätts ihop i denna ordning:
