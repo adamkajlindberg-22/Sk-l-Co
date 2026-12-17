@@ -147,7 +147,7 @@ const heartSvg=`<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7
 function card(p,why,eager){
   const sw=p.colors?`<div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join("")}</div>`:"";
   return `<article class="card"><div class="ph" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="${esc(p.name)}, ${esc(p.mat.toLowerCase())}" ${eager?'fetchpriority="high"':'loading="lazy"'} width="480" height="600"><img class="alt" data-palt="${p.id}" alt="" aria-hidden="true">${(t=>t?`<span class="tag">${esc(t)}</span>`:"")(p.was?"Kampanj":p.tag||(p.isNew?"Nyhet":""))}<button class="heart" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="Spara ${esc(p.name)} i favoriter">${heartSvg}</button><label class="cmp"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label><button class="add" data-add="${p.id}">Lägg i varukorg</button></div>
-  <div class="info" data-open="${p.id}"><div class="brand">${esc(p.brand||p.mat)}</div><h3>${esc(p.name)}</h3><div class="spec">${p.vol} cl · ${packTxt(p)}${p.props.includes("diskmaskin")?" · tål diskmaskin":""}</div>${p.rating?`<div class="stars">★★★★★<span>${esc(p.rating)} (${+p.reviews||0})</span></div>`:""}${sw}<div class="price"><b>${kr(p.price)}</b>${p.was?`<s>${kr(p.was)}</s>`:""}${p.pack>1?`<span>${kr(per(p))} per glas</span>`:""}</div><div class="stock${STOCK[p.id]?" low":""}">${stockTxt(p)}</div>${why?`<div class="why">${esc(why)}</div>`:""}</div></article>`;
+  <div class="info" data-open="${p.id}"><div class="brand">${esc(p.brand||p.mat)}</div><h3>${esc(p.name)}</h3><div class="spec">${p.vol} cl · ${packTxt(p)}${p.props.includes("diskmaskin")?`<span class="sp-x"> · tål diskmaskin</span>`:""}</div>${p.rating?`<div class="stars">★★★★★<span>${esc(p.rating)} (${+p.reviews||0})</span></div>`:""}${sw}<div class="price"><b>${kr(p.price)}</b>${p.was?`<s>${kr(p.was)}</s>`:""}${p.pack>1?`<span>${kr(per(p))} per glas</span>`:""}</div><div class="stock${STOCK[p.id]?" low":""}">${stockTxt(p)}</div>${why?`<div class="why">${esc(why)}</div>`:""}</div></article>`;
 }
 const cmpSet=new Set();
 function refreshHearts(){$$("[data-fav]").forEach(b=>b.setAttribute("aria-pressed",String(isFav(b.dataset.fav))));const n=S.favs.length,fb=$("#favBadge");fb.textContent=n;fb.classList.toggle("on",n>0);try{renderUserBtn()}catch(e){}}
@@ -2526,6 +2526,11 @@ const hero=$("#hero"),video=$("#heroVideo"),bands=$$(".band"),cue=$("#cue"),load
 function endLoad(){const s=endImg.previousElementSibling;if(s&&s.dataset.srcset){s.srcset=s.dataset.srcset;s.removeAttribute("data-srcset")}if(endImg.dataset.src){endImg.src=endImg.dataset.src;endImg.removeAttribute("data-src")}}
 let staticMode=reduce||(navigator.connection&&navigator.connection.saveData)||location.protocol==="file:";
 const heroPortrait=()=>matchMedia("(max-aspect-ratio: 1/1)").matches;
+/* Den som har sett filmen till slutet vid ett tidigare besök får stillbilden med knapparna direkt,
+   och scenen Från dryck till glas som ett stilla rutnät. Under samma besök ligger filmen kvar. */
+const filmSeen=(()=>{try{return !!localStorage.getItem("skal-film")&&!sessionStorage.getItem("skal-film-nu")}catch(e){return false}})();
+let filmMarked=false;
+function filmMark(){if(filmMarked)return;filmMarked=true;try{localStorage.setItem("skal-film","1");sessionStorage.setItem("skal-film-nu","1")}catch(e){}}
 let duration=0,target=0,shown=0,ready=false,raf=0,heroStarted=false;
 const lastOp=new Map();
 function progress(){const r=hero.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(hero.offsetHeight-innerHeight)))}
@@ -2547,13 +2552,15 @@ function startStill(){
   const last=bands.length-1;
   bands.forEach((b,j)=>{const on=j===last;b.style.transition="none";b.style.opacity=on?1:0;b.style.transform=on?"none":"translateY(18px)";
     if(b.classList.contains("settle"))b.inert=!on});
+  const rp=$("#heroReplay");
+  if(filmSeen&&!reduce&&rp){rp.hidden=false;rp.addEventListener("click",()=>{try{sessionStorage.setItem("skal-film-nu","1")}catch(e){}scrollTo(0,0);location.reload()})}
 }
 function onScroll(){
   const home=curView==="hem";
   nav.classList.toggle("solid",!home||mm.classList.contains("open")||!mega.hidden||scrollY>hero.offsetHeight-innerHeight*.6);
   $("#concBtn").classList.toggle("mini",scrollY>320);
   if(!home||heroLoop)return;
-  const p=progress();updateBands(p);
+  const p=progress();updateBands(p);if(p>.9)filmMark();
   if(ready){target=p*Math.max(0,duration-.04);if(!raf)raf=requestAnimationFrame(tick)}
 }
 addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);
@@ -2576,7 +2583,7 @@ async function loadVideo(){
 }
 function startHero(){if(heroStarted)return;heroStarted=true;
   // Reducerad rörelse: en skärm hög med stillbilden och den sista texten, på dator och mobil
-  if(reduce){startStill();return}
+  if(reduce||filmSeen){startStill();return}
   if(staticMode){endLoad();root.classList.add("static")}
   else loadVideo().catch(()=>{staticMode=true;endLoad();root.classList.add("static");loader.classList.remove("on");onScroll()});
 }
@@ -2878,24 +2885,13 @@ function showTick(){
 }
 function showGo(k){const s=showSpan();scrollTo({top:s.top+s.len*(k+.3)/showChs.length,behavior:reduce?"auto":"smooth"})}
 if(showEl)showEl.style.setProperty("--n",showChs.length);
-if(showEl&&!reduce){
+const sceneOn=showEl&&!reduce&&!filmSeen;
+if(sceneOn){
   root.classList.add("show-on");
   showEl.addEventListener("click",e=>{const b=e.target.closest("[data-showgo]");if(b)showGo(+b.dataset.showgo)});
   /* Tangentbord: en länk i ett kapitel som inte visas tar fram sitt kapitel */
   showEl.addEventListener("focusin",e=>{const c=e.target.closest(".show-ch");if(c&&!c.classList.contains("on"))showGo(+c.dataset.ch)});
 }
-
-/* Antalet glas och verktyg räknas från sortimentet och verktygslistan, så att siffrorna aldrig blir gamla */
-$$("[data-countof]").forEach(el=>{const c=el.dataset.countof,n=c==="glas"?P.length:c==="guider"?ART.length:TOOLS.length;el.dataset.count=n;el.textContent=n});
-if(SHOPIFY.domain&&$("#factGlas"))$("#factGlas").textContent="glas i sortimentet";
-/* Siffror som räknar upp när de syns */
-const countIo=new IntersectionObserver(es=>es.forEach(e=>{
-  if(!e.isIntersecting)return;countIo.unobserve(e.target);
-  const el=e.target,to=+el.dataset.count,t0=performance.now(),dur=1400;
-  if(reduce)return;
-  (function step(t){const x=clamp01((t-t0)/dur);el.textContent=Math.round(to*(1-Math.pow(1-x,4)));if(x<1)requestAnimationFrame(step)})(t0);
-}),{threshold:.6});
-$$("[data-count]").forEach(el=>countIo.observe(el));
 
 /* Parallax: bilder märkta data-plx rör sig lite långsammare än sidan */
 const plx=reduce?[]:$$("[data-plx]");
@@ -2912,10 +2908,10 @@ function motionTick(){
   const max=root.scrollHeight-innerHeight;
   barEl.style.transform=`scaleX(${max>0?clamp01(scrollY/max).toFixed(4):0})`;
   /* I en scen som ligger fast ska inget ligga ovanpå: sommelierknappen glider undan på mobil */
-  const pinned=curView==="hem"&&!reduce&&[showEl].some(el=>{if(!el||!el.offsetParent)return false;const r=el.getBoundingClientRect();return r.top<=innerHeight*.35&&r.bottom>=innerHeight*.65});
+  const pinned=curView==="hem"&&sceneOn&&[showEl].some(el=>{if(!el||!el.offsetParent)return false;const r=el.getBoundingClientRect();return r.top<=innerHeight*.35&&r.bottom>=innerHeight*.65});
   root.classList.toggle("in-scene",pinned);
   if(curView!=="hem")return;
-  if(showEl&&!reduce)showTick();
+  if(sceneOn)showTick();
   plxTick();
 }
 const motionAsk=()=>{if(!motionRaf)motionRaf=requestAnimationFrame(motionTick)};
@@ -3090,7 +3086,7 @@ new MutationObserver(ms=>{for(const m of ms){
 const titleEl=$("title");if(titleEl)new MutationObserver(tTitle).observe(titleEl,{childList:true,characterData:true,subtree:true});
 function loadI18n(){
   if(I18N)return Promise.resolve();
-  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=f178a749").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
+  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=58ee0bdb").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
   return i18nLoading;
 }
 async function setLang(l,quiet){

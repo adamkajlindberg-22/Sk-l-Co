@@ -430,6 +430,11 @@ const hero=$("#hero"),video=$("#heroVideo"),bands=$$(".band"),cue=$("#cue"),load
 function endLoad(){const s=endImg.previousElementSibling;if(s&&s.dataset.srcset){s.srcset=s.dataset.srcset;s.removeAttribute("data-srcset")}if(endImg.dataset.src){endImg.src=endImg.dataset.src;endImg.removeAttribute("data-src")}}
 let staticMode=reduce||(navigator.connection&&navigator.connection.saveData)||location.protocol==="file:";
 const heroPortrait=()=>matchMedia("(max-aspect-ratio: 1/1)").matches;
+/* Den som har sett filmen till slutet vid ett tidigare besök får stillbilden med knapparna direkt,
+   och scenen Från dryck till glas som ett stilla rutnät. Under samma besök ligger filmen kvar. */
+const filmSeen=(()=>{try{return !!localStorage.getItem("skal-film")&&!sessionStorage.getItem("skal-film-nu")}catch(e){return false}})();
+let filmMarked=false;
+function filmMark(){if(filmMarked)return;filmMarked=true;try{localStorage.setItem("skal-film","1");sessionStorage.setItem("skal-film-nu","1")}catch(e){}}
 let duration=0,target=0,shown=0,ready=false,raf=0,heroStarted=false;
 const lastOp=new Map();
 function progress(){const r=hero.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(hero.offsetHeight-innerHeight)))}
@@ -451,13 +456,15 @@ function startStill(){
   const last=bands.length-1;
   bands.forEach((b,j)=>{const on=j===last;b.style.transition="none";b.style.opacity=on?1:0;b.style.transform=on?"none":"translateY(18px)";
     if(b.classList.contains("settle"))b.inert=!on});
+  const rp=$("#heroReplay");
+  if(filmSeen&&!reduce&&rp){rp.hidden=false;rp.addEventListener("click",()=>{try{sessionStorage.setItem("skal-film-nu","1")}catch(e){}scrollTo(0,0);location.reload()})}
 }
 function onScroll(){
   const home=curView==="hem";
   nav.classList.toggle("solid",!home||mm.classList.contains("open")||!mega.hidden||scrollY>hero.offsetHeight-innerHeight*.6);
   $("#concBtn").classList.toggle("mini",scrollY>320);
   if(!home||heroLoop)return;
-  const p=progress();updateBands(p);
+  const p=progress();updateBands(p);if(p>.9)filmMark();
   if(ready){target=p*Math.max(0,duration-.04);if(!raf)raf=requestAnimationFrame(tick)}
 }
 addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);
@@ -480,7 +487,7 @@ async function loadVideo(){
 }
 function startHero(){if(heroStarted)return;heroStarted=true;
   // Reducerad rörelse: en skärm hög med stillbilden och den sista texten, på dator och mobil
-  if(reduce){startStill();return}
+  if(reduce||filmSeen){startStill();return}
   if(staticMode){endLoad();root.classList.add("static")}
   else loadVideo().catch(()=>{staticMode=true;endLoad();root.classList.add("static");loader.classList.remove("on");onScroll()});
 }

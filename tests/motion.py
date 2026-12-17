@@ -1,4 +1,4 @@
-"""Rörelsen på startsidan: kapitlen från dryck till glas, glaset som vrider sig, siffrorna och namnet i sidfoten.
+"""Rörelsen på startsidan: kapitlen från dryck till glas, löftena och namnet i sidfoten.
 Kör på dator, mobil och med reducerad rörelse."""
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -43,8 +43,7 @@ def run(p, name, opts, reduce=False):
     if reduce:
         ok(not js("document.documentElement.classList.contains('show-on')"), f"{name}: kapitlen ska vara stilla med reducerad rörelse")
         ok(js("[...document.querySelectorAll('#show .show-ch h3')].every(h=>getComputedStyle(h.firstElementChild).opacity==='1')"), f"{name}: alla kapitel ska synas")
-        js("document.querySelector('.facts').scrollIntoView()"); wait(500)
-        ok(js("document.querySelector('.facts b').textContent") == "14", f"{name}: siffran ska stå still")
+        ok(js("document.querySelectorAll('.vows li').length") == 3, f"{name}: de tre löftena saknas")
     else:
         ok(js("document.documentElement.classList.contains('show-on')"), f"{name}: kapitlen slogs inte på")
         at("#show", .05); ok(js(on) == 0, f"{name}: första kapitlet ska visas")
@@ -59,8 +58,8 @@ def run(p, name, opts, reduce=False):
         at("#show", .5); wait(900)
         if name == "mobil":
             ok(js("getComputedStyle(document.querySelector('.conc-btn')).visibility") == "hidden", f"{name}: sommelierknappen ska glida undan i scenen")
-        js("document.querySelector('.facts').scrollIntoView({block:'center'})"); wait(2200)
-        ok(js("[...document.querySelectorAll('.facts b')].map(b=>b.textContent).join()") == "14,5,26,799", f"{name}: siffrorna ska räkna upp till sina värden")
+        js("document.querySelector('.vows').scrollIntoView({block:'center'})"); wait(2600)
+        ok(js("[...document.querySelectorAll('.vows li b')].every(b=>b.getBoundingClientRect().height>10)") and js("getComputedStyle(document.querySelector('.vows')).opacity") == "1", f"{name}: löftena ska synas")
         ok(js("document.querySelector('.sbar').style.transform") not in ("", "scaleX(0)"), f"{name}: linjen högst upp ska följa scrollen")
     js("scrollTo(0,document.documentElement.scrollHeight)"); wait(700)
     ok(js("getComputedStyle(document.querySelector('.conc-btn')).visibility") == "visible", f"{name}: sommelierknappen ska vara tillbaka efter scenerna")

@@ -36,7 +36,7 @@
 <script>try{if(localStorage.getItem("skal-lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("lang-wait")}}catch(e){}</script>
 <script>try{var s=localStorage.getItem("skal-skin");if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SKÅL & CO","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/","description":"Glas, koppar och karaffer från Europas glasbruk. Visningsversion."}</script>
-<link rel="stylesheet" href="assets/site.css?v=44">
+<link rel="stylesheet" href="assets/site.css?v=45">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Ånga Teglas","sku":"anga","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/anga/","image":"https://adamkajlindberg-22.github.io/Sk-l-Co/assets/p-te.webp","description":"Klart värmetåligt glas visar teets färg, och fatet tar droppar och tepåse.","material":"Borosilikat","offers":{"@type":"Offer","price":329,"priceCurrency":"SEK","availability":"https://schema.org/InStock","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/anga/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/"},{"@type":"ListItem","position":2,"name":"Handla","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/handla/"},{"@type":"ListItem","position":3,"name":"Tekoppar och teglas","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/handla/teglas/"},{"@type":"ListItem","position":4,"name":"Ånga Teglas","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/anga/"}]}</script>
 </head>
@@ -107,6 +107,7 @@
         <span class="logo-big">SKÅL &amp; CO</span>
         <h2>Rätt glas för varje skål.</h2>
         <div class="ctas"><a class="btn btn-primary" href="glasguiden/">Hitta ditt glas <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="handla/">Se hela butiken</a><a class="btn btn-ghost" href="upptack/">Swipea fram din stil</a></div>
+        <button class="linkbtn hero-replay" id="heroReplay" hidden>Se filmen igen</button>
       </div>
     </div>
     <div class="scroll-cue" id="cue">SCROLLA<i></i></div>
@@ -147,12 +148,11 @@
 <section class="block facts-b">
   <div class="wrap">
     <p class="state rv">Vi har inga egna glas. Vi hjälper dig välja rätt bland andras.</p>
-    <ul class="facts rv">
-      <li><b data-count="14" data-countof="glas" data-notr>14</b><span id="factGlas">exempelglas i visningen</span></li>
-      <li><b data-count="5" data-countof="verktyg" data-notr>5</b><span>verktyg som hjälper dig välja</span></li>
-      <li><b data-count="26" data-countof="guider" data-notr>26</b><span>guider i Glasjournalen</span></li>
-      <li><b data-count="799" data-notr>799</b><span>kronor till fri frakt</span></li>
-    </ul>
+    <ol class="vows rv">
+      <li><span class="num" aria-hidden="true">I</span><b>Ett glas för varje dryck.</b><p>Glasguiden föreslår ett glas per dryck och säger varför just det.</p></li>
+      <li><span class="num" aria-hidden="true">II</span><b>Bara det vi vet.</b><p>Saknas en uppgift om ett glas står det. Vi gissar inte.</p></li>
+      <li><span class="num" aria-hidden="true">III</span><b>Glasen du har räknas.</b><p>Lägg in dem i Mitt glasskåp, så ser du vilket du tar fram i kväll.</p></li>
+    </ol>
   </div>
 </section>
 
@@ -231,7 +231,7 @@
       <aside class="facets" id="facets" aria-label="Filter"></aside>
       <div>
         <div class="gridbar"><span style="display:flex;gap:10px;align-items:center"><button class="small-btn" id="fToggle" aria-expanded="false" aria-controls="facets">Filter</button><span id="count"></span></span>
-          <label>Sortera <select id="sort"><option value="rek">Rekommenderat</option><option value="pop">Bästsäljare</option><option value="new">Nyast</option><option value="low">Lägst pris</option><option value="high">Högst pris</option><option value="rate">Högst betyg</option></select></label>
+          <label><span class="sortl">Sortera</span> <select id="sort"><option value="rek">Rekommenderat</option><option value="pop">Bästsäljare</option><option value="new">Nyast</option><option value="low">Lägst pris</option><option value="high">Högst pris</option><option value="rate">Högst betyg</option></select></label>
         </div>
         <div class="activef" id="activeF"></div>
         <h2 class="sr-only">Glas</h2><div class="products" id="products"></div>
@@ -565,6 +565,6 @@
 <script>try{if(localStorage.getItem("skal-consent"))document.getElementById("consent").hidden=true}catch(e){}</script>
 <input type="file" id="photoIn" accept="image/*" hidden>
 
-<script src="assets/site.js?v=39" defer></script>
+<script src="assets/site.js?v=40" defer></script>
 </body>
 </html>
