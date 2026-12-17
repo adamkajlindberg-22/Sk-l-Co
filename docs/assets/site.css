@@ -1799,8 +1799,6 @@ html.splash-out .splash{opacity:0;transform:scale(1.04);transition:opacity .6s e
 .vows p{color:var(--muted);font-size:16px;max-width:34ch}
 @media (max-width:760px){.vows{grid-template-columns:1fr}.vows li{padding:20px 0 22px}}
 /* Se filmen igen: syns för den som fick stillbilden */
-.hero-replay{margin-top:18px;font-size:14px;color:#d9cfbf}
-.hero-replay{align-self:flex-start}
 /* Det stilla rutnätet på mobil: två kolumner utan brödtext, så att sex glas ryms på en och en halv skärm */
 @media (max-width:560px){
   html:not(.show-on) .show-chs{grid-template-columns:1fr 1fr;gap:26px 14px;margin-top:28px}
@@ -1838,7 +1836,6 @@ html.splash-out .splash{opacity:0;transform:scale(1.04);transition:opacity .6s e
 }
 /* Tryckytor för fingrar: Se filmen igen och krysset på ett valt filter */
 @media (pointer:coarse){
-  .hero-replay{padding:13px 0;margin-top:6px}
   .ichip button{position:relative}
   .ichip button::after{content:"";position:absolute;inset:-13px}
 }
