@@ -1,7 +1,7 @@
 // Slår ihop delarna i src/js till docs/assets/site.js i rätt ordning.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
-const parts = ["01-core.js", "02-pages.js", "03-product.js", "04-tools.js", "045-legal.js", "046-auth.js","047-tillsammans.js","048-delat.js", "049-shopify.js", "05-account.js", "055-lux.js", "056-motion.js", "057-app.js", "06-i18n.js"];
+const parts = ["01-core.js", "02-pages.js", "03-product.js", "04-tools.js", "045-legal.js", "046-auth.js","047-tillsammans.js","048-delat.js", "049-shopify.js", "05-account.js", "052-kunskap.js", "055-lux.js", "056-motion.js", "057-app.js", "06-i18n.js"];
 let out = parts.map(p => readFileSync(new URL(`../src/js/${p}`, import.meta.url), "utf8")).join("");
 // Ordlistan får en ny adress varje gång den ändras, så att webbläsare inte visar en gammal kopia.
 const dict = new URL("../docs/assets/i18n-en.json", import.meta.url);

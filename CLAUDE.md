@@ -2,7 +2,7 @@
 
 Webbutik för glas, koppar och karaffer utan eget lager. Vi säljer andras glas på ett unikt sätt: guidning från dryck och tillfälle till rätt glas, över alla varumärken.
 
-**Status:** visningsversion 31 (17 dec 2026). Sajten ligger på https://adamkajlindberg-22.github.io/Sk-l-Co/ (GitHub Pages från `main`, mappen `docs`). 14 exempelglas med AI-bilder, påhittade priser och betyg. Kassan är inte kopplad och inget säljs. Shopify och Google Tag Manager är förberedda men inte påslagna (tomma `SHOPIFY` och `GTM_ID`). Inloggning, grupper, delade listor och röstning går mot en riktig Firebase-databas. Sajten är också en webbapp som kan läggas på hemskärmen och fungerar utan nät för det man redan har öppnat. Någon app i App Store eller Google Play finns inte än.
+**Status:** visningsversion 32 (17 dec 2026). Sajten ligger på https://adamkajlindberg-22.github.io/Sk-l-Co/ (GitHub Pages från `main`, mappen `docs`). 14 exempelglas med AI-bilder, påhittade priser och betyg. Kassan är inte kopplad och inget säljs. Shopify och Google Tag Manager är förberedda men inte påslagna (tomma `SHOPIFY` och `GTM_ID`). Inloggning, grupper, delade listor och röstning går mot en riktig Firebase-databas. Sajten är också en webbapp som kan läggas på hemskärmen och fungerar utan nät för det man redan har öppnat. Någon app i App Store eller Google Play finns inte än.
 
 ## Kom igång (Claude Code)
 
@@ -71,6 +71,7 @@ src/js/               Källkod, sätts ihop i denna ordning:
   048-delat.js        Delade listor (#lista-ID), röstning på dukning (#bord-ID), påminnelser i grupper
   049-shopify.js      Shopify Storefront API: priser, lager och kassa när SHOPIFY är ifyllt
   05-account.js       Mitt glasskåp, glassommelieren (AI), tema, meny, hjältefilm, start
+  052-kunskap.js      Glassommelierens kunskapsbank (KB): svar om glas, dryck, verktygen och sajten
   055-lux.js          Känslan: sidbyten, bilder som tonar in, produktbilden som glider in, bildvisning, lupp, snabbmeny på mobil, bakåtknappen
   056-motion.js       Rörelsen: scrollstyrda kapitel på startsidan, parallax, lutande kort
   057-app.js          Appen: registrerar service workern, knappen Hämta appen, hjälpruta för iPhone, besked utan nät
@@ -177,6 +178,7 @@ tests/                Playwright och axe. Skärmbilder hamnar i tests/out/ (igno
   - **Sommelierknappen** visar bara ikonen utanför startsidan (CSS med `:has` på den dolda vyn `hem`), så att den inte täcker pris och lager på korten. Texten finns kvar för skärmläsare och visas vid hovring.
   - **Ljust läge:** raden med flikar och raden med småbilder i produktrutan är ljusa. Själva bildytan och Form och storlek är mörka som förut.
   - **Filtret Märke** (`marke` i `FACETS`, `brandOpts()` i 02-pages.js): alternativen räknas från `brand` i `P` varje gång butiken ritas. Utan märken visas inget filter, så det kommer av sig självt när riktiga glas läggs in. Märkets namn översätts inte (`data-notr`).
+- **Glassommelierens kunskapsbank (version 32):** `KB` i 052-kunskap.js är korta svar om sajten (varje verktyg, konto, listor, bevakning, nyheter, erbjudanden, app, språk, kontakt, integritet, förpackningar, visningsversionen) och allmän kunskap om glas och dryck (varför olika glas, hålla glaset, temperatur, dekantera, hälla upp, flöjt eller coupe, kristall och munblåst, whisky och whiskey, is och vatten, öl, drinkar, kaffe och te, glögg, dessertvin, alkoholfritt, hur många glas, disk, fläckar, polera, förvara, skåla, duka, formerna). Varje post har `n` (stark regex), `k` (svag, gäller bara frågor, `KBQ`), `p` (stycken), `l` (länkar), `g` (guide i Journalen), `d` (dryck, visar högst två glas ur `P`) och `n2` (märkning). `kbFind` väljer den längsta träffen, och `answer()` frågar banken före den allmänna reserven, men efter budget, antal och "mina glas". Den som frågar efter glas till en dryck får glasen, inte kunskapssvaret. Engelska frågor översätts av `EN2SV` (verktygens namn och vanliga verb först). I Claude finns verktyget `site_info` (`kbText()`), och SYS tillåter allmän kunskap men aldrig påhittade produktfakta. Nya svar: bara allmän kunskap eller det som redan står på sajten, och en rad i `tests/svar.py`.
 - **Filmen i slinga (version 31):** filmen spelas av sig själv i en slinga medan texterna följer scrollen, som på Tufsa. Förr styrde scrollen själva filmen. Filmfilerna är hälften så stora, eftersom filmen inte längre behöver en nyckelbild var sjätte ruta.
 - **Filmen vid varje besök (version 30):** filmen och scenen Från dryck till glas visas vid varje besök (se version 27), och hjältefilmen är ny: glasen rör sig och skålar en bit in i filmen (se Hjältefilmen nedan).
 - **Sista genomgången (version 29):**
