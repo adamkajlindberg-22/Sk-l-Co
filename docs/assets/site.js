@@ -37,7 +37,7 @@ const P=[
  {id:"bourgogne",name:"Kupa Bourgogne",mat:"Munblåst kristall",series:"Kupa",cat:"vin",shape:"rott",drinks:["vin","rott"],occ:["middag","fest","present"],style:["klassisk","skandinavisk","lyx"],props:["munblast","kristall","diskmaskin"],vol:62,h:23.5,d:11,pack:2,price:699,img:"bourgogne",tag:"Bästsäljare",rating:"4,9",reviews:212,isNew:false,pop:10,sup:"A",why:"En bred kupa ger vinet luft, och den smalare kanten samlar doften mot näsan.",story:"Varje glas blåses för hand. Tunn kant, lång stjälk och en kupa som klarar både Pinot Noir och Nebbiolo."},
  {id:"coupe",name:"Sval Coupe",mat:"Kristall",series:"Sval",cat:"champagne",shape:"coupe",drinks:["champagne","cocktail"],occ:["fest","present","middag"],style:["klassisk","lyx","vintage"],props:["kristall","diskmaskin"],vol:23,h:16,d:11.5,pack:2,price:549,img:"coupe",tag:"Nyhet",rating:"4,8",reviews:87,isNew:true,pop:8,sup:"A",why:"Den breda skålen gör bubbel festligt och fungerar lika bra till cocktails.",story:"En nytolkning av 1920-talets champagneskål. Tunn kristall och en stjälk som är lätt att hålla."},
  {id:"whisky",name:"Näsa Provglas",mat:"Kristall",series:"Näsa",cat:"whisky",shape:"whisky",drinks:["whisky"],occ:["hemmabar","present"],style:["klassisk","modern"],props:["kristall","diskmaskin"],vol:19,h:11.5,d:6.5,pack:2,price:399,img:"whisky",tag:"Present",rating:"4,9",reviews:154,isNew:false,pop:9,sup:"B",why:"Tulpanformen samlar doften men tar udden av spriten.",story:"Byggd för att lukta och smaka, inte för att imponera. Den solida foten gör glaset stabilt och skönt i handen."},
- {id:"kaffe",name:"Glöd Kaffekopp",mat:"Stengods",series:"Glöd",cat:"kaffe",shape:"kaffe",drinks:["kaffe","te"],occ:["vardag","frukost","present"],style:["rustik","skandinavisk"],props:["diskmaskin"],vol:25,h:7.5,d:9,pack:2,price:449,img:"kaffe",tag:"Vardag",rating:"4,7",reviews:96,isNew:false,pop:7,sup:"C",why:"Tjock vägg håller värmen, och den rundade botten bevarar cremán.",story:"Handglaserat stengods i djup kol med varm kant. Varje kopp blir lite olika."},
+ {id:"kaffe",name:"Glöd Kaffekopp",mat:"Stengods",series:"Glöd",cat:"kaffe",shape:"kaffe",drinks:["kaffe","te"],occ:["vardag","frukost","present"],style:["rustik","skandinavisk"],props:["diskmaskin"],vol:25,h:7.5,d:9,pack:2,price:449,img:"kaffe",tag:"Vardag",rating:"4,7",reviews:96,isNew:false,pop:7,sup:"C",why:"Tjock vägg håller värmen, och den rundade botten bevarar creman.",story:"Handglaserat stengods i djup kol med varm kant. Varje kopp blir lite olika."},
  {id:"nora",name:"Nora Cocktailglas",mat:"Kristall",series:"Nora",cat:"cocktail",shape:"cocktail",drinks:["cocktail"],occ:["fest","hemmabar"],style:["lyx","vintage","klassisk"],props:["kristall","handdisk"],vol:15,h:17,d:8.5,pack:2,price:459,img:"nicknora",tag:"Nyhet",rating:"4,8",reviews:41,isNew:true,pop:6,sup:"A",why:"Liten skål och lång stjälk. Drinken håller sig kall och spills inte.",story:"Klassisk Nick & Nora-form för martini och sours. Handdisk rekommenderas av tillverkaren."},
  {id:"bolja",name:"Bölja Tumbler",mat:"Färgat glas",series:"Bölja",cat:"vatten",shape:"tumbler",drinks:["vatten","cocktail"],occ:["vardag","frukost","middag"],style:["fargstark","skandinavisk","modern"],props:["diskmaskin","stapelbart","fargat"],vol:30,h:9,d:8,pack:4,price:379,img:"gron",tag:"Färg",rating:"4,8",reviews:133,isNew:false,pop:8,sup:"C",colors:["#6f8f5c","#b9853a","#6b6560"],why:"Räfflat glas i färg ger greppet och gör vardagsbordet roligare.",story:"Stapelbara och tåliga. Finns i grön, bärnsten och rök."},
  {id:"svavar",name:"Svävar Espressoglas",mat:"Borosilikat, dubbelväggat",series:"Svävar",cat:"kaffe",shape:"dubbel",drinks:["kaffe","te"],occ:["vardag","frukost"],style:["modern","skandinavisk"],props:["dubbelvaggat","diskmaskin"],vol:8,h:7,d:7,pack:2,price:299,was:349,img:"dubbel",tag:"Bästsäljare",rating:"4,6",reviews:208,isNew:false,pop:9,sup:"B",why:"Dubbla väggar håller kaffet varmt och fingrarna svala.",story:"Kaffet ser ut att sväva i glaset. Värmetåligt borosilikat."},
@@ -568,10 +568,10 @@ search.addEventListener("click",e=>{if(e.target.closest("[data-sclose]"))openSea
    V() kräver att ordet börjar där, Z står för att ordet också slutar där. */
 const Z="(?![a-zåäöé])",V=src=>new RegExp("(?:^|[^a-zåäöé])(?:"+src+")");
 const VOCAB=[
- ["drink","vin",V("vin(?:er|et|glas|glasen)?"+Z+"|rött|röda|rödvin|bourgogne|bordeaux|pinot")],["drink","vin",V("vitt"+Z+"|vita"+Z+"|vitvin")],["drink","champagne",V("champagne|bubbel|mousserande|prosecco|cava"+Z+"|nyår")],["drink","whisky",V("whisk|cognac|rom"+Z+"|sprit"+Z+"|spriten"+Z)],["drink","cocktail",V("cocktail|drink|martini|gin"+Z+"|sour"+Z+"|spritz|aperol|negroni|mojito|tonic|highball")],["drink","kaffe",V("kaffe|espresso|latte|cappuccino")],["drink","te",V("te"+Z+"|teglas|tekopp")],["drink","vatten",V("vatten|vardag|dricksglas|juice")],["drink","karaff",V("karaff|kanna|kannor")],["drink","ol",V("öl"+Z+"|ölglas|ölen"+Z+"|ipa"+Z+"|pilsner|stout")],["drink","dessert",V("dessert|glass"+Z+"|panna cotta|efterrätt")],
+ ["drink","vin",V("vin(?:er|et|glas|glasen|glaset)?"+Z+"|rött|röda|rödvin|bourgogne|bordeaux|pinot")],["drink","vin",V("vitt"+Z+"|vita"+Z+"|vitvin|rosé|rosevin")],["drink","champagne",V("champagne|bubbel|mousserande|prosecco|cava"+Z+"|nyår")],["drink","whisky",V("whisk|cognac|rom"+Z+"|sprit"+Z+"|spriten"+Z)],["drink","cocktail",V("cocktail|drink|martini|gin"+Z+"|sour"+Z+"|spritz|aperol|negroni|mojito|tonic|highball")],["drink","kaffe",V("kaffe|espresso|latte|cappuccino")],["drink","te",V("te"+Z+"|teglas|tekopp")],["drink","vatten",V("vatten|vardag|dricksglas|juice")],["drink","karaff",V("karaff|kanna|kannor")],["drink","ol",V("öl"+Z+"|ölglas|ölen"+Z+"|ipa"+Z+"|pilsner|stout")],["drink","dessert",V("dessert|glass"+Z+"|panna cotta|efterrätt")],
  ["prop","diskmaskin",V("diskmaskin")],["prop","kristall",V("kristall|tunn|tunt"+Z+"|elegant|lätt")],["prop","munblast",V("munblås|handblås")],["prop","fargat",V("färg|grön|bärnsten")],["prop","stapelbart",V("stapel")],["prop","dubbelvaggat",V("dubbelvägg|varm")],
  ["style","skandinavisk",V("skandinav|nordisk")],["style","vintage",V("vintage|retro|1920")],["style","lyx",V("lyx|exklusiv")],["style","rustik",V("rustik")],["style","modern",V("modern")],
- ["occ","present",V("present|gåva|bröllop|födelsedag")],["occ","fest",V("fest|kalas")],["occ","hemmabar",V("hemmabar|bar"+Z)],["occ","frukost",V("frukost|morgon")]
+ ["occ","present",V("present|gåva|gåvor|julklapp|bröllop|födelsedag")],["occ","fest",V("fest|kalas")],["occ","hemmabar",V("hemmabar|bar"+Z)],["occ","frukost",V("frukost|morgon")]
 ];
 /* På engelska blir de vanligaste orden svenska sökord, så att sök och sommelier förstår båda språken */
 const isEn=()=>{try{return lang==="en"}catch(e){return false}};
@@ -2384,7 +2384,9 @@ const lnk=(href,txt,lj)=>`<a class="small-btn" href="${href}"${lj?` data-lj="${l
 function serviceAnswer(t){
   if(/frakt|leveranskostnad|kostar leverans/.test(t))return `<p>Frakten är ${kr(SHIP.skap)} till paketskåp, ${kr(SHIP.ombud)} till ombud och ${kr(SHIP.hem)} för hemleverans på kvällen. Över ${kr(SHIP.free)} är paketskåp och ombud fria.</p><p class="note">Visningsversion: priserna är exempel och inget skickas än.</p>`+lnk("villkor/","Läs köpvillkoren","l-kop");
   if(/retur|lämna tillbaka|skicka tillbaka|ångra|ångerrätt|öppet köp|pengarna tillbaka/.test(t))return `<p>Du har 14 dagars ångerrätt enligt lag. Du ångrar med knappen Ångra avtalet här i sidfoten, eller vid köpet i Mitt glasskåp.</p><p class="note">60 dagars öppet köp är ett exempel i visningsversionen.</p>`+lnk("villkor/","Läs om ångerrätten","l-anger");
-  if(/trasig|krossa|gick sönder|gått sönder|går sönder i|sprucke|skadat/.test(t))return `<p>Har du glaset i Mitt glasskåp hittar du samma glas igen under Ett glas gick sönder. Kom glaset trasigt i paketet har du rätt att reklamera enligt lag.</p><p class="note">Krossgarantin är ett exempel i visningsversionen.</p>`+lnk("glasskap/","Öppna Mitt glasskåp")+lnk("villkor/","Läs om reklamation","l-reklamation");
+  const broke=/trasig|krossa|gick sönder|gått sönder|går sönder i|sprucke|skadat|tappa(?:t|de)|slog sönder/.test(t);
+  if(/bara ett|ett enda|enstaka|styckvis|per styck|lösa glas|lösglas|köpa ett glas/.test(t))return `<p>Glasen säljs i förpackningar. Hur många som ingår står vid priset på varje glas, tillsammans med priset per glas.</p>${broke?"<p>Har du glaset i Mitt glasskåp hittar du samma glas igen under Ett glas gick sönder.</p>":""}`+(broke?lnk("glasskap/","Öppna Mitt glasskåp"):lnk("handla/","Se alla glas"));
+  if(broke)return `<p>Har du glaset i Mitt glasskåp hittar du samma glas igen under Ett glas gick sönder. Kom glaset trasigt i paketet har du rätt att reklamera enligt lag.</p><p class="note">Krossgarantin är ett exempel i visningsversionen.</p>`+lnk("glasskap/","Öppna Mitt glasskåp")+lnk("villkor/","Läs om reklamation","l-reklamation");
   if(/leveranstid|hur snabbt|när kommer|hur lång tid|levereras|leverans/.test(t))return `<p>Leveranstiden står på varje glas sida, under köpknappen.</p><p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>`;
   if(/betal|klarna|swish|faktura/.test(t))return `<p>I kassan väljer du mellan Klarna, Swish och kort.</p><p class="note">Visningsversion: ingen betalning tas.</p>`;
   return "";
@@ -2431,6 +2433,9 @@ function answer(raw){
   if(!/karaff|kanna/.test(t))L=L.filter(p=>p.cat!=="karaff");
   /* Glas som är gjorda för just drycken kommer först */
   if(drinks.length){const rk=p=>Math.min(...drinks.map(d=>{const i=p.drinks.indexOf(d);return i<0?9:i}));L.sort((a,b)=>rk(a)-rk(b))}
+  /* Rött eller vitt i frågan: glaset som är gjort för just det kommer först */
+  const red=/rött|röda|rödvin|bourgogne|bordeaux|pinot/.test(t),white=/vitt|vita(?![a-zåäö])|vitvin|rosé|rosevin/.test(t);
+  if(drinks.includes("vin")&&red!==white){const k=red?"rott":"vitt";L.sort((a,b)=>b.drinks.includes(k)-a.drinks.includes(k))}
   if(wantDish)L=L.filter(p=>p.props.includes("diskmaskin"));
   if(thin)L.sort((a,b)=>(b.props.includes("munblast")+b.props.includes("kristall"))-(a.props.includes("munblast")+a.props.includes("kristall")));
   if(gift)L.sort((a,b)=>b.occ.includes("present")-a.occ.includes("present"));
@@ -2438,6 +2443,12 @@ function answer(raw){
   if(tough)L.sort((a,b)=>b.occ.includes("vardag")-a.occ.includes("vardag"));
   if(/tonic|spritz|highball|mojito/.test(t))L.sort((a,b)=>(b.shape==="highball")-(a.shape==="highball"));
   if(/billig|lägst pris|lägsta pris/.test(t)&&!budget)return `<p>${drinks.length?"Lägst pris per glas för det du frågar om:":"Lägst pris per glas i sortimentet:"}</p>`+[...L].sort((a,b)=>per(a)-per(b)).slice(0,3).map(p=>prodMini(p)).join("");
+  if(!drinks.length&&!budget&&!wantDish&&!gift&&!thin&&!tough){
+    const sh=Object.keys(SHNAME).find(k=>new RegExp("(?:^|[^a-zåäö])(?:"+SHNAME[k].toLowerCase()+(k==="coupe"?"|coupe":"")+")(?:ar|arna|en|er|na|s)?(?:$|[^a-zåäö])").test(t));
+    if(sh&&!know){const F=P.filter(p=>p.shape===sh),G=P.filter(p=>p.shape!==sh&&FAMILY[p.shape]===FAMILY[sh]),L3=(F.length?F:G).slice(0,3);
+      if(L3.length)return `<p><b>${esc(SHNAME[sh])}</b></p><p>${F.length?"Det här har vi i sortimentet:":"Den formen finns inte i sortimentet än. Närmast är:"}</p>`+L3.map(p=>prodMini(p)).join("")+(guide?`<p style="margin-top:8px">${lnk("journal/"+guide[5]+"/",esc(guide[2]))}</p>`:"")}
+    if(/populär|bästsälj|mest sålda|rekommendera|snygg|tips på glas|vad ska jag köpa|något fint/.test(t)&&!guide)return `<p>Våra mest sparade glas just nu:</p>`+[...P].filter(p=>p.cat!=="karaff").sort((a,b)=>b.pop-a.pop).slice(0,3).map(p=>prodMini(p)).join("")+`<p class="note">Berätta vad du ska dricka, så blir förslaget mer träffsäkert.</p>`;
+  }
   if(!drinks.length&&!budget&&!wantDish&&!gift&&!thin&&!tough)return guide?guideMsg(guide):`<p>Berätta gärna vad du ska dricka, hur många glas du behöver och ungefär vad du vill lägga. Till exempel: sex champagneglas till nyår för 1 500 kr.</p><p class="note">Jag svarar också på frågor om frakt, ångerrätt och skötsel.</p>`;
   if(!L.length)return "Det har jag inget bra svar på i visningsversionens sortiment. Prova att beskriva drycken, så hittar jag närmaste alternativ.";
   /* Utan antal räknar vi en förpackning. Det som ryms i budgeten visas först, och bara det om något ryms. */
@@ -3090,7 +3101,7 @@ new MutationObserver(ms=>{for(const m of ms){
 const titleEl=$("title");if(titleEl)new MutationObserver(tTitle).observe(titleEl,{childList:true,characterData:true,subtree:true});
 function loadI18n(){
   if(I18N)return Promise.resolve();
-  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=a6db81a5").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
+  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=f7fb4357").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
   return i18nLoading;
 }
 async function setLang(l,quiet){

@@ -1851,3 +1851,8 @@ body:has(.view[data-view="hem"][hidden]) .conc-btn:not(:hover):not(:focus-visibl
 [data-skin="light"] .pdp .mtabs{background:none}
 [data-skin="light"] .pdp .mtabs button:not([aria-selected="true"]){color:var(--ink)}
 [data-skin="light"] .pdp .mtabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+/* Version 29: namnet i startbildens sista text ligger redan i menyraden. På mobil står det över ett ljust glas, så det tas bort där. Texten får en mjuk skugga mot ljusa partier i filmen. */
+.band .mono,.band .logo-big,.band h1,.band h2,.band p{text-shadow:0 1px 14px rgba(20,17,16,.55)}
+@media (max-width:640px){.band.settle .logo-big{display:none}}
+/* Kontaktrutan på Om oss blir en spalt på mobil, så att öppettider och adress inte bryts mitt i */
+@media (max-width:640px){.gift.contact{grid-template-columns:1fr!important;gap:18px}}

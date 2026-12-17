@@ -40,7 +40,15 @@ SV = [("Vad kostar frakten?", ["39 kr", "799 kr", "exempel"], ["Berätta gärna"
       ("tåliga glas som inte går sönder lätt", ["står inte i produktdatan", "vardagen"], ["reklamera"]),
       ("Jag har ingen diskmaskin och vill ha vinglas", ["Kupa"], []),
       ("Jag vill ha sex vinglas för högst 1500 kr", ["250 kr per glas"], ["Läs köpvillkoren"]),
-      ("hej", ["Berätta gärna", "frakt, ångerrätt och skötsel"], [])]
+      ("hej", ["Berätta gärna", "frakt, ångerrätt och skötsel"], []),
+      # Version 29
+      ("Billigaste vinglaset", ["Lägst pris per glas", "Kupa Vitvin"], ["Humle Ölglas", "Bölja Tumbler"]),
+      ("Vilket glas till rosé?", ["Kupa Vitvin", "rosévin"], ["Berätta gärna"]),
+      ("tumbler", ["Tumbler", "Bölja Tumbler"], ["Berätta gärna", "Highball"]),
+      ("coupe", ["Champagneskål", "Sval Coupe"], ["Berätta gärna"]),
+      ("Rekommendera något snyggt", ["mest sparade"], ["Berätta gärna"]),
+      ("Jag har tappat ett glas, kan jag köpa bara ett?", ["förpackningar", "Ett glas gick sönder"], ["Berätta gärna"]),
+      ("julklapp till en whiskyvän", ["Näsa Provglas"], ["Berätta gärna"])]
 EN = [("how much is shipping?", ["Shipping is 39 kr", "examples"]),
       ("can I return the glasses?", ["14-day right of withdrawal"]),
       ("do you have Riedel?", ["not in the range yet"]),
@@ -144,4 +152,14 @@ with sync_playwright() as p:
     b.close()
 
 check(not errs, "fel i konsolen: " + " | ".join(errs[:5]))
+# Version 29: sidfoten lovar ingen krossgaranti utan märkning, och öppettiderna står bland exemplen
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
+    pg = b.new_page()
+    pg.goto(B + "om/", wait_until="load"); pg.wait_for_timeout(400)
+    foot = pg.inner_text("footer")
+    check("krossgaranti." not in foot.lower() and "skickade med" not in foot, "sidfoten ska inte lova krossgaranti")
+    kont = pg.evaluate("[...document.querySelectorAll('.legal-note')].find(n=>/Kontaktuppgifterna/.test(n.textContent)).parentElement.innerText")
+    check("Vardagar 9 till 17" in kont, "öppettiderna ska stå bland exemplen")
+    b.close()
 print("svar ok")
