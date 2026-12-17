@@ -1853,3 +1853,6 @@ body:has(.view[data-view="hem"][hidden]) .conc-btn:not(:hover):not(:focus-visibl
 @media (max-width:640px){.band.settle .logo-big{display:none}}
 /* Kontaktrutan på Om oss blir en spalt på mobil, så att öppettider och adress inte bryts mitt i */
 @media (max-width:640px){.gift.contact{grid-template-columns:1fr!important;gap:18px}}
+/* Version 31: filmen spelas i slinga och zoomar lätt in med scrollen (som i Tufsa) */
+.hero-media{position:absolute;inset:0;transform-origin:62% 55%;will-change:transform}
+@media (max-aspect-ratio:1/1){.hero-media{transform-origin:50% 45%}}

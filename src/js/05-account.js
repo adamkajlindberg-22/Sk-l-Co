@@ -321,6 +321,11 @@ function answer(raw){
   const br=BRANDS.find(b=>new RegExp("(?:^|[^a-zåäö])"+b[0].toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?:$|[^a-zåäö])").test(t));
   if(br){const own=P.filter(p=>(p.brand||"").toLowerCase()===br[0].toLowerCase());
     return own.length?`<p>Från ${esc(qn(br[0]))} har vi:</p>`+own.slice(0,3).map(p=>prodMini(p)).join(""):`<p>${esc(qn(br[0]))} finns inte i sortimentet än. Bevaka märket under Varumärken, så sparas det i Mitt glasskåp.</p>`+lnk("varumarken/","Öppna Varumärken")}
+  /* Frågor om sajten och verktygen, och allmänna frågor om glas och dryck, besvaras ur kunskapsbanken (052-kunskap.js).
+     Ber kunden om glas till en dryck svarar vi med glasen, om det inte är en fråga om varför eller hur. */
+  if(mine&&!/vad är|hur fungerar|vad finns|logga|konto/.test(t)){const r=recommend(3,S.owned.map(o=>o.id));return (S.owned.length?`Du har ${S.owned.length} sorters glas i Mitt glasskåp. Det här kompletterar dem:`:"Du har inga glas i Mitt glasskåp än. Det här är bra att börja med:")+r.map(x=>prodMini(x.p)).join("")}
+  if(!budget&&!cnt){const want=drinks.length&&/har ni|vilket glas|vilka glas|föreslå|letar|vill ha|behöver|köpa|tips på/.test(t)&&!/varför|skillnad|vad är|hur (?!många)|temperatur|grader/.test(t);
+    const kb=kbAnswer(t,raw,want);if(kb)return kb}
   const many=gst;
   if(!drinks.length&&!budget&&((many&&+many[1]>=8)||(/bröllop/.test(t)&&/gäst|vi ska|gifta/.test(t))))return `<p>För många gäster är Färdiga set enklast. Välj ett set och ställ in antalet gäster, så räknas förpackningarna om.</p><p>Ska ni gifta er kan ni samla önskningarna i Bröllopslistan och dela länken med gästerna.</p>`+lnk("set/","Se färdiga set")+lnk("brollop/","Öppna Bröllopslistan");
   const ask=/\?|skillnad|varför|hur(?![a-zåäö])|vad är|när ska|ska man|kan man|tips|guide/.test(t);
@@ -349,7 +354,7 @@ function answer(raw){
       if(L3.length)return `<p><b>${esc(SHNAME[sh])}</b></p><p>${F.length?"Det här har vi i sortimentet:":"Den formen finns inte i sortimentet än. Närmast är:"}</p>`+L3.map(p=>prodMini(p)).join("")+(guide?`<p style="margin-top:8px">${lnk("journal/"+guide[5]+"/",esc(guide[2]))}</p>`:"")}
     if(/populär|bästsälj|mest sålda|rekommendera|snygg|tips på glas|vad ska jag köpa|något fint/.test(t)&&!guide)return `<p>Våra mest sparade glas just nu:</p>`+[...P].filter(p=>p.cat!=="karaff").sort((a,b)=>b.pop-a.pop).slice(0,3).map(p=>prodMini(p)).join("")+`<p class="note">Berätta vad du ska dricka, så blir förslaget mer träffsäkert.</p>`;
   }
-  if(!drinks.length&&!budget&&!wantDish&&!gift&&!thin&&!tough)return guide?guideMsg(guide):`<p>Berätta gärna vad du ska dricka, hur många glas du behöver och ungefär vad du vill lägga. Till exempel: sex champagneglas till nyår för 1 500 kr.</p><p class="note">Jag svarar också på frågor om frakt, ångerrätt och skötsel.</p>`;
+  if(!drinks.length&&!budget&&!wantDish&&!gift&&!thin&&!tough)return guide?guideMsg(guide):`<p>Berätta gärna vad du ska dricka, hur många glas du behöver och ungefär vad du vill lägga. Till exempel: sex champagneglas till nyår för 1 500 kr.</p><p class="note">Jag svarar också på frågor om glas och dryck, om våra verktyg och om frakt, ångerrätt och skötsel.</p>`;
   if(!L.length)return "Det har jag inget bra svar på i visningsversionens sortiment. Prova att beskriva drycken, så hittar jag närmaste alternativ.";
   /* Utan antal räknar vi en förpackning. Det som ryms i budgeten visas först, och bara det om något ryms. */
   const packsOf=p=>Math.ceil((cnt||p.pack)/p.pack),cost=p=>packsOf(p)*p.price,each=p=>p.price/p.pack,fits=p=>!budget||cost(p)<=budget,any=L.some(fits);
@@ -367,13 +372,16 @@ Regler:
 4. Räkna förpackningar: antal glas delat med förpackningens storlek, avrundat uppåt.
 5. Lägg bara något i varukorgen när kunden uttryckligen ber om det.
 6. Har kunden en stil eller ett set i Mitt glasskåp: hämta det med my_glasskap och utgå från det. Föreslå det som saknas, inte det kunden redan har.
-7. Frågor som inte handlar om glas, dryck, dukning eller butiken: svara artigt att du bara kan hjälpa till med det.`;
+7. Allmänna frågor om glas, dryck, servering, skötsel och dukning får du svara på med allmän kunskap. Säg aldrig att ett visst glas har en egenskap som inte står i produktdatan.
+8. Frågor om sajten, verktygen, kontot och köpet: hämta svaret med site_info och länka gärna till rätt sida.
+9. Frågor som inte handlar om glas, dryck, dukning eller butiken: svara artigt att du bara kan hjälpa till med det.`;
 const pub=p=>({id:p.id,namn:p.name,material:p.mat,serie:p.series,volym_cl:p.vol,hojd_cm:p.h,diameter_cm:p.d,forpackning:p.pack,pris_kr:p.price,pris_per_glas:Math.round(per(p)),diskmaskin:dish(p)===1?"ja enligt tillverkaren":dish(p)===0?"nej, handdisk":"inte verifierat",egenskaper:p.props.map(x=>PROPS[x]),passar_till:p.drinks.map(d=>DRINKN[d]),stil:p.style.map(s=>STYLEN[s]),tillfallen:p.occ,varfor:p.why});
 const TOOLS_AI=[
  {name:"search_products",description:"Sök i sortimentet. Alla fält är frivilliga.",inputSchema:{type:"object",properties:{drink:{type:"string",enum:Object.keys(DRINKN)},max_per_glass:{type:"number"},dishwasher:{type:"boolean"},style:{type:"string",enum:Object.keys(STYLEN)},occasion:{type:"string",enum:["vardag","middag","fest","hemmabar","frukost","present"]}}},
   execute:(i={})=>{let L=P.filter(p=>(!i.drink||p.drinks.includes(i.drink)||p.cat===i.drink)&&(!i.max_per_glass||per(p)<=i.max_per_glass)&&(i.dishwasher!==true||p.props.includes("diskmaskin"))&&(!i.style||p.style.includes(i.style))&&(!i.occasion||p.occ.includes(i.occasion)));if(i.drink!=="karaff")L=L.filter(p=>p.cat!=="karaff"||i.drink==="karaff");return {antal:L.length,produkter:L.map(pub)}}},
  {name:"get_product",description:"Hämta alla fakta om en produkt med dess id.",inputSchema:{type:"object",properties:{id:{type:"string"}},required:["id"]},execute:i=>{const p=byId[i&&i.id];if(!p)throw new Error("Okänt id");return {...pub(p),berattelse:p.story}}},
  {name:"add_to_cart",description:"Lägg en produkt i kundens varukorg. Använd bara när kunden ber om det. qty är antal förpackningar.",inputSchema:{type:"object",properties:{id:{type:"string"},qty:{type:"integer",minimum:1,maximum:12}},required:["id"]},execute:i=>{const p=byId[i&&i.id];if(!p)throw new Error("Okänt id");const q=Math.min(12,Math.max(1,parseInt(i.qty)||1));addCart(p.id,q,true);return {ok:true,lagt_till:q+" × "+p.name}}},
+ {name:"site_info",description:"Fakta om sajten, verktygen (Glasguiden, Glas-swipe, Dukningsstudion, Jämför, Färdiga set, Bröllopslistan, Gissa glaset, Presentguiden, Mitt glasskåp, appen) och allmän kunskap om glas och dryck som sajten står för.",inputSchema:{type:"object",properties:{}},execute:()=>kbText()},
  {name:"my_glasskap",description:"Kundens sparade glas, favoriter och smakprofil från Mitt glasskåp.",inputSchema:{type:"object",properties:{}},execute:()=>({glas_hemma:S.owned.map(o=>({namn:o.name,form:SHNAME[o.shape],antal:o.count,id:o.id||null})),favoriter:S.favs,smakprofil:S.profile?S.profile.name+": "+S.profile.summary:null,glasguiden:S.finder?{sammanfattning:finderSummary(S.finder),valda_glas:S.finder.picks||[],krav:S.finder.must||[],budget_per_glas:S.finder.budget||null}:null})}
 ];
 async function ask(q,raw){
@@ -435,15 +443,15 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
 /* ---------- Avslöjanden ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12,rootMargin:"0px 0px -6% 0px"});
 
-/* ---------- Hjälte: film som följer scrollen ---------- */
-const hero=$("#hero"),video=$("#heroVideo"),bands=$$(".band"),cue=$("#cue"),loader=$("#loader"),bar=$("#loaderBar"),endImg=$(".hero-media img.end");
+/* ---------- Hjälte: filmen spelas i slinga, scrollen styr texterna ---------- */
+const hero=$("#hero"),video=$("#heroVideo"),bands=$$(".band"),cue=$("#cue"),endImg=$(".hero-media img.end");
 // Slutbilden hämtas bara när den visas (stillbildsläget)
 function endLoad(){const s=endImg.previousElementSibling;if(s&&s.dataset.srcset){s.srcset=s.dataset.srcset;s.removeAttribute("data-srcset")}if(endImg.dataset.src){endImg.src=endImg.dataset.src;endImg.removeAttribute("data-src")}}
 let staticMode=reduce||(navigator.connection&&navigator.connection.saveData)||location.protocol==="file:";
 const heroPortrait=()=>matchMedia("(max-aspect-ratio: 1/1)").matches;
 /* Filmen och scenen visas vid varje besök. Bara Minska rörelse ger stillbilden. Gamla markeringar från version 27 tas bort. */
 try{localStorage.removeItem("skal-film");sessionStorage.removeItem("skal-film-nu")}catch(e){}
-let duration=0,target=0,shown=0,ready=false,raf=0,heroStarted=false;
+let ready=false,heroStarted=false,heroIO=null;const heroMedia=$(".hero-media");
 const lastOp=new Map();
 function progress(){const r=hero.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(hero.offsetHeight-innerHeight)))}
 function updateBands(p){
@@ -453,10 +461,8 @@ function updateBands(p){
   const c=p>.03?"0":"1";if(cue.style.opacity!==c)cue.style.opacity=c;
   if(staticMode)endImg.style.opacity=Math.min(1,Math.max(0,(p-.1)/.6)).toFixed(2);
 }
-function tick(){raf=0;const d=target-shown;shown+=Math.abs(d)<.002?d:d*.14;
-  if(ready&&!video.seeking&&Math.abs(video.currentTime-shown)>.012){try{video.currentTime=shown}catch(e){}}
-  if(Math.abs(target-shown)>.0005)raf=requestAnimationFrame(tick)}
-/* Filmen följer scrollen på både dator och mobil. Stående skärmar får ett stående utsnitt och en kortare sträcka.
+/* Filmen spelas som vanlig video i en slinga (första och sista rutan är samma bild), så att webbläsaren avkodar den jämnt.
+   Scrollen styr texterna ovanpå och en lätt inzoomning. Stående skärmar får ett stående utsnitt och en kortare sträcka.
    Reducerad rörelse: en skärm hög med stillbilden och den sista texten med knapparna. */
 let heroLoop=false;
 function startStill(){
@@ -471,31 +477,27 @@ function onScroll(){
   $("#concBtn").classList.toggle("mini",scrollY>320);
   if(!home||heroLoop)return;
   const p=progress();updateBands(p);
-  if(ready){target=p*Math.max(0,duration-.04);if(!raf)raf=requestAnimationFrame(tick)}
+  if(!staticMode)heroMedia.style.transform="scale("+(1+p*.07).toFixed(4)+")";
 }
 addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);
-video.addEventListener("seeked",()=>{if(!raf&&Math.abs(target-shown)>.0005)raf=requestAnimationFrame(tick)});
-async function loadVideo(){
-  loader.classList.add("on");
+function heroPlay(){const q=video.play();if(q&&q.catch)q.catch(()=>{})}
+function loadVideo(){
   // Fysiska pixlar avgör: Retina och stora skärmar får 2560, telefoner ett stående utsnitt i 1080x1920
   const px=innerWidth*(devicePixelRatio||1);
-  const res=await fetch((heroPortrait()?"assets/hero-m.mp4":px>=2200?"assets/hero-2560.mp4":px>=1400?"assets/hero.mp4":"assets/hero-1280.mp4")+"?v=7");if(!res.ok)throw new Error("video "+res.status);
-  const len=+res.headers.get("content-length")||0;let blob;
-  if(res.body&&len){const rd=res.body.getReader(),parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;bar.style.strokeDashoffset=113-113*got/len}blob=new Blob(parts,{type:"video/mp4"})}
-  else blob=await res.blob();
-  video.src=URL.createObjectURL(blob);
-  video.muted=true;video.playsInline=true;video.preload="auto";video.load();
-  /* iOS visar inga bildrutor förrän filmen har spelats en gång. Spela och pausa direkt. */
-  const p=video.play();if(p&&p.then)p.then(()=>video.pause()).catch(()=>{});
-  await new Promise((ok,no)=>{if(video.readyState>=2)return ok();video.addEventListener("loadeddata",ok,{once:true});video.addEventListener("error",no,{once:true})});
-  video.pause();video.currentTime=0;
-  duration=video.duration||6;ready=true;video.classList.add("ready");loader.classList.remove("on");onScroll();
+  video.muted=true;video.playsInline=true;video.loop=true;video.preload="auto";
+  video.addEventListener("playing",()=>{ready=true;video.classList.add("ready")},{once:true});
+  video.addEventListener("error",()=>{staticMode=true;endLoad();root.classList.add("static");heroMedia.style.transform="";onScroll()},{once:true});
+  video.src=(heroPortrait()?"assets/hero-m.mp4":px>=2200?"assets/hero-2560.mp4":px>=1400?"assets/hero.mp4":"assets/hero-1280.mp4")+"?v=8";
+  heroPlay();
+  // Filmen pausar när den inte syns, så att den inte drar batteri längre ner på sidan eller på andra sidor
+  if("IntersectionObserver" in window){heroIO=new IntersectionObserver(e=>{if(e[e.length-1].isIntersecting)heroPlay();else video.pause()});heroIO.observe(hero)}
+  onScroll();
 }
 function startHero(){if(heroStarted)return;heroStarted=true;
   // Reducerad rörelse: en skärm hög med stillbilden och den sista texten, på dator och mobil
   if(reduce){startStill();return}
   if(staticMode){endLoad();root.classList.add("static")}
-  else loadVideo().catch(()=>{staticMode=true;endLoad();root.classList.add("static");loader.classList.remove("on");onScroll()});
+  else loadVideo();
 }
 
 /* ---------- Svävande partiklar ---------- */
