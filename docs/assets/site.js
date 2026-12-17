@@ -2535,15 +2535,15 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
 /* ---------- Avslöjanden ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12,rootMargin:"0px 0px -6% 0px"});
 
-/* ---------- Hjälte: film som följer scrollen ---------- */
-const hero=$("#hero"),video=$("#heroVideo"),bands=$$(".band"),cue=$("#cue"),loader=$("#loader"),bar=$("#loaderBar"),endImg=$(".hero-media img.end");
+/* ---------- Hjälte: filmen spelas i slinga, scrollen styr texterna ---------- */
+const hero=$("#hero"),video=$("#heroVideo"),bands=$$(".band"),cue=$("#cue"),endImg=$(".hero-media img.end");
 // Slutbilden hämtas bara när den visas (stillbildsläget)
 function endLoad(){const s=endImg.previousElementSibling;if(s&&s.dataset.srcset){s.srcset=s.dataset.srcset;s.removeAttribute("data-srcset")}if(endImg.dataset.src){endImg.src=endImg.dataset.src;endImg.removeAttribute("data-src")}}
 let staticMode=reduce||(navigator.connection&&navigator.connection.saveData)||location.protocol==="file:";
 const heroPortrait=()=>matchMedia("(max-aspect-ratio: 1/1)").matches;
 /* Filmen och scenen visas vid varje besök. Bara Minska rörelse ger stillbilden. Gamla markeringar från version 27 tas bort. */
 try{localStorage.removeItem("skal-film");sessionStorage.removeItem("skal-film-nu")}catch(e){}
-let duration=0,target=0,shown=0,ready=false,raf=0,heroStarted=false;
+let ready=false,heroStarted=false,heroIO=null;const heroMedia=$(".hero-media");
 const lastOp=new Map();
 function progress(){const r=hero.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(hero.offsetHeight-innerHeight)))}
 function updateBands(p){
@@ -2553,10 +2553,8 @@ function updateBands(p){
   const c=p>.03?"0":"1";if(cue.style.opacity!==c)cue.style.opacity=c;
   if(staticMode)endImg.style.opacity=Math.min(1,Math.max(0,(p-.1)/.6)).toFixed(2);
 }
-function tick(){raf=0;const d=target-shown;shown+=Math.abs(d)<.002?d:d*.14;
-  if(ready&&!video.seeking&&Math.abs(video.currentTime-shown)>.012){try{video.currentTime=shown}catch(e){}}
-  if(Math.abs(target-shown)>.0005)raf=requestAnimationFrame(tick)}
-/* Filmen följer scrollen på både dator och mobil. Stående skärmar får ett stående utsnitt och en kortare sträcka.
+/* Filmen spelas som vanlig video i en slinga (första och sista rutan är samma bild), så att webbläsaren avkodar den jämnt.
+   Scrollen styr texterna ovanpå och en lätt inzoomning. Stående skärmar får ett stående utsnitt och en kortare sträcka.
    Reducerad rörelse: en skärm hög med stillbilden och den sista texten med knapparna. */
 let heroLoop=false;
 function startStill(){
@@ -2571,31 +2569,27 @@ function onScroll(){
   $("#concBtn").classList.toggle("mini",scrollY>320);
   if(!home||heroLoop)return;
   const p=progress();updateBands(p);
-  if(ready){target=p*Math.max(0,duration-.04);if(!raf)raf=requestAnimationFrame(tick)}
+  if(!staticMode)heroMedia.style.transform="scale("+(1+p*.07).toFixed(4)+")";
 }
 addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);
-video.addEventListener("seeked",()=>{if(!raf&&Math.abs(target-shown)>.0005)raf=requestAnimationFrame(tick)});
-async function loadVideo(){
-  loader.classList.add("on");
+function heroPlay(){const q=video.play();if(q&&q.catch)q.catch(()=>{})}
+function loadVideo(){
   // Fysiska pixlar avgör: Retina och stora skärmar får 2560, telefoner ett stående utsnitt i 1080x1920
   const px=innerWidth*(devicePixelRatio||1);
-  const res=await fetch((heroPortrait()?"assets/hero-m.mp4":px>=2200?"assets/hero-2560.mp4":px>=1400?"assets/hero.mp4":"assets/hero-1280.mp4")+"?v=7");if(!res.ok)throw new Error("video "+res.status);
-  const len=+res.headers.get("content-length")||0;let blob;
-  if(res.body&&len){const rd=res.body.getReader(),parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;bar.style.strokeDashoffset=113-113*got/len}blob=new Blob(parts,{type:"video/mp4"})}
-  else blob=await res.blob();
-  video.src=URL.createObjectURL(blob);
-  video.muted=true;video.playsInline=true;video.preload="auto";video.load();
-  /* iOS visar inga bildrutor förrän filmen har spelats en gång. Spela och pausa direkt. */
-  const p=video.play();if(p&&p.then)p.then(()=>video.pause()).catch(()=>{});
-  await new Promise((ok,no)=>{if(video.readyState>=2)return ok();video.addEventListener("loadeddata",ok,{once:true});video.addEventListener("error",no,{once:true})});
-  video.pause();video.currentTime=0;
-  duration=video.duration||6;ready=true;video.classList.add("ready");loader.classList.remove("on");onScroll();
+  video.muted=true;video.playsInline=true;video.loop=true;video.preload="auto";
+  video.addEventListener("playing",()=>{ready=true;video.classList.add("ready")},{once:true});
+  video.addEventListener("error",()=>{staticMode=true;endLoad();root.classList.add("static");heroMedia.style.transform="";onScroll()},{once:true});
+  video.src=(heroPortrait()?"assets/hero-m.mp4":px>=2200?"assets/hero-2560.mp4":px>=1400?"assets/hero.mp4":"assets/hero-1280.mp4")+"?v=8";
+  heroPlay();
+  // Filmen pausar när den inte syns, så att den inte drar batteri längre ner på sidan eller på andra sidor
+  if("IntersectionObserver" in window){heroIO=new IntersectionObserver(e=>{if(e[e.length-1].isIntersecting)heroPlay();else video.pause()});heroIO.observe(hero)}
+  onScroll();
 }
 function startHero(){if(heroStarted)return;heroStarted=true;
   // Reducerad rörelse: en skärm hög med stillbilden och den sista texten, på dator och mobil
   if(reduce){startStill();return}
   if(staticMode){endLoad();root.classList.add("static")}
-  else loadVideo().catch(()=>{staticMode=true;endLoad();root.classList.add("static");loader.classList.remove("on");onScroll()});
+  else loadVideo();
 }
 
 /* ---------- Svävande partiklar ---------- */

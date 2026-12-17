@@ -1,6 +1,6 @@
 # Original för hjältefilmen
 
-Sajten använder inte filerna här direkt. `npm run hero` gör om allt i `docs/assets/hero*` från dem.
+Sajten använder inte filerna här direkt. `npm run hero` gör om allt i `docs/assets/hero*` från dem. Sedan version 31 spelas filmen i en slinga på sajten, och scrollen styr bara texterna.
 
 | Fil | Vad | Higgsfield |
 | --- | --- | --- |

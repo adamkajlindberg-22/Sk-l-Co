@@ -22,7 +22,7 @@ def run(p, name, opts, reduce=False):
     def at(sel, f):
         js("([s,f])=>{const e=document.querySelector(s),r=e.getBoundingClientRect();scrollTo(0,r.top+scrollY+(r.height-innerHeight)*f)}", [sel, f]); wait(900)
     on = "(()=>{const c=document.querySelector('#show .show-ch.on');return c?+c.dataset.ch:-1})()"
-    # Filmen följer scrollen på dator och mobil. Med reducerad rörelse är startbilden en skärm hög
+    # Filmen spelas i slinga på dator och mobil, och texterna följer scrollen. Med reducerad rörelse är startbilden en skärm hög
     loop = js("document.documentElement.classList.contains('hero-loop')")
     ok(loop == reduce, f"{name}: filmen ska följa scrollen utom med reducerad rörelse")
     if not reduce:
@@ -31,14 +31,20 @@ def run(p, name, opts, reduce=False):
         except Exception: ok(False, f"{name}: filmen laddades inte")
         if name == "mobil":
             ok(js("document.querySelector('#dock').classList.contains('away')"), f"{name}: snabbmenyn ska vänta tills filmens sista text")
+        ok(js("document.querySelector('#heroVideo').loop"), f"{name}: filmen ska spelas i slinga")
         at("#hero", .5)
-        ok(js("document.querySelector('#heroVideo').currentTime") > 1, f"{name}: filmen ska följa scrollen")
+        wait(1200)
+        ok(not js("document.querySelector('#heroVideo').paused"), f"{name}: filmen ska spela medan texterna följer scrollen")
+        ok(js("document.querySelector('#heroVideo').currentTime") > 0.5, f"{name}: filmen ska ha spelat en bit")
+        ok("scale(1.0" in js("document.querySelector('.hero-media').style.transform"), f"{name}: bilden ska zooma in lite med scrollen")
         at("#hero", 1); wait(600)
         ok(js("+document.querySelector('.band.settle').style.opacity") == 1, f"{name}: sista texten med knapparna ska synas i slutet av filmen")
         if name == "mobil":
             ok(not js("document.querySelector('#dock').classList.contains('away')"), f"{name}: snabbmenyn ska komma med filmens sista text")
             box = js("(()=>{const a=document.querySelector('.band.settle .ctas').getBoundingClientRect(),d=document.querySelector('#dock').getBoundingClientRect();return [a.bottom,d.top]})()")
             ok(box[0] <= box[1], f"{name}: knapparna ska ligga ovanför snabbmenyn, {box}")
+        at("#show", .5); wait(600)
+        ok(js("document.querySelector('#heroVideo').paused"), f"{name}: filmen ska pausa när den inte syns")
         js("scrollTo(0,0)"); wait(500)
     if reduce:
         ok(not js("document.documentElement.classList.contains('show-on')"), f"{name}: kapitlen ska vara stilla med reducerad rörelse")

@@ -2,13 +2,13 @@
 # Gör om alla filer för hjältefilmen från originalen i media/. Kräver ffmpeg och python3 med Pillow.
 #   media/hero-4k.mp4     filmen i 3840x2160 (Higgsfield cinematic_studio_3_0, gjord direkt i 4K)
 #   media/hero-start.png  bilden filmen gjordes från (används inte längre direkt: startbilderna tas ur filmen)
-# Filmerna scrubbas med scrollen. Därför nyckelbild var sjätte ruta och inga B-rutor (-g 6 -bf 0):
-# varje hopp behöver avkoda högst fem rutor. aq-mode=3 skyddar mörka ytor mot ränder.
+# Filmen spelas i en slinga (version 31), så vanlig kodning räcker: nyckelbild varannan sekund och B-rutor.
+# aq-mode=3 skyddar mörka ytor mot ränder.
 # Lätt skärpning (unsharp) efter nedskalningen.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 SRC=media/hero-4k.mp4; A=docs/assets
-E="-c:v libx264 -preset slow -tune film -g 6 -keyint_min 1 -bf 0 -sc_threshold 0 -pix_fmt yuv420p -x264-params aq-mode=3 -movflags +faststart -an"
+E="-c:v libx264 -preset slow -tune film -g 48 -bf 3 -pix_fmt yuv420p -x264-params aq-mode=3 -movflags +faststart -an"
 CROP="crop=1216:2160:1450:0"   # stående utsnitt för mobil, i full upplösning från 4K
 ffmpeg -loglevel error -y -i $SRC -vf "scale=2560:1440:flags=lanczos,unsharp=5:5:0.25" -crf 20 $E $A/hero-2560.mp4
 ffmpeg -loglevel error -y -i $SRC -vf "scale=1920:1080:flags=lanczos,unsharp=5:5:0.25" -crf 20 $E $A/hero.mp4
