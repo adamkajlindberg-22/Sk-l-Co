@@ -482,6 +482,7 @@ function onScroll(){
 addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);
 function heroPlay(){const q=video.play();if(q&&q.catch)q.catch(()=>{})}
 function loadVideo(){
+  if(document.readyState!=="complete"){addEventListener("load",()=>setTimeout(loadVideo,150),{once:true});return}
   // Fysiska pixlar avgör: Retina och stora skärmar får 2560, telefoner ett stående utsnitt i 1080x1920
   const px=innerWidth*(devicePixelRatio||1);
   video.muted=true;video.playsInline=true;video.loop=true;video.preload="auto";

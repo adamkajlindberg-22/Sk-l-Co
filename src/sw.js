@@ -36,6 +36,7 @@ self.addEventListener("fetch",e=>{
   if(u.hostname==="fonts.googleapis.com"){e.respondWith(netFirstFont(req));return}
   if(u.hostname==="fonts.gstatic.com"){e.respondWith(cacheFirst(req,FONT));return}
   if(u.origin!==location.origin)return;                 /* Firebase, Shopify och annat går direkt */
+  if(/\.woff2$/i.test(u.pathname)){e.respondWith(cacheFirst(req,FONT));return}   /* våra egna typsnitt, namnen byts när filerna byts */
   if(/\.mp4$/i.test(u.pathname)||req.headers.has("range"))return; /* filmen hämtas alltid från nätet */
   if(req.mode==="navigate"){e.respondWith(netFirst(req,HOME));return}
   if(/\.(webp|png|jpe?g|svg|gif|ico)$/i.test(u.pathname)){e.respondWith(cacheFirst(req,IMG));return}

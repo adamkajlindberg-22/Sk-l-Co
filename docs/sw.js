@@ -1,6 +1,6 @@
 /* SKÅL & CO som app: lagring så att sajten startar snabbt och fungerar utan nät.
    Byggs av scripts/build.mjs till docs/sw.js, som fyller i VERSION och FÖRLISTA. */
-const V="8dc4b6b8fd", PRE=["./","site.webmanifest","assets/site.css?v=50","assets/site.js?v=44","assets/favicon.svg?v=2","assets/icon-192.png","assets/p-bourgogne-480.webp","assets/p-coupe-480.webp","assets/p-dessert-480.webp","assets/p-dubbel-480.webp","assets/p-flojt-480.webp","assets/p-gron-480.webp","assets/p-high-480.webp","assets/p-kaffe-480.webp","assets/p-karaff-480.webp","assets/p-nicknora-480.webp","assets/p-ol-480.webp","assets/p-te-480.webp","assets/p-vitvin-480.webp","assets/p-whisky-480.webp"];
+const V="0490be0e91", PRE=["./","site.webmanifest","assets/site.css?v=51","assets/site.js?v=45","assets/favicon.svg?v=2","assets/icon-192.png","assets/p-bourgogne-480.webp","assets/p-coupe-480.webp","assets/p-dessert-480.webp","assets/p-dubbel-480.webp","assets/p-flojt-480.webp","assets/p-gron-480.webp","assets/p-high-480.webp","assets/p-kaffe-480.webp","assets/p-karaff-480.webp","assets/p-nicknora-480.webp","assets/p-ol-480.webp","assets/p-te-480.webp","assets/p-vitvin-480.webp","assets/p-whisky-480.webp"];
 const CORE="skal-core-"+V, IMG="skal-img", FONT="skal-font", MAXIMG=220;
 const HOME=new URL("./",self.registration.scope).href;
 
@@ -36,6 +36,7 @@ self.addEventListener("fetch",e=>{
   if(u.hostname==="fonts.googleapis.com"){e.respondWith(netFirstFont(req));return}
   if(u.hostname==="fonts.gstatic.com"){e.respondWith(cacheFirst(req,FONT));return}
   if(u.origin!==location.origin)return;                 /* Firebase, Shopify och annat går direkt */
+  if(/\.woff2$/i.test(u.pathname)){e.respondWith(cacheFirst(req,FONT));return}   /* våra egna typsnitt, namnen byts när filerna byts */
   if(/\.mp4$/i.test(u.pathname)||req.headers.has("range"))return; /* filmen hämtas alltid från nätet */
   if(req.mode==="navigate"){e.respondWith(netFirst(req,HOME));return}
   if(/\.(webp|png|jpe?g|svg|gif|ico)$/i.test(u.pathname)){e.respondWith(cacheFirst(req,IMG));return}
