@@ -28,8 +28,23 @@ async def main():
             await pg.keyboard.press("Escape")
             await pg.evaluate("location.hash='om'");await pg.wait_for_timeout(300);await pg.click("#trackShow");await pg.wait_for_timeout(300)
             await pg.screenshot(path=O+name+"-track.png")
+            # Version 35: tidigare pris, köpknapp, länktext och tillgänglighet
+            await pg.evaluate("location.hash='p-svavar'");await pg.wait_for_timeout(500)
+            wn=await pg.text_content(".pdp .was-note")
+            assert wn and "30 dagarna" in wn and "349" in wn,wn
+            await pg.keyboard.press("Escape");await pg.wait_for_timeout(200)
+            await pg.evaluate("location.hash='p-bourgogne'");await pg.wait_for_timeout(500);await pg.click("#pAdd");await pg.wait_for_timeout(400)
+            await pg.click("#checkout");await pg.wait_for_timeout(300)
+            bt=await pg.text_content("#coForm .btn-primary")
+            assert "Köp och betala" in bt,bt
+            await pg.keyboard.press("Escape");await pg.wait_for_timeout(200)
+            assert await pg.evaluate("[...document.querySelectorAll('a')].every(a=>a.textContent.trim()!=='Läs mer')")
+            await pg.evaluate("location.hash='villkor'");await pg.wait_for_timeout(400)
+            assert await pg.is_visible(".legal-toc [data-lj='l-tillg']")
+            assert "axe" in await pg.text_content("#l-tillg")
             dl=await pg.evaluate("(window.dataLayer||[]).length")
             print(name,"dataLayer",dl,"errors",errs)
+            assert not errs,errs
             await ctx.close()
         await b.close()
 asyncio.run(main())

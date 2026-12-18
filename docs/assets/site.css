@@ -2071,3 +2071,6 @@ body:has(.view[data-view="hem"][hidden]) .conc-btn:not(:hover):not(:focus-visibl
 .band[data-in="0"]{opacity:1}
 /* Handla håller platsen för glasen, så att sidan inte hoppar när de ritas */
 #products:empty{min-height:120svh}
+
+/* Version 35: tidigare pris på produktsidan */
+.pdp .was-note{margin:6px 0 0}
