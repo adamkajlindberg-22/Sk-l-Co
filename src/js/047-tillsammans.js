@@ -13,7 +13,7 @@ function gErr(e){console.warn("Gruppen",e);toast(/permission/i.test(String(e&&(e
 function setSwMode(m){
   swMode=m;$$("[data-swmode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.swmode===m)));
   const grp=m==="group",inRoom=grp&&G;
-  $("#swLobby").hidden=!grp||!!inRoom;$("#swWrap").hidden=grp&&!inRoom;
+  $("#swLobby").hidden=!grp||!!inRoom;$("#swRound").hidden=grp;$("#swWrap").hidden=grp&&!inRoom;
   if(grp&&!inRoom)renderLobby();else renderDeck();
 }
 function renderLobby(){

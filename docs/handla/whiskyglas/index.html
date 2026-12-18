@@ -34,7 +34,7 @@
 <script>try{if(localStorage.getItem("skal-lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("lang-wait")}}catch(e){}</script>
 <script>try{var s=localStorage.getItem("skal-skin");if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SKÅL & CO","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/","description":"Glas, koppar och karaffer från Europas glasbruk. Visningsversion."}</script>
-<link rel="stylesheet" href="assets/site.css?v=49">
+<link rel="stylesheet" href="assets/site.css?v=50">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/"},{"@type":"ListItem","position":2,"name":"Handla","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/handla/"},{"@type":"ListItem","position":3,"name":"Whiskyglas","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/handla/whiskyglas/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Whiskyglas","itemListElement":[{"@type":"ListItem","position":1,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/whisky/","name":"Näsa Provglas"}]}</script>
 </head>
@@ -262,19 +262,21 @@
   <div class="wrap">
     <header class="page-head"><span class="mono">Glas-swipe</span><h1>Hitta din stil på en minut.</h1><p class="lead">Dra höger på det du gillar, vänster på det du inte gillar, uppåt för att spara. Swipea själv, eller bjud in familj och vänner och se vilka glas ni matchar på.</p></header>
     <div class="sw-mode" role="group" aria-label="Swipea själv eller tillsammans"><button type="button" data-swmode="solo" aria-pressed="true">Själv</button><button type="button" data-swmode="group" aria-pressed="false">Tillsammans <span class="sw-new">Nytt</span></button></div>
+    <div class="sw-round" id="swRound" role="group" aria-label="Välj runda"><button type="button" data-swround="stil" aria-pressed="true"><b>Svep</b><small>Gillar, nej eller spara</small></button><button type="button" data-swround="duell" aria-pressed="false"><b>Det här eller det där</b><small>Två glas, välj ett</small></button></div>
     <div id="swLobby" hidden></div>
     <div class="swipe-wrap" id="swWrap">
       <div>
         <div class="sprog" aria-hidden="true"><i id="sprog" style="width:0"></i></div>
         <div class="deck" id="deck" aria-live="polite"></div>
+        <p class="sr-only" id="swSay" aria-live="polite" data-notr></p>
         <div class="sbtns" id="sbtns">
           <button class="sbtn undo" data-sw="undo" aria-label="Ångra senaste"><svg viewBox="0 0 24 24"><path d="M9 7H4V2"/><path d="M4.5 7.5A8 8 0 1 1 6 17"/></svg></button>
           <button class="sbtn no" data-sw="no" aria-label="Gillar inte"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           <button class="sbtn save" data-sw="save" aria-label="Spara"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg></button>
           <button class="sbtn yes" data-sw="yes" aria-label="Gillar"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
         </div>
-        <p class="note kbd-hint" style="text-align:center">Tangenter: vänsterpil, högerpil och uppåtpil. Backsteg ångrar.</p>
-        <p class="note touch-hint" style="text-align:center;display:none">Dra höger på det du gillar, vänster på det du inte gillar, uppåt för att spara.</p>
+        <p class="note kbd-hint" style="text-align:center">Tangenter: vänsterpil, högerpil och uppåtpil. Enter vänder kortet. Backsteg ångrar.</p>
+        <p class="note touch-hint" style="text-align:center;display:none">Dra höger på det du gillar, vänster på det du inte gillar, uppåt för att spara. Tryck för att vända.</p>
       </div>
       <aside class="profile-card" id="profile"></aside>
     </div>
@@ -561,6 +563,6 @@
 <script>try{if(localStorage.getItem("skal-consent"))document.getElementById("consent").hidden=true}catch(e){}</script>
 <input type="file" id="photoIn" accept="image/*" hidden>
 
-<script src="assets/site.js?v=43" defer></script>
+<script src="assets/site.js?v=44" defer></script>
 </body>
 </html>

@@ -51,7 +51,7 @@ SV = [("Vad kostar frakten?", ["39 kr", "799 kr", "exempel"], ["Berätta gärna"
       ("julklapp till en whiskyvän", ["Näsa Provglas"], ["Berätta gärna"]),
       # Version 32: kunskapsbanken, om glas, dryck och sajten
       ("Vad är Glasguiden?", ["ett glas per dryck", "Starta Glasguiden"], ["Berätta gärna"]),
-      ("Hur fungerar Glas-swipe?", ["drar du höger", "tio bilder"], ["Berätta gärna"]),
+      ("Hur fungerar Glas-swipe?", ["drar du höger", "Det här eller det där"], ["Berätta gärna"]),
       ("Vad är Dukningsstudion?", ["antal gäster", "ovanifrån"], ["Berätta gärna"]),
       ("Hur ska man hålla ett vinglas?", ["foten eller stjälken"], ["Berätta gärna"]),
       ("Vilken temperatur ska rödvin ha?", ["16 till 18 grader"], ["Berätta gärna"]),
