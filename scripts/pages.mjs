@@ -59,7 +59,7 @@ function replaceTag(html, re, tag) {
   return html.replace(re, tag);
 }
 
-function page({ depth, title, desc, url, image, show, extraHead = "", noindex = false, base }) {
+function page({ depth, title, desc, url, image, show, extraHead = "", noindex = false, base, shop }) {
   let h = tpl;
   const b = base || "../".repeat(depth);
   // <base> görs absolut direkt, så att den inte räknas om när adressen byts med pushState
@@ -75,7 +75,16 @@ function page({ depth, title, desc, url, image, show, extraHead = "", noindex = 
     // Hjältens bilder behövs inte på andra sidor
     h = h.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
     h = h.replace('data-view="hem">', 'data-view="hem" hidden>');
+    // Bilderna i den dolda startsidan väntar tills startsidan visas (en lat bild i en dold vy hämtas inte)
+    const i0 = h.indexOf('data-view="hem" hidden>'), i1 = h.indexOf('<div class="view"', i0 + 10);
+    if (i0 > 0 && i1 > i0) h = h.slice(0, i0) + h.slice(i0, i1).replace(/ fetchpriority="high"/g, "").replace(/<img (?![^>]*loading=)/g, '<img loading="lazy" ') + h.slice(i1);
     h = h.replace(`data-view="${show}" hidden>`, `data-view="${show}">`);
+  }
+  if (show === "handla") {
+    // Samma text som skriptet skriver (02-pages.js), så att inget hoppar när det tar över
+    const [kick, head, lead] = shop || ["Handla", "Handla som du vill.", "Kombinera dryck, tillfälle, stil, egenskaper, prisnivå och storlek. Eller beskriv vad du letar efter i sökfältet."];
+    h = h.replace('<span class="mono" id="shopKicker">Handla</span><h1 id="shopTitle">Handla som du vill.</h1><p class="lead" id="shopLead"></p>',
+      `<span class="mono" id="shopKicker">${attr(kick)}</span><h1 id="shopTitle">${attr(head)}</h1><p class="lead" id="shopLead">${attr(lead)}</p>`);
   }
   if (extraHead) h = h.replace("</head>", extraHead + "\n</head>");
   return h;
@@ -100,7 +109,7 @@ for (const [slug, filter] of Object.entries(CATPAGE)) {
   const url = SITE + "handla/" + slug + "/";
   const items = P.filter(p => inCat(p, filter));
   write(`handla/${slug}/index.html`, page({
-    depth: 2, title: `${name} · SKÅL & CO`, desc: `${head} ${text}`, url, show: "handla",
+    depth: 2, title: `${name} · SKÅL & CO`, desc: `${head} ${text}`, url, show: "handla", shop: ["Handla · " + name, name + ". " + head, text],
     extraHead: crumbs([["Start", SITE], ["Handla", SITE + "handla/"], [name, url]]) + "\n" +
       ld({ "@type": "ItemList", name, itemListElement: items.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + "glas/" + p.id + "/", name: p.name })) }),
   }));
