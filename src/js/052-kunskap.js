@@ -15,7 +15,7 @@ const KB=[
   p:["Glasguiden frågar vad du dricker, när, vilken stil du gillar och vad som är viktigt, till exempel diskmaskin.","Du får ett glas per dryck med skälen utskrivna, och samma glas om det räcker till flera drycker. Svaren sparas i Mitt glasskåp."],
   l:[["glasguiden/","Starta Glasguiden"]]},
  {s:1,n:/glas-?swipe|swipea|swipe/,
-  p:["I Glas-swipe drar du höger på glas du gillar, vänster på dem du inte gillar och uppåt för att spara.","Efter tio bilder vet vi din stil, och den sparas i Mitt glasskåp. Under Tillsammans bjuder du in familj eller vänner med en kod och ser vilka glas alla gillar."],
+  p:["I Glas-swipe drar du höger på glas du gillar, vänster på dem du inte gillar och uppåt för att spara. Tryck på ett glas för att vända det och läsa vad det passar till.","I rundan Det här eller det där väljer du ett av två glas i taget. Efter en runda får du ett namn på din stil, glasen du gillade och tre förslag, och stilen sparas i Mitt glasskåp. Varje runda blandas om.","Under Tillsammans bjuder du in familj eller vänner med en kod och ser vilka glas alla gillar."],
   l:[["upptack/","Öppna Glas-swipe"]]},
  {s:1,n:/swipea tillsammans|tillsammans med (?:vänner|familj)|bjuda in|gruppkod/,k:/grupp|tillsammans/,
   p:["Under Tillsammans i Glas-swipe skapar du en grupp och delar koden eller länken. Alla swipear på samma glas, och de glas som alla gillar blir en matchning.","Grupper kräver att du är inloggad."],

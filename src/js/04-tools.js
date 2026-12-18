@@ -135,17 +135,34 @@ const MOOD=[
  {mood:"m-present",title:"Presenten som imponerar",sub:"Silkespapper och tung ask",t:{"s:lyx":1,"t:high":1}},
  {mood:"m-1920",title:"1920-talets fest",sub:"Champagneskål och jazz",t:{"s:vintage":1,"d:champagne":1}}
 ];
-const SWDECK=[];["bourgogne","coupe","whisky","kaffe","nora","bolja","perla","svavar","boljahigh","humle"].map(id=>byId[id]).forEach((p,i)=>{SWDECK.push({p});if(MOOD[i])SWDECK.push(MOOD[i])});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* Varje runda blandas: tio glas ur sortimentet och de sex stämningsbilderna, varannan gång */
+const SWDECK=[];
+function buildDeck(){SWDECK.length=0;const ps=shuffle(P.filter(p=>p.cat!=="karaff")).slice(0,10),ms=shuffle(MOOD);ps.forEach((p,i)=>{SWDECK.push({p});if(ms[i])SWDECK.push(ms[i])})}
+buildDeck();
+/* Det här eller det där: upp till sju par, två glas med olika stil eller form i varje */
+let swRoundK="stil",DUEL=[];
+function buildDuel(){const ps=shuffle(P.filter(p=>p.cat!=="karaff"));DUEL=[];
+  while(ps.length>1&&DUEL.length<7){const a=ps.shift();let k=ps.findIndex(b=>b.style[0]!==a.style[0]||b.shape!==a.shape);if(k<0)k=0;DUEL.push([a,ps.splice(k,1)[0]])}}
 let swI=0,swW={},swLog=[];
+const swLen=()=>swRoundK==="duell"?DUEL.length:SWDECK.length;
+const buzz=()=>{if(!reduce&&navigator.vibrate&&matchMedia("(pointer:coarse)").matches)try{navigator.vibrate(8)}catch(e){}};
+/* Baksidan av ett kort: bara det som står i produktdatan */
+function swBack(p){return `<div class="sback" aria-hidden="true"><span class="mono">Om glaset</span><b>${esc(p.name)}</b>${p.why?`<p>${esc(p.why)}</p>`:""}<dl><div><dt>Passar till</dt><dd>${esc(listJoin(drinkList(p)))}</dd></div><div><dt>Mått</dt><dd>${p.vol} cl · ${p.h} cm hög</dd></div><div><dt>Diskmaskin</dt><dd>${esc(dishTxt(p))}</dd></div><div><dt>Pris</dt><dd>${kr(per(p))} per glas · ${p.pack} i förpackningen</dd></div></dl><small>Tryck igen för att vända tillbaka</small></div>`}
+function swFlip(){const el=$('.scard[data-top="true"]');if(!el||!$(".sback",el))return;const on=el.classList.toggle("flip");$(".sback",el).setAttribute("aria-hidden",String(!on));
+  const n=$("#swSay");if(n)n.textContent=on?$(".sback",el).innerText.replace(/Tryck igen.*$/,""):""}
 const PROFNAME={skandinavisk:["Nordiskt ljus","enkel nordisk form"],klassisk:["Klassisk kristall","tidlös kristall"],modern:["Ren modern","moderna linjer"],fargstark:["Färgglad vardag","glas med färg"],vintage:["Vintagesalongen","vintage och 1920-tal"],lyx:["Kvällslyx","lyx och tyngd"],rustik:["Rustik värme","hantverk och struktur"]};
 function tagsOf(c){if(c.t)return c.t;const p=c.p,t={};p.style.forEach(s=>t["s:"+s]=1);p.drinks.forEach(d=>t["d:"+d]=.8);t["t:"+tier(p)]=.7;t[p.props.includes("fargat")?"c:farg":"c:klar"]=.6;return t}
 function renderDeck(){
   const grp=swMode==="group"&&G&&G.deck,D=grp?G.deck:SWDECK,i=grp?G.i:swI;
-  const deck=$("#deck");$("#sprog").style.width=(i/Math.max(1,D.length)*100)+"%";
+  const deck=$("#deck");
+  $("#swRound").hidden=swMode==="group";$$("[data-swround]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.swround===swRoundK)));
+  const duel=!grp&&swRoundK==="duell";deck.classList.toggle("duel-on",duel);$("#sbtns").hidden=duel;$$(".kbd-hint,.touch-hint").forEach(h=>h.classList.toggle("duel-hide",duel));
+  if(duel){renderDuel();return}$("#sprog").style.width=(i/Math.max(1,D.length)*100)+"%";
   if(i>=D.length){grp?gDone():finishSwipe();return}
   const show=D.slice(i,i+3).reverse();
   deck.innerHTML=show.map((c,k)=>{const top=k===show.length-1,depth=show.length-1-k;const src=c.p?img(c.p):"assets/"+c.mood+"-800.webp";
-    return `<div class="scard" data-top="${top}" style="transform:translateY(${depth*12}px) scale(${1-depth*.04});z-index:${k}" ${top?`tabindex="0" aria-label="${esc(c.p?c.p.name:c.title)}"`:"aria-hidden=\"true\""}><img src="${src}" alt=""><span class="stamp yes">GILLAR</span><span class="stamp no">NEJ</span><span class="stamp save">${c.p?"SPARA":"GILLAR"}</span><div class="t"><b>${esc(c.p?c.p.name:c.title)}</b><span>${esc(c.p?c.p.mat+" · "+kr(per(c.p))+" per glas":c.sub)}</span></div></div>`}).join("");
+    return `<div class="scard" data-top="${top}" style="transform:translateY(${depth*12}px) scale(${1-depth*.04});z-index:${k}" ${top?`tabindex="0" aria-label="${esc(c.p?c.p.name+". Tryck Enter för att vända kortet.":c.title)}"`:"aria-hidden=\"true\""}><img src="${src}" alt=""><span class="stamp yes">GILLAR</span><span class="stamp no">NEJ</span><span class="stamp save">${c.p?"SPARA":"GILLAR"}</span>${c.p&&top?`<span class="sflip" aria-hidden="true">Vänd</span>`:""}<div class="t"><b>${esc(c.p?c.p.name:c.title)}</b><span>${esc(c.p?c.p.mat+" · "+kr(per(c.p))+" per glas":c.sub)}</span></div>${c.p&&top?swBack(c.p):""}</div>`}).join("");
   const el=$('.scard[data-top="true"]',deck);if(el)bindDrag(el);
   /* En stämningsbild går inte att spara som favorit. Då vilar knappen, och uppåt räknas som gillar */
   const sv=$('#sbtns [data-sw="save"]');if(sv)sv.disabled=!D[i].p;
@@ -158,7 +175,8 @@ function bindDrag(el){
   el.addEventListener("pointermove",e=>{if(!on)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;st("yes").style.opacity=Math.max(0,dx/110);st("no").style.opacity=Math.max(0,-dx/110);st("save").style.opacity=Math.max(0,-dy/110)*(Math.abs(dx)<60?1:0)});
   const end=()=>{if(!on)return;on=false;el.style.transition="";
     if(dx>110)swipe("yes");else if(dx<-110)swipe("no");else if(dy<-110)swipe("save");
-    else{el.style.transform="";$$(".stamp",el).forEach(s=>s.style.opacity=0)}dx=dy=0};
+    else{el.style.transform="";$$(".stamp",el).forEach(s=>s.style.opacity=0);if(Math.abs(dx)<6&&Math.abs(dy)<6&&swMode!=="group")swFlip()}dx=dy=0};
+  el.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&swMode!=="group"){e.preventDefault();swFlip()}});
   el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
 }
 function flyCard(kind){const el=$('.scard[data-top="true"]');
@@ -174,7 +192,7 @@ function swipe(kind){
     if(l.fav){S.favs=S.favs.filter(x=>x!==l.id);save(true);refreshHearts()}renderDeck();return}
   const c=SWDECK[swI];if(!c)return;
   if(kind==="save"&&!c.p)kind="yes";
-  flyCard(kind);
+  flyCard(kind);buzz();
   const k=swK(kind),t=tagsOf(c);
   for(const key in t)swW[key]=(swW[key]||0)+t[key]*k;
   const fav=kind==="save"&&!!c.p&&!isFav(c.p.id);
@@ -184,7 +202,33 @@ function swipe(kind){
 }
 $("#sbtns").addEventListener("click",e=>{const b=e.target.closest("[data-sw]");if(b)swipe(b.dataset.sw)});
 document.addEventListener("keydown",e=>{if(curView!=="upptack"||e.altKey||e.ctrlKey||e.metaKey||document.querySelector(".modal.open,.drawer.open,.search.open,.mmenu.open,.conc.open,.lb.open")||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(swMode!=="group"&&swRoundK==="duell"){const m={ArrowLeft:"0",ArrowRight:"1",ArrowDown:"skip",Backspace:"undo"}[e.key];if(m){e.preventDefault();duelPick(m)}return}
   if(e.key==="ArrowRight"){e.preventDefault();swipe("yes")}else if(e.key==="ArrowLeft"){e.preventDefault();swipe("no")}else if(e.key==="ArrowUp"){e.preventDefault();swipe("save")}else if(e.key==="Backspace"){e.preventDefault();swipe("undo")}});
+/* Duellen: välj det glas du helst ställer fram. Valet räknas som gillar, det andra lite som nej */
+function renderDuel(){
+  const deck=$("#deck");$("#sprog").style.width=(swI/Math.max(1,DUEL.length)*100)+"%";
+  if(swI>=DUEL.length){finishSwipe();return}
+  const pair=DUEL[swI];
+  deck.innerHTML=`<p class="duel-q">Vilket ställer du helst fram?</p><div class="duel">${pair.map((p,k)=>`<button type="button" class="dcard" data-duel="${k}" aria-label="${esc(p.name)}, ${esc(p.mat)}, ${kr(per(p))} per glas"><img src="${img(p)}" alt=""><span class="dkey" aria-hidden="true">${k?"→":"←"}</span><span class="t"><b>${esc(p.name)}</b><span>${esc(p.mat)} · ${kr(per(p))} per glas</span></span></button>`).join(`<span class="dvs" aria-hidden="true">eller</span>`)}</div>
+    <div class="duel-bar"><button type="button" class="small-btn" data-duel="undo" ${swLog.length?"":"disabled"}>Ångra</button><span class="mono">${swI+1} av ${DUEL.length}</span><button type="button" class="small-btn" data-duel="skip">Vet inte</button></div>`;
+  renderProfile(false);
+}
+let duBusy=false;
+function duelPick(m){
+  if(duBusy)return;
+  if(m==="undo"){if(!swLog.length)return;const l=swLog.pop();swI--;if(l.pair){const [a,b]=DUEL[swI],t=tagsOf({p:l.pick===a.id?a:b}),o=tagsOf({p:l.pick===a.id?b:a});for(const k in t)swW[k]-=t[k];for(const k in o)swW[k]+=o[k]*.4}renderDeck();return}
+  const pair=DUEL[swI];if(!pair)return;
+  if(m==="skip"){swLog.push({kind:"skip",id:"",pair:false});swI++;renderDeck();return}
+  const win=pair[+m],lose=pair[1-m],t=tagsOf({p:win}),o=tagsOf({p:lose});
+  for(const k in t)swW[k]=(swW[k]||0)+t[k];for(const k in o)swW[k]=(swW[k]||0)-o[k]*.4;
+  swLog.push({kind:"yes",id:win.id,pick:win.id,pair:true});buzz();
+  const el=$(`.dcard[data-duel="${m}"]`);if(el&&!reduce){el.classList.add("won");duBusy=true;setTimeout(()=>{duBusy=false;swI++;renderDeck()},320)}else{swI++;renderDeck()}
+}
+$("#deck").addEventListener("click",e=>{const b=e.target.closest("[data-duel]");if(b)duelPick(b.dataset.duel)});
+/* Välj runda: Din stil (svep) eller Det här eller det där (duell). Varje start blandar om */
+function swStart(k){swRoundK=k||swRoundK;swI=0;swW={};swLog=[];if(swRoundK==="duell")buildDuel();else buildDeck();track("tool_use",{tool:"glas-swipe",round:swRoundK});renderDeck()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-swround]");if(!b)return;if(b.dataset.swround===swRoundK&&swI===0)return;swStart(b.dataset.swround)});
+const swLiked=()=>[...new Set(swLog.filter(l=>(l.kind==="yes"||l.kind==="save")&&byId[l.id]).map(l=>l.id))].map(id=>byId[id]);
 function buildProfile(w){
   const styles=Object.keys(STYLEN).filter(s=>(w["s:"+s]||0)>0).sort((a,b)=>w["s:"+b]-w["s:"+a]);
   const drinks=Object.keys(DRINKN).filter(d=>(w["d:"+d]||0)>0).sort((a,b)=>w["d:"+b]-w["d:"+a]);
@@ -197,12 +241,15 @@ function renderProfile(done){
   const max=Math.max(1,...keys.map(k=>w[k]));
   const label=k=>k.startsWith("s:")?STYLEN[k.slice(2)]:DRINKN[k.slice(2)];
   const prof=done?buildProfile(w):null;
-  $("#profile").innerHTML=done?`<span class="mono">Din stil</span><h2 class="pc-h">${esc(prof.name)}</h2><p class="lead" style="font-size:17px">Du gillar ${esc(prof.summary)}.</p><div class="bars">${keys.map(k=>`<div>${esc(label(k))}<i style="--w:${Math.round(w[k]/max*100)}%"></i></div>`).join("")}</div><span class="mono">Tre glas för dig</span><div class="gk-list">${recommend(3).map(r=>`<a class="gk-item" href="glas/${r.p.id}/" data-open="${r.p.id}"><img src="${img(r.p,true)}" data-pimg="${r.p.id}" alt=""><div><b>${esc(r.p.name)}</b><small>${esc(r.why||r.p.why)}</small></div><span>${kr(r.p.price)}</span></a>`).join("")}</div><div class="pdp-actions" style="margin-top:16px"><button class="small-btn" id="swShare">Kopiera min stil</button><button class="small-btn" id="swAgain">Swipea igen</button><a class="small-btn" href="glasskap/">Mitt glasskåp</a></div>`
+  const liked=done?swLiked():[],neg=done?Object.keys(STYLEN).filter(st=>(w["s:"+st]||0)<0).sort((a,b)=>w["s:"+a]-w["s:"+b])[0]:null,other=swRoundK==="duell"?["stil","Svep en runda"]:["duell","Prova Det här eller det där"];
+  $("#profile").innerHTML=done?`<span class="mono">Din stil</span><h2 class="pc-h">${esc(prof.name)}</h2><p class="lead" style="font-size:17px">Du gillar ${esc(prof.summary)}.</p><div class="bars">${keys.map(k=>`<div>${esc(label(k))}<i style="--w:${Math.round(w[k]/max*100)}%"></i></div>`).join("")}</div>${neg?`<p class="note sw-neg">Minst lockar: ${esc(PROFNAME[neg][1])}.</p>`:""}${liked.length?`<span class="mono">Glasen du gillade</span><div class="sw-liked">${liked.slice(0,8).map(p=>`<a href="glas/${p.id}/" data-open="${p.id}" title="${esc(p.name)}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="${esc(p.name)}"></a>`).join("")}</div>${liked.length>1?`<p style="margin:0 0 18px"><button class="small-btn" id="swCmp">Jämför ${Math.min(liked.length,MAXCMP)} av dem</button></p>`:""}`:""}<span class="mono">Tre glas för dig</span><div class="gk-list">${recommend(3).map(r=>`<a class="gk-item" href="glas/${r.p.id}/" data-open="${r.p.id}"><img src="${img(r.p,true)}" data-pimg="${r.p.id}" alt=""><div><b>${esc(r.p.name)}</b><small>${esc(r.why||r.p.why)}</small></div><span>${kr(r.p.price)}</span></a>`).join("")}</div><div class="pdp-actions" style="margin-top:16px"><button class="small-btn" id="swShare">${navigator.share?"Dela min stil":"Kopiera min stil"}</button><button class="small-btn" id="swAgain">Igen, med nya glas</button><button class="small-btn" data-swround="${other[0]}">${other[1]}</button><a class="small-btn" href="glasskap/">Mitt glasskåp</a></div>`
   :!swI&&S.profile&&S.profile.name?`<span class="mono">Din stil</span><h2 class="pc-h">${esc(S.profile.name)}</h2><p class="lead" style="font-size:17px">Du gillar ${esc(S.profile.summary||"")}.</p><p class="note">Swipea igen för att uppdatera din stil. Glasguiden och förslagen på sajten använder den.</p>`
-  :`<span class="mono">Din smak hittills</span><h2 class="pc-h">${swI?"Vi lär oss.":"Börja swipea."}</h2>${keys.length?`<div class="bars">${keys.map(k=>`<div>${esc(label(k))}<i style="--w:${Math.round(w[k]/max*100)}%"></i></div>`).join("")}</div>`:`<p class="note">Varje bild säger något om din stil. Efter ${SWDECK.length} bilder får du ett namn på din stil och tre glas som passar.</p>`}<p class="note">${swI} av ${SWDECK.length} bilder</p>`;
+  :`<span class="mono">Din smak hittills</span><h2 class="pc-h">${swI>=3&&keys.length?"Just nu: "+esc(buildProfile(w).name):swI?"Vi lär oss.":swRoundK==="duell"?"Välj ett av två.":"Börja swipea."}</h2>${keys.length?`<div class="bars">${keys.map(k=>`<div>${esc(label(k))}<i style="--w:${Math.round(w[k]/max*100)}%"></i></div>`).join("")}</div>`:`<p class="note">${swRoundK==="duell"?`Två glas i taget. Välj det du helst ställer fram. Efter ${DUEL.length} par`:`Varje bild säger något om din stil. Efter ${SWDECK.length} bilder`} får du ett namn på din stil och tre glas som passar. Tryck på ett glas för att vända det och läsa mer.</p>`}<p class="note">${swI} av ${swLen()} ${swRoundK==="duell"?"par":"bilder"}</p>`;
   if(done){
-    $("#swAgain").addEventListener("click",()=>{swI=0;swW={};swLog=[];renderDeck()});
-    $("#swShare").addEventListener("click",()=>copy(`Min glasstil hos SKÅL & CO: ${prof.name}. Jag gillar ${prof.summary}.`,"Din stil är kopierad"));
+    $("#swAgain").addEventListener("click",()=>swStart());
+    const txt=`Min glasstil hos SKÅL & CO: ${prof.name}. Jag gillar ${prof.summary}.`;
+    $("#swShare").addEventListener("click",async()=>{if(navigator.share){try{await navigator.share({title:"Min glasstil",text:txt,url:location.origin+location.pathname});track("share",{method:"dela"})}catch(e){}}else copy(txt,"Din stil är kopierad")});
+    const cb=$("#swCmp");if(cb)cb.addEventListener("click",()=>{cmpSet.clear();$$("[data-cmp]").forEach(x=>x.checked=false);liked.slice(0,MAXCMP).forEach(p=>cmpSet.add(p.id));$$("[data-cmp]").forEach(x=>x.checked=cmpSet.has(x.dataset.cmp));cmpBar();openMatch()});
   }
 }
 function finishSwipe(){
