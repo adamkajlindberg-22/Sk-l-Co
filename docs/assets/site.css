@@ -2074,3 +2074,18 @@ body:has(.view[data-view="hem"][hidden]) .conc-btn:not(:hover):not(:focus-visibl
 
 /* Version 35: tidigare pris på produktsidan */
 .pdp .was-note{margin:6px 0 0}
+
+/* ---------- Version 38: slutsålda glas ---------- */
+.deliv.out i{background:#a8664f}
+.pdp-alt{display:grid;gap:8px;margin:14px 0 4px}
+.pdp-alt .mono{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.pdp-alt-i{display:flex;gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;min-height:44px}
+.pdp-alt-i:hover{border-color:var(--accent)}
+.pdp-alt-i img{width:48px;height:60px;object-fit:cover;border-radius:8px}
+.pdp-alt-i span{display:grid;gap:2px;font-size:15px}
+.pdp-alt-i small{color:var(--ink2)}
+.btn:disabled,.btn[disabled]{opacity:.55;cursor:not-allowed}
+.line-out{display:block;font-style:normal;color:#e0a08a;margin-bottom:2px}
+[data-skin="light"] .line-out{color:#9a3b22}
+.stock.out::before{background:#a8664f}
+.opts[hidden],.pq[hidden]{display:none}
