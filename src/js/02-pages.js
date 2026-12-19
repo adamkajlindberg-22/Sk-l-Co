@@ -236,7 +236,7 @@ function renderShop(){
   const rate=p=>parseFloat(String(p.rating||0).replace(",","."))||0;
   const recScore=Object.fromEntries(recommend(P.length).map((r,i)=>[r.p.id,P.length-i]));
   const s={rek:(a,b)=>recScore[b.id]-recScore[a.id],pop:(a,b)=>b.pop-a.pop,new:(a,b)=>(b.isNew-a.isNew)||(b.pop-a.pop),low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,rate:(a,b)=>rate(b)-rate(a)||(b.reviews||0)-(a.reviews||0)}[sortBy];
-  list=[...list].sort(s);
+  list=stockFirst([...list].sort(s));
   $("#count").textContent=list.length+(list.length===1?" produkt":" produkter")+(act.length?" · filtrerat":"");
   $("#products").innerHTML=list.length?list.map((p,i)=>card(p,"",i<2)).join(""):`<div class="empty-grid">Inget glas matchar alla filter. Ta bort ett filter, eller fråga glassommelieren.</div>`;
 }

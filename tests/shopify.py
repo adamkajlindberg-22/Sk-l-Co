@@ -39,7 +39,7 @@ with sync_playwright() as p:
     # Slut i Shopify och glas som saknas i Shopify går inte att lägga i varukorgen
     pg.evaluate("location.hash='p-karaff'"); pg.wait_for_timeout(400)
     assert "Slut just nu" in pg.inner_text("#modal"), "slutsålt syns inte"
-    pg.click("#pAdd"); pg.wait_for_timeout(200)
+    assert pg.is_disabled("#pAdd"), "köpknappen ska vara avstängd för ett slutsålt glas"; pg.evaluate("document.querySelector('#pAdd').click()"); pg.wait_for_timeout(200)
     assert not pg.evaluate("document.querySelector('#drawer').classList.contains('open')"), "varukorgen ska inte öppnas för ett slutsålt glas"
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     assert pg.evaluate("JSON.parse(localStorage.getItem('skal-cart')).length") == 1, "slutsålt hamnade i varukorgen"
