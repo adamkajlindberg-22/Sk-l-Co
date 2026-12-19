@@ -1,7 +1,7 @@
 {
   "name": "sk-l-co",
   "private": true,
-  "version": "0.36.0",
+  "version": "0.37.0",
   "description": "SKÅL & CO, visningsversion av en webbutik för glas, koppar och karaffer.",
   "type": "module",
   "scripts": {
@@ -9,11 +9,12 @@
     "mejl": "node scripts/mejl.mjs",
     "check": "node scripts/build.mjs && node --check docs/assets/site.js",
     "dev": "node scripts/build.mjs && python3 -m http.server 8765 --directory docs",
-    "test": "python3 tests/routes.py && python3 tests/flows.py && python3 tests/legal_and_consent.py && python3 tests/mejl.py && python3 tests/group.py && python3 tests/shared.py && python3 tests/shopify.py && python3 tests/tools.py && python3 tests/turn.py && python3 tests/polish.py && python3 tests/fixes.py && python3 tests/motion.py && python3 tests/pwa.py && python3 tests/hitta.py && python3 tests/kop.py && python3 tests/skap.py && python3 tests/spel.py && python3 tests/svar.py && python3 tests/butik.py && python3 tests/platta.py && python3 tests/swipe.py && python3 tests/i18n.py",
+    "test": "python3 tests/routes.py && python3 tests/flows.py && python3 tests/legal_and_consent.py && python3 tests/mejl.py && python3 tests/kund.py && python3 tests/katalog.py && python3 tests/utgatt.py && python3 tests/group.py && python3 tests/shared.py && python3 tests/shopify.py && python3 tests/tools.py && python3 tests/turn.py && python3 tests/polish.py && python3 tests/fixes.py && python3 tests/motion.py && python3 tests/pwa.py && python3 tests/hitta.py && python3 tests/kop.py && python3 tests/skap.py && python3 tests/spel.py && python3 tests/svar.py && python3 tests/butik.py && python3 tests/platta.py && python3 tests/swipe.py && python3 tests/i18n.py",
     "test:a11y": "python3 tests/a11y.py",
     "test:all": "bash scripts/test-all.sh",
     "hero": "bash scripts/hero.sh",
-    "shopify:csv": "node scripts/shopify-csv.mjs"
+    "shopify:csv": "node scripts/shopify-csv.mjs",
+    "dela": "python3 scripts/delning.py && npm run build"
   },
   "devDependencies": {
     "axe-core": "^4.10.0"
