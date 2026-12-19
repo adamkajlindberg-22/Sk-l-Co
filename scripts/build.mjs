@@ -25,3 +25,4 @@ console.log(`docs/assets/site.js byggd (${(out.length / 1024).toFixed(0)} kB)`);
 }
 await import("./pages.mjs");
 await import("./mejl.mjs");
+await import("./shopify-csv.mjs");

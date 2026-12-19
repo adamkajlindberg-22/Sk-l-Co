@@ -2,7 +2,7 @@
 // (till exempel /handla/ och /glas/bourgogne/) har egen titel, beskrivning och kanonisk adress.
 // Skapar också sitemap.xml, robots.txt och 404.html. Körs av build.mjs.
 // Egen domän: sätt SITE, till exempel SITE=https://skalco.se/ npm run build
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 
 const SITE = (process.env.SITE || "https://adamkajlindberg-22.github.io/Sk-l-Co/").replace(/\/?$/, "/");
 const docs = new URL("../docs/", import.meta.url);
@@ -59,7 +59,7 @@ function replaceTag(html, re, tag) {
   return html.replace(re, tag);
 }
 
-function page({ depth, title, desc, url, image, show, extraHead = "", noindex = false, base, shop }) {
+function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extraHead = "", noindex = false, base, shop }) {
   let h = tpl;
   const b = base || "../".repeat(depth);
   // <base> görs absolut direkt, så att den inte räknas om när adressen byts med pushState
@@ -71,6 +71,11 @@ function page({ depth, title, desc, url, image, show, extraHead = "", noindex = 
   h = replaceTag(h, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`);
   h = replaceTag(h, /<link rel="canonical" href="[^"]*">/, noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" href="${url}">`);
   if (image) h = replaceTag(h, /<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${image}">`);
+  if (imageSize) {
+    h = replaceTag(h, /<meta property="og:image:width" content="[^"]*">/, `<meta property="og:image:width" content="${imageSize[0]}">`);
+    h = replaceTag(h, /<meta property="og:image:height" content="[^"]*">/, `<meta property="og:image:height" content="${imageSize[1]}">`);
+  }
+  if (imageAlt) h = replaceTag(h, /<meta property="og:image:alt" content="[^"]*">/, `<meta property="og:image:alt" content="${attr(imageAlt)}">`);
   if (show !== "hem") {
     // Hjältens bilder behövs inte på andra sidor
     h = h.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
@@ -135,15 +140,19 @@ const catOf = p => Object.entries(CATPAGE).find(([, f]) => f[0] === "dryck" && f
 for (const p of P) {
   const url = SITE + "glas/" + p.id + "/";
   const image = SITE + "assets/p-" + p.img + ".webp";
+  // Delningsbilden (npm run dela) är en JPG i 1200x630, som alla appar visar. Saknas den används fotot
+  const share = existsSync(new URL(`../docs/assets/dela/${p.id}.jpg`, import.meta.url));
   const desc = `${p.name}. ${p.mat}, ${p.vol} cl, ${p.pack === 1 ? "1 st" : p.pack + " st i förpackningen"}.${p.why ? " " + p.why : ""}`;
   // Samma uppgifter som produktsidan visar. Inga betyg i strukturerad data.
   const product = {
     "@type": "Product", name: p.name, sku: p.id, url, image, description: p.why || desc,
-    material: p.mat,
+    material: p.mat, ...(p.brand ? { brand: { "@type": "Brand", name: p.brand } } : {}),
     offers: { "@type": "Offer", price: p.price, priceCurrency: "SEK", availability: "https://schema.org/InStock", url },
   };
   write(`glas/${p.id}/index.html`, page({
-    depth: 2, title: `${p.name} · SKÅL & CO`, desc, url, image, show: "hem",
+    depth: 2, title: `${p.name} · SKÅL & CO`, desc, url, show: "hem",
+    image: share ? SITE + "assets/dela/" + p.id + ".jpg" : image, imageSize: share ? [1200, 630] : [880, 1100],
+    imageAlt: `${p.name}, ${p.mat.toLowerCase()}`,
     extraHead: ld(product) + "\n" + crumbs([["Start", SITE], ["Handla", SITE + "handla/"],
       ...(catOf(p) ? [[CATINTRO[p.cat][0], SITE + "handla/" + catOf(p)[0] + "/"]] : []), [p.name, url]]),
   }));

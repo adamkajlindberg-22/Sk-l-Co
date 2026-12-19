@@ -4,7 +4,9 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
 const SITE = (process.env.SITE || "https://adamkajlindberg-22.github.io/Sk-l-Co/").replace(/\/?$/, "/");
-const core = readFileSync(new URL("../src/js/01-core.js", import.meta.url), "utf8");
+// CORE och OUT används av tests/katalog.py för att prova med många glas utan att röra riktiga filer
+const core = readFileSync(process.env.CORE || new URL("../src/js/01-core.js", import.meta.url), "utf8");
+const OUT = process.env.OUT || new URL("../shopify/produkter.csv", import.meta.url);
 const start = core.indexOf("const P=[");
 const P = new Function("return " + core.slice(start + 8, core.indexOf("\n];", start) + 2))();
 
@@ -22,15 +24,16 @@ const cols = ["Handle", "Title", "Body (HTML)", "Vendor", "Type", "Tags", "Publi
   ...META.map(([label, key]) => `${label} (product.metafields.${NS}.${key})`)];
 
 const esc = v => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-const html = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const html = s => s == null ? "" : String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const VENDOR = "Exempel (visningsversion)";
 const rows = [];
 
 for (const p of P) {
   const base = {
     Handle: p.id, Title: p.name,
-    "Body (HTML)": `<p>${html(p.why)}</p><p>${html(p.story)}</p><p><em>Exempelprodukt. Ersätts med leverantörens verifierade uppgifter.</em></p>`,
-    Vendor: VENDOR, Type: p.cat, Tags: ["exempel", p.cat, ...p.drinks, ...p.style, ...p.props].join(", "),
+    // Tomma stycken skrivs inte, så att ett glas utan beskrivning inte får luckor
+    "Body (HTML)": [p.why, p.story].filter(Boolean).map(t => `<p>${html(t)}</p>`).join("") + `<p><em>Exempelprodukt. Ersätts med leverantörens verifierade uppgifter.</em></p>`,
+    Vendor: p.brand || VENDOR, Type: p.cat, Tags: ["exempel", p.cat, ...p.drinks, ...p.style, ...p.props].join(", "),
     Published: "FALSE", Status: "draft", "Option1 Name": "Title", "Option1 Value": "Default Title",
     "Variant SKU": "EX-" + p.id.toUpperCase(), "Variant Price": p.price.toFixed(2),
     "Variant Compare At Price": p.was ? p.was.toFixed(2) : "",
@@ -39,7 +42,9 @@ for (const p of P) {
   };
   META.forEach(([label, key, get]) => base[`${label} (product.metafields.${NS}.${key})`] = get(p));
   rows.push(base);
-  rows.push({ Handle: p.id, "Image Src": `${SITE}assets/d-${p.img}.webp`, "Image Position": 2, "Image Alt Text": `${p.name}, dagsljus` });
+  // Dagsljus finns bara när glaset har två bilder (day:false betyder en bild), sedan glasets egna extrabilder
+  const more = [...(p.day === false ? [] : [[`assets/d-${p.img}.webp`, "dagsljus"]]), ...(p.gallery || []).map(g => [g, "bild"])];
+  more.forEach(([src, what], i) => rows.push({ Handle: p.id, "Image Src": /^https?:/.test(src) ? src : SITE + src, "Image Position": i + 2, "Image Alt Text": `${p.name}, ${what}` }));
 }
 
 // Tillägg och Provlådan, med samma priser som sajten visar i dag
@@ -54,6 +59,6 @@ for (const [handle, title, price, body] of [
   "Variant Price": price.toFixed(2), "Variant Inventory Policy": "continue", "Variant Requires Shipping": handle !== "gravyr" ? "TRUE" : "FALSE", "Variant Taxable": "TRUE",
 });
 
-mkdirSync(new URL("../shopify/", import.meta.url), { recursive: true });
-writeFileSync(new URL("../shopify/produkter.csv", import.meta.url), [cols.join(","), ...rows.map(r => cols.map(c => esc(r[c])).join(","))].join("\n") + "\n");
+if (!process.env.OUT) mkdirSync(new URL("../shopify/", import.meta.url), { recursive: true });
+writeFileSync(OUT, [cols.join(","), ...rows.map(r => cols.map(c => esc(r[c])).join(","))].join("\n") + "\n");
 console.log(`shopify/produkter.csv: ${P.length} glas och 3 tillägg, alla som utkast`);

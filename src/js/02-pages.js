@@ -41,6 +41,12 @@ function route(){
   /* Glasväggen ligger nu i Jämför och Barstudion i Färdiga set */
   {const mv=location.pathname.match(/\/(glasvaggen|barstudion)\/?(?:index\.html)?$/);if(mv)history.replaceState(null,"",urlFor(MOVED[mv[1]]))}
   const k=keyOf(location.href);
+  const gone=(location.pathname.match(/\/glas\/([a-z]+)\/?(?:index\.html)?$/)||h.match(/^p-([a-z]+)$/)||[])[1];
+  if(gone&&!byId[gone]){
+    /* Ett glas som har tagits bort ur sortimentet: gamla länkar leder till butiken */
+    history.replaceState(null,"",urlFor("handla"));showView("handla");
+    toast("Glaset finns inte längre i sortimentet. Här är hela butiken.");return;
+  }
   if(k&&k.startsWith("p-")){
     if(!$("[data-view]:not([hidden])"))showView("hem");
     openProduct(k.slice(2));return;

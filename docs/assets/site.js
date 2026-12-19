@@ -198,6 +198,12 @@ function route(){
   /* Glasväggen ligger nu i Jämför och Barstudion i Färdiga set */
   {const mv=location.pathname.match(/\/(glasvaggen|barstudion)\/?(?:index\.html)?$/);if(mv)history.replaceState(null,"",urlFor(MOVED[mv[1]]))}
   const k=keyOf(location.href);
+  const gone=(location.pathname.match(/\/glas\/([a-z]+)\/?(?:index\.html)?$/)||h.match(/^p-([a-z]+)$/)||[])[1];
+  if(gone&&!byId[gone]){
+    /* Ett glas som har tagits bort ur sortimentet: gamla länkar leder till butiken */
+    history.replaceState(null,"",urlFor("handla"));showView("handla");
+    toast("Glaset finns inte längre i sortimentet. Här är hela butiken.");return;
+  }
   if(k&&k.startsWith("p-")){
     if(!$("[data-view]:not([hidden])"))showView("hem");
     openProduct(k.slice(2));return;
@@ -844,8 +850,11 @@ function addCart(id,q=1,quiet,opt={}){
   const key=id+"|"+(opt.grav||"")+"|"+(opt.wrap?1:0)+(opt.items?"|"+opt.items.join(","):"");
   const L=cart.find(l=>l.key===key);
   if(id!=="provlada")track("add_to_cart",{items:[itemOf(byId[id],q)]});else track("add_to_cart",{items:[{item_id:"provlada",item_name:"Provlåda",price:149,quantity:1}]});
-  if(L)L.q+=q;else cart.push({key,id,q,grav:opt.grav||"",wrap:!!opt.wrap,items:opt.items||null});
+  /* Högst 24 av samma vara, som plusknappen i varukorgen */
+  const had=L?L.q:0,nq=Math.min(24,had+q);if(nq===had){toast("Högst 24 av samma vara. Hör av dig om du behöver fler.");return false}
+  if(L)L.q=nq;else cart.push({key,id,q:nq,grav:opt.grav||"",wrap:!!opt.wrap,items:opt.items||null});
   saveCart();renderCart();badge.classList.remove("pop");void badge.offsetWidth;badge.classList.add("pop");
+  if(had+q>24){toast("Högst 24 av samma vara. Varukorgen har nu 24.");return true}
   if(!quiet)toast((id==="provlada"?"Provlådan":byId[id].name)+" ligger i varukorgen");
 }
 document.addEventListener("click",e=>{
@@ -871,7 +880,7 @@ function drawCart(){
   const left=Math.max(0,SHIP.free-t);
   // Förslag som räcker till fri frakt: billigaste glaset som täcker det som fattas och inte redan ligger i korgen
   const inCart=new Set(cart.map(l=>l.id)),tip=left&&left<=500?P.filter(p=>!inCart.has(p.id)&&p.price>=left).sort((a,b)=>a.price-b.price)[0]:null;
-  $("#ship").innerHTML=(left?`Du har <b>${kr(left)}</b> kvar till fri frakt.`:"Du har fri frakt.")+`<div class="bar2"><i style="width:${Math.min(100,t/SHIP.free*100)}%"></i></div>`+(tip?`<div class="ship-tip"><img src="${img(tip,true)}" alt=""><span><b>${esc(tip.name)}</b><small>${kr(tip.price)}, ger fri frakt</small></span><button type="button" class="small-btn" data-shipadd="${tip.id}">Lägg till</button></div>`:"");
+  $("#ship").innerHTML=(left?`Du har <b>${kr(left)}</b> kvar till fri frakt.`:"Du har fri frakt till ombud och paketskåp.")+`<div class="bar2"><i style="width:${Math.min(100,t/SHIP.free*100)}%"></i></div>`+(tip?`<div class="ship-tip"><img src="${img(tip,true)}" alt=""><span><b>${esc(tip.name)}</b><small>${kr(tip.price)}, ger fri frakt</small></span><button type="button" class="small-btn" data-shipadd="${tip.id}">Lägg till</button></div>`:"");
   $("#checkout").disabled=!cart.length;drawer.classList.toggle("is-empty",!cart.length);
 }
 
@@ -3375,7 +3384,7 @@ new MutationObserver(ms=>{for(const m of ms){
 const titleEl=$("title");if(titleEl)new MutationObserver(tTitle).observe(titleEl,{childList:true,characterData:true,subtree:true});
 function loadI18n(){
   if(I18N)return Promise.resolve();
-  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=3c38adf9").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
+  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=f858381c").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
   return i18nLoading;
 }
 async function setLang(l,quiet){
