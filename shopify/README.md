@@ -28,3 +28,7 @@ Sajten är förberedd för Shopify som handelsmotor (headless). Så länge `SHOP
 ## Innan något säljs
 
 Exempelglasen ska bytas mot leverantörens verifierade produktdata. Vikt, bly, ursprung och diskmaskinstålighet gissas aldrig. Diskmaskin anges som egenskapen `diskmaskin` (ja) eller `handdisk` (nej). Saknas båda visar sajten att uppgiften saknas.
+
+## Mejl
+
+Orderbekräftelse, leveransbesked, återbetalning, övergiven kassa, välkomstmejl och utskick finns färdiga i `shopify/mejl/`. Se `shopify/mejl/README.md` för hur de läggs in.

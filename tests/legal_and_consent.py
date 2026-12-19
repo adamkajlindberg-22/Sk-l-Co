@@ -42,6 +42,12 @@ async def main():
             await pg.evaluate("location.hash='villkor'");await pg.wait_for_timeout(400)
             assert await pg.is_visible(".legal-toc [data-lj='l-tillg']")
             assert "axe" in await pg.text_content("#l-tillg")
+            # Länken i orderbekräftelsen öppnar ångerfunktionen med ordernumret
+            await pg.goto("http://localhost:8765/?angra=%231042",wait_until="networkidle");await pg.wait_for_timeout(900)
+            assert await pg.is_visible("#angerForm"),"ångerformuläret öppnas inte"
+            assert await pg.input_value("#aOrderTxt")=="#1042",await pg.input_value("#aOrderTxt")
+            assert "angra" not in pg.url,pg.url
+            await pg.keyboard.press("Escape")
             dl=await pg.evaluate("(window.dataLayer||[]).length")
             print(name,"dataLayer",dl,"errors",errs)
             assert not errs,errs
