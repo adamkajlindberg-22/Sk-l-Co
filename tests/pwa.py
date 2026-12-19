@@ -77,8 +77,29 @@ with sync_playwright() as p:
     ok(pg3.locator("#splash").count() == 0, "startbilden stängs inte")
     ok(not pg3.evaluate("document.documentElement.classList.contains('splash-on')"), "sidan är låst efter startbilden")
     pg3.goto(B); pg3.wait_for_timeout(500)
-    ok(pg3.locator("#splash").count() == 0, "startbilden syns på vanliga sajten")
+    ok(pg3.locator("#splash").count() == 0, "startbilden visas för automatiska tester")
     ctx3.close()
+
+    # Startbilden på vanliga sajten, dator och mobil: första sidan per besök, snabbare än i appen
+    UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+    for dev in ({"viewport":{"width":1440,"height":900},"user_agent":UA}, p.devices["iPhone 13"]):
+        c4 = br.new_context(**dev)
+        c4.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>false})")
+        g4 = c4.new_page()
+        g4.goto(B, wait_until="commit"); g4.wait_for_selector("#splash", state="attached")
+        ok(g4.evaluate("document.documentElement.classList.contains('splash-on')"), "startbilden visas inte på sajten")
+        ok(g4.evaluate("document.documentElement.classList.contains('splash-quick')"), "startbilden på sajten är inte den snabba")
+        g4.wait_for_timeout(3600)
+        ok(g4.locator("#splash").count() == 0, "startbilden på sajten stängs inte inom 3,6 sekunder")
+        ok(not g4.evaluate("document.documentElement.classList.contains('splash-on')"), "sidan är låst efter startbilden på sajten")
+        g4.goto(B + "handla/"); g4.wait_for_timeout(400)
+        ok(g4.locator("#splash").count() == 0, "startbilden visas igen i samma besök")
+        c4.close()
+    c5 = br.new_context(user_agent="Mozilla/5.0 (compatible; Googlebot/2.1)")
+    c5.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>false})")
+    g5 = c5.new_page(); g5.goto(B); g5.wait_for_timeout(300)
+    ok(g5.locator("#splash").count() == 0, "sökmotorer får startbilden")
+    c5.close()
 
     # I appläge göms knappen
     ctx2 = br.new_context(**p.devices["iPhone 13"])
