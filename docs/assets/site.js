@@ -1640,6 +1640,13 @@ function openAnger(orderId){
   });
 }
 document.addEventListener("click",e=>{const a=e.target.closest("[data-anger]");if(a){e.preventDefault();openAnger(a.dataset.anger||"")}});
+/* Länken i orderbekräftelsen: ?angra=%231042 öppnar ångerfunktionen med ordernumret ifyllt */
+(()=>{const q=new URLSearchParams(location.search);if(!q.has("angra"))return;
+  const id=(q.get("angra")||"").trim().slice(0,40);
+  history.replaceState(history.state,"",location.pathname+location.hash);
+  const go=()=>{openAnger(id);if(!id||S.orders.some(o=>o.id===id))return;const s=$("#aOrder"),t=$("#aOrderTxt");if(s)s.value="";if(t){t.hidden=false;t.value=id}};
+  if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",()=>setTimeout(go,300),{once:true});
+})();
 
 /* ---------- Inloggning till Mitt glasskåp (Firebase: Google och e-post) ----------
    Fyll i FIREBASE_CONFIG från Firebase-konsolen (Projektinställningar, Dina appar).

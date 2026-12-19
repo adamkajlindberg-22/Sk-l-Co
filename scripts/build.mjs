@@ -24,3 +24,4 @@ console.log(`docs/assets/site.js byggd (${(out.length / 1024).toFixed(0)} kB)`);
   console.log(`docs/sw.js byggd (version ${ver}, ${pre.length} filer i förlistan)`);
 }
 await import("./pages.mjs");
+await import("./mejl.mjs");

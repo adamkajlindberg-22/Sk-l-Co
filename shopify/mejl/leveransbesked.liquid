@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>Dina glas är på väg</title>
+<style>
+@font-face{font-family:Fraunces;font-style:normal;font-weight:400;src:url(https://adamkajlindberg-22.github.io/Sk-l-Co/assets/fonts/fraunces-latin-0e9bf5.woff2) format("woff2")}
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:400 600;src:url(https://adamkajlindberg-22.github.io/Sk-l-Co/assets/fonts/hanken-grotesk-latin-605034.woff2) format("woff2")}
+body{margin:0;padding:0;background:#efe8dd;-webkit-text-size-adjust:100%}
+a{color:#765c2f}
+img{border:0;-ms-interpolation-mode:bicubic}
+@media (max-width:620px){
+ .wrap{width:100%!important}
+ .pad{padding:36px 24px!important}
+ .h1{font-size:30px!important}
+ .col{display:block!important;width:100%!important;padding:0 0 24px!important}
+ .fluid{max-width:100%!important}
+}
+</style>
+</head>
+<body style="margin:0;padding:0;background:#efe8dd">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#efe8dd">Här är spårningen för din beställning.&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#efe8dd">
+<tr><td align="center" style="padding:40px 12px 48px">
+<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px">
+<tr><td align="center" style="padding:0 0 30px"><a href="https://adamkajlindberg-22.github.io/Sk-l-Co/" style="text-decoration:none"><img src="https://adamkajlindberg-22.github.io/Sk-l-Co/assets/mejl/logo.png" width="240" height="43" alt="SKÅL &amp; CO" style="display:block;width:240px;height:auto"></a></td></tr>
+<tr><td style="background:#fbf8f2;border-radius:8px;overflow:hidden">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+
+<tr><td class="pad" style="padding:48px 52px 52px">
+
+<p style="margin:0 0 14px;font-family:'Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;line-height:1.4;letter-spacing:.24em;text-transform:uppercase;color:#765c2f">Order {{ order_name }}</p>
+<h1 class="h1" style="margin:0 0 18px;font-family:Fraunces,Georgia,'Times New Roman',serif;font-size:36px;line-height:1.12;font-weight:400;letter-spacing:-.01em;color:#22201d">Dina glas är på väg.</h1>
+<p style="margin:0 0 16px;font-family:'Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;color:#22201d;">{% if customer.first_name != blank %}Hej {{ customer.first_name }},{% else %}Hej,{% endif %}</p>
+<p style="margin:0 0 16px;font-family:'Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;color:#22201d;">Paketet har lämnat glasbruket. Följ det med länken nedan.</p>
+{% if fulfillment.tracking_numbers.size > 0 %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td style="padding:22px 24px;border:1px solid #e2d8c8;border-radius:6px;background:#f4eee5"><p style="margin:0 0 8px;font-family:Fraunces,Georgia,'Times New Roman',serif;font-size:19px;line-height:1.3;color:#22201d">Spårning</p><p style="margin:0 0 12px;font-family:'Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6a625a;color:#22201d">{% if fulfillment.tracking_company != blank %}{{ fulfillment.tracking_company }} · {% endif %}{{ fulfillment.tracking_numbers.first }}</p>{% if fulfillment.tracking_urls.size > 0 %}<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 4px"><tr><td style="border-radius:999px;background:#22201d">
+<a href="{{ fulfillment.tracking_urls.first }}" style="display:inline-block;padding:15px 32px;font-family:'Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;letter-spacing:.02em;color:#fbf8f2;text-decoration:none;border-radius:999px">Följ paketet</a>
+</td></tr></table>{% endif %}</td></tr></table>{% endif %}
+<div style="height:36px;line-height:36px;font-size:0">&nbsp;</div>
+<p style="margin:0 0 14px;font-family:'Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;line-height:1.4;letter-spacing:.24em;text-transform:uppercase;color:#765c2f">I det här paketet</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e2d8c8;border-bottom:1px solid #e2d8c8">{% for line in fulfillment.fulfillment_line_items %}<tr>
+<td width="76" valign="top" style="padding:14px 16px 14px 0"><img src="{% if line.line_item.image %}{{ line.line_item | img_url: '144x180', crop: 'center' }}{% endif %}" width="72" height="90" alt="" style="display:block;width:72px;height:90px;object-fit:cover;border-radius:4px;background:#f4eee5"></td>
+<td valign="middle" style="padding:14px 0;font-family:'Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif"><div style="font-family:Fraunces,Georgia,'Times New Roman',serif;font-size:18px;line-height:1.25;color:#22201d">{{ line.line_item.title }}</div><div style="margin-top:4px;font-size:13px;line-height:1.5;color:#6a625a">Antal {{ line.quantity }}</div></td>
+<td valign="middle" align="right" style="padding:14px 0 14px 12px;font-family:'Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;color:#22201d;white-space:nowrap"></td>
+</tr>{% endfor %}</table>
+<div style="height:20px;line-height:20px;font-size:0">&nbsp;</div>
+<p style="margin:0 0 12px;font-family:'Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6a625a;">Väntar du på fler glas? De kommer i ett eget paket från ett annat glasbruk, med ett eget mejl.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td style="padding:22px 24px;border:1px solid #e2d8c8;border-radius:6px;background:#f4eee5"><p style="margin:0 0 8px;font-family:Fraunces,Georgia,'Times New Roman',serif;font-size:19px;line-height:1.3;color:#22201d">När glasen kommer</p><p style="margin:0 0 12px;font-family:'Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6a625a;color:#22201d">Packa upp dem på en handduk och diska dem innan första användningen. Följ tillverkarens råd om diskmaskin. Är ett glas skadat, ta en bild på glaset och förpackningen och svara på det här mejlet.</p><p style="margin:0 0 12px;font-family:'Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6a625a;margin:0"><a href="https://adamkajlindberg-22.github.io/Sk-l-Co/journal/skota-glas/" style="color:#765c2f;text-decoration:underline;text-underline-offset:3px">Så tar du hand om dina glas</a></p></td></tr></table>
+
+</td></tr>
+</table>
+</td></tr>
+<tr><td align="center" style="padding:32px 24px 0;font-family:'Hanken Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.9;color:#6a625a">
+<img src="https://adamkajlindberg-22.github.io/Sk-l-Co/assets/mejl/mark.png" width="28" height="31" alt="" style="display:block;margin:0 auto 16px;width:28px;height:auto;opacity:.85">
+<a href="https://adamkajlindberg-22.github.io/Sk-l-Co/handla/" style="color:#22201d;text-decoration:none">Handla</a><span style="color:#b3a794">&nbsp;&nbsp;·&nbsp;&nbsp;</span><a href="https://adamkajlindberg-22.github.io/Sk-l-Co/hitta/" style="color:#22201d;text-decoration:none">Hitta ditt glas</a><span style="color:#b3a794">&nbsp;&nbsp;·&nbsp;&nbsp;</span><a href="https://adamkajlindberg-22.github.io/Sk-l-Co/glasskap/" style="color:#22201d;text-decoration:none">Mitt glasskåp</a><span style="color:#b3a794">&nbsp;&nbsp;·&nbsp;&nbsp;</span><a href="https://adamkajlindberg-22.github.io/Sk-l-Co/journal/" style="color:#22201d;text-decoration:none">Journalen</a>
+<div style="height:14px"></div>
+<div>Frågor? Svara på det här mejlet eller skriv till {{ shop.email }}.</div>
+<div>{{ shop.name }}{% if shop.address.address1 != blank %} · {{ shop.address.address1 }}, {{ shop.address.zip }} {{ shop.address.city }}{% endif %}</div>
+<div><a href="https://adamkajlindberg-22.github.io/Sk-l-Co/villkor/" style="color:#765c2f;text-decoration:underline;text-underline-offset:3px">Villkor</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://adamkajlindberg-22.github.io/Sk-l-Co/villkor/" style="color:#765c2f;text-decoration:underline;text-underline-offset:3px">Integritet</a></div>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
