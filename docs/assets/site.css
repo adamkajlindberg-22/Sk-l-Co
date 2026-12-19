@@ -2089,3 +2089,13 @@ body:has(.view[data-view="hem"][hidden]) .conc-btn:not(:hover):not(:focus-visibl
 [data-skin="light"] .line-out{color:#9a3b22}
 .stock.out::before{background:#a8664f}
 .opts[hidden],.pq[hidden]{display:none}
+/* Version 39: startbilden även på sajten, i ett snabbare tempo (cirka 1,6 sekunder i stället för 2,3) */
+.splash-quick.splash-on .splash{animation-delay:3.2s}
+.splash-quick .sp-arch{animation-duration:.62s;animation-delay:.08s}
+.splash-quick .sp-glass path{animation-duration:.5s;animation-delay:.38s}
+.splash-quick .sp-glass path:nth-child(2){animation-delay:.74s;animation-duration:.22s}
+.splash-quick .sp-glass path:nth-child(3){animation-delay:.84s;animation-duration:.22s}
+.splash-quick .splash-mark .sp-drink{animation-duration:.55s;animation-delay:.8s}
+.splash-quick .splash-name{animation-duration:.75s;animation-delay:.6s}
+.splash-quick .splash-bar::after{animation-duration:1.15s;animation-delay:.1s}
+html.splash-quick.splash-out .splash{transition:opacity .45s ease,transform .55s ease}
