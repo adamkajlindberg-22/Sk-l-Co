@@ -163,7 +163,7 @@ const wedList=()=>(S.lists||[]).find(l=>l.type==="brollop");
 function renderWed(){refocus($("#wed"),drawWed)}
 function drawWed(){
   const el=$("#wed");if(!el)return;const L=wedList();
-  if(!L){el.innerHTML=`<form class="wed-new" id="wedNew" novalidate><h2>Skapa er lista</h2><div class="row"><label>Era namn<input id="wedNames" maxlength="30" placeholder="Till exempel Anna och Kim" autocomplete="off"></label><label>Bröllopsdagen<input id="wedDate" type="date"></label></div><button class="btn btn-primary">Skapa bröllopslistan</button><p class="note">Listan sparas i Mitt glasskåp. För att dela den behöver du logga in.</p></form>`;
+  if(!L){el.innerHTML=`<div class="wed-start"><form class="wed-new" id="wedNew" novalidate><h2>Skapa er lista</h2><div class="row"><label>Era namn<input id="wedNames" maxlength="30" placeholder="Till exempel Anna och Kim" autocomplete="off"></label><label>Bröllopsdagen<input id="wedDate" type="date"></label></div><button class="btn btn-primary">Skapa bröllopslistan</button><p class="note">Listan sparas i Mitt glasskåp. För att dela den behöver du logga in.</p></form><img src="assets/w-brollop.webp" srcset="assets/w-brollop-800.webp 800w, assets/w-brollop.webp 1200w" sizes="(max-width:900px) 92vw, 560px" alt="" loading="lazy" width="1200" height="904"></div>`;
     $("#wedDate").min=new Date().toISOString().slice(0,10);return}
   const items=L.items.map(id=>byId[id]).filter(Boolean),sum=items.reduce((n,p)=>n+p.price,0),bought=L.pub?listBought(L.pub):null;
   const days=L.date?Math.ceil((new Date(L.date)-new Date().setHours(0,0,0,0))/864e5):null;

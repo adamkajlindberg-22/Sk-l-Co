@@ -36,9 +36,6 @@ document.addEventListener("click",e=>{
   const c=e.target.closest("[data-consent]");if(c){setConsent(c.dataset.consent);return}
   if(e.target.closest("[data-consent-open]")){e.preventDefault();showConsent(true)}
 });
-$("#trackShow").addEventListener("click",()=>{
-  openModal(`<div class="co"><span class="mono">Mätpunkter · visning</span><h2 style="margin:8px 0 10px">Det här skulle mätas.</h2><p class="lead" style="font-size:17px">Händelserna nedan finns bara i den här fliken. ${consent==="yes"?"Du har tillåtit statistik, så de läggs också i dataLayer för en framtida statistiktjänst.":"Du har inte tillåtit statistik, så de skickas ingenstans."} Ingen statistiktjänst är kopplad än.</p><div class="track-list" style="margin-top:16px">${TRACKLOG.map(ev=>`<div>${esc(ev.ts.slice(11,19))} · <b>${esc(ev.event)}</b> ${esc(JSON.stringify(Object.fromEntries(Object.entries(ev).filter(([k])=>!["event","ts"].includes(k)))))}</div>`).join("")||"<div>Inga händelser än. Klicka runt på sidan och öppna igen.</div>"}</div></div>`,"Mätpunkter","track");
-});
 
 /* ---------- Ångerfunktion ---------- */
 function openAnger(orderId){

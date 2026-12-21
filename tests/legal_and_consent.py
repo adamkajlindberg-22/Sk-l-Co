@@ -26,8 +26,6 @@ async def main():
             await pg.screenshot(path=O+name+"-anger-confirm.png")
             await pg.click("#aYes");await pg.wait_for_timeout(200);await pg.screenshot(path=O+name+"-anger-kvitto.png")
             await pg.keyboard.press("Escape")
-            await pg.evaluate("location.hash='om'");await pg.wait_for_timeout(300);await pg.click("#trackShow");await pg.wait_for_timeout(300)
-            await pg.screenshot(path=O+name+"-track.png")
             # Version 35: tidigare pris, köpknapp, länktext och tillgänglighet
             await pg.evaluate("location.hash='p-svavar'");await pg.wait_for_timeout(500)
             wn=await pg.text_content(".pdp .was-note")

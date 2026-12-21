@@ -73,8 +73,8 @@
 - [Svävar Espressoglas](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/svavar/): Borosilikat, dubbelväggat, 8 cl. Dubbla väggar håller kaffet varmt och fingrarna svala.
 - [Kupa Vitvin](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/vitvin/): Munblåst kristall, 42 cl. Den smalare tulpanen håller vitt vin svalt och samlar de lätta aromerna. Fungerar fint till bubbel också.
 - [Pärla Champagneflöjt](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/perla/): Kristall, 21 cl. Den smala formen håller bubblorna längre och leder dem rakt upp mot näsan.
-- [Svala Dessertskål](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/svala/): Glas, 25 cl. Låg fot och bred skål. Desserten syns och skeden når ända ner.
-- [Humle Ölglas](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/humle/): Glas, 40 cl. Tulpanformen håller skummet och samlar humlens doft. Bra till IPA och belgiska öl.
+- [Svala Dessertskål](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/svala/): Klart glas, 25 cl. Låg fot och bred skål. Desserten syns och skeden når ända ner.
+- [Humle Ölglas](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/humle/): Klart glas, 40 cl. Tulpanformen håller skummet och samlar humlens doft. Bra till IPA och belgiska öl.
 - [Ånga Teglas](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/anga/): Borosilikat, 25 cl. Klart värmetåligt glas visar teets färg, och fatet tar droppar och tepåse.
 - [Bölja Highball](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/boljahigh/): Färgat glas, 40 cl. Högt och smalt håller kolsyran kvar. Räfflorna ger greppet när glaset är kallt.
 - [Kupa Karaff](https://adamkajlindberg-22.github.io/Sk-l-Co/glas/karaff/): Munblåst kristall, 150 cl. Bred botten ger vinet stor yta mot luften, den smala halsen gör det lätt att hälla.
