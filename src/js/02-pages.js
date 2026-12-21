@@ -5,7 +5,7 @@
 // Gamla #-adresser (#handla, #p-bourgogne) flyttas till den riktiga adressen.
 const VIEWS=$$("[data-view]").map(v=>v.dataset.view);
 const nav=$("#nav");
-let curView="hem", openedByUs=false, underHref="";
+let curView="hem", shown=false, openedByUs=false, underHref="";
 // Var man var på varje adress, så att Tillbaka hamnar på samma ställe (popNav sätts i 055-lux.js)
 const scrolls={};let popNav=false,luxAfterView=()=>{},luxFirst=true;
 const FINE=matchMedia("(hover:hover) and (pointer:fine)").matches,EASE="cubic-bezier(.22,.8,.2,1)";
@@ -48,7 +48,8 @@ function route(){
     toast("Glaset finns inte längre i sortimentet. Här är hela butiken.");return;
   }
   if(k&&k.startsWith("p-")){
-    if(!$("[data-view]:not([hidden])"))showView("hem");
+    /* Kommer man direkt till ett glas (sök, annons, delad länk) ligger butiken under, inte startsidan */
+    if(!shown)showView("handla");
     openProduct(k.slice(2));return;
   }
   if(modal.classList.contains("open")&&modal.dataset.kind==="product")closeModal(true);
@@ -65,6 +66,7 @@ const TITLES={hem:"Rätt glas för varje skål",handla:"Handla glas",glasguiden:
 function viewTitle(){const one=curView==="handla"&&shopOne();if(curView==="artikel"&&curArt)return curArt[2]+" · SKÅL & CO";return one?one[0]+" · SKÅL & CO":"SKÅL & CO · "+(TITLES[curView]||"")}
 let curSub="";
 function showView(v,sub=""){
+  shown=true;
   const changed=v!==curView||sub!==curSub||!$(`[data-view="${v}"]:not([hidden])`);curSub=sub;
   $$("[data-view]").forEach(el=>el.hidden=el.dataset.view!==v);
   curView=v;
@@ -207,7 +209,7 @@ const CATINTRO={
  ol:["Ölglas","Rätt glas lyfter ölet.","En tulpan samlar humlens doft och håller skummet. Bra till IPA och belgiska öl."],
  dessert:["Dessertglas","Servera dessert med stil.","Låg fot och bred skål, så syns desserten och skeden når ända ner."],
  nytt:["Nyheter","Nytt i sortimentet.","Glas som kommit in den senaste tiden. Priserna är exempel i visningsversionen."],
- rea:["Erbjudanden","Glas till sänkt pris.","Det överstrukna priset är vad glaset kostade tidigare. Priserna är exempel i visningsversionen."],
+ rea:["Erbjudanden","Glas till sänkt pris.","Det överstrukna priset är det lägsta under de 30 dagarna före sänkningen. Priserna är exempel i visningsversionen."],
  karaff:["Karaffer och kannor","Ge vinet luft.","En bred botten låter vinet andas. En karaff på bordet gör vatten till en del av dukningen."]
 };
 function matchF(p,skip){return FACETS.every(([k,,,get])=>k===skip||!F[k].size||get(p).some(v=>F[k].has(v)))}
@@ -369,6 +371,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-addall]");
 const modal=$("#modal"); let lastFocus=null,lastKey="";
 /* Fokus tillbaka dit man kom ifrån. Har sidan ritats om letar vi upp samma glas igen, annars sidans rubrik. */
 function focusBack(){
+  if(modal.classList.contains("open"))return; // en ny ruta har redan öppnats, till exempel kassan
   const a=document.activeElement;if(a&&a!==document.body&&document.contains(a)&&a.offsetParent!==null&&!modal.contains(a))return;
   let t=lastFocus&&document.contains(lastFocus)&&lastFocus.offsetParent!==null?lastFocus:null;
   if(!t&&lastKey)t=$$(`[data-open="${lastKey}"]`).find(el=>el.offsetParent!==null&&el.matches("a[href],button,[tabindex]"));

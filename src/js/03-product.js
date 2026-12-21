@@ -163,12 +163,30 @@ function renderStage(){
 
 
 /* ---------- Varukorg ---------- */
-let cart=[];
-try{cart=JSON.parse(localStorage.getItem("skal-cart")||"[]").filter(l=>l.id==="provlada"||byId[l.id])}catch(e){}
+let cart=[],rawCart=null;
+/* Rader som inte går att förstå faller bort. Antalet hålls mellan 1 och 24 */
+function readCart(raw){
+  let a=[];try{a=JSON.parse(raw||"[]")}catch(e){}
+  return (Array.isArray(a)?a:[]).filter(l=>isObj(l)&&(byId[l.id]||(l.id==="provlada"&&Array.isArray(l.items)))).map(l=>{
+    const grav=typeof l.grav==="string"?l.grav:"",items=Array.isArray(l.items)?l.items:null;
+    return {key:l.id+"|"+grav+"|"+(l.wrap?1:0)+(items?"|"+items.join(","):""),id:l.id,q:Math.min(24,Math.max(1,Math.round(+l.q)||1)),grav,wrap:!!l.wrap,items}});
+}
+try{rawCart=localStorage.getItem("skal-cart");cart=readCart(rawCart)}catch(e){}
 const badge=$("#badge"), drawer=$("#drawer");
 const unit=l=>l.id==="provlada"?149:byId[l.id].price+(l.grav?149:0)+(l.wrap?49:0);
 const cartTotal=()=>cart.reduce((a,l)=>a+unit(l)*l.q,0);
-function saveCart(){try{localStorage.setItem("skal-cart",JSON.stringify(cart))}catch(e){}}
+function saveCart(){try{const raw=JSON.stringify(cart);localStorage.setItem("skal-cart",raw);rawCart=raw}catch(e){}}
+/* Samma varukorg i alla flikar. Står kassan öppen stängs den, eftersom summan inte längre stämmer */
+function pullCart(){
+  let raw=null;try{raw=localStorage.getItem("skal-cart")}catch(e){return}
+  if(!raw||raw===rawCart)return;
+  rawCart=raw;cart=readCart(raw);renderCart();
+  if($("#coForm")){closeModal();openCart(true);toast("Varukorgen ändrades i en annan flik.")}
+}
+function pullTabs(){pullState();pullCart()}
+addEventListener("storage",e=>{if(e.key===KEY)pullState();else if(e.key==="skal-cart")pullCart()});
+addEventListener("pageshow",e=>{if(e.persisted)pullTabs()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullTabs()});
 function addCart(id,q=1,quiet,opt={}){
   if(byId[id]&&byId[id].avail===false){toast(byId[id].name+" är slut just nu.");return false}
   const key=id+"|"+(opt.grav||"")+"|"+(opt.wrap?1:0)+(opt.items?"|"+opt.items.join(","):"");
@@ -211,6 +229,8 @@ function drawCart(){
 
 $("#ship").addEventListener("click",e=>{const b=e.target.closest("[data-shipadd]");if(b)addCart(b.dataset.shipadd,1)});
 
+/* Köpta glas läggs i Mitt glasskåp */
+function addOwned(L){L.forEach(l=>{const p=byId[l.id];if(!p)return;const o=S.owned.find(x=>x.id===p.id);if(o)o.count+=p.pack*l.q;else S.owned.push({id:p.id,name:p.name,shape:p.shape,count:p.pack*l.q})})}
 /* ---------- Kassa (visning) ---------- */
 $("#checkout").addEventListener("click",()=>{
   if(!cart.length||cart.some(l=>byId[l.id]&&!inStock(byId[l.id])))return;openCart(false);if(modal.classList.contains("open")&&modal.dataset.kind==="product"){history.replaceState(null,"",openedByUs&&underHref?underHref:urlFor(curView));openedByUs=false;closeModal(true)}track("begin_checkout",{value:cartTotal()});
@@ -242,7 +262,7 @@ $("#checkout").addEventListener("click",()=>{
     const pick=n=>($(`#coForm input[name="${n}"]:checked`)||{}).value||"";
     const order={id:"SK"+String(Date.now()).slice(-6),ts:Date.now(),total:t+fee(),ship:fee(),del:pick("del"),pay:pick("pay"),pts:Math.floor(t/10),lines:cart.map(l=>({id:l.id,q:l.q,grav:l.grav,wrap:l.wrap,items:l.items}))};
     S.orders.unshift(order);
-    cart.forEach(l=>{if(l.id==="provlada")return;const p=byId[l.id],o=S.owned.find(x=>x.id===p.id);if(o)o.count+=p.pack*l.q;else S.owned.push({id:p.id,name:p.name,shape:p.shape,count:p.pack*l.q})});
+    addOwned(cart);
     addPoints(Math.floor(t/10),"Köp "+order.id);track("purchase",{transaction_id:order.id,value:t,shipping:order.ship,currency:"SEK"});
     cart=[];saveCart();renderCart();save();
     $("#mbody").innerHTML=`<div class="co" style="text-align:center;padding:clamp(40px,6vw,80px)"><span class="mono">Order ${order.id} · visning</span><h2 style="margin:12px 0" tabindex="-1" id="coDone">Tack! Glasen är på väg.</h2><p class="lead" style="margin:0 auto">Glasen finns nu i Mitt glasskåp. Där kan du ersätta ett trasigt glas med två klick och se vad som saknas i serien.</p><div class="ctas" style="justify-content:center;margin-top:24px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="glasskap/" data-mclose data-gkgo="kop">Se köpet i Mitt glasskåp</a><button class="btn btn-ghost" data-mclose>Fortsätt handla</button></div>

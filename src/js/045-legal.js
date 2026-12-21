@@ -21,6 +21,9 @@ function track(name,params={}){
 /* Google Tag Manager. Lämnas tomt tills ett konto finns. Fyll i till exempel "GTM-ABC1234".
    GTM laddas bara efter ja i samtyckesrutan. Annonslagring är alltid nekad (Consent Mode v2). */
 const GTM_ID="";
+/* Adressen som tar emot en ånger (namn, order, e-post, tidpunkt) och mejlar kunden ett kvitto. Tom i visningsversionen:
+   då visas kvittot men inget skickas. Får bara vara en https-adress som svarar med 2xx när ångern är sparad. */
+const ANGER_URL="";
 let gtmLoaded=false;
 function gtag(){window.dataLayer=window.dataLayer||[];window.dataLayer.push(arguments)}
 function loadGTM(){
@@ -60,8 +63,16 @@ function openAnger(orderId){
     if(!name||!oid){toast("Fyll i namn och ordernummer");return}
     if(form==="mail"&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){toast("Skriv en giltig e-postadress");return}
     $("#mbody").innerHTML=`<div class="co"><span class="mono">Bekräfta</span><h2 style="margin:8px 0 12px">Vill du ångra köpet ${esc(oid)}?</h2><p class="lead" style="font-size:17px">${esc(name)}, när du bekräftar har du frånträtt avtalet. Du får sedan instruktioner för returen.</p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-primary" id="aYes">Bekräfta ånger</button><button class="btn btn-ghost" data-mclose>Avbryt</button></div></div>`;
-    $("#aYes").addEventListener("click",()=>{
-      const at=new Date(),stamp=at.toLocaleString("sv-SE",{dateStyle:"long",timeStyle:"short"});
+    $("#aYes").addEventListener("click",async e=>{
+      const at=new Date();
+      if(ANGER_URL){
+        /* Säg aldrig att ångern är mottagen förrän den är det */
+        const b=e.currentTarget;b.disabled=true;let ok=false;
+        try{ok=(await fetch(ANGER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({namn:name,order:oid,epost:form==="mail"?mail:"",tid:at.toISOString()})})).ok}catch(err){}
+        if(!ok){b.disabled=false;toast("Ångern kunde inte skickas. Försök igen eller mejla oss, så gäller den från i dag.");return}
+        if(!b.isConnected)return;
+      }
+      const stamp=at.toLocaleString("sv-SE",{dateStyle:"long",timeStyle:"short"});
       /* Ett ångrat köp tar med sig glasen ur Mitt glasskåp och poängen som köpet gav */
       const o=S.orders.find(x=>x.id===oid);
       if(o&&!o.withdrawn){o.withdrawn=at.getTime();
@@ -69,10 +80,10 @@ function openAnger(orderId){
         const pts=Math.min(S.points||0,o.pts!=null?o.pts:Math.floor((o.total-(o.ship||0))/10));if(pts>0)addPoints(-pts,"Ångrat köp "+o.id);
         save()}
       track("refund_request",{transaction_id:oid});
-      const receipt=`Bekräftelse på ånger\nSKÅL & CO AB\n\nNamn: ${name}\nOrder: ${oid}\nÅngern mottogs: ${stamp}\n\nSkicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka.\n\n(Visningsversion. Inget köp har gjorts.)`;
+      const receipt=`Bekräftelse på ånger\nSKÅL & CO AB\n\nNamn: ${name}\nOrder: ${oid}\nÅngern mottogs: ${stamp}\n\nSkicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka.\n\n${ANGER_URL?"":"(Visningsversion. Inget köp har gjorts.)"}`;
       let link="";if(form==="fil"){try{link=URL.createObjectURL(new Blob([receipt],{type:"text/plain;charset=utf-8"}))}catch(err){}}
       $("#mbody").innerHTML=`<div class="co"><span class="mono">Kvitto</span><h2 style="margin:8px 0 12px">Ångern är mottagen.</h2><p class="lead" style="font-size:17px">Vi tog emot din ånger för order ${esc(oid)} den ${esc(stamp)}.</p><p style="color:var(--ink2);margin-top:10px">Skicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka.</p>
-      <p class="note">${form==="mail"?`Bekräftelsen skickas till ${esc(mail)}. Visningsversion: inget e-postmeddelande skickas.`:"Spara kvittot som fil nedan."}</p>
+      <p class="note">${form==="mail"?`Bekräftelsen skickas till ${esc(mail)}.${ANGER_URL?"":" Visningsversion: inget e-postmeddelande skickas."}`:"Spara kvittot som fil nedan."}</p>
       <div class="pdp-actions" style="margin-top:16px">${link?`<a class="btn btn-primary" href="${link}" download="angerkvitto-${esc(oid)}.txt">Ladda ner kvittot</a>`:""}<button class="btn btn-ghost" data-mclose>Stäng</button></div></div>`;
     });
   });

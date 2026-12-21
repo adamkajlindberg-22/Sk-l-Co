@@ -98,7 +98,7 @@ async function logout(){
   if(!AUTH.api||!AUTH.user)return;
   await flush();
   await AUTH.api.auth.signOut(AUTH.api.au);
-  S=DEF();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  S=DEF();try{const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);rawS=raw}catch(e){}
   save();toast("Du är utloggad. Ditt glasskåp finns kvar på kontot.");
 }
 async function deleteAccount(){

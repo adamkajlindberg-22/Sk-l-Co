@@ -56,14 +56,44 @@ async function shopCheckout(){
     if(l.wrap)add(SHOP_ADDON.wrap,l.q,[{key:"Till",value:byId[l.id].name}]);
   }
   if(missing.length){toast("Det här går inte att beställa just nu: "+[...new Set(missing)].map(h=>byId[h]?.name||h).join(", ")+". Ta bort det ur varukorgen.");return}
-  const d=await sf(`mutation($input:CartInput!){cartCreate(input:$input){cart{checkoutUrl}userErrors{message}}}`,{input:{lines,buyerIdentity:{countryCode:"SE"}}});
+  const d=await sf(`mutation($input:CartInput!){cartCreate(input:$input){cart{id checkoutUrl}userErrors{message}}}`,{input:{lines,buyerIdentity:{countryCode:"SE"}}});
   const res=d.cartCreate;
   if(res.userErrors&&res.userErrors.length)throw new Error(res.userErrors.map(e=>e.message).join("; "));
+  try{localStorage.setItem(SHOPWAIT,JSON.stringify({id:res.cart.id,ts:Date.now(),total:cartTotal(),lines:cart}))}catch(e){}
   track("begin_checkout",{value:cartTotal(),currency:"SEK"});
   location.href=res.cart.checkoutUrl;
 }
 
+/* Efter köpet: Shopify svarar med en tom varukorg (null) när den är betald. Då tömmer vi vår egen
+   och lägger glasen i Mitt glasskåp. Gamla väntande köp räknas inte, för då kan varukorgen ha gått ut. */
+const SHOPWAIT="skal-shop-kop";
+let shopChecking=false;
+async function shopDone(){
+  if(shopChecking)return;
+  let w=null;try{w=JSON.parse(localStorage.getItem(SHOPWAIT)||"null")}catch(e){}
+  if(!isObj(w)||!w.id)return;
+  const drop=()=>{try{localStorage.removeItem(SHOPWAIT)}catch(e){}};
+  if(!(Date.now()-w.ts<3*864e5)){drop();return}
+  shopChecking=true;
+  try{
+    const d=await sf(`query($id:ID!){cart(id:$id){id}}`,{id:w.id});
+    if(d.cart)return;
+    if(localStorage.getItem(SHOPWAIT)===null)return; // en annan flik hann före
+    drop();pullTabs();
+    const lines=readCart(JSON.stringify(w.lines));
+    lines.forEach(l=>{const c=cart.find(x=>x.key===l.key);if(c)c.q-=l.q});
+    cart=cart.filter(l=>l.q>0);saveCart();renderCart();
+    addOwned(lines);
+    S.orders.unshift({id:"Köp "+new Date(w.ts).toLocaleString("sv-SE",{dateStyle:"short",timeStyle:"short"}),ts:w.ts,total:+w.total||lines.reduce((a,l)=>a+unit(l)*l.q,0),shop:true,lines:lines.map(l=>({id:l.id,q:l.q,grav:l.grav,wrap:l.wrap,items:l.items}))});
+    save();
+    toast("Tack för köpet! Glasen ligger i Mitt glasskåp.");
+  }catch(e){console.warn("Shopify",e)}finally{shopChecking=false}
+}
+
 if(shopOn()){
+  shopDone();
+  addEventListener("pageshow",e=>{if(e.persisted)shopDone()});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)shopDone()});
   // Kassan går till Shopify i stället för visningskassan
   $("#checkout").addEventListener("click",e=>{
     e.stopImmediatePropagation();

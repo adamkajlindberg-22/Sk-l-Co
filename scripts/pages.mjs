@@ -151,10 +151,11 @@ for (const p of P) {
     offers: { "@type": "Offer", price: p.price, priceCurrency: "SEK", availability: "https://schema.org/InStock", url },
   };
   write(`glas/${p.id}/index.html`, page({
-    depth: 2, title: `${p.name} · SKÅL & CO`, desc, url, show: "hem",
+    depth: 2, title: `${p.name} · SKÅL & CO`, desc, url, show: "handla",
     image: share ? SITE + "assets/dela/" + p.id + ".jpg" : image, imageSize: share ? [1200, 630] : [880, 1100],
     imageAlt: `${p.name}, ${p.mat.toLowerCase()}`,
-    extraHead: ld(product) + "\n" + crumbs([["Start", SITE], ["Handla", SITE + "handla/"],
+    // Produktbilden är det första man ser, så den hämtas före allt annat
+    extraHead: `<link rel="preload" as="image" href="assets/p-${p.img}.webp" fetchpriority="high">\n` + ld(product) + "\n" + crumbs([["Start", SITE], ["Handla", SITE + "handla/"],
       ...(catOf(p) ? [[CATINTRO[p.cat][0], SITE + "handla/" + catOf(p)[0] + "/"]] : []), [p.name, url]]),
   }));
   urls.push(url);

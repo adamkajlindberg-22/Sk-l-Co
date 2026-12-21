@@ -10,8 +10,9 @@ Sajten är förberedd för Shopify som handelsmotor (headless). Så länge `SHOP
 4. Installera kanalen Headless och skapa en publik Storefront-token. Ge den rätt att läsa produkter och skapa varukorgar.
 5. Fyll i `SHOPIFY` i `src/js/01-core.js`:
    ```js
-   const SHOPIFY={domain:"skal-co.myshopify.com",token:"<publik storefront-token>",version:"2025-07"};
+   const SHOPIFY={domain:"skal-co.myshopify.com",token:"<publik storefront-token>",version:"2026-10"};
    ```
+   Shopify ger ut en ny version varje kvartal och stöder varje version i minst ett år. Byt till den senaste ungefär en gång om året.
    Storefront-token är publik och får ligga i koden. Admin-nycklar och hemliga nycklar får aldrig ligga i det här repot.
 6. Publicera produkterna till kanalen Headless. Ett glas som inte finns där visas som "Slut just nu" och går inte att köpa.
 7. Kör `npm run build` och `npm run test:all`.
@@ -23,6 +24,7 @@ Sajten är förberedd för Shopify som handelsmotor (headless). Så länge `SHOP
 - Saknas en produkt i Shopify stoppas kassan med ett tydligt meddelande. Varukorgen finns kvar.
 - Betalning, moms, frakt och orderbekräftelse sköts av Shopify. Kontrollera vilka betalsätt som finns för Sverige (kort, Klarna, Apple Pay, Google Pay, Swish via app) när butiken skapas.
 - Fraktpriserna som sajten visar i varukorgen och som glassommelieren svarar med står i `SHIP` i `src/js/01-core.js`. Sätt dem till samma priser som i Shopify.
+- Efter köpet frågar sajten Shopify om varukorgen är betald. Då töms varukorgen här, och glasen och köpet läggs i Mitt glasskåp. Ordernumret finns bara i Shopifys orderbekräftelse.
 - `tests/shopify.py` testar kopplingen mot en låtsasbutik.
 
 ## Innan något säljs
