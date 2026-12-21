@@ -2099,3 +2099,53 @@ body:has(.view[data-view="hem"][hidden]) .conc-btn:not(:hover):not(:focus-visibl
 .splash-quick .splash-name{animation-duration:.75s;animation-delay:.6s}
 .splash-quick .splash-bar::after{animation-duration:1.15s;animation-delay:.1s}
 html.splash-quick.splash-out .splash{transition:opacity .45s ease,transform .55s ease}
+
+/* Version 40: sista genomgången av layouten */
+.small-btn,a.btn{text-decoration:none}
+/* Stjärnorna fylls efter betyget */
+.st{font-style:normal;background:linear-gradient(90deg,var(--accent) var(--r,100%),var(--line2) var(--r,100%));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Underrubriker i guiderna */
+.art-page>h2{font-size:clamp(24px,2.4vw,30px);margin:34px 0 10px}
+.art-page>p{line-height:1.65}
+/* Beskriv middagen ligger först i Dukningsstudion */
+.ctrl .menu-ai:first-child{margin-top:0}
+.ctrl .menu-ai textarea{min-height:56px}
+/* Färdiga set: ett ensamt set sist fyller hela raden, och raderna för gäster hamnar i höjd */
+.setc-g{margin-top:auto}
+.setc-sum{margin-top:0}
+@media (min-width:901px){
+  .sets>.setc:last-child:nth-child(odd){grid-column:1/-1;grid-template-rows:none;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .sets>.setc:last-child:nth-child(odd) .setc-img{aspect-ratio:auto;min-height:100%}
+}
+/* Bröllopslistan: formuläret och en egen bild bredvid varandra */
+.wed-start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.wed-start .wed-new{max-width:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.wed-start .wed-new .row{width:100%}
+.wed-start img{width:100%;height:100%;min-height:320px;object-fit:cover;border-radius:20px;display:block}
+@media (min-width:1081px),(max-width:640px){[data-view="handla"] .page-head{padding-bottom:16px}}
+.dcard,.scard{-webkit-tap-highlight-color:transparent}
+@media (pointer:coarse){.kbd-hint{display:none}}
+@media (max-width:900px){.wed-start{grid-template-columns:1fr}.wed-start img{min-height:0;aspect-ratio:16/10;order:-1}}
+@media (max-width:1080px){.stage-top{position:relative;z-index:6}}
+@media (max-width:900px){
+  /* Efter sista kortet: rutan Klart blir låg, så att resultatet syns direkt under */
+  [data-view="upptack"] .deck.fin{height:132px}
+  [data-view="upptack"] .deck.fin~.sbtns,[data-view="upptack"] .deck.fin~.touch-hint{display:none!important}
+}
+@media (max-width:640px){
+  .cat small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
+  #collections .coll b{font-size:clamp(14px,4vw,18px);hyphens:auto;overflow-wrap:break-word}
+  .gres{grid-template-columns:1fr 1fr;gap:10px}
+  .gres .g b{font-size:16px}
+  .buybar.off{visibility:hidden;opacity:0}
+  .buybar{transition:opacity .2s}
+  [data-view="upptack"] .sw-round{margin:0 0 12px}
+  [data-view="upptack"] .sw-round button{padding:9px 12px}
+  [data-view="upptack"] .sw-round button b{font-size:14px}
+  [data-view="upptack"] .sw-round button small{display:none}
+  [data-view="upptack"] .sprog{margin-bottom:10px}
+  [data-view="upptack"] .deck:not(.fin){height:clamp(230px,calc(100svh - 420px),520px)}
+}
+@media (prefers-reduced-motion:reduce){.motion .head.rv h2,.motion .final .rv h2{clip-path:none;transform:none;transition:none}.motion .head.rv .mono{letter-spacing:.14em;transition:none}}
+/* Sommelieren på mobil: snabbfrågorna i en rad, så att svaret får plats */
+@media (max-width:640px){#sugg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#sugg::-webkit-scrollbar{display:none}#sugg button{flex:none;white-space:nowrap;min-height:40px}}

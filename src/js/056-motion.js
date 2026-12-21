@@ -13,7 +13,7 @@ let showAt=-1;
 function showSpan(){const r=showEl.getBoundingClientRect();return{top:r.top+scrollY,len:Math.max(1,r.height-innerHeight)}}
 function showTick(){
   if(!showEl.offsetParent)return;
-  const s=showSpan(), n=showChs.length, p=clamp01((scrollY-s.top)/s.len)*n, i=Math.min(n-1,Math.floor(p));
+  const s=showSpan(), n=showChs.length, p=clamp01((scrollY-s.top)/s.len)*n, i=Math.min(n-1,Math.floor(p+.19)); /* texten byts när nästa bild täcker halva rutan */
   showChs.forEach((c,k)=>{
     const im=c.firstElementChild, inn=k===0?1:smooth((p-(k-1)-.62)/.38), life=clamp01(p-k+.38);
     im.style.clipPath=inn>=1?"none":`inset(${((1-inn)*100).toFixed(2)}% 0 0 0)`;

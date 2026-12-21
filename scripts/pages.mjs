@@ -23,8 +23,9 @@ const literal = (src, name, close) => {
 };
 const CATPAGE = literal(pagesJs, "CATPAGE", "};");
 const CATINTRO = literal(pagesJs, "CATINTRO", "\n};");
-// Glasjournalens guider läses ur 04-tools.js: [ämne, lästid, rubrik, ingress, stycken, adress]
+// Glasjournalens guider läses ur 04-tools.js: [ämne, lästid (räknas ut), rubrik, ingress, stycken, adress]
 const ART = literal(readFileSync(new URL("../src/js/04-tools.js", import.meta.url), "utf8"), "ART", "\n];");
+ART.forEach(a => { a[1] = Math.max(1, Math.ceil([a[3], ...a[4]].join(" ").split(/\s+/).length / 200)) + " min"; });
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...o }).replace(/</g, "\\u003c")}</script>`;
 const crumbs = list => ld({ "@type": "BreadcrumbList", itemListElement: list.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
 const inCat = (p, [t, f]) => t === "dryck" ? [...p.drinks, p.cat].includes(f) : t === "aktuellt" ? (f === "nytt" ? p.isNew : !!p.was) : p.props.includes(f);
@@ -129,7 +130,7 @@ for (const [, time, title, intro, paras, slug] of ART) {
   let h = page({ depth: 2, title: `${title} · SKÅL & CO`, desc: intro, url, show: "artikel",
     extraHead: ld({ "@type": "Article", headline: title, description: intro, url, inLanguage: "sv", publisher: { "@type": "Organization", name: "SKÅL & CO" } }) + "\n" +
       crumbs([["Start", SITE], ["Glasjournalen", SITE + "journal/"], [title, url]]) });
-  const body = `<article class="article art-page"><nav class="crumbs" aria-label="Brödsmulor"><a href="journal/">Glasjournalen</a></nav><span class="mono">${esc(time)} läsning</span><h1>${esc(title)}</h1><p class="lead">${esc(intro)}</p>${paras.map(t => `<p>${esc(t)}</p>`).join("")}</article>`;
+  const body = `<article class="article art-page"><nav class="crumbs" aria-label="Brödsmulor"><a href="journal/">Glasjournalen</a></nav><span class="mono">${esc(time)} läsning</span><h1>${esc(title)}</h1><p class="lead">${esc(intro)}</p>${paras.map(t => t.startsWith("## ") ? `<h2>${esc(t.slice(3))}</h2>` : `<p>${esc(t)}</p>`).join("")}</article>`;
   h = replaceTag(h, /<div class="wrap" id="artV"><\/div>/, `<div class="wrap" id="artV">${body}</div>`);
   write(`journal/${slug}/index.html`, h);
   urls.push(url);

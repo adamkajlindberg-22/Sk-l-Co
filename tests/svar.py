@@ -20,11 +20,24 @@ def check(ok, msg):
 def ask(pg, q):
     n = pg.evaluate("document.querySelectorAll('#msgs > *').length")
     pg.fill("#concIn", q); pg.keyboard.press("Enter"); pg.wait_for_timeout(1300)
-    return pg.evaluate("n=>[...document.querySelectorAll('#msgs > *')].slice(n+1).map(e=>e.innerText).join(' ')", n)
+    return pg.evaluate("n=>[...document.querySelectorAll('#msgs > *')].slice(n+1).map(e=>e.innerText).join(' ').replace(/\\s+/g,' ')", n)
 
 
 # Fråga, ord som ska finnas i svaret, ord som inte får finnas
-SV = [("Vad kostar frakten?", ["39 kr", "799 kr", "exempel"], ["Berätta gärna"]),
+SV = [("Vilket glas passar till Barolo?", ["Här är 2 förslag: Kupa Bourgogne"], ["Berätta gärna"]),
+      ("glas till riesling", ["Här är 2 förslag: Kupa Vitvin"], ["Berätta gärna"]),
+      ("vilket glas till negroni?", ["förslag: Bölja Tumbler"], ["Berätta gärna"]),
+      ("har ni presentkort?", ["Presentkort har vi inte än"], ["Kupa"]),
+      ("kan ni gravera?", ["Gravyr väljer du", "exempel"], ["Berätta gärna"]),
+      ("tål de ugn?", ["inte gjorda för ugn"], ["Berätta gärna"]),
+      ("glas till portvin", ["Kupa Vitvin"], ["Dessertskål"]),
+      ("vilka glas är störst?", ["Kupa Bourgogne"], ["Berätta gärna"]),
+      ("jag är nybörjare, var börjar jag?", ["Glasguiden"], ["Berätta gärna"]),
+      ("glas till barnen", ["Bölja Tumbler"], ["Berätta gärna"]),
+      ("irish coffee", ["varma drycker", "Ånga Teglas"], ["Berätta gärna"]),
+      ("skickar ni till norge?", ["leverans i Sverige"], ["Berätta gärna"]),
+      ("hej", ["Vad vill du dricka"], ["Berätta gärna"]),
+      ("Vad kostar frakten?", ["39 kr", "799 kr", "exempel"], ["Berätta gärna"]),
       ("Kan jag lämna tillbaka glasen?", ["14 dagars ångerrätt", "exempel"], ["Berätta gärna"]),
       ("Hur lång är leveranstiden?", ["Leveranstiden står"], ["Berätta gärna"]),
       ("mitt glas gick sönder", ["reklamera", "exempel"], ["Berätta gärna"]),
@@ -40,7 +53,7 @@ SV = [("Vad kostar frakten?", ["39 kr", "799 kr", "exempel"], ["Berätta gärna"
       ("tåliga glas som inte går sönder lätt", ["står inte i produktdatan", "vardagen"], ["reklamera"]),
       ("Jag har ingen diskmaskin och vill ha vinglas", ["Kupa"], []),
       ("Jag vill ha sex vinglas för högst 1500 kr", ["250 kr per glas"], ["Läs köpvillkoren"]),
-      ("hej", ["Berätta gärna", "frakt, ångerrätt och skötsel"], []),
+      ("blåbärssoppa", ["Berätta gärna", "frakt, ångerrätt och skötsel"], []),
       # Version 29
       ("Billigaste vinglaset", ["Lägst pris per glas", "Kupa Vitvin"], ["Humle Ölglas", "Bölja Tumbler"]),
       ("Vilket glas till rosé?", ["Kupa Vitvin", "rosévin"], ["Berätta gärna"]),
