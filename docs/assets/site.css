@@ -2187,3 +2187,5 @@ html.splash-quick.splash-out .splash{transition:opacity .45s ease,transform .55s
   .show-on .show-ch img{inset:auto;right:28px;top:66px;height:calc(100svh - 150px);width:auto}
   .show-on .show-nav{display:none}
 }
+/* Märket som visar att sajten är kopplad till testbutiken (?testbutik) */
+.shoptest{position:fixed;left:12px;top:76px;z-index:120;padding:10px 14px;border-radius:999px;background:#eee5d6;color:#141110;font-size:13px;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.35)}

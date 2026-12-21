@@ -11,7 +11,7 @@ let shopReady=false;
 async function sf(query,variables){
   const r=await fetch(`https://${SHOPIFY.domain}/api/${SHOPIFY.version}/graphql.json`,{
     method:"POST",
-    headers:{"Content-Type":"application/json","X-Shopify-Storefront-Access-Token":SHOPIFY.token},
+    headers:{"Content-Type":"application/json",...(SHOPIFY.token?{"X-Shopify-Storefront-Access-Token":SHOPIFY.token}:{})},
     body:JSON.stringify({query,variables})
   });
   if(!r.ok)throw new Error("Shopify svarade "+r.status);
@@ -90,6 +90,7 @@ async function shopDone(){
   }catch(e){console.warn("Shopify",e)}finally{shopChecking=false}
 }
 
+if(shopTest){const b=document.createElement("a");b.className="shoptest";b.href="?testbutik=av";b.textContent="Testbutik. Stäng av";document.body.append(b);b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();location.href=location.pathname+"?testbutik=av"})}
 if(shopOn()){
   shopDone();
   addEventListener("pageshow",e=>{if(e.persisted)shopDone()});

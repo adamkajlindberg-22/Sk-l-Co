@@ -2,20 +2,32 @@
 
 Sajten är förberedd för Shopify som handelsmotor (headless). Så länge `SHOPIFY` i `src/js/01-core.js` är tomt körs visningsversionen med priserna i `P`. När den är ifylld hämtas pris, jämförpris och lagerstatus från Shopify, och kassan är Shopifys egen.
 
-## Koppla på
+## Vilken sorts butik
 
-1. Skapa en butik. En utvecklarbutik via Shopify Partners kostar inget och kan byggas klart innan företaget finns.
-2. Importera exempelprodukterna: `npm run shopify:csv` skapar `shopify/produkter.csv`. I Shopify: Produkter, Importera. Allt importeras som utkast med leverantören "Exempel (visningsversion)".
-3. Skapa metafälten under Inställningar, Anpassade data, Produkter, med namnrymden `skal` (volym, hojd, diameter, antal, material med flera). Annars hoppar importen över dem.
-4. Installera kanalen Headless och skapa en publik Storefront-token. Ge den rätt att läsa produkter och skapa varukorgar.
-5. Fyll i `SHOPIFY` i `src/js/01-core.js`:
+- **Utvecklarbutik (dev store):** gratis, med Shopifys testbetalning och obegränsat antal testköp. Den är alltid lösenordsskyddad, kan inte ta riktiga betalningar och kan aldrig göras om till en riktig butik. Använd den till att prova köpet innan företaget finns.
+- **Riktig butik:** skapas när företaget finns. Kräver ett abonnemang. Produkterna läggs in på nytt på samma sätt, så inget arbete går förlorat.
+
+## Prova med en testbutik
+
+1. Logga in på [Dev Dashboard](https://dev.shopify.com/dashboard/). Välj Stores, Create store och typen Dev. Döp den till `skal-co-test` (adressen går inte att byta efteråt) och välj planen Basic.
+2. Lägg in exempelglasen: Produkter, Importera, filen `shopify/produkter.csv`. De kommer som utkast. Sätt dem till aktiva.
+3. Slå på testbetalningen under Inställningar, Betalningar.
+4. Installera kanalen Headless, skapa en storefront och publicera produkterna dit. Kopiera den publika token (public access token), aldrig den privata.
+5. Fyll i `SHOPTEST` i `src/js/01-core.js` med adressen och den publika token. Bygg och publicera.
+6. Öppna sajten med `?testbutik` sist i adressen. Då gäller testbutikens priser, lager och kassa i den fliken. Vanliga besökare märker inget. `?testbutik=av` stänger av.
+
+## Koppla på den riktiga butiken
+
+1. Skapa butiken och lägg in de riktiga glasen. Metafälten finns under Inställningar, Anpassade data, Produkter, med namnrymden `skal` (volym, hojd, diameter, antal, material med flera). Saknas de hoppar importen över dem.
+2. Installera kanalen Headless, skapa en storefront och kopiera den publika token.
+3. Fyll i `SHOPIFY` i `src/js/01-core.js`:
    ```js
    const SHOPIFY={domain:"skal-co.myshopify.com",token:"<publik storefront-token>",version:"2026-10"};
    ```
    Shopify ger ut en ny version varje kvartal och stöder varje version i minst ett år. Byt till den senaste ungefär en gång om året.
-   Storefront-token är publik och får ligga i koden. Admin-nycklar och hemliga nycklar får aldrig ligga i det här repot.
-6. Publicera produkterna till kanalen Headless. Ett glas som inte finns där visas som "Slut just nu" och går inte att köpa.
-7. Kör `npm run build` och `npm run test:all`.
+   Storefront-token är publik och får ligga i koden. Privata token och Admin-nycklar får aldrig ligga i det här repot.
+4. Publicera produkterna till kanalen Headless. Ett glas som inte finns där visas som "Slut just nu" och går inte att köpa.
+5. Kör `npm run build`, `npm run test:all` och `npm run lansering`.
 
 ## Så hänger det ihop
 

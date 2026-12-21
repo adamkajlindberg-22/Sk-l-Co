@@ -67,6 +67,25 @@ with sync_playwright() as p:
     assert len(st["orders"]) == 1 and st["orders"][0]["total"] == 749, st["orders"]
     assert pg.evaluate("localStorage.getItem('skal-shop-kop')") is None
 
+    # Testbutiken: bara i en flik öppnad med ?testbutik, och adressen kan inte komma från länken
+    bas = open("docs/assets/site.js").read()
+    assert 'const SHOPTEST={domain:"' in bas
+    import re
+    TEST = re.sub(r'const SHOPTEST=\{domain:"[^"]*",token:"[^"]*"\}', 'const SHOPTEST={domain:"test.myshopify.com",token:"publik-test"}', re.sub(r'const SHOPIFY=\{domain:"[^"]*",token:"[^"]*"', 'const SHOPIFY={domain:"",token:""', bas))
+    c2 = b.new_context(service_workers="block"); c2.add_init_script("localStorage.setItem('skal-consent','no')")
+    c2.route("**/assets/site.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=TEST))
+    c2.route("https://test.myshopify.com/api/**", api)
+    t = c2.new_page(); t.on("pageerror", lambda e: errs.append(str(e)))
+    vart = []; t.on("request", lambda r: vart.append(r.url))
+    def pris(url):
+        t.goto(B + url, wait_until="load"); t.wait_for_timeout(700); return t.inner_text("#modal")
+    assert "699" in pris("glas/bourgogne/") and not t.query_selector(".shoptest"), "testbutiken syns för vanliga besökare"
+    assert "749" in pris("glas/bourgogne/?testbutik=ond.example.com") and t.is_visible(".shoptest"), "testbutiken slogs inte på"
+    assert not [u for u in vart if "ond.example.com" in u and not u.startswith(B)], "adressen lästes från länken"
+    assert "749" in pris("glas/bourgogne/"), "testläget ska ligga kvar i fliken"
+    assert "699" in pris("glas/bourgogne/?testbutik=av") and not t.query_selector(".shoptest"), "testläget går inte att stänga av"
+    c2.close()
+
     print("shopify ok", lines, errs)
     assert not errs, errs
     b.close()
