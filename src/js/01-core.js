@@ -73,7 +73,18 @@ const SUP={A:[2,4],B:[3,5],C:[4,7]};
    Ifyllt = priser, lagerstatus och kassa kommer från Shopify (049-shopify.js).
    Storefront-token är publik och får ligga i koden. Admin-nycklar får aldrig ligga här. */
 const SHOPIFY={domain:"",token:"",version:"2026-10"};
-const shopOn=()=>!!(SHOPIFY.domain&&SHOPIFY.token);
+/* Testbutiken (en utvecklarbutik hos Shopify med testbetalning). Gäller bara den som öppnar sajten med ?testbutik,
+   till fliken stängs eller ?testbutik=av. Adressen står här och kan aldrig komma från länken. */
+const SHOPTEST={domain:"m1gd4x-4v.myshopify.com",token:""};
+let shopTest=false;
+try{const q=new URLSearchParams(location.search).get("testbutik");
+  if(q!==null){if(q==="av")sessionStorage.removeItem("skal-testbutik");else sessionStorage.setItem("skal-testbutik","1")}
+  shopTest=!!SHOPTEST.domain&&sessionStorage.getItem("skal-testbutik")==="1";
+  if(shopTest)Object.assign(SHOPIFY,SHOPTEST)}catch(e){}
+/* Utan token går det att läsa produkter och varukorg, men bara när butiken inte har lösenord. En låst butik kräver token */
+const shopOn=()=>!!SHOPIFY.domain;
+/* Tilläggens pris per förpackning. Shopify skriver över dem. null = tillägget finns inte i butiken och erbjuds inte */
+const ADDP={grav:149,wrap:49};
 // Betygen i P är påhittade exempel. I en riktig butik visas inga stjärnor förrän riktiga omdömen finns.
 if(shopOn())P.forEach(p=>{delete p.rating;delete p.reviews});
 // Provlådan är pausad tills leverantörerna godkänt prov och returer. true slår på den igen.

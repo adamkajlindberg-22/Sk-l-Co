@@ -73,7 +73,18 @@ const SUP={A:[2,4],B:[3,5],C:[4,7]};
    Ifyllt = priser, lagerstatus och kassa kommer från Shopify (049-shopify.js).
    Storefront-token är publik och får ligga i koden. Admin-nycklar får aldrig ligga här. */
 const SHOPIFY={domain:"",token:"",version:"2026-10"};
-const shopOn=()=>!!(SHOPIFY.domain&&SHOPIFY.token);
+/* Testbutiken (en utvecklarbutik hos Shopify med testbetalning). Gäller bara den som öppnar sajten med ?testbutik,
+   till fliken stängs eller ?testbutik=av. Adressen står här och kan aldrig komma från länken. */
+const SHOPTEST={domain:"m1gd4x-4v.myshopify.com",token:""};
+let shopTest=false;
+try{const q=new URLSearchParams(location.search).get("testbutik");
+  if(q!==null){if(q==="av")sessionStorage.removeItem("skal-testbutik");else sessionStorage.setItem("skal-testbutik","1")}
+  shopTest=!!SHOPTEST.domain&&sessionStorage.getItem("skal-testbutik")==="1";
+  if(shopTest)Object.assign(SHOPIFY,SHOPTEST)}catch(e){}
+/* Utan token går det att läsa produkter och varukorg, men bara när butiken inte har lösenord. En låst butik kräver token */
+const shopOn=()=>!!SHOPIFY.domain;
+/* Tilläggens pris per förpackning. Shopify skriver över dem. null = tillägget finns inte i butiken och erbjuds inte */
+const ADDP={grav:149,wrap:49};
 // Betygen i P är påhittade exempel. I en riktig butik visas inga stjärnor förrän riktiga omdömen finns.
 if(shopOn())P.forEach(p=>{delete p.rating;delete p.reviews});
 // Provlådan är pausad tills leverantörerna godkänt prov och returer. true slår på den igen.
@@ -790,8 +801,8 @@ function openProduct(id){
   <div class="body"><span class="brand">${p.brand?esc(p.brand)+" · ":""}${esc(p.mat)}${p.series?" · Serie "+esc(p.series):""}</span><h2>${esc(p.name)}</h2>${p.rating?`<div class="stars">${starRow(p.rating)}<span>${esc(p.rating)} av 5 · ${+p.reviews||0} omdömen</span></div>`:""}
   <div class="price" style="margin-top:14px"><b style="font-size:26px" id="pPrice">${kr(p.price)}</b>${p.pack>1?`<span>${kr(per(p))} per glas · ${p.pack} i förpackningen</span>`:""}</div>${p.was?`<p class="note was-note">Kampanj. Lägsta pris de 30 dagarna före sänkningen: ${kr(p.was)}.</p>`:""}
   <div class="opts"${inStock(p)?"":" hidden"}>
-    ${canEngrave?`<label class="opt"><input type="checkbox" id="oGrav"> Gravyr på ${engraveOn}, +149 kr</label><label class="opt" id="oGravRow" hidden><input type="text" id="oGravTxt" maxlength="20" placeholder="Max 20 tecken, till exempel E &amp; J 2026" aria-label="Text för gravyr"></label>`:""}
-    <label class="opt"><input type="checkbox" id="oWrap"> Presentinslagning med kort, +49 kr</label>
+    ${canEngrave&&ADDP.grav!==null?`<label class="opt"><input type="checkbox" id="oGrav"> Gravyr på ${engraveOn}, +${kr(ADDP.grav)}</label><label class="opt" id="oGravRow" hidden><input type="text" id="oGravTxt" maxlength="20" placeholder="Max 20 tecken, till exempel E &amp; J 2026" aria-label="Text för gravyr"></label>`:""}
+    ${ADDP.wrap!==null?`<label class="opt"><input type="checkbox" id="oWrap"> Presentinslagning med kort, +${kr(ADDP.wrap)}</label>`:""}
   </div>
   <div class="buy"><div class="pq" role="group" aria-label="Antal"${inStock(p)?"":" hidden"}><button type="button" id="qMinus" aria-label="Färre">−</button><output id="qN">1</output><button type="button" id="qPlus" aria-label="Fler">+</button></div><button class="btn ${inStock(p)?"btn-primary":"btn-ghost"}" id="pAdd"${inStock(p)?"":" disabled"}>${inStock(p)?"Lägg i varukorg":"Slut just nu"}</button><button class="small-btn" data-fav="${p.id}" aria-pressed="${isFav(p.id)}">${heartSvg} Spara</button></div>
   ${inStock(p)?`<p class="deliv"><i${STOCK[p.id]?' style="background:#d9a55a"':""}></i>${stockTxt(p)}. Beställ i dag, hemma senast ${deliveryDate(SUP[p.sup][1])}.</p>${xmasLine(p)}`
@@ -828,11 +839,11 @@ function openProduct(id){
   if(bar&&big&&"IntersectionObserver" in window)new IntersectionObserver(E=>bar.classList.toggle("off",E[E.length-1].isIntersecting),{threshold:.6}).observe(big);
   $$("[data-mt]",mb).forEach(b=>b.addEventListener("click",()=>{pState.tab=b.dataset.mt;$$("[data-mt]",mb).forEach(x=>x.setAttribute("aria-selected",String(x===b)));renderStage()}));
   $$("[data-shot]",mb).forEach(b=>b.addEventListener("click",()=>{pState.shot=+b.dataset.shot;pState.tab="foto";$$("[data-mt]",mb).forEach(x=>x.setAttribute("aria-selected",String(x.dataset.mt==="foto")));$$("[data-shot]",mb).forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderStage()}));
-  const upd=()=>{const g=$("#oGrav",mb)?.checked,w=$("#oWrap",mb).checked;if($("#oGravRow",mb))$("#oGravRow",mb).hidden=!g;const pr=kr(p.price+(g?149:0)+(w?49:0));$("#pPrice",mb).textContent=pr;const bb=$(".buybar b",mb);if(bb)bb.textContent=pr};
-  $("#oGrav",mb)?.addEventListener("change",upd);$("#oWrap",mb).addEventListener("change",upd);
+  const upd=()=>{const g=$("#oGrav",mb)?.checked,w=$("#oWrap",mb)?.checked;if($("#oGravRow",mb))$("#oGravRow",mb).hidden=!g;const pr=kr(p.price+(g?ADDP.grav:0)+(w?ADDP.wrap:0));$("#pPrice",mb).textContent=pr;const bb=$(".buybar b",mb);if(bb)bb.textContent=pr};
+  $("#oGrav",mb)?.addEventListener("change",upd);$("#oWrap",mb)?.addEventListener("change",upd);
   let qty=1;const setQ=n=>{qty=Math.max(1,Math.min(24,n));$("#qN",mb).textContent=qty};
   $("#qMinus",mb).addEventListener("click",()=>setQ(qty-1));$("#qPlus",mb).addEventListener("click",()=>setQ(qty+1));
-  const addMain=n=>{const g=$("#oGrav",mb)?.checked,txt=($("#oGravTxt",mb)?.value||"").trim();if(g&&!txt){toast("Skriv texten för gravyren");$("#oGravTxt",mb).focus();return false}return addCart(p.id,n,true,{grav:g?txt:"",wrap:$("#oWrap",mb).checked})!==false};
+  const addMain=n=>{const g=$("#oGrav",mb)?.checked,txt=($("#oGravTxt",mb)?.value||"").trim();if(g&&!txt){toast("Skriv texten för gravyren");$("#oGravTxt",mb).focus();return false}return addCart(p.id,n,true,{grav:g?txt:"",wrap:$("#oWrap",mb)?.checked})!==false};
   const buy=()=>{if(addMain(qty))openCart(true)};
   $("#pTable",mb).addEventListener("click",()=>{const role=ROLEOF[p.cat];if(role){T.pick[role]=p.id;T.on.add(role)}pendingSeason=null;closeModal();goto("dukning")});
   $("#pQ",mb).addEventListener("click",()=>openConc(null,`Jag har en fråga om ${p.name}: `));
@@ -895,7 +906,7 @@ function readCart(raw){
 }
 try{rawCart=localStorage.getItem("skal-cart");cart=readCart(rawCart)}catch(e){}
 const badge=$("#badge"), drawer=$("#drawer");
-const unit=l=>l.id==="provlada"?149:byId[l.id].price+(l.grav?149:0)+(l.wrap?49:0);
+const unit=l=>l.id==="provlada"?149:byId[l.id].price+(l.grav?ADDP.grav||0:0)+(l.wrap?ADDP.wrap||0:0);
 const cartTotal=()=>cart.reduce((a,l)=>a+unit(l)*l.q,0);
 function saveCart(){try{const raw=JSON.stringify(cart);localStorage.setItem("skal-cart",raw);rawCart=raw}catch(e){}}
 /* Samma varukorg i alla flikar. Står kassan öppen stängs den, eftersom summan inte längre stämmer */
@@ -2190,7 +2201,8 @@ let shopReady=false;
 async function sf(query,variables){
   const r=await fetch(`https://${SHOPIFY.domain}/api/${SHOPIFY.version}/graphql.json`,{
     method:"POST",
-    headers:{"Content-Type":"application/json","X-Shopify-Storefront-Access-Token":SHOPIFY.token},
+    signal:window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(12000):undefined,
+    headers:{"Content-Type":"application/json",...(SHOPIFY.token?{"X-Shopify-Storefront-Access-Token":SHOPIFY.token}:{})},
     body:JSON.stringify({query,variables})
   });
   if(!r.ok)throw new Error("Shopify svarade "+r.status);
@@ -2199,33 +2211,44 @@ async function sf(query,variables){
   return j.data;
 }
 
-// Hämtar pris, jämförpris och lagerstatus för alla produkter och skriver in dem i P
-async function syncShop(){
+// Hämtar pris, jämförpris och lagerstatus för alla produkter och skriver in dem i P.
+// Med still=true (från kassan) ritas sidan bara om när något har ändrats, och produktrutan öppnas inte om
+const shopSig=()=>JSON.stringify([P.map(p=>[p.price,p.was,p.avail]),ADDP]);
+async function syncShop(still){
+  const old=shopSig(),found={},add={grav:null,wrap:null};
   let after=null,n=0;
   do{
     const d=await sf(`query($after:String){products(first:100,after:$after){pageInfo{hasNextPage endCursor}nodes{handle availableForSale variants(first:1){nodes{id availableForSale price{amount currencyCode}compareAtPrice{amount}}}}}}`,{after});
     for(const node of d.products.nodes){
       const v=node.variants.nodes[0];if(!v)continue;
-      shopVar[node.handle]=v.id;
-      const p=byId[node.handle];if(!p)continue;
       if(v.price.currencyCode!=="SEK")continue;
+      found[node.handle]=v.id;
+      for(const k in SHOP_ADDON)if(SHOP_ADDON[k]===node.handle)add[k]=Math.round(+v.price.amount);
+      const p=byId[node.handle];if(!p)continue;
       p.price=Math.round(+v.price.amount);
       p.was=v.compareAtPrice&&+v.compareAtPrice.amount>+v.price.amount?Math.round(+v.compareAtPrice.amount):undefined;
       p.avail=!!(node.availableForSale&&v.availableForSale);n++;
     }
     after=d.products.pageInfo.hasNextPage?d.products.pageInfo.endCursor:null;
   }while(after);
+  Object.keys(shopVar).forEach(k=>delete shopVar[k]);Object.assign(shopVar,found);Object.assign(ADDP,add);
   // Glas som inte finns i Shopify går inte att köpa
   P.forEach(p=>{if(!shopVar[p.id])p.avail=false});
   shopReady=true;
+  if(still&&shopSig()===old)return n;
   renderCart();if(viewHooks[curView])viewHooks[curView]();
   const k=keyOf(location.href)||"";
-  if(k.startsWith("p-")&&modal.classList.contains("open")&&modal.dataset.kind==="product")openProduct(k.slice(2));
+  if(!still&&k.startsWith("p-")&&modal.classList.contains("open")&&modal.dataset.kind==="product")openProduct(k.slice(2));
   return n;
 }
 
 // Skapar en Shopify-varukorg och skickar kunden till Shopifys kassa
 async function shopCheckout(){
+  // Priser och lager kan ha ändrats sedan sidan öppnades. Kunden ska aldrig mötas av en annan summa i kassan
+  const before=cartTotal();
+  await syncShop(true);
+  if(cart.some(l=>byId[l.id]&&!inStock(byId[l.id]))){toast("Något i varukorgen har tagit slut. Ta bort det för att gå vidare.");return}
+  if(cartTotal()!==before){toast("Priserna har uppdaterats. Se över summan och gå sedan till kassan.");return}
   const lines=[],missing=[];
   const add=(handle,quantity,attributes)=>{const id=shopVar[handle];if(!id){missing.push(handle);return}lines.push({merchandiseId:id,quantity,...(attributes?{attributes}:{})})};
   for(const l of cart){
@@ -2235,9 +2258,24 @@ async function shopCheckout(){
     if(l.wrap)add(SHOP_ADDON.wrap,l.q,[{key:"Till",value:byId[l.id].name}]);
   }
   if(missing.length){toast("Det här går inte att beställa just nu: "+[...new Set(missing)].map(h=>byId[h]?.name||h).join(", ")+". Ta bort det ur varukorgen.");return}
-  const d=await sf(`mutation($input:CartInput!){cartCreate(input:$input){cart{id checkoutUrl}userErrors{message}}}`,{input:{lines,buyerIdentity:{countryCode:"SE"}}});
+  const d=await sf(`mutation($input:CartInput!){cartCreate(input:$input){cart{id checkoutUrl lines(first:250){nodes{quantity merchandise{...on ProductVariant{id}}}}}userErrors{message}}}`,{input:{lines,buyerIdentity:{countryCode:"SE"}}});
   const res=d.cartCreate;
   if(res.userErrors&&res.userErrors.length)throw new Error(res.userErrors.map(e=>e.message).join("; "));
+  // Räcker inte lagret sänker Shopify antalet och säger det bara i en varning. Säg det här, före kassan
+  const got={};res.cart.lines.nodes.forEach(x=>{got[x.merchandise.id]=(got[x.merchandise.id]||0)+x.quantity});
+  const few=[];
+  new Set(cart.filter(l=>byId[l.id]).map(l=>l.id)).forEach(id=>{
+    const mine=cart.filter(l=>l.id===id),have=got[shopVar[id]]||0;let over=mine.reduce((a,l)=>a+l.q,0)-have;
+    if(over<=0)return;
+    few.push([byId[id].name,have]);
+    if(!have){byId[id].avail=false;return}
+    for(const l of mine.reverse()){const m=Math.min(over,l.q);l.q-=m;over-=m}
+  });
+  if(few.length){
+    cart=cart.filter(l=>l.q>0);saveCart();renderCart();
+    const [name,have]=few[0];
+    toast(have?`Det finns bara ${have} förpackningar kvar av ${name}. Varukorgen är ändrad.`.replace("bara 1 förpackningar","bara 1 förpackning"):name+" är slut just nu.");return;
+  }
   try{localStorage.setItem(SHOPWAIT,JSON.stringify({id:res.cart.id,ts:Date.now(),total:cartTotal(),lines:cart}))}catch(e){}
   track("begin_checkout",{value:cartTotal(),currency:"SEK"});
   location.href=res.cart.checkoutUrl;
@@ -2269,6 +2307,7 @@ async function shopDone(){
   }catch(e){console.warn("Shopify",e)}finally{shopChecking=false}
 }
 
+if(shopTest){const b=document.createElement("a");b.className="shoptest";b.href="?testbutik=av";b.textContent="Testbutik. Stäng av";document.body.append(b);b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();location.href=location.pathname+"?testbutik=av"})}
 if(shopOn()){
   shopDone();
   addEventListener("pageshow",e=>{if(e.persisted)shopDone()});
@@ -2277,9 +2316,8 @@ if(shopOn()){
   $("#checkout").addEventListener("click",e=>{
     e.stopImmediatePropagation();
     if(!cart.length)return;
-    if(!shopReady){toast("Vi hämtar priserna. Försök igen om en sekund.");return}
     const b=e.currentTarget;b.disabled=true;
-    shopCheckout().catch(err=>{console.warn(err);toast("Kassan svarar inte just nu. Din varukorg finns kvar.")}).finally(()=>{b.disabled=false});
+    shopCheckout().catch(err=>{console.warn(err);toast("Kassan svarar inte just nu. Din varukorg finns kvar.")}).finally(()=>{b.disabled=!cart.length||cart.some(l=>byId[l.id]&&!inStock(byId[l.id]))});
   },true);
   syncShop().catch(err=>{console.warn("Shopify",err);toast("Priserna kunde inte hämtas. Det som visas kan vara inaktuellt.")});
 }
@@ -3563,7 +3601,7 @@ new MutationObserver(ms=>{for(const m of ms){
 const titleEl=$("title");if(titleEl)new MutationObserver(tTitle).observe(titleEl,{childList:true,characterData:true,subtree:true});
 function loadI18n(){
   if(I18N)return Promise.resolve();
-  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=76818b03").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
+  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=5ec05fb3").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
   return i18nLoading;
 }
 async function setLang(l,quiet){

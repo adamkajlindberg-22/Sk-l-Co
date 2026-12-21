@@ -20,7 +20,7 @@ const need = (ok, name, how, hits = []) => { if (!ok) must.push({ name, how, hit
 const nice = (ok, name, how, hits = []) => { if (!ok) later.push({ name, how, hits }); };
 
 const shop = core.match(/const SHOPIFY=\{domain:"([^"]*)",token:"([^"]*)",version:"(\d{4})-(\d\d)"/);
-need(shop && shop[1] && shop[2], "Shopify är inte påslaget", "Fyll i SHOPIFY i src/js/01-core.js, se shopify/README.md.");
+need(shop && shop[1], "Shopify är inte påslaget", "Fyll i SHOPIFY i src/js/01-core.js, se shopify/README.md.");
 if (shop) {
   const age = (new Date().getFullYear() - +shop[3]) * 12 + new Date().getMonth() + 1 - +shop[4];
   need(age < 12, `Shopifys version ${shop[3]}-${shop[4]} är för gammal`, "Byt till den senaste stabila versionen. Varje version stöds i minst ett år.");
