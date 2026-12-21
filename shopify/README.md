@@ -7,12 +7,16 @@ Sajten är förberedd för Shopify som handelsmotor (headless). Så länge `SHOP
 - **Utvecklarbutik (dev store):** gratis, med Shopifys testbetalning och obegränsat antal testköp. Den är alltid lösenordsskyddad, kan inte ta riktiga betalningar och kan aldrig göras om till en riktig butik. Använd den till att prova köpet innan företaget finns.
 - **Riktig butik:** skapas när företaget finns. Kräver ett abonnemang. Produkterna läggs in på nytt på samma sätt, så inget arbete går förlorat.
 
+## Butiken vi provar mot nu
+
+`m1gd4x-4v.myshopify.com` (Min butik, provperiod, låst med lösenord). Där ligger de 14 exempelglasen, gravyr och presentinslagning, med taggen `exempel` och 20 i lager. Svala Dessertskål har 0, för att prova ett slutsålt glas. Kvar: token från kanalen Headless i `SHOPTEST`, produkterna publicerade till Headless och testbetalning. Ta bort allt med taggen `exempel` innan riktiga glas säljs.
+
 ## Prova med en testbutik
 
 1. Logga in på [Dev Dashboard](https://dev.shopify.com/dashboard/). Välj Stores, Create store och typen Dev. Döp den till `skal-co-test` (adressen går inte att byta efteråt) och välj planen Basic.
 2. Lägg in exempelglasen: Produkter, Importera, filen `shopify/produkter.csv`. De kommer som utkast. Sätt dem till aktiva.
 3. Slå på testbetalningen under Inställningar, Betalningar.
-4. Installera kanalen Headless, skapa en storefront och publicera produkterna dit. Kopiera den publika token (public access token), aldrig den privata.
+4. Installera kanalen Headless, skapa en storefront och publicera produkterna dit. Kopiera den publika token (public access token), aldrig den privata. Den behövs, eftersom en butik med lösenord är låst för frågor utan token.
 5. Fyll i `SHOPTEST` i `src/js/01-core.js` med adressen och den publika token. Bygg och publicera.
 6. Öppna sajten med `?testbutik` sist i adressen. Då gäller testbutikens priser, lager och kassa i den fliken. Vanliga besökare märker inget. `?testbutik=av` stänger av.
 
