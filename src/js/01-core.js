@@ -72,7 +72,7 @@ const SUP={A:[2,4],B:[3,5],C:[4,7]};
 /* Shopify (Storefront API). Tomt = visningsversion med priserna i P.
    Ifyllt = priser, lagerstatus och kassa kommer från Shopify (049-shopify.js).
    Storefront-token är publik och får ligga i koden. Admin-nycklar får aldrig ligga här. */
-const SHOPIFY={domain:"",token:"",version:"2025-07"};
+const SHOPIFY={domain:"",token:"",version:"2026-10"};
 const shopOn=()=>!!(SHOPIFY.domain&&SHOPIFY.token);
 // Betygen i P är påhittade exempel. I en riktig butik visas inga stjärnor förrän riktiga omdömen finns.
 if(shopOn())P.forEach(p=>{delete p.rating;delete p.reviews});
@@ -97,7 +97,7 @@ const TIERN={low:"Vardag",mid:"Design",high:"Premium"};
 /* Diskmaskin: "diskmaskin" betyder ja, "handdisk" betyder nej. Saknas båda är uppgiften inte verifierad, och då gissar vi inte. */
 const dish=p=>p.props.includes("diskmaskin")?1:p.props.includes("handdisk")?0:null;
 const dishTxt=p=>dish(p)===1?"Ja, enligt tillverkaren":dish(p)===0?"Nej, handdisk":"Uppgift saknas än";
-const care=p=>[dish(p)===1?"Tål diskmaskin enligt tillverkaren. Ställ glasen så att de inte slår i varandra.":dish(p)===0?"Diska för hand i ljummet vatten med lite diskmedel.":"Diska för hand tills vi vet vad tillverkaren säger om diskmaskin.","Torka direkt med en luddfri linneduk, så blir glaset blankt.",p.shape==="rott"||p.shape==="vitt"||p.shape==="flojt"||p.shape==="coupe"||p.shape==="cocktail"?"Håll i foten, inte kupan, när du torkar.":"Undvik snabba temperaturskiften."];
+const care=p=>[dish(p)===1?"Tål diskmaskin enligt tillverkaren. Ställ glasen så att de inte slår i varandra.":dish(p)===0?"Diska för hand i ljummet vatten med lite diskmedel.":"Diska för hand tills vi vet vad tillverkaren säger om diskmaskin.","Torka direkt med en luddfri linneduk, så blir glaset blankt.",p.shape==="rott"||p.shape==="vitt"||p.shape==="flojt"||p.shape==="coupe"||p.shape==="cocktail"?"Håll i kupan, inte i foten, när du torkar.":"Undvik snabba temperaturskiften."];
 /* Frakten (exempel i visningsversionen). Används av varukorgen, kassan och glassommelieren. */
 const SHIP={skap:39,ombud:49,hem:89,free:799};
 const packTxt=p=>p.pack===1?"1 st":p.pack+"-pack";
@@ -105,14 +105,34 @@ const packTxt=p=>p.pack===1?"1 st":p.pack+"-pack";
 /* ---------- Lagring: webbläsaren först, sedan Claude-konto ---------- */
 const KEY="skal-glasskap-v1";
 const DEF=()=>({ts:0,favs:[],lists:[{id:"onske",name:"Önskelista",type:"onske",items:[]}],owned:[],saved:[],watches:[],dates:[],reviews:[],orders:[],points:0,pointsLog:[],profile:null,recent:[],finder:null,read:[],rooms:[]});
-let S=DEF();
-try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(DEF(),JSON.parse(raw))}catch(e){}
+/* Sparad data kan vara gammal eller trasig. Fält med fel typ byts mot tomma, så att sidan alltid går att öppna */
+const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+function cleanState(o){
+  const d=DEF(),out=Object.assign(DEF(),isObj(o)?o:{}),txt=new Set(["favs","recent"]);
+  for(const k in d){
+    if(Array.isArray(d[k])){if(!Array.isArray(out[k]))out[k]=d[k];else if(txt.has(k))out[k]=out[k].filter(x=>typeof x==="string");else if(k!=="read")out[k]=out[k].filter(x=>x!=null)}
+    else if(typeof d[k]==="number"){if(typeof out[k]!=="number"||!isFinite(out[k]))out[k]=d[k]}
+    else if(d[k]===null&&!isObj(out[k]))out[k]=null;
+  }
+  out.lists=out.lists.filter(l=>isObj(l)&&l.id).map(l=>Array.isArray(l.items)?l:{...l,items:[]});
+  if(!out.lists.length)out.lists=d.lists;
+  out.owned=out.owned.filter(isObj);
+  out.orders=out.orders.filter(x=>isObj(x)&&x.id&&Array.isArray(x.lines));
+  return out;
+}
+let S=DEF(),rawS=null;
+try{rawS=localStorage.getItem(KEY);if(rawS)S=cleanState(JSON.parse(rawS))}catch(e){}
+/* Flera flikar: har en annan flik sparat något läser vi in det, så att den här fliken inte skriver över det */
+function pullState(){
+  try{const raw=localStorage.getItem(KEY);if(!raw||raw===rawS)return;rawS=raw;S=cleanState(JSON.parse(raw))}catch(e){return}
+  listeners.forEach(fn=>{try{fn()}catch(e){console.error(e)}});
+}
 const cloud={on:false,doc:null,name:"",writing:false,dirty:false,t:0};
 const listeners=new Set();
 function onState(fn){listeners.add(fn)}
 function save(quiet){
   S.ts=Date.now();
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  try{const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);rawS=raw}catch(e){}
   if(!quiet)listeners.forEach(fn=>{try{fn()}catch(e){console.error(e)}});
   if(cloud.on){cloud.dirty=true;clearTimeout(cloud.t);cloud.t=setTimeout(flush,900)}
 }
@@ -124,6 +144,7 @@ async function flush(){
   if(cloud.dirty)flush();
 }
 function mergeState(a,b){/* b = moln */
+  a=cleanState(a);b=cleanState(b);
   const out=Object.assign(DEF(),(b.ts||0)>(a.ts||0)?b:a);
   out.favs=[...new Set([...(a.favs||[]),...(b.favs||[])])];
   out.recent=[...new Set([...(a.recent||[]),...(b.recent||[])])].slice(0,12);

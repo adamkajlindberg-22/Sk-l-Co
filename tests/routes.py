@@ -65,7 +65,7 @@ with sync_playwright() as p:
     check(pg.evaluate("document.querySelector('#modal').classList.contains('open')"), "produktsidan öppnades inte")
     check("Kupa Bourgogne" in pg.title(), pg.title())
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
-    check(pg.url == B and visible_view(pg) == "hem", "stängd direktprodukt gav " + pg.url)
+    check(pg.url == B + "handla/" and visible_view(pg) == "hem", "stängd direktprodukt gav " + pg.url)
 
     # Gamla #-adresser flyttas
     pg.goto("about:blank"); pg.goto(B + "#handla", wait_until="networkidle"); pg.wait_for_timeout(300)

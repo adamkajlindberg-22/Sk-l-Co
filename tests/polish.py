@@ -59,7 +59,7 @@ with sync_playwright() as p:
         pg.goto(B + "dukning/", wait_until="networkidle"); pg.wait_for_timeout(500)
         pg.evaluate("document.querySelector('#gPlus').scrollIntoView({block:'center'})"); pg.wait_for_timeout(500)
         r = pg.evaluate("(()=>{const r=document.querySelector('#scene').getBoundingClientRect();return [r.top,r.bottom,innerHeight]})()")
-        assert 0 <= r[0] < r[2] * .5 and r[1] > 0, (name, r)
+        assert -8 <= r[0] < r[2] * .5 and r[1] > 0, (name, r)  # scenen kan ha några pixlar kvar av sin intoning
         assert pg.is_visible("#tAdd") or name == "mobil"
         print("genomgång ok", name)
         ctx.close()

@@ -72,7 +72,7 @@ const SUP={A:[2,4],B:[3,5],C:[4,7]};
 /* Shopify (Storefront API). Tomt = visningsversion med priserna i P.
    Ifyllt = priser, lagerstatus och kassa kommer från Shopify (049-shopify.js).
    Storefront-token är publik och får ligga i koden. Admin-nycklar får aldrig ligga här. */
-const SHOPIFY={domain:"",token:"",version:"2025-07"};
+const SHOPIFY={domain:"",token:"",version:"2026-10"};
 const shopOn=()=>!!(SHOPIFY.domain&&SHOPIFY.token);
 // Betygen i P är påhittade exempel. I en riktig butik visas inga stjärnor förrän riktiga omdömen finns.
 if(shopOn())P.forEach(p=>{delete p.rating;delete p.reviews});
@@ -97,7 +97,7 @@ const TIERN={low:"Vardag",mid:"Design",high:"Premium"};
 /* Diskmaskin: "diskmaskin" betyder ja, "handdisk" betyder nej. Saknas båda är uppgiften inte verifierad, och då gissar vi inte. */
 const dish=p=>p.props.includes("diskmaskin")?1:p.props.includes("handdisk")?0:null;
 const dishTxt=p=>dish(p)===1?"Ja, enligt tillverkaren":dish(p)===0?"Nej, handdisk":"Uppgift saknas än";
-const care=p=>[dish(p)===1?"Tål diskmaskin enligt tillverkaren. Ställ glasen så att de inte slår i varandra.":dish(p)===0?"Diska för hand i ljummet vatten med lite diskmedel.":"Diska för hand tills vi vet vad tillverkaren säger om diskmaskin.","Torka direkt med en luddfri linneduk, så blir glaset blankt.",p.shape==="rott"||p.shape==="vitt"||p.shape==="flojt"||p.shape==="coupe"||p.shape==="cocktail"?"Håll i foten, inte kupan, när du torkar.":"Undvik snabba temperaturskiften."];
+const care=p=>[dish(p)===1?"Tål diskmaskin enligt tillverkaren. Ställ glasen så att de inte slår i varandra.":dish(p)===0?"Diska för hand i ljummet vatten med lite diskmedel.":"Diska för hand tills vi vet vad tillverkaren säger om diskmaskin.","Torka direkt med en luddfri linneduk, så blir glaset blankt.",p.shape==="rott"||p.shape==="vitt"||p.shape==="flojt"||p.shape==="coupe"||p.shape==="cocktail"?"Håll i kupan, inte i foten, när du torkar.":"Undvik snabba temperaturskiften."];
 /* Frakten (exempel i visningsversionen). Används av varukorgen, kassan och glassommelieren. */
 const SHIP={skap:39,ombud:49,hem:89,free:799};
 const packTxt=p=>p.pack===1?"1 st":p.pack+"-pack";
@@ -105,14 +105,34 @@ const packTxt=p=>p.pack===1?"1 st":p.pack+"-pack";
 /* ---------- Lagring: webbläsaren först, sedan Claude-konto ---------- */
 const KEY="skal-glasskap-v1";
 const DEF=()=>({ts:0,favs:[],lists:[{id:"onske",name:"Önskelista",type:"onske",items:[]}],owned:[],saved:[],watches:[],dates:[],reviews:[],orders:[],points:0,pointsLog:[],profile:null,recent:[],finder:null,read:[],rooms:[]});
-let S=DEF();
-try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(DEF(),JSON.parse(raw))}catch(e){}
+/* Sparad data kan vara gammal eller trasig. Fält med fel typ byts mot tomma, så att sidan alltid går att öppna */
+const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+function cleanState(o){
+  const d=DEF(),out=Object.assign(DEF(),isObj(o)?o:{}),txt=new Set(["favs","recent"]);
+  for(const k in d){
+    if(Array.isArray(d[k])){if(!Array.isArray(out[k]))out[k]=d[k];else if(txt.has(k))out[k]=out[k].filter(x=>typeof x==="string");else if(k!=="read")out[k]=out[k].filter(x=>x!=null)}
+    else if(typeof d[k]==="number"){if(typeof out[k]!=="number"||!isFinite(out[k]))out[k]=d[k]}
+    else if(d[k]===null&&!isObj(out[k]))out[k]=null;
+  }
+  out.lists=out.lists.filter(l=>isObj(l)&&l.id).map(l=>Array.isArray(l.items)?l:{...l,items:[]});
+  if(!out.lists.length)out.lists=d.lists;
+  out.owned=out.owned.filter(isObj);
+  out.orders=out.orders.filter(x=>isObj(x)&&x.id&&Array.isArray(x.lines));
+  return out;
+}
+let S=DEF(),rawS=null;
+try{rawS=localStorage.getItem(KEY);if(rawS)S=cleanState(JSON.parse(rawS))}catch(e){}
+/* Flera flikar: har en annan flik sparat något läser vi in det, så att den här fliken inte skriver över det */
+function pullState(){
+  try{const raw=localStorage.getItem(KEY);if(!raw||raw===rawS)return;rawS=raw;S=cleanState(JSON.parse(raw))}catch(e){return}
+  listeners.forEach(fn=>{try{fn()}catch(e){console.error(e)}});
+}
 const cloud={on:false,doc:null,name:"",writing:false,dirty:false,t:0};
 const listeners=new Set();
 function onState(fn){listeners.add(fn)}
 function save(quiet){
   S.ts=Date.now();
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  try{const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);rawS=raw}catch(e){}
   if(!quiet)listeners.forEach(fn=>{try{fn()}catch(e){console.error(e)}});
   if(cloud.on){cloud.dirty=true;clearTimeout(cloud.t);cloud.t=setTimeout(flush,900)}
 }
@@ -124,6 +144,7 @@ async function flush(){
   if(cloud.dirty)flush();
 }
 function mergeState(a,b){/* b = moln */
+  a=cleanState(a);b=cleanState(b);
   const out=Object.assign(DEF(),(b.ts||0)>(a.ts||0)?b:a);
   out.favs=[...new Set([...(a.favs||[]),...(b.favs||[])])];
   out.recent=[...new Set([...(a.recent||[]),...(b.recent||[])])].slice(0,12);
@@ -175,7 +196,7 @@ onState(refreshHearts);
 // Gamla #-adresser (#handla, #p-bourgogne) flyttas till den riktiga adressen.
 const VIEWS=$$("[data-view]").map(v=>v.dataset.view);
 const nav=$("#nav");
-let curView="hem", openedByUs=false, underHref="";
+let curView="hem", shown=false, openedByUs=false, underHref="";
 // Var man var på varje adress, så att Tillbaka hamnar på samma ställe (popNav sätts i 055-lux.js)
 const scrolls={};let popNav=false,luxAfterView=()=>{},luxFirst=true;
 const FINE=matchMedia("(hover:hover) and (pointer:fine)").matches,EASE="cubic-bezier(.22,.8,.2,1)";
@@ -218,7 +239,8 @@ function route(){
     toast("Glaset finns inte längre i sortimentet. Här är hela butiken.");return;
   }
   if(k&&k.startsWith("p-")){
-    if(!$("[data-view]:not([hidden])"))showView("hem");
+    /* Kommer man direkt till ett glas (sök, annons, delad länk) ligger butiken under, inte startsidan */
+    if(!shown)showView("handla");
     openProduct(k.slice(2));return;
   }
   if(modal.classList.contains("open")&&modal.dataset.kind==="product")closeModal(true);
@@ -235,6 +257,7 @@ const TITLES={hem:"Rätt glas för varje skål",handla:"Handla glas",glasguiden:
 function viewTitle(){const one=curView==="handla"&&shopOne();if(curView==="artikel"&&curArt)return curArt[2]+" · SKÅL & CO";return one?one[0]+" · SKÅL & CO":"SKÅL & CO · "+(TITLES[curView]||"")}
 let curSub="";
 function showView(v,sub=""){
+  shown=true;
   const changed=v!==curView||sub!==curSub||!$(`[data-view="${v}"]:not([hidden])`);curSub=sub;
   $$("[data-view]").forEach(el=>el.hidden=el.dataset.view!==v);
   curView=v;
@@ -377,7 +400,7 @@ const CATINTRO={
  ol:["Ölglas","Rätt glas lyfter ölet.","En tulpan samlar humlens doft och håller skummet. Bra till IPA och belgiska öl."],
  dessert:["Dessertglas","Servera dessert med stil.","Låg fot och bred skål, så syns desserten och skeden når ända ner."],
  nytt:["Nyheter","Nytt i sortimentet.","Glas som kommit in den senaste tiden. Priserna är exempel i visningsversionen."],
- rea:["Erbjudanden","Glas till sänkt pris.","Det överstrukna priset är vad glaset kostade tidigare. Priserna är exempel i visningsversionen."],
+ rea:["Erbjudanden","Glas till sänkt pris.","Det överstrukna priset är det lägsta under de 30 dagarna före sänkningen. Priserna är exempel i visningsversionen."],
  karaff:["Karaffer och kannor","Ge vinet luft.","En bred botten låter vinet andas. En karaff på bordet gör vatten till en del av dukningen."]
 };
 function matchF(p,skip){return FACETS.every(([k,,,get])=>k===skip||!F[k].size||get(p).some(v=>F[k].has(v)))}
@@ -539,6 +562,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-addall]");
 const modal=$("#modal"); let lastFocus=null,lastKey="";
 /* Fokus tillbaka dit man kom ifrån. Har sidan ritats om letar vi upp samma glas igen, annars sidans rubrik. */
 function focusBack(){
+  if(modal.classList.contains("open"))return; // en ny ruta har redan öppnats, till exempel kassan
   const a=document.activeElement;if(a&&a!==document.body&&document.contains(a)&&a.offsetParent!==null&&!modal.contains(a))return;
   let t=lastFocus&&document.contains(lastFocus)&&lastFocus.offsetParent!==null?lastFocus:null;
   if(!t&&lastKey)t=$$(`[data-open="${lastKey}"]`).find(el=>el.offsetParent!==null&&el.matches("a[href],button,[tabindex]"));
@@ -861,12 +885,30 @@ function renderStage(){
 
 
 /* ---------- Varukorg ---------- */
-let cart=[];
-try{cart=JSON.parse(localStorage.getItem("skal-cart")||"[]").filter(l=>l.id==="provlada"||byId[l.id])}catch(e){}
+let cart=[],rawCart=null;
+/* Rader som inte går att förstå faller bort. Antalet hålls mellan 1 och 24 */
+function readCart(raw){
+  let a=[];try{a=JSON.parse(raw||"[]")}catch(e){}
+  return (Array.isArray(a)?a:[]).filter(l=>isObj(l)&&(byId[l.id]||(l.id==="provlada"&&Array.isArray(l.items)))).map(l=>{
+    const grav=typeof l.grav==="string"?l.grav:"",items=Array.isArray(l.items)?l.items:null;
+    return {key:l.id+"|"+grav+"|"+(l.wrap?1:0)+(items?"|"+items.join(","):""),id:l.id,q:Math.min(24,Math.max(1,Math.round(+l.q)||1)),grav,wrap:!!l.wrap,items}});
+}
+try{rawCart=localStorage.getItem("skal-cart");cart=readCart(rawCart)}catch(e){}
 const badge=$("#badge"), drawer=$("#drawer");
 const unit=l=>l.id==="provlada"?149:byId[l.id].price+(l.grav?149:0)+(l.wrap?49:0);
 const cartTotal=()=>cart.reduce((a,l)=>a+unit(l)*l.q,0);
-function saveCart(){try{localStorage.setItem("skal-cart",JSON.stringify(cart))}catch(e){}}
+function saveCart(){try{const raw=JSON.stringify(cart);localStorage.setItem("skal-cart",raw);rawCart=raw}catch(e){}}
+/* Samma varukorg i alla flikar. Står kassan öppen stängs den, eftersom summan inte längre stämmer */
+function pullCart(){
+  let raw=null;try{raw=localStorage.getItem("skal-cart")}catch(e){return}
+  if(!raw||raw===rawCart)return;
+  rawCart=raw;cart=readCart(raw);renderCart();
+  if($("#coForm")){closeModal();openCart(true);toast("Varukorgen ändrades i en annan flik.")}
+}
+function pullTabs(){pullState();pullCart()}
+addEventListener("storage",e=>{if(e.key===KEY)pullState();else if(e.key==="skal-cart")pullCart()});
+addEventListener("pageshow",e=>{if(e.persisted)pullTabs()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullTabs()});
 function addCart(id,q=1,quiet,opt={}){
   if(byId[id]&&byId[id].avail===false){toast(byId[id].name+" är slut just nu.");return false}
   const key=id+"|"+(opt.grav||"")+"|"+(opt.wrap?1:0)+(opt.items?"|"+opt.items.join(","):"");
@@ -909,6 +951,8 @@ function drawCart(){
 
 $("#ship").addEventListener("click",e=>{const b=e.target.closest("[data-shipadd]");if(b)addCart(b.dataset.shipadd,1)});
 
+/* Köpta glas läggs i Mitt glasskåp */
+function addOwned(L){L.forEach(l=>{const p=byId[l.id];if(!p)return;const o=S.owned.find(x=>x.id===p.id);if(o)o.count+=p.pack*l.q;else S.owned.push({id:p.id,name:p.name,shape:p.shape,count:p.pack*l.q})})}
 /* ---------- Kassa (visning) ---------- */
 $("#checkout").addEventListener("click",()=>{
   if(!cart.length||cart.some(l=>byId[l.id]&&!inStock(byId[l.id])))return;openCart(false);if(modal.classList.contains("open")&&modal.dataset.kind==="product"){history.replaceState(null,"",openedByUs&&underHref?underHref:urlFor(curView));openedByUs=false;closeModal(true)}track("begin_checkout",{value:cartTotal()});
@@ -940,7 +984,7 @@ $("#checkout").addEventListener("click",()=>{
     const pick=n=>($(`#coForm input[name="${n}"]:checked`)||{}).value||"";
     const order={id:"SK"+String(Date.now()).slice(-6),ts:Date.now(),total:t+fee(),ship:fee(),del:pick("del"),pay:pick("pay"),pts:Math.floor(t/10),lines:cart.map(l=>({id:l.id,q:l.q,grav:l.grav,wrap:l.wrap,items:l.items}))};
     S.orders.unshift(order);
-    cart.forEach(l=>{if(l.id==="provlada")return;const p=byId[l.id],o=S.owned.find(x=>x.id===p.id);if(o)o.count+=p.pack*l.q;else S.owned.push({id:p.id,name:p.name,shape:p.shape,count:p.pack*l.q})});
+    addOwned(cart);
     addPoints(Math.floor(t/10),"Köp "+order.id);track("purchase",{transaction_id:order.id,value:t,shipping:order.ship,currency:"SEK"});
     cart=[];saveCart();renderCart();save();
     $("#mbody").innerHTML=`<div class="co" style="text-align:center;padding:clamp(40px,6vw,80px)"><span class="mono">Order ${order.id} · visning</span><h2 style="margin:12px 0" tabindex="-1" id="coDone">Tack! Glasen är på väg.</h2><p class="lead" style="margin:0 auto">Glasen finns nu i Mitt glasskåp. Där kan du ersätta ett trasigt glas med två klick och se vad som saknas i serien.</p><div class="ctas" style="justify-content:center;margin-top:24px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="glasskap/" data-mclose data-gkgo="kop">Se köpet i Mitt glasskåp</a><button class="btn btn-ghost" data-mclose>Fortsätt handla</button></div>
@@ -1620,6 +1664,9 @@ function track(name,params={}){
 /* Google Tag Manager. Lämnas tomt tills ett konto finns. Fyll i till exempel "GTM-ABC1234".
    GTM laddas bara efter ja i samtyckesrutan. Annonslagring är alltid nekad (Consent Mode v2). */
 const GTM_ID="";
+/* Adressen som tar emot en ånger (namn, order, e-post, tidpunkt) och mejlar kunden ett kvitto. Tom i visningsversionen:
+   då visas kvittot men inget skickas. Får bara vara en https-adress som svarar med 2xx när ångern är sparad. */
+const ANGER_URL="";
 let gtmLoaded=false;
 function gtag(){window.dataLayer=window.dataLayer||[];window.dataLayer.push(arguments)}
 function loadGTM(){
@@ -1659,8 +1706,16 @@ function openAnger(orderId){
     if(!name||!oid){toast("Fyll i namn och ordernummer");return}
     if(form==="mail"&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){toast("Skriv en giltig e-postadress");return}
     $("#mbody").innerHTML=`<div class="co"><span class="mono">Bekräfta</span><h2 style="margin:8px 0 12px">Vill du ångra köpet ${esc(oid)}?</h2><p class="lead" style="font-size:17px">${esc(name)}, när du bekräftar har du frånträtt avtalet. Du får sedan instruktioner för returen.</p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-primary" id="aYes">Bekräfta ånger</button><button class="btn btn-ghost" data-mclose>Avbryt</button></div></div>`;
-    $("#aYes").addEventListener("click",()=>{
-      const at=new Date(),stamp=at.toLocaleString("sv-SE",{dateStyle:"long",timeStyle:"short"});
+    $("#aYes").addEventListener("click",async e=>{
+      const at=new Date();
+      if(ANGER_URL){
+        /* Säg aldrig att ångern är mottagen förrän den är det */
+        const b=e.currentTarget;b.disabled=true;let ok=false;
+        try{ok=(await fetch(ANGER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({namn:name,order:oid,epost:form==="mail"?mail:"",tid:at.toISOString()})})).ok}catch(err){}
+        if(!ok){b.disabled=false;toast("Ångern kunde inte skickas. Försök igen eller mejla oss, så gäller den från i dag.");return}
+        if(!b.isConnected)return;
+      }
+      const stamp=at.toLocaleString("sv-SE",{dateStyle:"long",timeStyle:"short"});
       /* Ett ångrat köp tar med sig glasen ur Mitt glasskåp och poängen som köpet gav */
       const o=S.orders.find(x=>x.id===oid);
       if(o&&!o.withdrawn){o.withdrawn=at.getTime();
@@ -1668,10 +1723,10 @@ function openAnger(orderId){
         const pts=Math.min(S.points||0,o.pts!=null?o.pts:Math.floor((o.total-(o.ship||0))/10));if(pts>0)addPoints(-pts,"Ångrat köp "+o.id);
         save()}
       track("refund_request",{transaction_id:oid});
-      const receipt=`Bekräftelse på ånger\nSKÅL & CO AB\n\nNamn: ${name}\nOrder: ${oid}\nÅngern mottogs: ${stamp}\n\nSkicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka.\n\n(Visningsversion. Inget köp har gjorts.)`;
+      const receipt=`Bekräftelse på ånger\nSKÅL & CO AB\n\nNamn: ${name}\nOrder: ${oid}\nÅngern mottogs: ${stamp}\n\nSkicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka.\n\n${ANGER_URL?"":"(Visningsversion. Inget köp har gjorts.)"}`;
       let link="";if(form==="fil"){try{link=URL.createObjectURL(new Blob([receipt],{type:"text/plain;charset=utf-8"}))}catch(err){}}
       $("#mbody").innerHTML=`<div class="co"><span class="mono">Kvitto</span><h2 style="margin:8px 0 12px">Ångern är mottagen.</h2><p class="lead" style="font-size:17px">Vi tog emot din ånger för order ${esc(oid)} den ${esc(stamp)}.</p><p style="color:var(--ink2);margin-top:10px">Skicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka.</p>
-      <p class="note">${form==="mail"?`Bekräftelsen skickas till ${esc(mail)}. Visningsversion: inget e-postmeddelande skickas.`:"Spara kvittot som fil nedan."}</p>
+      <p class="note">${form==="mail"?`Bekräftelsen skickas till ${esc(mail)}.${ANGER_URL?"":" Visningsversion: inget e-postmeddelande skickas."}`:"Spara kvittot som fil nedan."}</p>
       <div class="pdp-actions" style="margin-top:16px">${link?`<a class="btn btn-primary" href="${link}" download="angerkvitto-${esc(oid)}.txt">Ladda ner kvittot</a>`:""}<button class="btn btn-ghost" data-mclose>Stäng</button></div></div>`;
     });
   });
@@ -1784,7 +1839,7 @@ async function logout(){
   if(!AUTH.api||!AUTH.user)return;
   await flush();
   await AUTH.api.auth.signOut(AUTH.api.au);
-  S=DEF();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  S=DEF();try{const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);rawS=raw}catch(e){}
   save();toast("Du är utloggad. Ditt glasskåp finns kvar på kontot.");
 }
 async function deleteAccount(){
@@ -2180,14 +2235,44 @@ async function shopCheckout(){
     if(l.wrap)add(SHOP_ADDON.wrap,l.q,[{key:"Till",value:byId[l.id].name}]);
   }
   if(missing.length){toast("Det här går inte att beställa just nu: "+[...new Set(missing)].map(h=>byId[h]?.name||h).join(", ")+". Ta bort det ur varukorgen.");return}
-  const d=await sf(`mutation($input:CartInput!){cartCreate(input:$input){cart{checkoutUrl}userErrors{message}}}`,{input:{lines,buyerIdentity:{countryCode:"SE"}}});
+  const d=await sf(`mutation($input:CartInput!){cartCreate(input:$input){cart{id checkoutUrl}userErrors{message}}}`,{input:{lines,buyerIdentity:{countryCode:"SE"}}});
   const res=d.cartCreate;
   if(res.userErrors&&res.userErrors.length)throw new Error(res.userErrors.map(e=>e.message).join("; "));
+  try{localStorage.setItem(SHOPWAIT,JSON.stringify({id:res.cart.id,ts:Date.now(),total:cartTotal(),lines:cart}))}catch(e){}
   track("begin_checkout",{value:cartTotal(),currency:"SEK"});
   location.href=res.cart.checkoutUrl;
 }
 
+/* Efter köpet: Shopify svarar med en tom varukorg (null) när den är betald. Då tömmer vi vår egen
+   och lägger glasen i Mitt glasskåp. Gamla väntande köp räknas inte, för då kan varukorgen ha gått ut. */
+const SHOPWAIT="skal-shop-kop";
+let shopChecking=false;
+async function shopDone(){
+  if(shopChecking)return;
+  let w=null;try{w=JSON.parse(localStorage.getItem(SHOPWAIT)||"null")}catch(e){}
+  if(!isObj(w)||!w.id)return;
+  const drop=()=>{try{localStorage.removeItem(SHOPWAIT)}catch(e){}};
+  if(!(Date.now()-w.ts<3*864e5)){drop();return}
+  shopChecking=true;
+  try{
+    const d=await sf(`query($id:ID!){cart(id:$id){id}}`,{id:w.id});
+    if(d.cart)return;
+    if(localStorage.getItem(SHOPWAIT)===null)return; // en annan flik hann före
+    drop();pullTabs();
+    const lines=readCart(JSON.stringify(w.lines));
+    lines.forEach(l=>{const c=cart.find(x=>x.key===l.key);if(c)c.q-=l.q});
+    cart=cart.filter(l=>l.q>0);saveCart();renderCart();
+    addOwned(lines);
+    S.orders.unshift({id:"Köp "+new Date(w.ts).toLocaleString("sv-SE",{dateStyle:"short",timeStyle:"short"}),ts:w.ts,total:+w.total||lines.reduce((a,l)=>a+unit(l)*l.q,0),shop:true,lines:lines.map(l=>({id:l.id,q:l.q,grav:l.grav,wrap:l.wrap,items:l.items}))});
+    save();
+    toast("Tack för köpet! Glasen ligger i Mitt glasskåp.");
+  }catch(e){console.warn("Shopify",e)}finally{shopChecking=false}
+}
+
 if(shopOn()){
+  shopDone();
+  addEventListener("pageshow",e=>{if(e.persisted)shopDone()});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)shopDone()});
   // Kassan går till Shopify i stället för visningskassan
   $("#checkout").addEventListener("click",e=>{
     e.stopImmediatePropagation();
@@ -2347,7 +2432,7 @@ function renderGlasskap(){
     <p class="note">Notiser skickas inte i visningsversionen. Bevakningarna sparas här.</p>
   </section>`;
   T.kop=`<section class="gk wide"><span class="mono">Kvitton</span><h2 class="gk-h">${S.orders.length?"Dina köp":"Inga köp än"}</h2>
-    <div class="gk-list">${S.orders.map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px"><span><b>${esc(o.id)}</b> · ${fmtDate(o.ts)}<small style="display:block;color:var(--muted)">${o.lines.map(l=>l.id==="provlada"?"Provlåda":esc(byId[l.id]?.name||"")).join(", ")}</small></span><span style="text-align:right">${kr(o.total)}<br>${o.withdrawn?`<small style="color:var(--muted)">Ångrat ${fmtDate(o.withdrawn)}</small>`:Date.now()-o.ts<60*864e5?`<button class="small-btn" data-anger="${esc(o.id)}" style="margin-top:6px">Ångra köpet</button>`:""}</span></div>`).join("")||'<p class="gk-empty">Dina kvitton samlas här, med knappen för att ångra ett köp.</p>'}</div>
+    <div class="gk-list">${S.orders.map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px"><span><b>${esc(o.id)}</b> · ${fmtDate(o.ts)}<small style="display:block;color:var(--muted)">${o.lines.map(l=>l.id==="provlada"?"Provlåda":esc(byId[l.id]?.name||"")).join(", ")}</small>${o.shop?`<small style="display:block;color:var(--muted)">Frakt och ordernummer står i orderbekräftelsen.</small>`:""}</span><span style="text-align:right">${kr(o.total)}<br>${o.withdrawn?`<small style="color:var(--muted)">Ångrat ${fmtDate(o.withdrawn)}</small>`:Date.now()-o.ts<60*864e5?`<button class="small-btn" data-anger="${esc(o.id)}" style="margin-top:6px">Ångra köpet</button>`:""}</span></div>`).join("")||'<p class="gk-empty">Dina kvitton samlas här, med knappen för att ångra ett köp.</p>'}</div>
   </section>`;
   const acct=authOn()?(u?`<section class="gk wide acct"><div><span class="mono">Ditt konto</span><h2 class="gk-h">${esc(u.displayName||"Inloggad")}</h2><p style="color:var(--ink2)">${esc(u.email||"")}${u.email&&!u.emailVerified&&u.providerData[0]?.providerId==="password"?" · bekräfta e-posten via länken vi skickade":""}</p></div><div class="pdp-actions"><button class="small-btn" data-logout>Logga ut</button><button class="small-btn" data-delacc>Radera konto</button></div></section>`
     :`<section class="gk wide acct acct-out"><div><span class="mono">Konto</span><h2 class="gk-h">Spara ditt glasskåp på alla enheter.</h2><p style="color:var(--ink2)">Logga in med Google eller e-post. Det du redan sparat här följer med in på kontot.</p></div><div class="pdp-actions"><button class="btn btn-google" data-login="google">${GSVG} Fortsätt med Google</button><button class="btn btn-ghost" data-login="in">Logga in med e-post</button></div></section>`)
@@ -2702,7 +2787,8 @@ function loadVideo(){
 }
 function startHero(){if(heroStarted)return;heroStarted=true;
   // Reducerad rörelse: en skärm hög med stillbilden och den sista texten, på dator och mobil
-  if(reduce){startStill();return}
+  /* Mycket låga fönster (kraftig zoom): stillbilden, så att texten får plats */
+  if(reduce||innerHeight<340){startStill();return}
   if(staticMode){endLoad();root.classList.add("static")}
   else loadVideo();
 }
@@ -3477,7 +3563,7 @@ new MutationObserver(ms=>{for(const m of ms){
 const titleEl=$("title");if(titleEl)new MutationObserver(tTitle).observe(titleEl,{childList:true,characterData:true,subtree:true});
 function loadI18n(){
   if(I18N)return Promise.resolve();
-  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=f0854e10").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
+  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=76818b03").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
   return i18nLoading;
 }
 async function setLang(l,quiet){

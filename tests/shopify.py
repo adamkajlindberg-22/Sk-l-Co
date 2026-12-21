@@ -6,6 +6,7 @@ B = "http://localhost:8765/"
 SRC = open("docs/assets/site.js").read().replace('const SHOPIFY={domain:"",token:"",', 'const SHOPIFY={domain:"test.myshopify.com",token:"publik-test",', 1)
 assert "test.myshopify.com" in SRC, "SHOPIFY-raden har ändrats, uppdatera testet"
 sent = []
+betald = []
 
 def node(handle, price, avail=True, was=None):
     return {"handle": handle, "availableForSale": avail, "variants": {"nodes": [{"id": "gid://shopify/ProductVariant/" + handle,
@@ -16,7 +17,10 @@ def api(route):
     assert route.request.headers.get("x-shopify-storefront-access-token") == "publik-test"
     if "cartCreate" in body["query"]:
         sent.append(body["variables"]["input"])
-        data = {"cartCreate": {"cart": {"checkoutUrl": "https://test.myshopify.com/cart/c/abc"}, "userErrors": []}}
+        data = {"cartCreate": {"cart": {"id": "gid://shopify/Cart/abc", "checkoutUrl": "https://test.myshopify.com/cart/c/abc"}, "userErrors": []}}
+    elif "cart(id:" in body["query"]:
+        assert body["variables"]["id"] == "gid://shopify/Cart/abc"
+        data = {"cart": None if betald else {"id": "gid://shopify/Cart/abc"}}
     else:
         nodes = [node("bourgogne", 749, was=799), node("karaff", 899, avail=False), node("perla", 499)]
         data = {"products": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": nodes}}
@@ -24,9 +28,9 @@ def api(route):
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
-    pg = b.new_page(); errs = []
+    pg = b.new_page(service_workers="block"); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.add_init_script("localStorage.setItem('skal-consent','no');localStorage.removeItem('skal-cart')")
+    pg.add_init_script("localStorage.setItem('skal-consent','no');if(!sessionStorage.getItem('t')){sessionStorage.setItem('t','1');localStorage.removeItem('skal-cart')}")
     pg.route("**/assets/site.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=SRC))
     pg.route("https://test.myshopify.com/api/**", api)
     pg.route("https://test.myshopify.com/cart/**", lambda r: r.fulfill(status=200, content_type="text/html", body="<title>Shopify kassa</title>"))
@@ -50,6 +54,19 @@ with sync_playwright() as p:
         pg.click("#checkout")
     lines = sent[0]["lines"]
     assert lines[0]["merchandiseId"].endswith("/bourgogne") and lines[0]["quantity"] == 1, lines
+    # Avbruten betalning: varukorgen finns kvar
+    pg.goto(B + "handla/", wait_until="load"); pg.wait_for_timeout(700)
+    assert pg.inner_text("#badge") == "1", "varukorgen försvann fast köpet inte är betalt"
+    # Betald: varukorgen töms, glasen och köpet ligger i Mitt glasskåp, bara en gång
+    betald.append(1)
+    for _ in range(2):
+        pg.goto(B + "handla/", wait_until="load"); pg.wait_for_timeout(700)
+    st = pg.evaluate("JSON.parse(localStorage['skal-glasskap-v1'])")
+    assert pg.evaluate("JSON.parse(localStorage['skal-cart']).length") == 0, "varukorgen ska tömmas efter köpet"
+    assert [(o["id"], o["count"]) for o in st["owned"]] == [("bourgogne", 2)], st["owned"]
+    assert len(st["orders"]) == 1 and st["orders"][0]["total"] == 749, st["orders"]
+    assert pg.evaluate("localStorage.getItem('skal-shop-kop')") is None
+
     print("shopify ok", lines, errs)
     assert not errs, errs
     b.close()
