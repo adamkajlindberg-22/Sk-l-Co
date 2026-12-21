@@ -7,6 +7,8 @@ SRC = open("docs/assets/site.js").read().replace('const SHOPIFY={domain:"",token
 assert "test.myshopify.com" in SRC, "SHOPIFY-raden har ändrats, uppdatera testet"
 sent = []
 betald = []
+lager = {}          # variant -> hur många Shopify har (saknas = gott om)
+lage = {"pris": 749, "fel": False}
 
 def node(handle, price, avail=True, was=None):
     return {"handle": handle, "availableForSale": avail, "variants": {"nodes": [{"id": "gid://shopify/ProductVariant/" + handle,
@@ -14,21 +16,27 @@ def node(handle, price, avail=True, was=None):
 
 def api(route):
     body = json.loads(route.request.post_data)
+    if lage["fel"]: return route.fulfill(status=503, body="")
     assert route.request.headers.get("x-shopify-storefront-access-token") == "publik-test"
     if "cartCreate" in body["query"]:
-        sent.append(body["variables"]["input"])
-        data = {"cartCreate": {"cart": {"id": "gid://shopify/Cart/abc", "checkoutUrl": "https://test.myshopify.com/cart/c/abc"}, "userErrors": []}}
+        inp = body["variables"]["input"]; sent.append(inp)
+        # Som Shopify: räcker lagret inte sänks antalet, och det sägs bara i en varning
+        kvar = dict(lager); rader = []
+        for l in inp["lines"]:
+            v = l["merchandiseId"]; n = min(l["quantity"], kvar.get(v, 999)); kvar[v] = kvar.get(v, 999) - n
+            if n: rader.append({"quantity": n, "merchandise": {"id": v}})
+        data = {"cartCreate": {"cart": {"id": "gid://shopify/Cart/abc", "checkoutUrl": "https://test.myshopify.com/cart/c/abc", "lines": {"nodes": rader}}, "userErrors": []}}
     elif "cart(id:" in body["query"]:
         assert body["variables"]["id"] == "gid://shopify/Cart/abc"
         data = {"cart": None if betald else {"id": "gid://shopify/Cart/abc"}}
     else:
-        nodes = [node("bourgogne", 749, was=799), node("karaff", 899, avail=False), node("perla", 499)]
+        nodes = [node("bourgogne", lage["pris"], was=799), node("karaff", 899, avail=False), node("perla", 499), node("gravyr", 159)]
         data = {"products": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": nodes}}
     route.fulfill(status=200, content_type="application/json", body=json.dumps({"data": data}))
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
-    pg = b.new_page(service_workers="block"); errs = []
+    pg = b.new_page(service_workers="block"); errs = []; pg.set_default_timeout(8000)
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('skal-consent','no');if(!sessionStorage.getItem('t')){sessionStorage.setItem('t','1');localStorage.removeItem('skal-cart')}")
     pg.route("**/assets/site.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=SRC))
@@ -66,6 +74,39 @@ with sync_playwright() as p:
     assert [(o["id"], o["count"]) for o in st["owned"]] == [("bourgogne", 2)], st["owned"]
     assert len(st["orders"]) == 1 and st["orders"][0]["total"] == 749, st["orders"]
     assert pg.evaluate("localStorage.getItem('skal-shop-kop')") is None
+
+    # Tilläggen följer Shopify: gravyren kostar 159 där, och inslagningen finns inte och erbjuds inte
+    pg.goto(B + "glas/bourgogne/", wait_until="load"); pg.wait_for_timeout(700)
+    opts = pg.inner_text("#modal .opts"); assert "159" in opts and "149" not in opts and "inslagning" not in opts, opts
+    toast = lambda: pg.inner_text(".toast")
+    BG = "gid://shopify/ProductVariant/bourgogne"
+    betald.clear()
+    def korg(q):
+        if not pg.url.startswith(B): pg.goto(B + "handla/", wait_until="load")
+        pg.evaluate("q=>{localStorage.setItem('skal-cart',JSON.stringify([{key:'bourgogne||',id:'bourgogne',q,grav:'',wrap:false,items:null}]));localStorage.removeItem('skal-shop-kop')}", q)
+        pg.goto(B + "handla/", wait_until="load"); pg.wait_for_timeout(700); pg.click("#cartBtn"); pg.wait_for_timeout(300)
+    antal = lambda: pg.evaluate("JSON.parse(localStorage['skal-cart']).map(l=>l.q)")
+    # Fler än som finns i lager: antalet sänks, kunden får veta det och stannar kvar. Nästa tryck går till kassan
+    lager[BG] = 5; korg(8); pg.click("#checkout"); pg.wait_for_timeout(500)
+    assert pg.url.startswith(B) and "bara 5 förpackningar kvar" in toast() and antal() == [5], (pg.url, toast(), antal())
+    assert pg.evaluate("localStorage.getItem('skal-shop-kop')") is None, "köpet får inte räknas som påbörjat"
+    with pg.expect_navigation(url="https://test.myshopify.com/cart/c/abc"): pg.click("#checkout")
+    assert sent[-1]["lines"][0]["quantity"] == 5
+    # Tar slut i sista stund
+    lager[BG] = 0; korg(2); pg.click("#checkout"); pg.wait_for_timeout(500)
+    assert pg.url.startswith(B) and "slut just nu" in toast() and pg.is_disabled("#checkout"), toast()
+    lager.clear()
+    # Priset ändras medan sidan är öppen: kunden får se den nya summan före kassan
+    korg(1); lage["pris"] = 779; n = len(sent); pg.click("#checkout"); pg.wait_for_timeout(500)
+    assert pg.url.startswith(B) and "Priserna har uppdaterats" in toast() and "779" in pg.inner_text("#total") and len(sent) == n, toast()
+    with pg.expect_navigation(url="https://test.myshopify.com/cart/c/abc"): pg.click("#checkout")
+    # Shopify svarar inte: varukorgen finns kvar och kassan går igen när butiken svarar
+    lage["fel"] = True; korg(1); pg.click("#checkout"); pg.wait_for_timeout(500)
+    assert "Kassan svarar inte" in toast() and antal() == [1] and pg.is_enabled("#checkout"), toast()
+    lage["fel"] = False; pg.click("#checkout"); pg.wait_for_timeout(600)
+    if pg.url.startswith(B):
+        with pg.expect_navigation(url="https://test.myshopify.com/cart/c/abc"): pg.click("#checkout")
+    lage["pris"] = 749
 
     # Testbutiken: bara i en flik öppnad med ?testbutik, och adressen kan inte komma från länken
     bas = open("docs/assets/site.js").read()

@@ -83,6 +83,8 @@ try{const q=new URLSearchParams(location.search).get("testbutik");
   if(shopTest)Object.assign(SHOPIFY,SHOPTEST)}catch(e){}
 /* Utan token går det att läsa produkter och varukorg, men bara när butiken inte har lösenord. En låst butik kräver token */
 const shopOn=()=>!!SHOPIFY.domain;
+/* Tilläggens pris per förpackning. Shopify skriver över dem. null = tillägget finns inte i butiken och erbjuds inte */
+const ADDP={grav:149,wrap:49};
 // Betygen i P är påhittade exempel. I en riktig butik visas inga stjärnor förrän riktiga omdömen finns.
 if(shopOn())P.forEach(p=>{delete p.rating;delete p.reviews});
 // Provlådan är pausad tills leverantörerna godkänt prov och returer. true slår på den igen.

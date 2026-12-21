@@ -9,7 +9,14 @@ Sajten är förberedd för Shopify som handelsmotor (headless). Så länge `SHOP
 
 ## Butiken vi provar mot nu
 
-`m1gd4x-4v.myshopify.com` (Min butik, provperiod, låst med lösenord). Där ligger de 14 exempelglasen, gravyr och presentinslagning, med taggen `exempel` och 20 i lager. Svala Dessertskål har 0, för att prova ett slutsålt glas. Kvar: token från kanalen Headless i `SHOPTEST`, produkterna publicerade till Headless och testbetalning. Ta bort allt med taggen `exempel` innan riktiga glas säljs.
+`m1gd4x-4v.myshopify.com` (Min butik, provperiod, låst med lösenord). Där ligger de 14 exempelglasen, gravyr och presentinslagning, med taggen `exempel` och 20 i lager. Svala Dessertskål har 0, för att prova ett slutsålt glas. Headless gick inte att använda där (21 dec 2026), så sajten når inte butiken så länge den har lösenord. Utan lösenord behövs ingen token. Provat ändå: sajtens frågor mot Shopifys schema för 2026-10, hela köpet med butikens riktiga varor och priser, och en beräknad order i butiken.
+
+Att ställa in i den riktiga butiken innan den öppnar:
+
+- **Frakt:** sajten säger 39 kr till paketskåp, 49 kr till ombud, 89 kr hem och fri frakt från 799 kr (`SHIP` i 01-core.js). Butiken har i dag Normal 65 kr och Express 99 kr. Kassans priser gäller, så de måste vara lika.
+- **Moms:** ingen moms räknas i butiken än. Ställ in svensk moms när företaget är momsregistrerat. Priserna är redan inklusive moms.
+- **Betalning, lösenord:** slå på betalning och ta bort lösenordet.
+ Ta bort allt med taggen `exempel` innan riktiga glas säljs.
 
 ## Prova med en testbutik
 
