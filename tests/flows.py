@@ -22,7 +22,7 @@ async def main():
             if name=="mob": await pg.click("#fToggle")
             await pg.click("#facets details:has([data-fv='kristall']) summary");await pg.click("[data-fk='egenskap'][data-fv='kristall']");await pg.wait_for_timeout(300)
             await pg.screenshot(path=OUT+name+"-shop2.png")
-            await pg.select_option("#sort","rate")
+            await pg.select_option("#sort","high")
             await pg.evaluate("location.hash='varumarken'");await pg.wait_for_timeout(400)
             await pg.screenshot(path=OUT+name+"-brands.png")
             await pg.click("[data-letter='R']");await pg.wait_for_timeout(600)

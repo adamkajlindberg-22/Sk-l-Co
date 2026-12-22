@@ -24,7 +24,7 @@ with sync_playwright() as p:
 
         # Gissa glaset: fem frågor, tre glas med olika form, rätt glas är gjort för drycken
         pg.goto(B + "hitta/", wait_until="networkidle"); pg.wait_for_timeout(500)
-        pg.click(".hitta-row [data-game]"); pg.wait_for_timeout(400)
+        pg.click(".hitta-game [data-game]"); pg.wait_for_timeout(400)
         check(pg.evaluate("document.querySelector('#modal').dataset.kind") == "game", f"{name}: spelet öppnades inte")
         check(pg.evaluate("document.activeElement.closest('#modal')!==null"), f"{name}: fokus ska ligga i spelet")
         right = 0

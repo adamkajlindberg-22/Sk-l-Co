@@ -102,7 +102,7 @@ $("#fq").addEventListener("click",e=>{
     const next=()=>{if(fEdit)fs=FQ.length;else{fs++;if(fs===FQ.length)fDone=true}fSwap={};renderFinder()};
     if(q.multi){const L=fa[q.k],i=L.indexOf(v);if(i>=0)L.splice(i,1);else{if(q.max&&L.length>=q.max){toast("Välj högst "+q.max);return}L.push(v);
         if(q.k==="must"&&(v==="fargat"||v==="klart")){const o=L.indexOf(v==="fargat"?"klart":"fargat");if(o>=0)L.splice(o,1)}}
-      if(q.k==="drinks"&&L.length)drawShape(...DRINKSHAPE[L[L.length-1]]);renderFinder();return}
+      if(q.k==="drinks"&&L.length){const d=L[L.length-1];drawShape(...DRINKSHAPE[d]);glass3d(d)}renderFinder();return}
     fa[q.k]=v;next();return}
   const step=()=>{if(fEdit)fs=FQ.length;else{fs++;if(fs===FQ.length)fDone=true}fSwap={};renderFinder()};
   if(e.target.closest("#fNext")){step();return}
@@ -305,7 +305,7 @@ function applySeason(k){const s=SEASONS[k];if(!s)return;T.season=k;T.style=s[1].
 $("#tSeason").addEventListener("click",e=>{const b=e.target.closest("[data-tse]");if(b)applySeason(b.dataset.tse)});
 $("#tStyle").addEventListener("click",e=>{const b=e.target.closest("[data-ts]");if(b){T.style=b.dataset.ts;renderTable()}});
 $("#tRoles").addEventListener("change",e=>{const c=e.target.closest("[data-tr]");if(c){c.checked?T.on.add(c.dataset.tr):T.on.delete(c.dataset.tr);renderTable()}const s=e.target.closest("[data-tp]");if(s){T.pick[s.dataset.tp]=s.value;T.on.add(s.dataset.tp);renderTable()}});
-$("#tView").addEventListener("click",e=>{const b=e.target.closest("[data-tv]");if(b){T.view=b.dataset.tv;renderTable()}});
+$("#tView").addEventListener("click",e=>{const b=e.target.closest("[data-tv]");if(b){T.view=b.dataset.tv;if(T3){$$("[data-tv]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));T3.view(T.view)}else renderTable()}});
 $("#gMinus").addEventListener("click",()=>{T.guests=Math.max(2,T.guests-1);renderTable()});
 $("#gPlus").addEventListener("click",()=>{T.guests=Math.min(12,T.guests+1);renderTable()});
 function tableOrder(){return ROLES.filter(r=>T.on.has(r[0])).map(r=>{const p=byId[T.pick[r[0]]];const need=r[0]==="karaff"?Math.ceil(T.guests/6):T.guests;return {role:r,p,packs:Math.ceil(need/p.pack),need}})}
@@ -321,8 +321,9 @@ function renderTable(){
   $("#gNum").textContent=T.guests;
   const s=[...STY[T.style]];if(TABLES[T.table][1])s[3]=TABLES[T.table][1];const items=tableOrder();
   $("#scene").style.background=`linear-gradient(180deg,${s[1]},${s[2]})`;
-  $("#tableSvg").innerHTML=T.view==="side"?sideSvg(s,items):topSvg(s,items);
-  $("#tableSvg").setAttribute("viewBox",T.view==="side"?"0 0 1000 420":"0 0 1000 560");
+  /* Bordet i 3D (042-3d.js). Tills den är hämtad, eller om den inte går att visa, ritas teckningen */
+  if(!table3d()){$("#tableSvg").innerHTML=T.view!=="top"?sideSvg(s,items):topSvg(s,items);
+    $("#tableSvg").setAttribute("viewBox",T.view!=="top"?"0 0 1000 420":"0 0 1000 560")}
   const buy=tableBuy(),total=buy.reduce((a,x)=>a+x.packs*x.p.price,0);
   $("#tTotal").textContent=items.length?kr(total):"Välj vad som ska stå på bordet";
   $("#tDetail").textContent=buy.map(x=>`${x.packs} × ${x.p.name}`).join(" · ");
@@ -576,9 +577,6 @@ function setCard(x,big,open){
   <div class="setc-a"><button type="button" class="btn btn-primary" data-setbuy="${x.k}">Lägg hela setet i varukorgen</button>${x.season?`<button type="button" class="small-btn" data-settable="${x.k}">Öppna i dukningen</button>`:""}<button type="button" class="small-btn" data-setsave="${x.k}">Spara som lista</button></div></div></div></article>`;
 }
 function renderSets(){$("#setList").innerHTML=SETS.map(x=>setCard(x)).join("")}
-function weekSet(){const d=new Date(),w=Math.floor((d-new Date(d.getFullYear(),0,1))/6048e5);return SETS[w%SETS.length]}
-function renderWeekSet(){const el=$("#weekSet");if(el)el.innerHTML=setCard(weekSet(),true)}
-renderWeekSet();
 document.addEventListener("click",e=>{
   const sg=e.target.closest("[data-sg]");
   if(sg){const [k,d]=sg.dataset.sg.split("~");setG[k]=Math.max(2,Math.min(24,setG[k]+ +d));

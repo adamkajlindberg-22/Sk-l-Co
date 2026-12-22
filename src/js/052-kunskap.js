@@ -10,7 +10,7 @@ const KB=[
   p:["Jag är glassommelieren. Jag föreslår glas ur sortimentet utifrån vad du ska dricka, hur många ni är och vad du vill lägga, och förklarar varför formen spelar roll.","Jag hjälper dig också med sajtens verktyg och frågor om köpet. Fakta om glasen hämtar jag ur sortimentet och gissar aldrig."],
   l:[["hitta/","Se alla verktyg"]]},
  {s:1,n:/visningsversion|på riktigt|riktig butik|kan jag köpa|går det att köpa|säljer ni på riktigt|är det här en riktig/,
-  p:["Det här är en visningsversion. Glasen, priserna och betygen är exempel, och inget säljs eller skickas än.","Du kan prova allt, även kassan, men ingen betalning tas."]},
+  p:["Det här är en visningsversion. Glasen och priserna är exempel, och inget säljs eller skickas än.","Du kan prova allt, även kassan, men ingen betalning tas."]},
  {s:1,n:/glasguiden|glasguide/,
   p:["Glasguiden frågar vad du dricker, när, vilken stil du gillar och vad som är viktigt, till exempel diskmaskin.","Du får ett glas per dryck med skälen utskrivna, och samma glas om det räcker till flera drycker. Svaren sparas i Mitt glasskåp."],
   l:[["glasguiden/","Starta Glasguiden"]]},
@@ -267,5 +267,45 @@ function kbAnswer(t,raw,siteOnly){
   if(a)links.push(lnk("journal/"+a[5]+"/","Läs guiden: "+a[2]));
   return h+(links.length?`<p style="margin-top:8px">${links.join(" ")}</p>`:"");
 }
+/* Vanliga kundfrågor som kräver en titt i produktdatan: jämförelser, tunnast, stapla, ett glas till allt,
+   hinner det fram till fredag, lyxigt men inte för dyrt. Allt som sägs om ett glas kommer ur P. */
+const guestsIn=t=>{const m=t.match(new RegExp("(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")\\s*(?:st\\s)?(?:gäst|person|kuvert|pers"+Z+")"));return m?(+m[1]||NUMSV[m[1]]||0):0};
+const VDAG=["söndag","måndag","tisdag","onsdag","torsdag","fredag","lördag"];
+function smartAnswer(t){
+  const L=P.filter(p=>t.includes(p.name.toLowerCase())),cup=p=>p.cat!=="karaff";
+  if(L.length>1){
+    const row=p=>`<p><b>${esc(p.name)}</b><br><span>${p.vol} cl</span>, <span>${cm(p.h)} hög</span>, <span>${cm(p.d)} bred</span>. <span>${kr(per(p))} per glas</span>.</p>${p.why?`<p>${esc(p.why)}</p>`:""}<p class="note"><span>Passar till:</span> ${drinkList(p).map(d=>`<span>${esc(d)}</span>`).join(", ")}. <span>${careTxt(p)}</span></p>${prodMini(p)}`;
+    return `<p>Här är skillnaden:</p>`+L.slice(0,3).map(row).join("")}
+  if(/tunnast|tunnare än|hur tunn|väggtjocklek/.test(t)){
+    const m=stockFirst(P.filter(p=>cup(p)&&p.props.includes("munblast"))).slice(0,3);
+    return `<p>Hur tunna glasen är står inte i produktdatan än, så jag vill inte peka ut det tunnaste.</p>`+(m.length?`<p>De här är munblåsta, och munblåst glas är ofta tunnare än maskingjort:</p>`+m.map(p=>prodMini(p)).join(""):"")}
+  if(/stapl|stapelbar|litet kök|liten plats|ont om plats/.test(t)){
+    const m=stockFirst(P.filter(p=>p.props.includes("stapelbart")));
+    return m.length?`<p>De här går att stapla:</p>`+m.slice(0,3).map(p=>prodMini(p)).join("")+`<p class="note">Glas på fot staplar man inte. Ställ dem upprätt i skåpet.</p>`:`<p>Inget glas i sortimentet är märkt som stapelbart än.</p>`}
+  if(/(?:ett|en|samma) (?:enda )?(?:sorts )?(?:glas|sort).{0,30}(?:till|för|som funkar|som passar).{0,14}(?:allt|alla|det mesta)|allroundglas|universalglas/.test(t)){
+    const v=stockFirst(P.filter(p=>p.cat==="vin")).sort((a,b)=>b.drinks.length-a.drinks.length)[0],w=stockFirst(P.filter(p=>p.cat==="vatten"))[0];
+    return `<p>Ett vinglas med rundad kupa som smalnar av upptill klarar rött, vitt och bubbel. Det är det närmaste man kommer ett glas till allt.</p>`+(v?prodMini(v):"")+(w?`<p style="margin-top:8px">Vill du lägga till ett enda glas till, ta ett lågt glas till vatten och drinkar:</p>`+prodMini(w):"")}
+  const dag=t.match(/(söndag|måndag|tisdag|onsdag|torsdag|fredag|lördag|helgen|i ?morgon)/);
+  const dryck=VOCAB.some(([k,,r])=>k==="drink"&&r.test(t));
+  if(dag&&(/hinn|levere|leverans|skicka|fram till/.test(t)||(!dryck&&/få |kommer|komma|hemma|beställ|behöver/.test(t)))){
+    const goal=new Date();goal.setHours(0,0,0,0);
+    if(/morgon/.test(dag[1]))goal.setDate(goal.getDate()+1);else{const w=dag[1]==="helgen"?6:VDAG.indexOf(dag[1]);do goal.setDate(goal.getDate()+1);while(goal.getDay()!==w);if(/nästa vecka/.test(t)&&(goal-new Date())/864e5<(8-(new Date().getDay()||7)))goal.setDate(goal.getDate()+7)}
+    /* Räknar med den längre leveranstiden, så att svaret håller. En vardag är inte en röd dag */
+    let n=0;const d=new Date();d.setHours(0,0,0,0);while(d<goal){d.setDate(d.getDate()+1);if(workday(d))n++}
+    const m=stockFirst(P.filter(p=>cup(p)&&inStock(p)&&SUP[p.sup][1]<=n)).sort((a,b)=>b.pop-a.pop),nar=goal.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"});
+    return (m.length?`<p>Beställer du i dag hinner de här fram till ${nar}:</p>`+m.slice(0,3).map(p=>prodMini(p)).join(""):`<p>Nej, inget glas hinner säkert fram till ${nar}. Snabbast går det till ${deliveryDate(Math.min(...P.map(p=>SUP[p.sup][1])))}.</p>`)+`<p>Leveranstiden står på varje glas sida, under köpknappen.</p><p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>`}
+  const dr=dryck,lyx=/lyx|exklusiv|festlig|flott/.test(t),pris=/inte (?:för|så|alltför) dyr|prisvär|rimlig|överkomlig/.test(t);
+  if(!dr&&(lyx||pris)&&!/\d{2,}|present|bröllop/.test(t)){
+    let m=P.filter(p=>cup(p)&&(!lyx||p.style.includes("lyx")));m.sort((a,b)=>pris?per(a)-per(b):b.pop-a.pop);m=stockFirst(m).slice(0,3);
+    if(m.length)return `<p>${lyx&&pris?"Lyxig stil, med lägst pris per glas först:":lyx?"De här har en lyxig stil:":"Lägst pris per glas i sortimentet:"}</p>`+m.map(p=>prodMini(p)).join("")+`<p class="note">Berätta vad du ska dricka, så blir förslaget mer träffsäkert.</p>`}
+  return ""}
+/* Mat: vilken dryck man brukar välja, och glaset till den. Allmän kunskap, inga produktfakta */
+KB.push(
+ {n:/sushi|sashimi|maki(?:rullar)?/,p:["Till sushi passar friskt vitt vin, bubbel, en lätt öl eller sake. Ett vinglas med smal kupa klarar alla fyra."],d:"vitt",g:"vinglas-till-vilka-viner"},
+ {n:/skaldjur|ostron|räkor|hummer|musslor|(?:till|äta|med|for|with) fisk|lax(?:en)?(?![a-zåäö])/,p:["Till fisk och skaldjur är friskt vitt vin eller bubbel vanligast. Då passar ett smalare vinglas eller en flöjt, som håller drycken sval."],d:"vitt",g:"vinglas-till-vilka-viner"},
+ {n:/(?:till|äta|med|for|with) (?:kött|biff|lamm|vilt|gryta|grillat)|biff|entrecote|lammstek/,p:["Till kött och grytor väljer många ett fylligt rött vin. Det mår bra av en bred kupa, som ger vinet luft."],d:"rott",g:"vinglas-till-vilka-viner"},
+ {n:/ostbricka|(?:till|äta|med|for|with) ost(?:ar|en)?(?![a-zåäö])/,p:["Till ost passar både rött vin, vitt vin, portvin och öl. Till portvin tar du ett litet vinglas som smalnar av upptill."],d:"vitt",g:"vinglas-till-vilka-viner"},
+ {n:/(?:till|äta|med|for|with) (?:pizza|pasta|taco|tacos|hamburgare)/,p:["Till pizza, pasta och tacos passar ett rött vin eller en öl. Välj glasen efter drycken, så blir vardagsmaten lite mer middag."],d:"rott"}
+);
 /* Samma kunskap för glassommelieren när den drivs av Claude */
 const kbText=()=>KB.map(e=>({om:e.s?"sajten":"glas och dryck",svar:e.p.map(x=>typeof x==="function"?x():x).join(" "),guide:e.g||null}));

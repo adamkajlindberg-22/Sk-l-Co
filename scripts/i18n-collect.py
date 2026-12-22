@@ -62,7 +62,7 @@ with sync_playwright() as p:
         for fk in ["dryck", "tillfalle", "stil", "egenskap", "niva", "volym", "antal"]:
             click(pg, f"[data-fk='{fk}']")
         click(pg, "[data-fclear]")
-        for s in ["pop", "new", "low", "high", "rate"]:
+        for s in ["pop", "new", "low", "high"]:
             run(pg, f"document.querySelector('#sort').value='{s}';document.querySelector('#sort').dispatchEvent(new Event('change'))", 150)
         for k in range(3):
             run(pg, f"document.querySelectorAll('#products [data-cmp]')[{k}].click()", 100)

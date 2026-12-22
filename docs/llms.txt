@@ -1,6 +1,6 @@
 # SKÅL & CO
 
-> Webbutik för glas, koppar och karaffer. Vi guidar från dryck och tillfälle till rätt glas, över alla varumärken. Visningsversion: produkter, priser och betyg är exempel och inget säljs ännu.
+> Webbutik för glas, koppar och karaffer. Vi guidar från dryck och tillfälle till rätt glas, över alla varumärken. Visningsversion: produkter och priser är exempel och inget säljs ännu.
 
 ## Sidor
 

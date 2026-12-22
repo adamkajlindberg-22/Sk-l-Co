@@ -303,6 +303,7 @@ const VOCAB_ART={...TN_ART,vin:"vinglas-till-vilka-viner"};
 function answer(raw){
   const t=svQuery(raw);
   const named=P.find(p=>t.includes(p.name.toLowerCase()));
+  const kloka=smartAnswer(t);if(kloka)return kloka;
   if(/vikt|väger|gram(?![a-zåäö])/.test(t))return esc(named?"Vikten för "+named.name+" har vi inte verifierad än, så jag vill inte gissa.":"Vikten har vi inte verifierad i produktdatan än, så jag vill inte gissa.")+(named?prodMini(named):"");
   if(/bly(?!g)|ursprung|tillverka(?:s|d|de) i|gjord(?:a|t)? i |varifrån kommer|svenska glas|vilket land/.test(t))return "Den uppgiften har vi inte verifierad i produktdatan än, så jag vill inte gissa. Vi lägger bara upp fakta från tillverkaren.";
   /* En fråga om ett visst glas besvaras först, med det som står i produktdatan */
@@ -313,8 +314,8 @@ function answer(raw){
     return head+(p.why?`<p>${esc(p.why)}</p>`:"")+`<p><span>Passar till:</span> ${drinkList(p).map(d=>`<span>${esc(d)}</span>`).join(", ")}.</p><p>${careTxt(p)}</p>`+prodMini(p)}
   const drinks=VOCAB.filter(([k,,r])=>k==="drink"&&r.test(t)).map(([,v])=>v);
   const b=t.match(/(\d{1,3}(?:\s?\d{3})?)\s*(?:kr|kronor|:-)/),budget=b?+b[1].replace(/\s/g,""):null;
-  const gst=t.match(/(\d{1,3})\s*(?:gäst|person)/);
-  const cnt=countIn(b?t.replace(b[0]," "):t)||(gst?+gst[1]:null)||null;
+  const gst=guestsIn(t);
+  const cnt=countIn(b?t.replace(b[0]," "):t)||gst||null;
   const wantDish=/diskmaskin/.test(t)&&!/(?:inget|ingen|inte|utan)\s(?:en\s|någon\s)?diskmaskin/.test(t), thin=/tunn|tunt|elegant|lätt|munblås/.test(t), gift=/present|bröllop|gåva/.test(t), mine=/mitt glasskåp|mina glas|glasen jag har|saknas i/.test(t);
   if(/mitt set|min stil|komplettera|lägga till|vad mer|passar mig/.test(t))return setAdvice();
   /* Frågor om köpet, om ett märke, om många gäster och om kunskap går före förslagen på glas */
@@ -328,7 +329,7 @@ function answer(raw){
   if(!budget&&!cnt){const want=drinks.length&&/har ni|vilket glas|vilka glas|föreslå|letar|vill ha|behöver|köpa|tips på/.test(t)&&!/varför|skillnad|vad är|hur (?!många)|temperatur|grader/.test(t);
     const kb=kbAnswer(t,raw,want);if(kb)return kb}
   const many=gst;
-  if(!drinks.length&&!budget&&((many&&+many[1]>=8)||(/bröllop/.test(t)&&/gäst|vi ska|gifta/.test(t))))return `<p>För många gäster är Färdiga set enklast. Välj ett set och ställ in antalet gäster, så räknas förpackningarna om.</p><p>Ska ni gifta er kan ni samla önskningarna i Bröllopslistan och dela länken med gästerna.</p>`+lnk("set/","Se färdiga set")+lnk("brollop/","Öppna Bröllopslistan");
+  if(!drinks.length&&!budget&&((many>=3)||(/bröllop/.test(t)&&/gäst|vi ska|gifta/.test(t))))return `<p>${many?`För ${many} gäster är Färdiga set enklast.`:"För många gäster är Färdiga set enklast."} Välj ett set och ställ in antalet gäster, så räknas förpackningarna om.</p>${/bröllop|gifta/.test(t)?"<p>Ska ni gifta er kan ni samla önskningarna i Bröllopslistan och dela länken med gästerna.</p>":"<p>Vill du se bordet först dukar du det i 3D i Dukningsstudion.</p>"}`+lnk("set/","Se färdiga set")+(/bröllop|gifta/.test(t)?lnk("brollop/","Öppna Bröllopslistan"):lnk("dukning/","Duka bordet"));
   const ask=/\?|skillnad|varför|hur(?![a-zåäö])|vad är|när ska|ska man|kan man|tips|guide/.test(t);
   const know=/skillnad|varför|hur(?![a-zåäö])|vad är|när ska|ska man|kan man|måste man/.test(t);
   const gf=(/sköt|tvätta|rengör|torka|ta hand om|diska(?!maskin)/.test(t)&&!/diskmaskin/.test(t)?artOf("skota-glas"):null)||guideFor(t);
@@ -527,7 +528,7 @@ if(!reduce&&cv.getContext){
 /* ---------- Start ---------- */
 viewHooks.hem=()=>{startHero();renderForDig();renderRecent()};
 viewHooks.handla=renderShop;
-viewHooks.glasguiden=()=>{if(!$("#gLine").getAttribute("d"))drawShape("rott","Bourgogne")};
+viewHooks.glasguiden=()=>{const d=fa.drinks[fa.drinks.length-1]||"rott";if(!$("#gLine").getAttribute("d"))drawShape(...DRINKSHAPE[d]);if(!G3)glass3d(d)};
 viewHooks.upptack=()=>{if(swI<SWDECK.length)renderDeck()};
 
 viewHooks.dukning=()=>{if(pendingSeason){applySeason(pendingSeason);pendingSeason=null}else renderTable()};

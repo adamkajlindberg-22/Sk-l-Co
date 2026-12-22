@@ -43,6 +43,12 @@ with sync_playwright() as p:
     pg.click("[data-view=hitta] .path a[href='glasguiden/']"); pg.wait_for_timeout(400)
     check(view(pg) == "glasguiden" and pg.evaluate("window.__still") == 1, "vägen till Glasguiden laddade om sidan")
 
+    # En guide, två vägar: Till mig och Till någon annan
+    pg.click("[data-view=glasguiden] .ways a[href='present/']"); pg.wait_for_timeout(400)
+    check(view(pg) == "present" and pg.locator("[data-view=present] .ways a[aria-current=page]").inner_text() == "Till någon annan", "vägen till presenter fungerar inte")
+    pg.click("[data-view=present] .ways a[href='glasguiden/']"); pg.wait_for_timeout(400)
+    check(view(pg) == "glasguiden", "vägen tillbaka till Glasguiden fungerar inte")
+
     # Megamenyn har hela sortimentet och Färdiga set. Glasväggen ligger nu i Jämför
     pg.focus("#megaBtn"); pg.keyboard.press("Enter"); pg.wait_for_timeout(400)
     check(pg.inner_text("#mega a >> nth=0") == "Hela sortimentet" and pg.locator("#mega a[href='glasvaggen/']").count() == 0 and pg.locator("#mega a[href='set/']").count() == 1, "megamenyn saknar länkar")

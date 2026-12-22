@@ -1,5 +1,5 @@
 """Version 40: den stora genomgången. Glas-swipe på mobil (knapparna ovanför snabbmenyn, resultatet syns direkt),
-guiderna i Journalen (längd, lästid, underrubriker i HTML), en köpknapp i taget på mobil, stjärnor efter betyget,
+guiderna i Journalen (längd, lästid, underrubriker i HTML), en köpknapp i taget på mobil, inga påhittade betyg,
 kapitlen på startsidan, Bröllopslistans bild, texter som är rättade och inget verktyg för utvecklare på Om oss."""
 import os
 import re
@@ -62,8 +62,7 @@ with sync_playwright() as p:
 
     c, g = page(b, 1440, 900)
     g.goto(B + "handla/", wait_until="load"); g.wait_for_timeout(500)
-    st = g.evaluate("[...document.querySelectorAll('#products .st')].map(x=>parseFloat(x.style.getPropertyValue('--r')))")
-    check(st and max(st) < 100 and len(set(st)) > 1, f"stjärnorna ska följa betyget, var {st}")
+    check(g.locator("#products .st").count() == 0 and g.locator("#sort option[value='rate']").count() == 0, "påhittade betyg ska inte visas")
     g.goto(B + "om/", wait_until="load"); g.wait_for_timeout(400)
     t = g.inner_text('[data-view="om"]')
     check("mätpunkter" not in t and "Glasväggen" not in t and "via Claude" not in t, "Om oss har kvar gammal text")
