@@ -2244,3 +2244,21 @@ html.splash-quick.splash-out .splash{transition:opacity .45s ease,transform .55s
 .hitta-game{margin-top:18px}
 .linkish{color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:12px 2px;font:inherit}
 @media (pointer:coarse){.ways a{padding:13px 18px}}
+
+/* ---------- Version 44 ---------- */
+/* Liggande mobil: 3D-bordet får nästan hela höjden */
+@media (orientation:landscape) and (max-height:500px){.stage-col .scene.t3-on{height:max(240px,calc(100svh - 96px));max-height:none}}
+/* Etiketten och hjärtat krockar aldrig på smala kort */
+.card .tag{max-width:calc(100% - 68px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){
+  /* Fotot av asken kommer efter förslagen, så att svaret ligger direkt under frågorna */
+  .gift{position:relative}
+  .gift-ph{display:none}
+}
+@media (max-width:380px){.cat b{font-size:17px}}
+/* Låga mobiler: två knappar räcker, så att rubriken inte hamnar över glasen */
+@media (max-width:640px) and (max-height:700px){.band.settle .ctas .btn:nth-child(n+3){display:none}.band{bottom:13vh}}
+@media (pointer:coarse){
+  .role input[type=checkbox]{width:28px;height:28px}
+  html:not(.show-on) .show-ch .btn{min-height:44px}
+}

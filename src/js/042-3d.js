@@ -15,8 +15,8 @@ const still3d=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 /* Dryck och nivå i glaset. Hällningen är den man serverar, inte fullt glas */
 const KIND3={vatten:"vatten",bubbel:"bubbel",drink:"drink",ol:"ol",avec:"whisky",dessert:"dessert",karaff:"rott"};
 const CL3={vatten:20,rott:15,vitt:12,bubbel:12,drink:14,whisky:4,ol:32,te:18,kaffe:15};
-function spec3(p,role,need){
-  const kind=role==="vin"?(p.drinks.includes("rott")||!p.drinks.includes("vitt")?"rott":"vitt"):role==="kaffe"?(p.shape==="te"?"te":"kaffe"):KIND3[role]||role;
+function spec3(p,role,need,as){
+  const kind=as||(role==="vin"?(p.drinks.includes("rott")||!p.drinks.includes("vitt")?"rott":"vitt"):role==="kaffe"?(p.shape==="te"?"te":"kaffe"):KIND3[role]||role);
   const cl=role==="karaff"?75:kind==="dessert"?p.vol*.6:kind==="kaffe"&&p.vol<12?p.vol*.6:Math.min(CL3[kind]||p.vol/2,p.vol*.82);
   return {role,id:p.id,shape:PROF[p.shape]?p.shape:"tumbler",h:+p.h||12,d:+p.d||8,ribs:/räffl/i.test((p.why||"")+(p.story||"")),tint:p.props.includes("fargat")?(p.colors||["#6f8f5c"])[0]:null,ceramic:/stengods|porslin|keramik/i.test(p.mat||""),kind,fill:fillY(p.shape,Math.min(.9,cl/(+p.vol||20))),need};
 }
@@ -53,8 +53,8 @@ function sync3(){const l=T.light||(light()?"dag":"kvall");$$("[data-tl]").forEac
   $("#t3").setAttribute("aria-label",`Bordet i 3D med ${T.guests} kuvert. Vrid med piltangenterna.`)}
 function card3(){const c=$("#t3Card"),r=t3Role&&ROLES.find(x=>x[0]===t3Role),p=r&&byId[T.pick[r[0]]];
   $("#t3Hint").hidden=!!p||!T3;c.hidden=!p||!T3;if(!p||!T3){c.innerHTML="";return}
-  refocus(c,()=>{c.innerHTML=`<div><b>${esc(p.name)}</b><span>${kr(per(p))} per glas</span></div><div class="t3-acts">${r[2].length>1?`<button class="small-btn" type="button" id="t3Swap">Byt glas</button>`:""}<a class="small-btn" href="glas/${p.id}/" data-open="${p.id}">Se glaset</a></div>`})}
-$("#t3Card").addEventListener("click",e=>{if(!e.target.closest("#t3Swap"))return;const r=ROLES.find(x=>x[0]===t3Role),L=r[2];T.pick[t3Role]=L[(L.indexOf(T.pick[t3Role])+1)%L.length];renderTable();T3&&T3.mark(t3Role)});
+  refocus(c,()=>{c.innerHTML=`<div><b>${esc(p.name)}</b><span>${p.cat==="karaff"?kr(p.price):kr(per(p))+" per glas"}${inStock(p)?"":" · slut just nu"}</span></div><div class="t3-acts">${r[2].length>1?`<button class="small-btn" type="button" id="t3Swap">Byt glas</button>`:""}<a class="small-btn" href="glas/${p.id}/" data-open="${p.id}">Se glaset</a></div>`})}
+$("#t3Card").addEventListener("click",e=>{if(!e.target.closest("#t3Swap"))return;const r=ROLES.find(x=>x[0]===t3Role),L=r[2].filter(id=>id===T.pick[t3Role]||inStock(byId[id]));T.pick[t3Role]=L[(L.indexOf(T.pick[t3Role])+1)%L.length];renderTable();T3&&T3.mark(t3Role)});
 $("#scene").addEventListener("click",e=>{const l=e.target.closest("[data-tl]"),v=e.target.closest("[data-turn]");if(l){T.light=l.dataset.tl;renderTable()}if(v&&T3)T3.turn(+v.dataset.turn*.6)});
 $("#t3").addEventListener("keydown",e=>{const k={ArrowLeft:[-.14,0],ArrowRight:[.14,0],ArrowUp:[0,-.1],ArrowDown:[0,.1],"+":[0,0,.9],"-":[0,0,1.1]}[e.key];if(!k||!T3)return;e.preventDefault();T3.key(...k)});
 new MutationObserver(()=>{T.light=null;if(T3)renderTable();if(G3&&G3.last)G3.show(G3.last)}).observe(root,{attributes:true,attributeFilter:["data-skin"]});
@@ -78,10 +78,12 @@ const tr3=t=>translate(t)||t;
 
 /* Glaset i Glasguiden: står på sin sten, byter form och fylls när man väljer dryck */
 let G3=null,g3Wait=false;
+/* Vanliga mått per form, när inget glas i sortimentet har formen */
+const FORM3={rott:{h:23.5,d:11,vol:62},vitt:{h:22,d:8.5,vol:42},flojt:{h:23,d:7,vol:21},whisky:{h:11.5,d:6.6,vol:19},cocktail:{h:16,d:8,vol:15},tumbler:{h:9,d:8.5,vol:30},dubbel:{h:7,d:7,vol:8},te:{h:8,d:9,vol:25},ol:{h:18,d:8.5,vol:40},dessert:{h:11,d:10,vol:25}};
 function glass3d(d){
   const dr={rott:"rott",vin:"rott",vitt:"vitt",champagne:"bubbel",whisky:"whisky",cocktail:"drink",ol:"ol",vatten:"vatten",kaffe:"kaffe",te:"te",dessert:"dessert"}[d]||"rott",key=(DRINKSHAPE[d]||DRINKSHAPE.rott)[0];
-  const role={rott:"vin",vitt:"vin",bubbel:"bubbel",whisky:"avec",drink:"drink",ol:"ol",vatten:"vatten",kaffe:"kaffe",te:"kaffe",dessert:"dessert"}[dr],p=P.find(x=>x.shape===key);if(!p)return;
-  const g=spec3(p,role,1);
+  const role={rott:"vin",vitt:"vin",bubbel:"bubbel",whisky:"avec",drink:"drink",ol:"ol",vatten:"vatten",kaffe:"kaffe",te:"kaffe",dessert:"dessert"}[dr],p=P.find(x=>x.shape===key)||{id:key,shape:key,...FORM3[key],drinks:[],props:[]};
+  const g=spec3(p,role,1,dr);
   if(G3){G3.last=g;G3.show(g);return}
   g3Next=g;if(!can3d()||g3Wait)return;g3Wait=true;
   load3d().then(m=>{const el=$("#g3"),st=el.parentElement;el.hidden=false;if(!el.clientWidth){el.hidden=true;g3Wait=false;return}
