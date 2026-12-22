@@ -172,7 +172,7 @@ writeFileSync(new URL("sitemap.xml", docs),
 // llms.txt: en kort karta över sajten för AI-tjänster (https://llmstxt.org)
 writeFileSync(new URL("llms.txt", docs), [
   "# SKÅL & CO", "",
-  "> Webbutik för glas, koppar och karaffer. Vi guidar från dryck och tillfälle till rätt glas, över alla varumärken. Visningsversion: produkter, priser och betyg är exempel och inget säljs ännu.", "",
+  "> Webbutik för glas, koppar och karaffer. Vi guidar från dryck och tillfälle till rätt glas, över alla varumärken. Visningsversion: produkter och priser är exempel och inget säljs ännu.", "",
   "## Sidor", "",
   ...Object.entries(VIEWS).filter(([v]) => !NOT_IN_SITEMAP.has(v)).map(([v, name]) => `- [${name}](${SITE}${v}/)`), "",
   "## Kategorier", "",

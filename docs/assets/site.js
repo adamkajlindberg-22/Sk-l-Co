@@ -36,20 +36,20 @@ const sil=(sh,stroke="currentColor",w=5)=>`<svg viewBox="0 0 200 300" aria-hidde
 
 /* ---------- Exempelsortiment ---------- */
 const P=[
- {id:"bourgogne",name:"Kupa Bourgogne",mat:"Munblåst kristall",series:"Kupa",cat:"vin",shape:"rott",drinks:["vin","rott"],occ:["middag","fest","present"],style:["klassisk","skandinavisk","lyx"],props:["munblast","kristall","diskmaskin"],vol:62,h:23.5,d:11,pack:2,price:699,img:"bourgogne",tag:"Bästsäljare",rating:"4,9",reviews:212,isNew:false,pop:10,sup:"A",why:"En bred kupa ger vinet luft, och den smalare kanten samlar doften mot näsan.",story:"Varje glas blåses för hand. Tunn kant, lång stjälk och en kupa som klarar både Pinot Noir och Nebbiolo."},
- {id:"coupe",name:"Sval Coupe",mat:"Kristall",series:"Sval",cat:"champagne",shape:"coupe",drinks:["champagne","cocktail"],occ:["fest","present","middag"],style:["klassisk","lyx","vintage"],props:["kristall","diskmaskin"],vol:23,h:16,d:11.5,pack:2,price:549,img:"coupe",tag:"Nyhet",rating:"4,8",reviews:87,isNew:true,pop:8,sup:"A",why:"Den breda skålen gör bubbel festligt och fungerar lika bra till cocktails.",story:"En nytolkning av 1920-talets champagneskål. Tunn kristall och en stjälk som är lätt att hålla."},
- {id:"whisky",name:"Näsa Provglas",mat:"Kristall",series:"Näsa",cat:"whisky",shape:"whisky",drinks:["whisky"],occ:["hemmabar","present"],style:["klassisk","modern"],props:["kristall","diskmaskin"],vol:19,h:11.5,d:6.5,pack:2,price:399,img:"whisky",tag:"Present",rating:"4,9",reviews:154,isNew:false,pop:9,sup:"B",why:"Tulpanformen samlar doften men tar udden av spriten.",story:"Gjort för att dofta och smaka, inte för att imponera. Den solida foten gör glaset stabilt och skönt i handen."},
- {id:"kaffe",name:"Glöd Kaffekopp",mat:"Stengods",series:"Glöd",cat:"kaffe",shape:"kaffe",drinks:["kaffe","te"],occ:["vardag","frukost","present"],style:["rustik","skandinavisk"],props:["diskmaskin"],vol:25,h:7.5,d:9,pack:2,price:449,img:"kaffe",tag:"Vardag",rating:"4,7",reviews:96,isNew:false,pop:7,sup:"C",why:"Tjock vägg håller värmen, och den rundade botten bevarar creman.",story:"Handglaserat stengods i djup kol med varm kant. Varje kopp blir lite olika."},
- {id:"nora",name:"Nora Cocktailglas",mat:"Kristall",series:"Nora",cat:"cocktail",shape:"cocktail",drinks:["cocktail"],occ:["fest","hemmabar"],style:["lyx","vintage","klassisk"],props:["kristall","handdisk"],vol:15,h:17,d:8.5,pack:2,price:459,img:"nicknora",tag:"Nyhet",rating:"4,8",reviews:41,isNew:true,pop:6,sup:"A",why:"Liten skål och lång stjälk. Drinken håller sig kall och spills inte.",story:"Klassisk Nick & Nora-form för martini och sours. Handdisk rekommenderas av tillverkaren."},
- {id:"bolja",name:"Bölja Tumbler",mat:"Färgat glas",series:"Bölja",cat:"vatten",shape:"tumbler",drinks:["vatten","cocktail"],occ:["vardag","frukost","middag"],style:["fargstark","skandinavisk","modern"],props:["diskmaskin","stapelbart","fargat"],vol:30,h:9,d:8,pack:4,price:379,img:"gron",tag:"Färg",rating:"4,8",reviews:133,isNew:false,pop:8,sup:"C",colors:["#6f8f5c","#b9853a","#6b6560"],why:"Räfflat glas i färg ger greppet och gör vardagsbordet roligare.",story:"Stapelbara och tåliga. Finns i grön, bärnsten och rök."},
- {id:"svavar",name:"Svävar Espressoglas",mat:"Borosilikat, dubbelväggat",series:"Svävar",cat:"kaffe",shape:"dubbel",drinks:["kaffe","te"],occ:["vardag","frukost"],style:["modern","skandinavisk"],props:["dubbelvaggat","diskmaskin"],vol:8,h:7,d:7,pack:2,price:299,was:349,img:"dubbel",tag:"Bästsäljare",rating:"4,6",reviews:208,isNew:false,pop:9,sup:"B",why:"Dubbla väggar håller kaffet varmt och fingrarna svala.",story:"Kaffet ser ut att sväva i glaset. Värmetåligt borosilikat."},
- {id:"vitvin",name:"Kupa Vitvin",mat:"Munblåst kristall",series:"Kupa",cat:"vin",shape:"vitt",drinks:["vin","vitt","champagne"],occ:["middag","fest","present"],style:["klassisk","skandinavisk","lyx"],props:["munblast","kristall","diskmaskin"],vol:42,h:22,d:8.5,pack:2,price:649,img:"vitvin",tag:"Nyhet",rating:"4,8",reviews:39,isNew:true,pop:7,sup:"A",why:"Den smalare tulpanen håller vitt vin svalt och samlar de lätta aromerna. Fungerar fint till bubbel också.",story:"Syskon till Kupa Bourgogne, blåst i samma glasbruk. Lika tunn kant, något mindre kupa."},
- {id:"perla",name:"Pärla Champagneflöjt",mat:"Kristall",series:"Pärla",cat:"champagne",shape:"flojt",drinks:["champagne"],occ:["fest","present","middag"],style:["klassisk","modern","lyx"],props:["kristall","diskmaskin"],vol:21,h:24,d:7,pack:2,price:499,img:"flojt",tag:"Fest",rating:"4,8",reviews:64,isNew:true,pop:8,sup:"A",why:"Den smala formen håller bubblorna längre och leder dem rakt upp mot näsan.",story:"En klassisk flöjt med lång stjälk och ett litet slipat märke i botten som får bubblorna att stiga i en jämn pärlrad."},
- {id:"svala",name:"Svala Dessertskål",mat:"Klart glas",series:"Svala",cat:"dessert",shape:"dessert",drinks:["dessert"],occ:["middag","fest","vardag"],style:["klassisk","vintage","skandinavisk"],props:["diskmaskin"],vol:25,h:12,d:10,pack:4,price:399,img:"dessert",tag:"Dessert",rating:"4,7",reviews:52,isNew:true,pop:6,sup:"C",why:"Låg fot och bred skål. Desserten syns och skeden når ända ner.",story:"Lika fin till panna cotta som till glass och räkcocktail. Tål diskmaskin enligt tillverkaren."},
- {id:"humle",name:"Humle Ölglas",mat:"Klart glas",series:"Humle",cat:"ol",shape:"ol",drinks:["ol"],occ:["hemmabar","fest","vardag"],style:["modern","skandinavisk"],props:["diskmaskin"],vol:40,h:18,d:8.5,pack:4,price:349,img:"ol",tag:"Öl",rating:"4,7",reviews:71,isNew:true,pop:6,sup:"B",why:"Tulpanformen håller skummet och samlar humlens doft. Bra till IPA och belgiska öl.",story:"Ett provglas för öl med kort fot. Rymmer en hel flaska med plats för skum."},
- {id:"anga",name:"Ånga Teglas",mat:"Borosilikat",series:"Ånga",cat:"te",shape:"te",drinks:["te","kaffe"],occ:["vardag","frukost","present"],style:["skandinavisk","modern"],props:["diskmaskin"],vol:25,h:8,d:9,pack:2,price:329,img:"te",tag:"Te",rating:"4,6",reviews:44,isNew:true,pop:6,sup:"B",why:"Klart värmetåligt glas visar teets färg, och fatet tar droppar och tepåse.",story:"Kopp och fat i borosilikatglas. Lätt, värmetåligt och fint till både te och latte."},
- {id:"boljahigh",name:"Bölja Highball",mat:"Färgat glas",series:"Bölja",cat:"cocktail",shape:"highball",drinks:["cocktail","vatten"],occ:["hemmabar","fest","vardag"],style:["fargstark","skandinavisk","modern"],props:["diskmaskin","stapelbart","fargat"],vol:40,h:15,d:7,pack:4,price:449,img:"high",tag:"Färg",rating:"4,8",reviews:58,isNew:true,pop:7,sup:"C",colors:["#6f8f5c","#b9853a"],why:"Högt och smalt håller kolsyran kvar. Räfflorna ger greppet när glaset är kallt.",story:"Samma räfflade glas som Bölja Tumbler, i högre form för gin och tonic, long drinks och vatten med is."},
- {id:"karaff",name:"Kupa Karaff",mat:"Munblåst kristall",series:"Kupa",cat:"karaff",shape:"karaff",drinks:["vin","vatten"],occ:["middag","fest","present"],style:["klassisk","lyx","skandinavisk"],props:["munblast","kristall","handdisk"],vol:150,h:30,d:22,pack:1,price:899,img:"karaff",tag:"Kristall",rating:"4,9",reviews:58,isNew:true,pop:7,sup:"A",why:"Bred botten ger vinet stor yta mot luften, den smala halsen gör det lätt att hälla.",story:"Samma glasbruk och formspråk som Kupa Bourgogne. Diskas för hand."}
+ {id:"bourgogne",name:"Kupa Bourgogne",mat:"Munblåst kristall",series:"Kupa",cat:"vin",shape:"rott",drinks:["vin","rott"],occ:["middag","fest","present"],style:["klassisk","skandinavisk","lyx"],props:["munblast","kristall","diskmaskin"],vol:62,h:23.5,d:11,pack:2,price:699,img:"bourgogne",tag:"Bästsäljare",isNew:false,pop:10,sup:"A",why:"En bred kupa ger vinet luft, och den smalare kanten samlar doften mot näsan.",story:"Varje glas blåses för hand. Tunn kant, lång stjälk och en kupa som klarar både Pinot Noir och Nebbiolo."},
+ {id:"coupe",name:"Sval Coupe",mat:"Kristall",series:"Sval",cat:"champagne",shape:"coupe",drinks:["champagne","cocktail"],occ:["fest","present","middag"],style:["klassisk","lyx","vintage"],props:["kristall","diskmaskin"],vol:23,h:16,d:11.5,pack:2,price:549,img:"coupe",tag:"Nyhet",isNew:true,pop:8,sup:"A",why:"Den breda skålen gör bubbel festligt och fungerar lika bra till cocktails.",story:"En nytolkning av 1920-talets champagneskål. Tunn kristall och en stjälk som är lätt att hålla."},
+ {id:"whisky",name:"Näsa Provglas",mat:"Kristall",series:"Näsa",cat:"whisky",shape:"whisky",drinks:["whisky"],occ:["hemmabar","present"],style:["klassisk","modern"],props:["kristall","diskmaskin"],vol:19,h:11.5,d:6.5,pack:2,price:399,img:"whisky",tag:"Present",isNew:false,pop:9,sup:"B",why:"Tulpanformen samlar doften men tar udden av spriten.",story:"Gjort för att dofta och smaka, inte för att imponera. Den solida foten gör glaset stabilt och skönt i handen."},
+ {id:"kaffe",name:"Glöd Kaffekopp",mat:"Stengods",series:"Glöd",cat:"kaffe",shape:"kaffe",drinks:["kaffe","te"],occ:["vardag","frukost","present"],style:["rustik","skandinavisk"],props:["diskmaskin"],vol:25,h:7.5,d:9,pack:2,price:449,img:"kaffe",tag:"Vardag",isNew:false,pop:7,sup:"C",why:"Tjock vägg håller värmen, och den rundade botten bevarar creman.",story:"Handglaserat stengods i djup kol med varm kant. Varje kopp blir lite olika."},
+ {id:"nora",name:"Nora Cocktailglas",mat:"Kristall",series:"Nora",cat:"cocktail",shape:"cocktail",drinks:["cocktail"],occ:["fest","hemmabar"],style:["lyx","vintage","klassisk"],props:["kristall","handdisk"],vol:15,h:17,d:8.5,pack:2,price:459,img:"nicknora",tag:"Nyhet",isNew:true,pop:6,sup:"A",why:"Liten skål och lång stjälk. Drinken håller sig kall och spills inte.",story:"Klassisk Nick & Nora-form för martini och sours. Handdisk rekommenderas av tillverkaren."},
+ {id:"bolja",name:"Bölja Tumbler",mat:"Färgat glas",series:"Bölja",cat:"vatten",shape:"tumbler",drinks:["vatten","cocktail"],occ:["vardag","frukost","middag"],style:["fargstark","skandinavisk","modern"],props:["diskmaskin","stapelbart","fargat"],vol:30,h:9,d:8,pack:4,price:379,img:"gron",tag:"Färg",isNew:false,pop:8,sup:"C",colors:["#6f8f5c","#b9853a","#6b6560"],why:"Räfflat glas i färg ger greppet och gör vardagsbordet roligare.",story:"Stapelbara och tåliga. Finns i grön, bärnsten och rök."},
+ {id:"svavar",name:"Svävar Espressoglas",mat:"Borosilikat, dubbelväggat",series:"Svävar",cat:"kaffe",shape:"dubbel",drinks:["kaffe","te"],occ:["vardag","frukost"],style:["modern","skandinavisk"],props:["dubbelvaggat","diskmaskin"],vol:8,h:7,d:7,pack:2,price:299,was:349,img:"dubbel",tag:"Bästsäljare",isNew:false,pop:9,sup:"B",why:"Dubbla väggar håller kaffet varmt och fingrarna svala.",story:"Kaffet ser ut att sväva i glaset. Värmetåligt borosilikat."},
+ {id:"vitvin",name:"Kupa Vitvin",mat:"Munblåst kristall",series:"Kupa",cat:"vin",shape:"vitt",drinks:["vin","vitt","champagne"],occ:["middag","fest","present"],style:["klassisk","skandinavisk","lyx"],props:["munblast","kristall","diskmaskin"],vol:42,h:22,d:8.5,pack:2,price:649,img:"vitvin",tag:"Nyhet",isNew:true,pop:7,sup:"A",why:"Den smalare tulpanen håller vitt vin svalt och samlar de lätta aromerna. Fungerar fint till bubbel också.",story:"Syskon till Kupa Bourgogne, blåst i samma glasbruk. Lika tunn kant, något mindre kupa."},
+ {id:"perla",name:"Pärla Champagneflöjt",mat:"Kristall",series:"Pärla",cat:"champagne",shape:"flojt",drinks:["champagne"],occ:["fest","present","middag"],style:["klassisk","modern","lyx"],props:["kristall","diskmaskin"],vol:21,h:24,d:7,pack:2,price:499,img:"flojt",tag:"Fest",isNew:true,pop:8,sup:"A",why:"Den smala formen håller bubblorna längre och leder dem rakt upp mot näsan.",story:"En klassisk flöjt med lång stjälk och ett litet slipat märke i botten som får bubblorna att stiga i en jämn pärlrad."},
+ {id:"svala",name:"Svala Dessertskål",mat:"Klart glas",series:"Svala",cat:"dessert",shape:"dessert",drinks:["dessert"],occ:["middag","fest","vardag"],style:["klassisk","vintage","skandinavisk"],props:["diskmaskin"],vol:25,h:12,d:10,pack:4,price:399,img:"dessert",tag:"Dessert",isNew:true,pop:6,sup:"C",why:"Låg fot och bred skål. Desserten syns och skeden når ända ner.",story:"Lika fin till panna cotta som till glass och räkcocktail. Tål diskmaskin enligt tillverkaren."},
+ {id:"humle",name:"Humle Ölglas",mat:"Klart glas",series:"Humle",cat:"ol",shape:"ol",drinks:["ol"],occ:["hemmabar","fest","vardag"],style:["modern","skandinavisk"],props:["diskmaskin"],vol:40,h:18,d:8.5,pack:4,price:349,img:"ol",tag:"Öl",isNew:true,pop:6,sup:"B",why:"Tulpanformen håller skummet och samlar humlens doft. Bra till IPA och belgiska öl.",story:"Ett provglas för öl med kort fot. Rymmer en hel flaska med plats för skum."},
+ {id:"anga",name:"Ånga Teglas",mat:"Borosilikat",series:"Ånga",cat:"te",shape:"te",drinks:["te","kaffe"],occ:["vardag","frukost","present"],style:["skandinavisk","modern"],props:["diskmaskin"],vol:25,h:8,d:9,pack:2,price:329,img:"te",tag:"Te",isNew:true,pop:6,sup:"B",why:"Klart värmetåligt glas visar teets färg, och fatet tar droppar och tepåse.",story:"Kopp och fat i borosilikatglas. Lätt, värmetåligt och fint till både te och latte."},
+ {id:"boljahigh",name:"Bölja Highball",mat:"Färgat glas",series:"Bölja",cat:"cocktail",shape:"highball",drinks:["cocktail","vatten"],occ:["hemmabar","fest","vardag"],style:["fargstark","skandinavisk","modern"],props:["diskmaskin","stapelbart","fargat"],vol:40,h:15,d:7,pack:4,price:449,img:"high",tag:"Färg",isNew:true,pop:7,sup:"C",colors:["#6f8f5c","#b9853a"],why:"Högt och smalt håller kolsyran kvar. Räfflorna ger greppet när glaset är kallt.",story:"Samma räfflade glas som Bölja Tumbler, i högre form för gin och tonic, long drinks och vatten med is."},
+ {id:"karaff",name:"Kupa Karaff",mat:"Munblåst kristall",series:"Kupa",cat:"karaff",shape:"karaff",drinks:["vin","vatten"],occ:["middag","fest","present"],style:["klassisk","lyx","skandinavisk"],props:["munblast","kristall","handdisk"],vol:150,h:30,d:22,pack:1,price:899,img:"karaff",tag:"Kristall",isNew:true,pop:7,sup:"A",why:"Bred botten ger vinet stor yta mot luften, den smala halsen gör det lätt att hälla.",story:"Samma glasbruk och formspråk som Kupa Bourgogne. Diskas för hand."}
 ];
 /* En form som saknar silhuett ritas som tumbler, så att inget går sönder när ett nytt glas läggs in */
 P.forEach(p=>{if(!SH[p.shape])p.shape="tumbler"});
@@ -325,7 +325,7 @@ const I={
  gift:'<svg viewBox="0 0 48 48"><rect x="8" y="18" width="32" height="24" rx="2"/><path d="M6 18h36M24 18v24M24 18c-4-8-12-8-12-3s8 3 12 3c4 0 12 2 12-3s-8-5-12 3"/></svg>',
  home:'<svg viewBox="0 0 48 48"><path d="M8 40V18L24 8l16 10v22zM18 40V28h12v12"/></svg>'
 };
-const TOOLS=[["glasguiden","guide","Glasguiden","Flera drycker och stilar. Ett glas för varje."],["upptack","swipe","Glas-swipe","Swipea själv eller tillsammans med vänner."],["dukning","table","Dukningsstudion","Bygg bordet, från sidan eller ovanifrån."],["present","gift","Presentguiden","Rätt present, och datumet sparat."],["glasskap","home","Mitt glasskåp","Dina glas, listor och ersättningar."]];
+const TOOLS=[["glasguiden","guide","Glasguiden","Flera drycker och stilar. Ett glas för varje."],["upptack","swipe","Glas-swipe","Swipea själv eller tillsammans med vänner."],["dukning","table","Dukningsstudion","Duka i 3D, gå runt bordet och byt glas."],["glasskap","home","Mitt glasskåp","Dina glas, listor och ersättningar."]];
 
 /* ---------- För dig, senast visade ---------- */
 function renderRecent(){
@@ -376,8 +376,8 @@ function seasonName(){return {julbord:"Julbord",middag:"Vårmiddag",midsommar:"M
 const seasonImg=()=>{const m=new Date().getMonth();return m>=10||m===0?"sa-jul":m<5?"sa-var":m<8?"sa-midsommar":"sa-krafta"};
 function renderSeason(){
   const m=new Date().getMonth();
-  const s=m>=10||m===0?["Julbord","julbord","Ett julbord för tolv","Vin, bubbel och vatten per kuvert, och karaffen mitt på bordet. Öppna dukningen och byt det du vill.","sa-jul"]:m<5?["Påsk och vår","middag","Vårens middagar","Ljusa viner och färgade vattenglas.","sa-var"]:m<8?["Midsommar","midsommar","Midsommarbordet","Tumblers i färg, bubbel och snapsglas.","sa-midsommar"]:["Kräftskiva","krafta","Kräftskivan","Öl, snaps och vatten i tåliga glas.","sa-krafta"];
-  $("#season").innerHTML=`<div class="ph"><img src="assets/${s[4]}.webp" alt="" loading="lazy"></div><div class="txt"><span class="mono">Säsongen · ${s[0]}</span><h2>${s[2]}.</h2><p class="lead">${s[3]}</p><div><a class="btn btn-primary" href="dukning/" data-season="${s[1]}">Öppna dukningen</a></div></div>`;
+  const s=m>=10||m===0?["Julbord","julbord","Ett julbord för tolv","Vin, bubbel och vatten per kuvert, och karaffen mitt på bordet. Gå runt bordet i 3D och byt det du vill.","sa-jul"]:m<5?["Påsk och vår","middag","Vårens middagar","Ljusa viner och färgade vattenglas. Gå runt bordet i 3D och byt det du vill.","sa-var"]:m<8?["Midsommar","midsommar","Midsommarbordet","Tumblers i färg, bubbel och snapsglas. Gå runt bordet i 3D och byt det du vill.","sa-midsommar"]:["Kräftskiva","krafta","Kräftskivan","Öl, snaps och vatten i tåliga glas. Gå runt bordet i 3D och byt det du vill.","sa-krafta"];
+  $("#season").innerHTML=`<div class="ph"><img src="assets/${s[4]}.webp" alt="" loading="lazy"></div><div class="txt"><span class="mono">Säsongen · ${s[0]}</span><h2>${s[2]}.</h2><p class="lead">${s[3]}</p><div><a class="btn btn-primary" href="dukning/" data-season="${s[1]}">Gå till bordet</a></div></div>`;
 }
 document.addEventListener("click",e=>{const s=e.target.closest("[data-season]");if(s)pendingSeason=s.dataset.season});
 let pendingSeason=null;
@@ -626,13 +626,14 @@ const REDW="rött|röda|rödvin|bourgogne|bordeaux|pinot(?! gri)|barolo|barbares
 const WHITEW="vitt"+Z+"|vita"+Z+"|vitvin|rosé|rosevin|riesling|chablis|chardonnay|(?:^sauvignon|sauvignon blanc)|sancerre|pinot gri|gewürz|grüner|albariño|soave|viognier|moscato";
 const VOCAB=[
  ["drink","vin",V("vin(?:er|et|glas|glasen|glaset)?"+Z+"|"+REDW)],["drink","vin",V(WHITEW)],["drink","champagne",V("champagne|bubbel|mousserande|prosecco|cava"+Z+"|crémant|cremant|lambrusco|skumpa|nyår")],["drink","whisky",V("whisk|cognac|konjak|bourbon|calvados|armagnac|grappa|tequila|mezcal|snaps|nubbe|rom"+Z+"|sprit"+Z+"|spriten"+Z)],["drink","cocktail",V("cocktail|drink|martini|gin"+Z+"|sour"+Z+"|spritz|aperol|negroni|mojito|tonic|highball|old fashioned|manhattan|margarita|daiquiri|cosmopolitan|paloma|moscow mule|bloody mary")],["drink","kaffe",V("kaffe|espresso|latte|cappuccino|cortado|macchiato|irish coffee|varm choklad")],["drink","te",V("te"+Z+"|teglas|tekopp")],["drink","vatten",V("vatten|vardag|dricksglas|juice|saft"+Z+"|läsk|must"+Z+"|julmust|mjölk"+Z+"|barn")],["drink","karaff",V("karaff|kanna|kannor")],["drink","ol",V("öl"+Z+"|ölglas|ölen"+Z+"|ipa"+Z+"|pilsner|stout|porter"+Z+"|lager"+Z+"|veteöl|ale"+Z+"")],["drink","dessert",V("dessert|glass"+Z+"|panna cotta|efterrätt")],
- ["prop","diskmaskin",V("diskmaskin")],["prop","kristall",V("kristall|tunn|tunt"+Z+"|elegant|lätt")],["prop","munblast",V("munblås|handblås")],["prop","fargat",V("färg|grön|bärnsten")],["prop","stapelbart",V("stapel")],["prop","dubbelvaggat",V("dubbelvägg|varm")],
+ ["prop","diskmaskin",V("diskmaskin")],["prop","kristall",V("kristall|tunn|tunt"+Z+"|elegant|lätt")],["prop","munblast",V("munblås|handblås")],["prop","fargat",V("färg|grön|bärnsten")],["prop","stapelbart",V("stapel|stapla")],["prop","dubbelvaggat",V("dubbelvägg|varm")],
  ["style","skandinavisk",V("skandinav|nordisk")],["style","vintage",V("vintage|retro|1920")],["style","lyx",V("lyx|exklusiv")],["style","rustik",V("rustik")],["style","modern",V("modern")],
  ["occ","present",V("present|gåva|gåvor|julklapp|bröllop|födelsedag")],["occ","fest",V("fest|kalas")],["occ","hemmabar",V("hemmabar|bar"+Z)],["occ","frukost",V("frukost|morgon")]
 ];
 /* På engelska blir de vanligaste orden svenska sökord, så att sök och sommelier förstår båda språken */
 const isEn=()=>{try{return lang==="en"}catch(e){return false}};
 const EN2SV=[[/(\d),(\d{3})/g,"$1$2"],
+ [/\bthinnest\b/g,"tunnast"],[/\b(one|a single) glass (for|that works for) (everything|every drink|all drinks|all)\b/g,"ett glas till allt"],[/\ball.?rounde?r?\b/g,"allroundglas"],[/\b(before|by|in time for)\b(?= (mon|tues|wednes|thurs|fri|satur|sun|the weekend|tomorrow))/g,"till"],[/\bmonday\b/g,"måndag"],[/\btuesday\b/g,"tisdag"],[/\bwednesday\b/g,"onsdag"],[/\bthursday\b/g,"torsdag"],[/\bfriday\b/g,"fredag"],[/\bsaturday\b/g,"lördag"],[/\bsunday\b/g,"söndag"],[/\bthe weekend\b/g,"helgen"],[/\btomorrow\b/g,"i morgon"],[/\bnext week\b/g,"nästa vecka"],[/\bget here|arrive|in time\b/g,"hinner fram"],[/\bnot (too|that|very) expensive\b/g,"inte för dyrt"],[/\bfancy\b/g,"lyx"],[/\b(seafood|shellfish)\b/g,"skaldjur"],[/\boysters?\b/g,"ostron"],[/\bfish\b/g,"fisk"],[/\bcheese\b/g,"ost"],[/\bsteak\b/g,"biff"],[/\blamb\b/g,"lamm"],[/\bchocolate\b/g,"choklad"],
  [/\bgift ?cards?\b/g,"presentkort"],[/\b(beginner|new to (this|glass|wine))\b/g,"nybörjare"],[/\b(physical (store|shop)|showroom|visit you)\b/g,"fysisk butik"],[/\bengrav(e|ed|ing)\b/g,"gravyr"],[/\boven\b/g,"ugn"],[/\bmicrowave\b/g,"mikro"],[/\bfreezer\b/g,"frysen"],[/^\s*(hello|hi|hey|good (morning|evening|afternoon))\b/g,"hej"],[/^\s*(thanks|thank you)( (so|very) much| a lot)?/g,"tack"],[/\b(kids?|child(ren)?)\b/g,"barn"],[/\b(biggest|largest)\b/g,"störst"],[/\bsmallest\b/g,"minsta glas"],[/\bhot chocolate\b/g,"varm choklad"],[/\b(recycle|recycling|throw away)\b/g,"återvinna"],[/\b(soda|soft drinks?)\b/g,"läsk"],[/\b(made in sweden|swedish glass(es)?)\b/g,"ursprung"],
  /* Verktygen och kunskapsfrågor på engelska (glassommelieren), före de enskilda orden */
  [/\bmulled wine\b/g,"glögg"],[/\b(dessert wines?|port wine|sherry)\b/g,"dessertvin"],[/\b(alcohol.?free|non.?alcoholic)\b/g,"alkoholfri"],
@@ -830,7 +831,7 @@ function openProduct(id){
     ${bought?`<form class="revform" id="revForm"><div class="stars-in" role="radiogroup" aria-label="Betyg">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" aria-label="${n} av 5">★</button>`).join("")}</div><textarea id="revTxt" rows="3" placeholder="Hur fungerar glaset hos dig?" aria-label="Din recension"></textarea><button class="btn btn-ink" style="justify-self:start;padding:11px 18px">${POINTS_ON?"Skicka recension, +50 skålpoäng":"Skicka recension"}</button></form>`:`<p class="note">Du kan skriva ett omdöme när du har köpt glaset här.</p>`}
   </div>
   <div class="story"><h3>Frågor och svar</h3><div class="faq qa">${qa(p).map(([q,a])=>`<details><summary>${q}<i></i></summary><div class="a">${a}</div></details>`).join("")}</div><button class="small-btn" id="pQ" style="margin-top:10px">Ställ en egen fråga</button></div>
-  <p class="note">Måtten och betygen är exempel i visningsversionen. I butiken kommer de från tillverkarens verifierade produktdata och verifierade köp.</p></div></div>
+  <p class="note">Måtten är exempel i visningsversionen. I butiken kommer de från tillverkarens verifierade produktdata.</p></div></div>
   <div class="buybar"><div><b>${kr(p.price)}</b><small class="note" style="display:block;margin:0">${packTxt(p)}</small></div><button class="btn ${inStock(p)?"btn-primary":"btn-ghost"}" data-pbuy${inStock(p)?"":" disabled"}>${inStock(p)?"Lägg i varukorg":"Slut just nu"}</button></div>`,p.name,"product");
   renderStage();
   const mb=$("#mbody");
@@ -1107,7 +1108,7 @@ $("#fq").addEventListener("click",e=>{
     const next=()=>{if(fEdit)fs=FQ.length;else{fs++;if(fs===FQ.length)fDone=true}fSwap={};renderFinder()};
     if(q.multi){const L=fa[q.k],i=L.indexOf(v);if(i>=0)L.splice(i,1);else{if(q.max&&L.length>=q.max){toast("Välj högst "+q.max);return}L.push(v);
         if(q.k==="must"&&(v==="fargat"||v==="klart")){const o=L.indexOf(v==="fargat"?"klart":"fargat");if(o>=0)L.splice(o,1)}}
-      if(q.k==="drinks"&&L.length)drawShape(...DRINKSHAPE[L[L.length-1]]);renderFinder();return}
+      if(q.k==="drinks"&&L.length){const d=L[L.length-1];drawShape(...DRINKSHAPE[d]);glass3d(d)}renderFinder();return}
     fa[q.k]=v;next();return}
   const step=()=>{if(fEdit)fs=FQ.length;else{fs++;if(fs===FQ.length)fDone=true}fSwap={};renderFinder()};
   if(e.target.closest("#fNext")){step();return}
@@ -1310,7 +1311,7 @@ function applySeason(k){const s=SEASONS[k];if(!s)return;T.season=k;T.style=s[1].
 $("#tSeason").addEventListener("click",e=>{const b=e.target.closest("[data-tse]");if(b)applySeason(b.dataset.tse)});
 $("#tStyle").addEventListener("click",e=>{const b=e.target.closest("[data-ts]");if(b){T.style=b.dataset.ts;renderTable()}});
 $("#tRoles").addEventListener("change",e=>{const c=e.target.closest("[data-tr]");if(c){c.checked?T.on.add(c.dataset.tr):T.on.delete(c.dataset.tr);renderTable()}const s=e.target.closest("[data-tp]");if(s){T.pick[s.dataset.tp]=s.value;T.on.add(s.dataset.tp);renderTable()}});
-$("#tView").addEventListener("click",e=>{const b=e.target.closest("[data-tv]");if(b){T.view=b.dataset.tv;renderTable()}});
+$("#tView").addEventListener("click",e=>{const b=e.target.closest("[data-tv]");if(b){T.view=b.dataset.tv;if(T3){$$("[data-tv]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));T3.view(T.view)}else renderTable()}});
 $("#gMinus").addEventListener("click",()=>{T.guests=Math.max(2,T.guests-1);renderTable()});
 $("#gPlus").addEventListener("click",()=>{T.guests=Math.min(12,T.guests+1);renderTable()});
 function tableOrder(){return ROLES.filter(r=>T.on.has(r[0])).map(r=>{const p=byId[T.pick[r[0]]];const need=r[0]==="karaff"?Math.ceil(T.guests/6):T.guests;return {role:r,p,packs:Math.ceil(need/p.pack),need}})}
@@ -1326,8 +1327,9 @@ function renderTable(){
   $("#gNum").textContent=T.guests;
   const s=[...STY[T.style]];if(TABLES[T.table][1])s[3]=TABLES[T.table][1];const items=tableOrder();
   $("#scene").style.background=`linear-gradient(180deg,${s[1]},${s[2]})`;
-  $("#tableSvg").innerHTML=T.view==="side"?sideSvg(s,items):topSvg(s,items);
-  $("#tableSvg").setAttribute("viewBox",T.view==="side"?"0 0 1000 420":"0 0 1000 560");
+  /* Bordet i 3D (042-3d.js). Tills den är hämtad, eller om den inte går att visa, ritas teckningen */
+  if(!table3d()){$("#tableSvg").innerHTML=T.view!=="top"?sideSvg(s,items):topSvg(s,items);
+    $("#tableSvg").setAttribute("viewBox",T.view!=="top"?"0 0 1000 420":"0 0 1000 560")}
   const buy=tableBuy(),total=buy.reduce((a,x)=>a+x.packs*x.p.price,0);
   $("#tTotal").textContent=items.length?kr(total):"Välj vad som ska stå på bordet";
   $("#tDetail").textContent=buy.map(x=>`${x.packs} × ${x.p.name}`).join(" · ");
@@ -1581,9 +1583,6 @@ function setCard(x,big,open){
   <div class="setc-a"><button type="button" class="btn btn-primary" data-setbuy="${x.k}">Lägg hela setet i varukorgen</button>${x.season?`<button type="button" class="small-btn" data-settable="${x.k}">Öppna i dukningen</button>`:""}<button type="button" class="small-btn" data-setsave="${x.k}">Spara som lista</button></div></div></div></article>`;
 }
 function renderSets(){$("#setList").innerHTML=SETS.map(x=>setCard(x)).join("")}
-function weekSet(){const d=new Date(),w=Math.floor((d-new Date(d.getFullYear(),0,1))/6048e5);return SETS[w%SETS.length]}
-function renderWeekSet(){const el=$("#weekSet");if(el)el.innerHTML=setCard(weekSet(),true)}
-renderWeekSet();
 document.addEventListener("click",e=>{
   const sg=e.target.closest("[data-sg]");
   if(sg){const [k,d]=sg.dataset.sg.split("~");setG[k]=Math.max(2,Math.min(24,setG[k]+ +d));
@@ -1652,6 +1651,97 @@ document.addEventListener("click",e=>{
   if(o&&GG&&o.closest("#game")){const r=GG.R[GG.i];if(r.pick)return;r.pick=r.opts[+o.dataset.gpick];if(r.pick===r.right)GG.score++;renderGame();return}
   if(e.target.closest("#gNext")&&GG){GG.i++;renderGame();const h=$("#game .game-h");if(h&&GG.i<GG.R.length)h.focus()}
 });
+/* ---------- 3D: bordet i Dukningsstudion och glaset i Glasguiden ----------
+   Själva 3D-delen ligger i src/3d/bord.js och byggs med npm run 3d till docs/assets/bord3d.js. Den hämtas
+   först när vyn öppnas. Klarar inte webbläsaren 3D, eller sparar besökaren data, ligger teckningen kvar.
+   Glasen ritas ur PROF, höjd och diameter, så riktiga glas fungerar utan nya filer. ?3d tvingar fram 3D (för testerna). */
+const V3D="assets/bord3d.js?v=6376a909";
+const can3d=(()=>{let r;return()=>{if(r!==undefined)return r;
+  try{if(new URLSearchParams(location.search).has("3d"))return r=true;
+    /* Sökmotorer och automatiska tester får teckningen, som laddas direkt */
+    if(navigator.webdriver||navigator.connection&&navigator.connection.saveData)return r=false;
+    const g=document.createElement("canvas").getContext("webgl2",{failIfMajorPerformanceCaveat:true});r=!!g;if(g){const x=g.getExtension("WEBGL_lose_context");if(x)x.loseContext()}
+  }catch(e){r=false}return r}})();
+let mod3d=null;const load3d=()=>mod3d||(mod3d=import(new URL(V3D,document.baseURI).href));
+const still3d=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* Dryck och nivå i glaset. Hällningen är den man serverar, inte fullt glas */
+const KIND3={vatten:"vatten",bubbel:"bubbel",drink:"drink",ol:"ol",avec:"whisky",dessert:"dessert",karaff:"rott"};
+const CL3={vatten:20,rott:15,vitt:12,bubbel:12,drink:14,whisky:4,ol:32,te:18,kaffe:15};
+function spec3(p,role,need){
+  const kind=role==="vin"?(p.drinks.includes("rott")||!p.drinks.includes("vitt")?"rott":"vitt"):role==="kaffe"?(p.shape==="te"?"te":"kaffe"):KIND3[role]||role;
+  const cl=role==="karaff"?75:kind==="dessert"?p.vol*.6:kind==="kaffe"&&p.vol<12?p.vol*.6:Math.min(CL3[kind]||p.vol/2,p.vol*.82);
+  return {role,id:p.id,shape:PROF[p.shape]?p.shape:"tumbler",h:+p.h||12,d:+p.d||8,ribs:/räffl/i.test((p.why||"")+(p.story||"")),tint:p.props.includes("fargat")?(p.colors||["#6f8f5c"])[0]:null,ceramic:/stengods|porslin|keramik/i.test(p.mat||""),kind,fill:fillY(p.shape,Math.min(.9,cl/(+p.vol||20))),need};
+}
+/* Porslin, servett, bestick och ljus per stil. Sist: bordsskivans material och färg när Stilens bord är valt */
+const PAL3={
+  skandinavisk:["#d9cfbf","#f2ece1","#aeb8aa","#efe6d6",0,"tra","#a9825a"],lyx:["#1e1916","#e4dac9","#4a1822","#f0e2c8",1,"tra","#3d2719"],
+  naturlig:["#8f7f62","#e9e0cf","#6d7156","#e9dcc0",0,"tra","#84613f"],klassisk:["#e7dfd2","#faf6ee","#e2d8c6","#f6efe2",0,"linne","#ece4d6"],
+  minimal:["#7f7c77","#e6e3de","#55524e","#e8e4dc",0,"marmor","#a5a29c"],fargstark:["#2f5a3c","#f1e7d6","#b9552f","#e9b44c",0,"tra","#b48650"],vintage:["#5a2a26","#ecdfc6","#7c1e2c","#ead9b8",1,"tra","#4d2f1d"]};
+const TOP3={ek:["tra","#8a6340"],marmor:["marmor","#e6e1d8"],linne:["linne","#d8d0bf"],kol:["tra","#211a16"]};
+const GREEN3={julbord:{leaf:"#2c4a2c",dots:["#9a1b22","#7c1420"],size:.72},midsommar:{leaf:"#5d8a3a",dots:["#f4efe2","#e8c04a","#6f86c4"],size:1},krafta:{leaf:"#74923a",dots:["#c23a1e"],size:.7},brollop:{leaf:"#7f9270",dots:["#f6f0e4","#eadfce"],size:1.05}};
+function state3(){const q=PAL3[T.style],top=TOP3[T.table]||[q[5],q[6]];
+  return {guests:T.guests,items:tableOrder().map(x=>spec3(x.p,x.role[0],x.need)),light:(T.light||(light()?"dag":"kvall")),top:top[0],topColor:top[1],
+    palette:{under:q[0],plate:q[1],napkin:q[2],candle:T.season==="julbord"?"#8c1c24":q[3],gold:!!q[4]},green:GREEN3[T.season]||(T.style==="naturlig"?{leaf:"#6d7d52",dots:["#f0e8d6"],size:.8}:null)}}
+
+let T3=null,t3Wait=false,t3Role=null;
+function table3d(){
+  if(T3){const s=state3();T3.set(s);if(t3Role&&!T.on.has(t3Role))t3Role=null;card3();sync3();return true}
+  if(!can3d()||t3Wait)return false;
+  t3Wait=true;$("#scene").classList.add("t3-wait");
+  load3d().then(m=>{
+    if($('[data-view="dukning"]').hidden){t3Wait=false;$("#scene").classList.remove("t3-wait");return}
+    const box=$("#t3");box.hidden=false;
+    T3=m.createTable(box,{reduced:still3d(),prof:profOf,onPick:r=>{t3Role=r;card3()},onLost:()=>drop3(true)});
+    t3Wait=false;$("#scene").classList.remove("t3-wait");$("#scene").classList.add("t3-on");$$("[data-3d]").forEach(b=>b.hidden=false);
+    $('[data-tv="side"]').textContent="Runt bordet";renderTable();if(T.view!=="side")T3.view(T.view);
+    if(window.__t3test!==undefined)window.__t3test=T3;
+    track("tool_use",{tool:"dukning-3d"});
+  }).catch(e=>{console.warn("3D",e);drop3(false)});
+  return false;
+}
+/* Tillbaka till teckningen om grafiken försvinner eller filen inte går att hämta */
+function drop3(){const t=T3;T3=null;t3Role=null;try{t&&t.dispose()}catch(e){}t3Wait=true;$("#t3").hidden=true;$("#scene").classList.remove("t3-on","t3-wait");$$("[data-3d]").forEach(b=>b.hidden=true);$('[data-tv="side"]').textContent="Från sidan";if(T.view==="seat")T.view="side";card3();renderTable()}
+function sync3(){const l=T.light||(light()?"dag":"kvall");$$("[data-tl]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tl===l)));
+  $("#t3").setAttribute("aria-label",`Bordet i 3D med ${T.guests} kuvert. Vrid med piltangenterna.`)}
+function card3(){const c=$("#t3Card"),r=t3Role&&ROLES.find(x=>x[0]===t3Role),p=r&&byId[T.pick[r[0]]];
+  $("#t3Hint").hidden=!!p||!T3;c.hidden=!p||!T3;if(!p||!T3){c.innerHTML="";return}
+  refocus(c,()=>{c.innerHTML=`<div><b>${esc(p.name)}</b><span>${kr(per(p))} per glas</span></div><div class="t3-acts">${r[2].length>1?`<button class="small-btn" type="button" id="t3Swap">Byt glas</button>`:""}<a class="small-btn" href="glas/${p.id}/" data-open="${p.id}">Se glaset</a></div>`})}
+$("#t3Card").addEventListener("click",e=>{if(!e.target.closest("#t3Swap"))return;const r=ROLES.find(x=>x[0]===t3Role),L=r[2];T.pick[t3Role]=L[(L.indexOf(T.pick[t3Role])+1)%L.length];renderTable();T3&&T3.mark(t3Role)});
+$("#scene").addEventListener("click",e=>{const l=e.target.closest("[data-tl]"),v=e.target.closest("[data-turn]");if(l){T.light=l.dataset.tl;renderTable()}if(v&&T3)T3.turn(+v.dataset.turn*.6)});
+$("#t3").addEventListener("keydown",e=>{const k={ArrowLeft:[-.14,0],ArrowRight:[.14,0],ArrowUp:[0,-.1],ArrowDown:[0,.1],"+":[0,0,.9],"-":[0,0,1.1]}[e.key];if(!k||!T3)return;e.preventDefault();T3.key(...k)});
+new MutationObserver(()=>{T.light=null;if(T3)renderTable();if(G3&&G3.last)G3.show(G3.last)}).observe(root,{attributes:true,attributeFilter:["data-skin"]});
+
+/* En bild av bordet att spara eller skicka som inbjudan */
+$("#tPhoto").addEventListener("click",async e=>{
+  if(!T3)return;const b=e.currentTarget;b.disabled=true;
+  try{
+    const W=1600,H=1200,B=230,ph=await T3.photo(W,H-B),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),en=root.lang==="en";
+    g.fillStyle="#141110";g.fillRect(0,0,W,H);g.drawImage(ph,0,0);
+    await Promise.all(["72px Fraunces","30px 'Hanken Grotesk'"].map(f=>document.fonts.load(f)));
+    const head=en?`${tr3(SEASONS[T.season][0])} for ${T.guests}`:`${SEASONS[T.season][0]} för ${T.guests}`;
+    g.fillStyle="#eee5d6";g.font="72px Fraunces, serif";g.fillText(head,72,H-B+112);g.fillStyle="#c49a5e";g.font="30px 'Hanken Grotesk', sans-serif";g.fillText(en?"The table is set. Welcome.":"Bordet är dukat. Välkommen.",74,H-B+168);
+    g.textAlign="right";g.fillStyle="#eee5d6";g.font="40px Fraunces, serif";g.fillText("SKÅL & CO",W-72,H-B+112);
+    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.9)),f=new File([blob],"dukning-skal-co.jpg",{type:"image/jpeg"});track("share",{method:"bordsbild"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({files:[f],title:head})}catch(x){if(x.name!=="AbortError")throw x}}
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Bilden av bordet är sparad.")}
+  }catch(x){console.warn(x);toast("Bilden gick inte att göra. Försök igen.")}finally{b.disabled=false}
+});
+const tr3=t=>translate(t)||t;
+
+/* Glaset i Glasguiden: står på sin sten, byter form och fylls när man väljer dryck */
+let G3=null,g3Wait=false;
+function glass3d(d){
+  const dr={rott:"rott",vin:"rott",vitt:"vitt",champagne:"bubbel",whisky:"whisky",cocktail:"drink",ol:"ol",vatten:"vatten",kaffe:"kaffe",te:"te",dessert:"dessert"}[d]||"rott",key=(DRINKSHAPE[d]||DRINKSHAPE.rott)[0];
+  const role={rott:"vin",vitt:"vin",bubbel:"bubbel",whisky:"avec",drink:"drink",ol:"ol",vatten:"vatten",kaffe:"kaffe",te:"kaffe",dessert:"dessert"}[dr],p=P.find(x=>x.shape===key);if(!p)return;
+  const g=spec3(p,role,1);
+  if(G3){G3.last=g;G3.show(g);return}
+  g3Next=g;if(!can3d()||g3Wait)return;g3Wait=true;
+  load3d().then(m=>{const el=$("#g3"),st=el.parentElement;el.hidden=false;if(!el.clientWidth){el.hidden=true;g3Wait=false;return}
+    const G=m.createGlass(el,{reduced:still3d(),prof:profOf,onLost:()=>{G3=null;st.classList.remove("g3-on");el.hidden=true}});
+    G3={last:g3Next,show:x=>G.show(x,light()?"dag":"kvall"),info:G.info};st.classList.add("g3-on");G3.show(G3.last);if(window.__t3test!==undefined)window.__g3test=G3}).catch(e=>console.warn("3D",e));
+}
+let g3Next=null;
 
 /* ---------- Villkor: hopp till avsnitt ---------- */
 document.addEventListener("click",e=>{
@@ -2626,6 +2716,7 @@ const VOCAB_ART={...TN_ART,vin:"vinglas-till-vilka-viner"};
 function answer(raw){
   const t=svQuery(raw);
   const named=P.find(p=>t.includes(p.name.toLowerCase()));
+  const kloka=smartAnswer(t);if(kloka)return kloka;
   if(/vikt|väger|gram(?![a-zåäö])/.test(t))return esc(named?"Vikten för "+named.name+" har vi inte verifierad än, så jag vill inte gissa.":"Vikten har vi inte verifierad i produktdatan än, så jag vill inte gissa.")+(named?prodMini(named):"");
   if(/bly(?!g)|ursprung|tillverka(?:s|d|de) i|gjord(?:a|t)? i |varifrån kommer|svenska glas|vilket land/.test(t))return "Den uppgiften har vi inte verifierad i produktdatan än, så jag vill inte gissa. Vi lägger bara upp fakta från tillverkaren.";
   /* En fråga om ett visst glas besvaras först, med det som står i produktdatan */
@@ -2636,8 +2727,8 @@ function answer(raw){
     return head+(p.why?`<p>${esc(p.why)}</p>`:"")+`<p><span>Passar till:</span> ${drinkList(p).map(d=>`<span>${esc(d)}</span>`).join(", ")}.</p><p>${careTxt(p)}</p>`+prodMini(p)}
   const drinks=VOCAB.filter(([k,,r])=>k==="drink"&&r.test(t)).map(([,v])=>v);
   const b=t.match(/(\d{1,3}(?:\s?\d{3})?)\s*(?:kr|kronor|:-)/),budget=b?+b[1].replace(/\s/g,""):null;
-  const gst=t.match(/(\d{1,3})\s*(?:gäst|person)/);
-  const cnt=countIn(b?t.replace(b[0]," "):t)||(gst?+gst[1]:null)||null;
+  const gst=guestsIn(t);
+  const cnt=countIn(b?t.replace(b[0]," "):t)||gst||null;
   const wantDish=/diskmaskin/.test(t)&&!/(?:inget|ingen|inte|utan)\s(?:en\s|någon\s)?diskmaskin/.test(t), thin=/tunn|tunt|elegant|lätt|munblås/.test(t), gift=/present|bröllop|gåva/.test(t), mine=/mitt glasskåp|mina glas|glasen jag har|saknas i/.test(t);
   if(/mitt set|min stil|komplettera|lägga till|vad mer|passar mig/.test(t))return setAdvice();
   /* Frågor om köpet, om ett märke, om många gäster och om kunskap går före förslagen på glas */
@@ -2651,7 +2742,7 @@ function answer(raw){
   if(!budget&&!cnt){const want=drinks.length&&/har ni|vilket glas|vilka glas|föreslå|letar|vill ha|behöver|köpa|tips på/.test(t)&&!/varför|skillnad|vad är|hur (?!många)|temperatur|grader/.test(t);
     const kb=kbAnswer(t,raw,want);if(kb)return kb}
   const many=gst;
-  if(!drinks.length&&!budget&&((many&&+many[1]>=8)||(/bröllop/.test(t)&&/gäst|vi ska|gifta/.test(t))))return `<p>För många gäster är Färdiga set enklast. Välj ett set och ställ in antalet gäster, så räknas förpackningarna om.</p><p>Ska ni gifta er kan ni samla önskningarna i Bröllopslistan och dela länken med gästerna.</p>`+lnk("set/","Se färdiga set")+lnk("brollop/","Öppna Bröllopslistan");
+  if(!drinks.length&&!budget&&((many>=3)||(/bröllop/.test(t)&&/gäst|vi ska|gifta/.test(t))))return `<p>${many?`För ${many} gäster är Färdiga set enklast.`:"För många gäster är Färdiga set enklast."} Välj ett set och ställ in antalet gäster, så räknas förpackningarna om.</p>${/bröllop|gifta/.test(t)?"<p>Ska ni gifta er kan ni samla önskningarna i Bröllopslistan och dela länken med gästerna.</p>":"<p>Vill du se bordet först dukar du det i 3D i Dukningsstudion.</p>"}`+lnk("set/","Se färdiga set")+(/bröllop|gifta/.test(t)?lnk("brollop/","Öppna Bröllopslistan"):lnk("dukning/","Duka bordet"));
   const ask=/\?|skillnad|varför|hur(?![a-zåäö])|vad är|när ska|ska man|kan man|tips|guide/.test(t);
   const know=/skillnad|varför|hur(?![a-zåäö])|vad är|när ska|ska man|kan man|måste man/.test(t);
   const gf=(/sköt|tvätta|rengör|torka|ta hand om|diska(?!maskin)/.test(t)&&!/diskmaskin/.test(t)?artOf("skota-glas"):null)||guideFor(t);
@@ -2850,7 +2941,7 @@ if(!reduce&&cv.getContext){
 /* ---------- Start ---------- */
 viewHooks.hem=()=>{startHero();renderForDig();renderRecent()};
 viewHooks.handla=renderShop;
-viewHooks.glasguiden=()=>{if(!$("#gLine").getAttribute("d"))drawShape("rott","Bourgogne")};
+viewHooks.glasguiden=()=>{const d=fa.drinks[fa.drinks.length-1]||"rott";if(!$("#gLine").getAttribute("d"))drawShape(...DRINKSHAPE[d]);if(!G3)glass3d(d)};
 viewHooks.upptack=()=>{if(swI<SWDECK.length)renderDeck()};
 
 viewHooks.dukning=()=>{if(pendingSeason){applySeason(pendingSeason);pendingSeason=null}else renderTable()};
@@ -2883,7 +2974,7 @@ const KB=[
   p:["Jag är glassommelieren. Jag föreslår glas ur sortimentet utifrån vad du ska dricka, hur många ni är och vad du vill lägga, och förklarar varför formen spelar roll.","Jag hjälper dig också med sajtens verktyg och frågor om köpet. Fakta om glasen hämtar jag ur sortimentet och gissar aldrig."],
   l:[["hitta/","Se alla verktyg"]]},
  {s:1,n:/visningsversion|på riktigt|riktig butik|kan jag köpa|går det att köpa|säljer ni på riktigt|är det här en riktig/,
-  p:["Det här är en visningsversion. Glasen, priserna och betygen är exempel, och inget säljs eller skickas än.","Du kan prova allt, även kassan, men ingen betalning tas."]},
+  p:["Det här är en visningsversion. Glasen och priserna är exempel, och inget säljs eller skickas än.","Du kan prova allt, även kassan, men ingen betalning tas."]},
  {s:1,n:/glasguiden|glasguide/,
   p:["Glasguiden frågar vad du dricker, när, vilken stil du gillar och vad som är viktigt, till exempel diskmaskin.","Du får ett glas per dryck med skälen utskrivna, och samma glas om det räcker till flera drycker. Svaren sparas i Mitt glasskåp."],
   l:[["glasguiden/","Starta Glasguiden"]]},
@@ -3140,6 +3231,46 @@ function kbAnswer(t,raw,siteOnly){
   if(a)links.push(lnk("journal/"+a[5]+"/","Läs guiden: "+a[2]));
   return h+(links.length?`<p style="margin-top:8px">${links.join(" ")}</p>`:"");
 }
+/* Vanliga kundfrågor som kräver en titt i produktdatan: jämförelser, tunnast, stapla, ett glas till allt,
+   hinner det fram till fredag, lyxigt men inte för dyrt. Allt som sägs om ett glas kommer ur P. */
+const guestsIn=t=>{const m=t.match(new RegExp("(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")\\s*(?:st\\s)?(?:gäst|person|kuvert|pers"+Z+")"));return m?(+m[1]||NUMSV[m[1]]||0):0};
+const VDAG=["söndag","måndag","tisdag","onsdag","torsdag","fredag","lördag"];
+function smartAnswer(t){
+  const L=P.filter(p=>t.includes(p.name.toLowerCase())),cup=p=>p.cat!=="karaff";
+  if(L.length>1){
+    const row=p=>`<p><b>${esc(p.name)}</b><br><span>${p.vol} cl</span>, <span>${cm(p.h)} hög</span>, <span>${cm(p.d)} bred</span>. <span>${kr(per(p))} per glas</span>.</p>${p.why?`<p>${esc(p.why)}</p>`:""}<p class="note"><span>Passar till:</span> ${drinkList(p).map(d=>`<span>${esc(d)}</span>`).join(", ")}. <span>${careTxt(p)}</span></p>${prodMini(p)}`;
+    return `<p>Här är skillnaden:</p>`+L.slice(0,3).map(row).join("")}
+  if(/tunnast|tunnare än|hur tunn|väggtjocklek/.test(t)){
+    const m=stockFirst(P.filter(p=>cup(p)&&p.props.includes("munblast"))).slice(0,3);
+    return `<p>Hur tunna glasen är står inte i produktdatan än, så jag vill inte peka ut det tunnaste.</p>`+(m.length?`<p>De här är munblåsta, och munblåst glas är ofta tunnare än maskingjort:</p>`+m.map(p=>prodMini(p)).join(""):"")}
+  if(/stapl|stapelbar|litet kök|liten plats|ont om plats/.test(t)){
+    const m=stockFirst(P.filter(p=>p.props.includes("stapelbart")));
+    return m.length?`<p>De här går att stapla:</p>`+m.slice(0,3).map(p=>prodMini(p)).join("")+`<p class="note">Glas på fot staplar man inte. Ställ dem upprätt i skåpet.</p>`:`<p>Inget glas i sortimentet är märkt som stapelbart än.</p>`}
+  if(/(?:ett|en|samma) (?:enda )?(?:sorts )?(?:glas|sort).{0,30}(?:till|för|som funkar|som passar).{0,14}(?:allt|alla|det mesta)|allroundglas|universalglas/.test(t)){
+    const v=stockFirst(P.filter(p=>p.cat==="vin")).sort((a,b)=>b.drinks.length-a.drinks.length)[0],w=stockFirst(P.filter(p=>p.cat==="vatten"))[0];
+    return `<p>Ett vinglas med rundad kupa som smalnar av upptill klarar rött, vitt och bubbel. Det är det närmaste man kommer ett glas till allt.</p>`+(v?prodMini(v):"")+(w?`<p style="margin-top:8px">Vill du lägga till ett enda glas till, ta ett lågt glas till vatten och drinkar:</p>`+prodMini(w):"")}
+  const dag=t.match(/(söndag|måndag|tisdag|onsdag|torsdag|fredag|lördag|helgen|i ?morgon)/);
+  const dryck=VOCAB.some(([k,,r])=>k==="drink"&&r.test(t));
+  if(dag&&(/hinn|levere|leverans|skicka|fram till/.test(t)||(!dryck&&/få |kommer|komma|hemma|beställ|behöver/.test(t)))){
+    const goal=new Date();goal.setHours(0,0,0,0);
+    if(/morgon/.test(dag[1]))goal.setDate(goal.getDate()+1);else{const w=dag[1]==="helgen"?6:VDAG.indexOf(dag[1]);do goal.setDate(goal.getDate()+1);while(goal.getDay()!==w);if(/nästa vecka/.test(t)&&(goal-new Date())/864e5<(8-(new Date().getDay()||7)))goal.setDate(goal.getDate()+7)}
+    /* Räknar med den längre leveranstiden, så att svaret håller. En vardag är inte en röd dag */
+    let n=0;const d=new Date();d.setHours(0,0,0,0);while(d<goal){d.setDate(d.getDate()+1);if(workday(d))n++}
+    const m=stockFirst(P.filter(p=>cup(p)&&inStock(p)&&SUP[p.sup][1]<=n)).sort((a,b)=>b.pop-a.pop),nar=goal.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"});
+    return (m.length?`<p>Beställer du i dag hinner de här fram till ${nar}:</p>`+m.slice(0,3).map(p=>prodMini(p)).join(""):`<p>Nej, inget glas hinner säkert fram till ${nar}. Snabbast går det till ${deliveryDate(Math.min(...P.map(p=>SUP[p.sup][1])))}.</p>`)+`<p>Leveranstiden står på varje glas sida, under köpknappen.</p><p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>`}
+  const dr=dryck,lyx=/lyx|exklusiv|festlig|flott/.test(t),pris=/inte (?:för|så|alltför) dyr|prisvär|rimlig|överkomlig/.test(t);
+  if(!dr&&(lyx||pris)&&!/\d{2,}|present|bröllop/.test(t)){
+    let m=P.filter(p=>cup(p)&&(!lyx||p.style.includes("lyx")));m.sort((a,b)=>pris?per(a)-per(b):b.pop-a.pop);m=stockFirst(m).slice(0,3);
+    if(m.length)return `<p>${lyx&&pris?"Lyxig stil, med lägst pris per glas först:":lyx?"De här har en lyxig stil:":"Lägst pris per glas i sortimentet:"}</p>`+m.map(p=>prodMini(p)).join("")+`<p class="note">Berätta vad du ska dricka, så blir förslaget mer träffsäkert.</p>`}
+  return ""}
+/* Mat: vilken dryck man brukar välja, och glaset till den. Allmän kunskap, inga produktfakta */
+KB.push(
+ {n:/sushi|sashimi|maki(?:rullar)?/,p:["Till sushi passar friskt vitt vin, bubbel, en lätt öl eller sake. Ett vinglas med smal kupa klarar alla fyra."],d:"vitt",g:"vinglas-till-vilka-viner"},
+ {n:/skaldjur|ostron|räkor|hummer|musslor|(?:till|äta|med|for|with) fisk|lax(?:en)?(?![a-zåäö])/,p:["Till fisk och skaldjur är friskt vitt vin eller bubbel vanligast. Då passar ett smalare vinglas eller en flöjt, som håller drycken sval."],d:"vitt",g:"vinglas-till-vilka-viner"},
+ {n:/(?:till|äta|med|for|with) (?:kött|biff|lamm|vilt|gryta|grillat)|biff|entrecote|lammstek/,p:["Till kött och grytor väljer många ett fylligt rött vin. Det mår bra av en bred kupa, som ger vinet luft."],d:"rott",g:"vinglas-till-vilka-viner"},
+ {n:/ostbricka|(?:till|äta|med|for|with) ost(?:ar|en)?(?![a-zåäö])/,p:["Till ost passar både rött vin, vitt vin, portvin och öl. Till portvin tar du ett litet vinglas som smalnar av upptill."],d:"vitt",g:"vinglas-till-vilka-viner"},
+ {n:/(?:till|äta|med|for|with) (?:pizza|pasta|taco|tacos|hamburgare)/,p:["Till pizza, pasta och tacos passar ett rött vin eller en öl. Välj glasen efter drycken, så blir vardagsmaten lite mer middag."],d:"rott"}
+);
 /* Samma kunskap för glassommelieren när den drivs av Claude */
 const kbText=()=>KB.map(e=>({om:e.s?"sajten":"glas och dryck",svar:e.p.map(x=>typeof x==="function"?x():x).join(" "),guide:e.g||null}));
 
@@ -3601,7 +3732,7 @@ new MutationObserver(ms=>{for(const m of ms){
 const titleEl=$("title");if(titleEl)new MutationObserver(tTitle).observe(titleEl,{childList:true,characterData:true,subtree:true});
 function loadI18n(){
   if(I18N)return Promise.resolve();
-  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=5ec05fb3").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
+  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=b8f7a5fe").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
   return i18nLoading;
 }
 async function setLang(l,quiet){
