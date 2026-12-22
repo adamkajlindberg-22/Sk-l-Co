@@ -2,7 +2,7 @@
 // (till exempel /handla/ och /glas/bourgogne/) har egen titel, beskrivning och kanonisk adress.
 // Skapar också sitemap.xml, robots.txt och 404.html. Körs av build.mjs.
 // Egen domän: sätt SITE, till exempel SITE=https://skalco.se/ npm run build
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
 
 const SITE = (process.env.SITE || "https://adamkajlindberg-22.github.io/Sk-l-Co/").replace(/\/?$/, "/");
 const docs = new URL("../docs/", import.meta.url);
@@ -71,6 +71,8 @@ function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extra
   h = replaceTag(h, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${attr(desc)}">`);
   h = replaceTag(h, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`);
   h = replaceTag(h, /<link rel="canonical" href="[^"]*">/, noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" href="${url}">`);
+  /* Startsidans scen länkar till exempelglas. Finns de inte kvar leder länken till butiken, och skriptet byter till rätt glas */
+  h = h.replace(/href="glas\/([a-z]+)\/">Se [^<]*</g, (m, id) => P.some(p => p.id === id) ? m : 'href="handla/">Se alla glas <');
   if (image) h = replaceTag(h, /<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${image}">`);
   if (imageSize) {
     h = replaceTag(h, /<meta property="og:image:width" content="[^"]*">/, `<meta property="og:image:width" content="${imageSize[0]}">`);
@@ -165,6 +167,11 @@ for (const p of P) {
 write("404.html", page({
   base: new URL(SITE).pathname, title: "SKÅL & CO · Sidan finns inte", desc: "Sidan finns inte.", url: SITE, show: "hem", noindex: true,
 }));
+
+/* Sidor för glas som tagits bort ur sortimentet: samma adress, men utan pris och stängda för sökmotorer.
+   Skriptet på sidan leder besökaren till Handla med beskedet att glaset inte finns längre. */
+for (const id of readdirSync(new URL("glas/", docs), { withFileTypes: true }).filter(d => d.isDirectory() && !P.some(p => p.id === d.name)).map(d => d.name))
+  write(`glas/${id}/index.html`, page({ depth: 2, title: "SKÅL & CO · Glaset finns inte längre", desc: "Glaset har tagits bort ur sortimentet. Se glasen som finns i butiken.", url: SITE + "handla/", show: "handla", noindex: true }));
 
 writeFileSync(new URL("sitemap.xml", docs),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +

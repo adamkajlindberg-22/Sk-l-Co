@@ -80,7 +80,7 @@ function drawFinder(quiet){
   finderRes=rows.filter(r=>r.pick).map(r=>r.pick);
   if(!quiet){S.finder={drinks:[...fa.drinks],drink:fa.drinks[0]==="rott"||fa.drinks[0]==="vitt"?"vin":fa.drinks[0],occ:fa.occ[0]||"",occs:[...fa.occ],style:fa.styles[0]||"",styles:[...fa.styles],must:[...fa.must],budget:fa.budget,count:fa.count,picks:finderRes.map(r=>r.p.id),swap:{...fSwap},ts:Date.now()};save(true)}
   if(fDone){fDone=false;track("tool_complete",{tool:"glasguiden",results:finderRes.length})}
-  const total=finderRes.reduce((t,r)=>t+Math.ceil(n/r.p.pack)*r.p.price,0),glasN=finderRes.reduce((t,r)=>t+Math.ceil(n/r.p.pack)*r.p.pack,0);
+  const buyable=finderRes.filter(r=>inStock(r.p)),total=buyable.reduce((t,r)=>t+Math.ceil(n/r.p.pack)*r.p.price,0),glasN=buyable.reduce((t,r)=>t+Math.ceil(n/r.p.pack)*r.p.pack,0);
   const NUMW=["","Ett","Två","Tre","Fyra","Fem"],dName=d=>FLAB("drinks",d).toLowerCase(),andL=L=>L.length>1?L.slice(0,-1).join(", ")+" och "+L[L.length-1]:L[0];
   const editChip=(k,i)=>{const q=FQ[i],v=fa[k];const t=q.multi?(v.length?v.map(x=>FLAB(k,x)).join(", "):"Inget valt"):FLAB(k,v);return `<button class="fsum-chip" data-fedit="${i}"><small>${esc(q.q.replace(/\?$/,""))}</small>${esc(t)}</button>`};
   const nd=set.length;
@@ -91,8 +91,8 @@ function drawFinder(quiet){
     const p=r.pick.p,packs=Math.ceil(n/p.pack);
     return `<article class="pick"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" data-open="${p.id}" style="cursor:pointer"><div><span class="mono">${r.ds.map(d=>`<span>${esc(FLAB("drinks",d))}</span>`).join(" + ")}<em class="match">${r.pick.pct} % match</em></span><b>${esc(p.name)}</b><p>${esc(r.pick.why)}</p>${r.ds.length>1?`<p class="note">Inget annat glas uppfyller dina krav för ${esc(andL(r.ds.slice(1).map(dName)))}, så det här får göra ${r.ds.length>2?"alla":"båda"}.</p>`:""}${r.pick.miss?`<p class="fmiss">Uppfyller inte alla dina krav. Det här är närmast.</p>`:""}<p>${packs} × ${packTxt(p)} = ${kr(packs*p.price)}</p>
       <div class="pick-acts">${r.all.length>1?r.ds.map((d,k)=>`<button class="small-btn" data-fswap="${d}">${r.ds.length>1?"Annat för "+esc(dName(d)):"Visa ett annat ("+(r.all.length-1)+")"}</button>`).join(""):""}<label class="note" style="display:inline-flex;gap:6px;align-items:center;margin:0;cursor:pointer"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label></div></div><button class="round" data-add="${p.id}" data-qty="${packs}" aria-label="Lägg ${esc(p.name)} i varukorgen">+</button></article>`}).join("")}</div>
-  ${finderRes.length?`<div class="ftotal"><span>Hela setet, ${glasN} glas</span><b>${kr(total)}</b></div>`:""}
-  <div class="fnav"><button class="btn btn-ghost" id="fRestart">Börja om</button>${finderRes.length?'<button class="btn btn-ghost" id="fShare">Dela</button><button class="btn btn-ghost" id="fSave">Spara</button><button class="btn btn-primary" id="fAll">Lägg hela setet i varukorgen</button>':""}</div></div>`;
+  ${finderRes.length>buyable.length?`<p class="note">${qn(finderRes.filter(r=>!inStock(r.p)).map(r=>esc(r.p.name)).join(" och "))} är slut just nu och räknas inte med.</p>`:""}${buyable.length?`<div class="ftotal"><span>Hela setet, ${glasN} glas</span><b>${kr(total)}</b></div>`:""}
+  <div class="fnav"><button class="btn btn-ghost" id="fRestart">Börja om</button>${finderRes.length?'<button class="btn btn-ghost" id="fShare">Dela</button><button class="btn btn-ghost" id="fSave">Spara</button>':""}${buyable.length?'<button class="btn btn-primary" id="fAll">Lägg hela setet i varukorgen</button>':""}</div></div>`;
 }
 /* Visa senaste förslagen direkt om de finns sparade */
 if(S.finder&&S.finder.drinks&&S.finder.count){fa.drinks=[...S.finder.drinks];fa.occ=[...(S.finder.occs||(S.finder.occ?[S.finder.occ]:[]))];fSwap={...(S.finder.swap||{})};fa.styles=[...(S.finder.styles||[])];fa.must=[...(S.finder.must||[])];fa.budget=S.finder.budget;fa.count=S.finder.count;fs=FQ.length}
@@ -118,7 +118,7 @@ $("#fq").addEventListener("click",e=>{
   if(e.target.closest("#fRestart")){fs=0;fEdit=false;fa.drinks=[];fa.occ=[];fa.styles=[];fa.must=[];delete fa.budget;delete fa.count;fSwap={};renderFinder();return}
   if(e.target.closest("#fSave")){saveOnce({type:"guide",title:"Glasguiden: "+finderSummary(S.finder),data:{ids:finderRes.map(r=>r.p.id),count:+fa.count}},"Sparat i Mitt glasskåp");return}
   if(e.target.closest("#fShare")){copy(`Mitt glasskåp från SKÅL & CO (${finderSummary(S.finder)}):\n`+finderRes.map(r=>`${r.p.name}, ${kr(per(r.p))} per glas`).join("\n")+`\n${urlFor("glasguiden")}`,"Förslagen är kopierade. Klistra in dem var du vill.");return}
-  if(e.target.closest("#fAll")){finderRes.forEach(r=>addCart(r.p.id,Math.ceil(+fa.count/r.p.pack),true));toast("Hela setet ligger i varukorgen")}
+  if(e.target.closest("#fAll")){const out=finderRes.filter(r=>!inStock(r.p));finderRes.filter(r=>inStock(r.p)).forEach(r=>addCart(r.p.id,Math.ceil(+fa.count/r.p.pack),true));toast(out.length?`Setet ligger i varukorgen, utom ${qn(out.map(r=>r.p.name).join(" och "))} som är slut just nu`:"Hela setet ligger i varukorgen")}
 });
 
 /* Spara i Mitt glasskåp utan dubbletter: samma sak igen flyttas bara överst */
@@ -295,7 +295,14 @@ const ROLES=[["vatten","Vattenglas",["bolja","boljahigh"]],["vin","Vinglas",["bo
 const TABLES={stil:["Stilens bord",null],ek:["Ek","#6b4a2f"],marmor:["Marmor","#e6e1d8"],linne:["Linneduk","#d8d0bf"],kol:["Kolsvart","#161311"]};
 const SEASONS={middag:["Middag",{style:"lyx",guests:6,on:["vatten","vin","bubbel","karaff"]}],julbord:["Julbord",{style:"lyx",guests:12,on:["vatten","vin","bubbel","karaff","avec"]}],nyar:["Nyår",{style:"vintage",guests:8,on:["vatten","bubbel","drink"]}],midsommar:["Midsommar",{style:"fargstark",guests:10,on:["vatten","bubbel","avec"]}],krafta:["Kräftskiva",{style:"naturlig",guests:10,on:["vatten","ol","avec"]}],brollop:["Bröllop",{style:"klassisk",guests:12,on:["vatten","vin","bubbel","karaff","dessert","kaffe"]}]};
 const T={season:"middag",style:"lyx",guests:6,on:new Set(SEASONS.middag[1].on),pick:{},view:"side",why:"",table:"stil"};
+/* Rollens val: först glasen ovan, sedan alla andra glas som är gjorda för samma sak. En roll utan glas försvinner */
+ROLES.forEach(r=>{const own=[...P].filter(p=>ROLEOF[p.cat]===r[0]).sort((a,b)=>(b.pop||0)-(a.pop||0)).map(p=>p.id);r[2]=[...new Set([...r[2].map(id=>(slot(id)||{}).id).filter(Boolean),...own])]});
+ROLES.splice(0,ROLES.length,...ROLES.filter(r=>r[2].length));
 ROLES.forEach(r=>T.pick[r[0]]=r[2][0]);
+/* Ett glas som inte finns kvar byts mot rollens första, och ett glas från en annan roll får en rad i menyn */
+function fixPicks(){ROLES.forEach(r=>{const id=T.pick[r[0]];if(!byId[id]){T.pick[r[0]]=r[2][0];return}
+  if(!r[2].includes(id)){r[2].push(id);$(`[data-tp="${r[0]}"]`)?.add(new Option(r[1]+": "+byId[id].name,id))}});
+  $$("[data-tp] option").forEach(o=>{const r=ROLES.find(x=>x[0]===o.parentNode.dataset.tp),p=byId[o.value],s=r[1]+": "+p.name+(inStock(p)?"":" (slut)");if(o.dataset.s!==s){o.dataset.s=s;o.textContent=s}})}
 $("#tSeason").innerHTML=Object.entries(SEASONS).map(([k,v])=>`<button class="chip" data-tse="${k}">${v[0]}</button>`).join("");
 $("#tStyle").innerHTML=Object.entries(STY).map(([k,v])=>`<button class="chip" data-ts="${k}">${v[0]}</button>`).join("");
 $("#tTable").innerHTML=Object.entries(TABLES).map(([k,v])=>`<button class="chip" data-tt="${k}">${v[0]}</button>`).join("");
@@ -312,6 +319,7 @@ function tableOrder(){return ROLES.filter(r=>T.on.has(r[0])).map(r=>{const p=byI
 /* Det som faktiskt ska köpas: samma glas i två roller räknas ihop */
 function tableBuy(){const m=new Map();tableOrder().forEach(x=>{const o=m.get(x.p.id);if(o)o.need+=x.need;else m.set(x.p.id,{p:x.p,need:x.need})});return [...m.values()].map(x=>({...x,packs:Math.ceil(x.need/x.p.pack)}))}
 function renderTable(){
+  fixPicks();
   $$("[data-tse]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tse===T.season)));
   $$("[data-ts]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ts===T.style)));
   $$("[data-tt]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tt===T.table)));
@@ -324,10 +332,10 @@ function renderTable(){
   /* Bordet i 3D (042-3d.js). Tills den är hämtad, eller om den inte går att visa, ritas teckningen */
   if(!table3d()){$("#tableSvg").innerHTML=T.view!=="top"?sideSvg(s,items):topSvg(s,items);
     $("#tableSvg").setAttribute("viewBox",T.view!=="top"?"0 0 1000 420":"0 0 1000 560")}
-  const buy=tableBuy(),total=buy.reduce((a,x)=>a+x.packs*x.p.price,0);
+  const all=tableBuy(),buy=all.filter(x=>inStock(x.p)),out=all.filter(x=>!inStock(x.p)),total=buy.reduce((a,x)=>a+x.packs*x.p.price,0);
   $("#tTotal").textContent=items.length?kr(total):"Välj vad som ska stå på bordet";
-  $("#tDetail").textContent=buy.map(x=>`${x.packs} × ${x.p.name}`).join(" · ");
-  ["tAdd","tSave","tCopy","tShare"].forEach(id=>{const b=$("#"+id);if(b)b.disabled=!items.length});
+  $("#tDetail").textContent=[...buy.map(x=>`${x.packs} × ${x.p.name}`),...out.map(x=>`${qn(x.p.name)} är slut just nu`)].join(" · ");
+  ["tAdd","tSave","tCopy","tShare"].forEach(id=>{const b=$("#"+id);if(b)b.disabled=!items.length});if(!buy.length)$("#tAdd").disabled=true;
   $("#tWhy").textContent=T.why;
 }
 function sideSvg(s,items){
@@ -361,12 +369,13 @@ function topSvg(s,items){
   svg+=`<text x="500" y="${ty+th+70}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" letter-spacing="2" fill="${s[4]}" opacity=".7">${n} KUVERT OVANIFRÅN</text>`;
   return svg;
 }
-$("#tAdd").addEventListener("click",()=>{track("tool_add_all",{tool:"dukning",guests:T.guests});tableBuy().forEach(x=>addCart(x.p.id,x.packs,true));toast("Hela dukningen ligger i varukorgen")});
+$("#tAdd").addEventListener("click",()=>{track("tool_add_all",{tool:"dukning",guests:T.guests});const L=tableBuy(),out=L.filter(x=>!inStock(x.p));L.filter(x=>inStock(x.p)).forEach(x=>addCart(x.p.id,x.packs,true));toast(out.length?`Dukningen ligger i varukorgen, utom ${qn(out.map(x=>x.p.name).join(" och "))} som är slut just nu`:"Hela dukningen ligger i varukorgen")});
 $("#tSave").addEventListener("click",()=>{if(!T.on.size)return;saveOnce({type:"dukning",title:`${SEASONS[T.season][0]} för ${T.guests}, ${STY[T.style][0].toLowerCase()}`,data:{season:T.season,style:T.style,guests:T.guests,on:[...T.on],pick:{...T.pick},table:T.table}},"Dukningen är sparad i Mitt glasskåp")});
 $("#tCopy").addEventListener("click",()=>{const it=tableBuy();if(!it.length)return;const txt=`Dukning från SKÅL & CO: ${SEASONS[T.season][0]} för ${T.guests}\n`+it.map(x=>`${x.packs} × ${x.p.name} (${packTxt(x.p)}) ${kr(x.packs*x.p.price)}`).join("\n")+`\nTotalt ${kr(it.reduce((a,x)=>a+x.packs*x.p.price,0))}`;
   const pts=POINTS_ON&&!S.pointsLog.some(l=>l.why==="Delad dukning"&&Date.now()-l.ts<864e5);if(pts){addPoints(25,"Delad dukning");save(true)}
   copy(txt,pts?"Inköpslistan är kopierad. 25 skålpoäng för att du delar.":"Inköpslistan är kopierad.")});
-function loadDukning(d){T.season=d.season;T.style=d.style;T.guests=Math.min(12,Math.max(2,+d.guests||6));T.on=new Set(d.on);Object.assign(T.pick,d.pick);T.table=TABLES[d.table]?d.table:"stil";T.why="";renderTable()}
+/* Sparade och delade dukningar kan vara gamla: okända val hoppas över */
+function loadDukning(d){d=d||{};T.season=SEASONS[d.season]?d.season:"middag";T.style=STY[d.style]?d.style:"lyx";T.guests=Math.min(12,Math.max(2,+d.guests||6));T.on=new Set((Array.isArray(d.on)?d.on:Object.values(d.on||{})).filter(k=>ROLES.some(r=>r[0]===k)));Object.entries(d.pick||{}).forEach(([k,id])=>{if(byId[id])T.pick[k]=id});T.table=TABLES[d.table]?d.table:"stil";T.why="";renderTable()}
 $("#menuGo").addEventListener("click",async()=>{
   const q=$("#menuIn").value.trim();if(q.length<6){toast("Beskriv middagen med några ord");return}
   const note=$("#menuNote"),btn=$("#menuGo");btn.disabled=true;note.innerHTML='<i class="spin"></i>Tänker';
@@ -386,7 +395,7 @@ function menuRules(q){
   const t=" "+q.toLowerCase().replace(/\b(inget|ingen|inga|utan|ej|inte)\s+[a-zåäöé]+/g," ")+" ";
   const dry=/alkoholfri|utan alkohol|ingen alkohol|nykter/.test(q.toLowerCase());
   const has=re=>new RegExp("(^|[^a-zåäöé])(?:"+re+")(?![a-zåäöé])").test(t),W="[a-zåäöé]*";
-  let g=(t.match(/(\d+)\s*(pers|gäst|st\b|vuxna|kuvert)/)||t.match(/för\s+(\d+)/)||[])[1];if(!g)for(const [w,v] of Object.entries(NUMW))if(hasWord(t,w))g=v;
+  let g=guestsIn(t)||+(t.match(/(?:för|blir|är|vi)\s+(\d{1,2})(?!\d|\s*(?:rätt|sort|olika|kr|cl))/)||[])[1]||0;if(!g)for(const [w,v] of Object.entries(NUMW))if(new RegExp("(?:^|[^a-zåäö])"+w+"(?![a-zåäö]|\\s+(?:rätt|sort|olika))").test(t)){g=v;break}
   const roles=["vatten"];const why=[];
   if(!dry&&has("(?:röd|vit|rosé)?vin(?:et|er|glas)?|lamm"+W+"|kött"+W+"|oxfilé"+W+"|vilt"+W+"|ost(?:ar|bricka)?|pasta|fisk"+W+"|skaldjur")){roles.push("vin");why.push("vinglas till maten")}
   if(!dry&&has("bubbel|champagne|cava|prosecco|skål(?:a|en)?|nyår"+W+"|fördrink"+W)){roles.push("bubbel");why.push("bubbel till skålen")}
@@ -563,6 +572,9 @@ const SETS=[
  {k:"hemmabaren",name:"Hemmabaren",when:"Hemmabar",img:"assets/l-bar.webp",lead:"Ett glas för varje sorts drink: provglas för whisky, cocktailglas på fot, skål för bubbel och en tumbler. Karaffen står framme.",guests:4,it:[["whisky","gäst"],["nora","gäst"],["coupe","gäst"],["bolja","gäst"],["karaff",1]]},
  {k:"langfrukost",name:"Långfrukosten",when:"Helg",img:"assets/l-kaffe.webp",lead:"Espresso, te och en stor kopp för den som vill ha mer. Dubbla väggar håller värmen.",guests:4,it:[["svavar","gäst"],["anga","gäst"],["kaffe","gäst"]]}
 ];
+/* Ett set visas bara när varje glas i det har sin form i sortimentet, annars stämmer inte texten */
+SETS.forEach(x=>{x.n=x.it.length;x.it=x.it.map(([id,n])=>[(slot(id)||{}).id,n]).filter(([id],i,L)=>id&&L.findIndex(y=>y[0]===id)===i)});
+SETS.splice(0,SETS.length,...SETS.filter(x=>x.it.length===x.n));
 const setG={};SETS.forEach(x=>setG[x.k]=x.guests);
 function setLines(x,g){return x.it.map(([id,n])=>{const p=byId[id];if(!p)return null;const need=n==="gäst"?g:Math.ceil(g/6)*n;const packs=Math.ceil(need/p.pack);return {p,need,packs,sum:packs*p.price}}).filter(Boolean)}
 /* På mobil är listan över glasen hopfälld, så att sidan blir kortare. Bilderna i raden visar ändå vad som ingår. */
@@ -576,7 +588,7 @@ function setCard(x,big,open){
   <div class="setc-sum"><div><b>${kr(sum)}</b><small>${kr(Math.round(sum/g))} per gäst</small></div>
   <div class="setc-a"><button type="button" class="btn btn-primary" data-setbuy="${x.k}">Lägg hela setet i varukorgen</button>${x.season?`<button type="button" class="small-btn" data-settable="${x.k}">Öppna i dukningen</button>`:""}<button type="button" class="small-btn" data-setsave="${x.k}">Spara som lista</button></div></div></div></article>`;
 }
-function renderSets(){$("#setList").innerHTML=SETS.map(x=>setCard(x)).join("")}
+function renderSets(){$("#setList").innerHTML=SETS.map(x=>setCard(x)).join("")||`<p class="lead">Nya set är på väg. Duka själv så länge i Dukningsstudion.</p>`}
 document.addEventListener("click",e=>{
   const sg=e.target.closest("[data-sg]");
   if(sg){const [k,d]=sg.dataset.sg.split("~");setG[k]=Math.max(2,Math.min(24,setG[k]+ +d));

@@ -55,7 +55,7 @@ const GKTABS=[["oversikt","Översikt"],["glas","Mina glas"],["sparat","Sparat"],
 const gkGate=()=>authOn()&&!AUTH.user&&!gkGuest;
 function gkLanding(){
   const local=S.favs.length+S.owned.length+S.saved.length+S.lists.reduce((n,l)=>n+l.items.length,0)+(S.profile?1:0)+S.orders.length;
-  const arch=["perla","bourgogne","whisky"].map(id=>byId[id]).filter(Boolean);
+  const arch=["perla","bourgogne","whisky"].map(slot).filter(Boolean);
   const perks=[["Din stil","Swipea eller svara på Glasguiden. Vi lär oss vad du gillar och visar glas som passar dig över hela sidan."],["Dina glas hemma","Lägg in glasen du har. Se vilket glas du tar fram i kväll, vad som saknas i serien och ersätt ett trasigt glas."],["Favoriter och listor","Spara glas, gör en önskelista eller en bröllopslista och dela den med gästerna."],["Dukningar och set","Spara bordet du byggt i Dukningsstudion och seten du vill ha."],["Presentkalendern","Spara födelsedagar och bröllop. Datumen står i ditt glasskåp med dagar kvar."],["Kvitton","Alla köp samlade på ett ställe, med knappen för att ångra."]];
   const roman=["I","II","III","IV","V","VI"];
   return `<section class="gkl">
@@ -186,7 +186,7 @@ $("#gk").addEventListener("click",e=>{
   const lr=t.closest("[data-lrm]");if(lr){const [lid,pid]=lr.dataset.lrm.split("~");const L=S.lists.find(l=>l.id===lid);L.items=L.items.filter(x=>x!==pid);save();return}
   const so=t.closest("[data-sopen]");if(so){const s=S.saved[+so.dataset.sopen];
     if(s.type==="dukning"){goto("dukning");setTimeout(()=>loadDukning(s.data),0)}
-    else if(s.type==="kit"){const k=KITSET[s.data.kit];if(k){goto("set");const c=$(`#setList [data-set="${k}"]`);if(c)c.scrollIntoView({block:"start"})}else openProduct("humle")}
+    else if(s.type==="kit"){const k=KITSET[s.data.kit];if(k){goto("set");const c=$(`#setList [data-set="${k}"]`);if(c)c.scrollIntoView({block:"start"})}else goto("set")}
     else if(s.type==="guide"){openModal(`<div class="co"><span class="mono">Sparade förslag</span><h2 style="margin:8px 0 16px">${esc(s.title)}</h2><div class="gk-list">${s.data.ids.map(id=>byId[id]).filter(Boolean).map(p=>{const packs=Math.ceil(s.data.count/p.pack);return `<div class="gk-item"><img src="${img(p,true)}" alt=""><div><b>${esc(p.name)}</b><small>${packs} × ${packTxt(p)}</small></div><button class="small-btn" data-add="${p.id}" data-qty="${packs}">Köp</button></div>`}).join("")}</div></div>`,"Sparade förslag","saved")}
     else if(s.type==="grupp"&&s.data&&s.data.code)goto("rum-"+s.data.code);
     else goto("upptack");
@@ -270,7 +270,7 @@ function setAdvice(){
   if(!have.length&&!S.profile)return "Jag vet inte din stil än. Gör Glasguiden eller Glas-swipe, så kan jag komplettera ditt set. Eller berätta vad du dricker, så föreslår jag något direkt.";
   const out=[],add=(p,why)=>{if(p&&!ids.has(p.id)&&!out.some(o=>o.p.id===p.id))out.push({p,why})};
   const best=f=>recommend(P.length,[...ids]).map(r=>r.p).find(f);
-  if((cats.has("vin")||cats.has("champagne"))&&!cats.has("karaff"))add(byId.karaff,"Ger vinet luft och samlar bordet.");
+  if((cats.has("vin")||cats.has("champagne"))&&!cats.has("karaff"))add(slot("karaff"),"Ger vinet luft och samlar bordet.");
   if(!cats.has("vatten")&&have.length)add(best(p=>p.cat==="vatten"),"Ett vattenglas vid varje kuvert gör setet komplett.");
   if(cats.has("vin")&&!cats.has("champagne")&&S.finder&&(S.finder.occ==="fest"||S.finder.occ==="middag"))add(best(p=>p.cat==="champagne"),"Till skålen innan middagen.");
   if(cats.has("whisky")&&!cats.has("cocktail"))add(best(p=>p.cat==="cocktail"),"För hemmabaren när någon vill ha något annat än whisky.");
@@ -282,10 +282,12 @@ const careTxt=p=>dish(p)===1?"Tål diskmaskin enligt tillverkaren.":dish(p)===0?
 /* Frågor om köpet besvaras med det som står på sajten. Löften som är exempel sägs som exempel. */
 const lnk=(href,txt,lj)=>`<a class="small-btn" href="${href}"${lj?` data-lj="${lj}"`:""}>${txt}</a>`;
 function serviceAnswer(t){
+  const broke=/trasig|krossa|gick sönder|gått sönder|går sönder i|sprucke|skadat|tappa(?:t|de)|slog sönder/.test(t);
   if(/utomlands|norge|danmark|finland|tyskland|andra länder|inom eu/.test(t))return `<p>Vart vi kan skicka bestäms när avtalen med glasbruken är klara. Just nu är sajten gjord för leverans i Sverige.</p><p class="note">Visningsversion: inget skickas än.</p>`;
   if(/frakt|leveranskostnad|kostar leverans/.test(t))return `<p>Frakten är ${kr(SHIP.skap)} till paketskåp, ${kr(SHIP.ombud)} till ombud och ${kr(SHIP.hem)} för hemleverans på kvällen. Över ${kr(SHIP.free)} är paketskåp och ombud fria.</p><p class="note">Visningsversion: priserna är exempel och inget skickas än.</p>`+lnk("villkor/","Läs köpvillkoren","l-kop");
-  if(/retur|lämna tillbaka|skicka tillbaka|ångra|ångerrätt|öppet köp|pengarna tillbaka/.test(t))return `<p>Du har 14 dagars ångerrätt enligt lag. Du ångrar med knappen Ångra avtalet här i sidfoten, eller vid köpet i Mitt glasskåp.</p><p class="note">60 dagars öppet köp är ett exempel i visningsversionen.</p>`+lnk("villkor/","Läs om ångerrätten","l-anger");
-  const broke=/trasig|krossa|gick sönder|gått sönder|går sönder i|sprucke|skadat|tappa(?:t|de)|slog sönder/.test(t);
+  if((!broke||/ångra|ångerrätt/.test(t))&&/retur|lämna tillbaka|skicka tillbaka|ångra|ångerrätt|öppet köp|pengarna tillbaka/.test(t))return `<p>Du har 14 dagars ångerrätt enligt lag. Du ångrar med knappen Ångra avtalet här i sidfoten, eller vid köpet i Mitt glasskåp.</p><p class="note">60 dagars öppet köp är ett exempel i visningsversionen.</p>`+lnk("villkor/","Läs om ångerrätten","l-anger");
+  if(/vad kostar (?:ett|era|de|ert|glasen) ?(?:glas)?(?:en)?(?:\?|$|\.)|samma pris|prisklass|vad ligger priset/.test(t)){const L=P.filter(p=>p.cat!=="karaff").map(per);
+    return `<p>Priset är olika för varje glas, från ${kr(Math.min(...L))} till ${kr(Math.max(...L))} per glas. Det står på varje kort, bredvid förpackningens pris.</p>`+lnk("handla/","Se alla glas")}
   if(/bara ett|ett enda|enstaka|styckvis|per styck|lösa glas|lösglas|köpa ett glas/.test(t))return `<p>Glasen säljs i förpackningar. Hur många som ingår står vid priset på varje glas, tillsammans med priset per glas.</p>${broke?"<p>Har du glaset i Mitt glasskåp hittar du samma glas igen under Ett glas gick sönder.</p>":""}`+(broke?lnk("glasskap/","Öppna Mitt glasskåp"):lnk("handla/","Se alla glas"));
   if(broke)return `<p>Har du glaset i Mitt glasskåp hittar du samma glas igen under Ett glas gick sönder. Kom glaset trasigt i paketet har du rätt att reklamera enligt lag.</p><p class="note">Krossgarantin är ett exempel i visningsversionen.</p>`+lnk("glasskap/","Öppna Mitt glasskåp")+lnk("villkor/","Läs om reklamation","l-reklamation");
   if(/leveranstid|hur snabbt|när kommer|hur lång tid|levereras|leverans/.test(t))return `<p>Leveranstiden står på varje glas sida, under köpknappen.</p><p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>`;
@@ -302,9 +304,9 @@ const VOCAB_ART={...TN_ART,vin:"vinglas-till-vilka-viner"};
 /* Reserven när ingen AI finns: svarar bara ur produktdatan. Saknas en uppgift säger vi det. */
 function answer(raw){
   const t=svQuery(raw);
-  const named=P.find(p=>t.includes(p.name.toLowerCase()));
+  const named=namedIn(t)[0];
   const kloka=smartAnswer(t);if(kloka)return kloka;
-  if(/vikt|väger|gram(?![a-zåäö])/.test(t))return esc(named?"Vikten för "+named.name+" har vi inte verifierad än, så jag vill inte gissa.":"Vikten har vi inte verifierad i produktdatan än, så jag vill inte gissa.")+(named?prodMini(named):"");
+  if(/(?:^|[^a-zåäö])(?:vikt(?:en)?|väger|gram)(?![a-zåäö])/.test(t))return esc(named?"Vikten för "+named.name+" har vi inte verifierad än, så jag vill inte gissa.":"Vikten har vi inte verifierad i produktdatan än, så jag vill inte gissa.")+(named?prodMini(named):"");
   if(/bly(?!g)|ursprung|tillverka(?:s|d|de) i|gjord(?:a|t)? i |varifrån kommer|svenska glas|vilket land/.test(t))return "Den uppgiften har vi inte verifierad i produktdatan än, så jag vill inte gissa. Vi lägger bara upp fakta från tillverkaren.";
   /* En fråga om ett visst glas besvaras först, med det som står i produktdatan */
   if(named){const p=named,head=`<b>${esc(p.name)}</b>`;
@@ -359,7 +361,7 @@ function answer(raw){
     const sh=Object.keys(SHNAME).find(k=>new RegExp("(?:^|[^a-zåäö])(?:"+SHNAME[k].toLowerCase()+(k==="coupe"?"|coupe":"")+")(?:ar|arna|en|er|na|s)?(?:$|[^a-zåäö])").test(t));
     if(sh&&!know){const F=P.filter(p=>p.shape===sh),G=P.filter(p=>p.shape!==sh&&FAMILY[p.shape]===FAMILY[sh]),L3=(F.length?F:G).slice(0,3);
       if(L3.length)return `<p><b>${esc(SHNAME[sh])}</b></p><p>${F.length?"Det här har vi i sortimentet:":"Den formen finns inte i sortimentet än. Närmast är:"}</p>`+L3.map(p=>prodMini(p)).join("")+(guide?`<p style="margin-top:8px">${lnk("journal/"+guide[5]+"/",esc(guide[2]))}</p>`:"")}
-    if(/populär|bästsälj|mest sålda|rekommendera|snygg|tips på glas|vad ska jag köpa|något fint/.test(t)&&!guide)return `<p>Våra mest sparade glas just nu:</p>`+[...P].filter(p=>p.cat!=="karaff").sort((a,b)=>b.pop-a.pop).slice(0,3).map(p=>prodMini(p)).join("")+`<p class="note">Berätta vad du ska dricka, så blir förslaget mer träffsäkert.</p>`;
+    if(/populär|bästsälj|mest sålda|rekommendera|snygg|tips på glas|vad ska jag köpa|något fint/.test(t)&&!guide)return `<p>Här är några av våra favoriter:</p>`+[...P].filter(p=>p.cat!=="karaff").sort((a,b)=>b.pop-a.pop).slice(0,3).map(p=>prodMini(p)).join("")+`<p class="note">Berätta vad du ska dricka, så blir förslaget mer träffsäkert.</p>`;
   }
   if(!drinks.length&&!budget&&!wantDish&&!gift&&!thin&&!tough)return guide?guideMsg(guide):`<p>Berätta gärna vad du ska dricka, hur många glas du behöver och ungefär vad du vill lägga. Till exempel: sex champagneglas till nyår för 1 500 kr.</p><p class="note">Jag svarar också på frågor om glas och dryck, om våra verktyg och om frakt, ångerrätt och skötsel.</p>`;
   if(!L.length)return "Det har jag inget bra svar på i visningsversionens sortiment. Prova att beskriva drycken, så hittar jag närmaste alternativ.";

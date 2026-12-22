@@ -89,9 +89,9 @@ function envFor(renderer, night) {
 /* ---------- Glasen ---------- */
 /* Glaset blandas så att speglingarna läggs ovanpå det som står bakom. Lättare än äkta brytning, och drycken syns alltid */
 function glassMat(tint, night, stem) {
-  const o = tint ? .46 : stem ? (night ? .13 : .08) : night ? .05 : .025;
+  const o = tint ? .46 : stem ? (night ? .13 : .2) : night ? .05 : .025;
   const m = new MeshPhysicalMaterial({ color: tint || (night ? "#1c1712" : "#23211e"), roughness: .03, ior: 1.6, envMapIntensity: night ? (stem ? 3 : 2) : .9, side: DoubleSide, transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor });
-  const edge = night ? `vec3(.95,.7,.46)*(k*.2${stem ? "+.075" : ""})` : "vec3(.34,.31,.27)*k*.2";
+  const edge = night ? `vec3(.95,.7,.46)*(k*.2${stem ? "+.075" : ""})` : stem ? "vec3(.3,.27,.23)*k*.3" : "vec3(.34,.31,.27)*k*.2";
   m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", `float k=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.8);outgoingLight=outgoingLight*(${tint ? ".62" : night ? ".55" : ".6"}+k*${night ? "1." : ".6"})${night || tint ? "" : "*smoothstep(.1,.7,dot(outgoingLight,vec3(.34)))"}+${edge};diffuseColor.a=clamp(${o}+k*${night ? ".34" : ".42"},0.,1.);\n#include <opaque_fragment>`) };
   m.customProgramCacheKey = () => "g" + o + night + !!tint; return m;
 }
@@ -100,7 +100,7 @@ const LIQ = {
 };
 function liquidMat(kind, night) {
   const [c, o] = LIQ[kind] || LIQ.vatten, solid = kind === "dessert";
-  return new MeshPhysicalMaterial({ color: c, roughness: solid ? .7 : .08, clearcoat: solid ? .2 : 1, clearcoatRoughness: .05, envMapIntensity: solid ? .6 : night ? .9 : .4, transparent: o < 1, opacity: o, emissive: c, emissiveIntensity: o < 1 ? (night ? .32 : .1) : night ? .08 : .02, depthWrite: o === 1 });
+  return new MeshPhysicalMaterial({ color: c, roughness: solid ? .7 : .08, clearcoat: solid ? .2 : night || o < 1 ? 1 : .3, clearcoatRoughness: .05, envMapIntensity: solid ? .6 : night ? .9 : o < 1 ? .4 : .22, transparent: o < 1, opacity: o, emissive: c, emissiveIntensity: o < 1 ? (night ? .32 : .1) : night ? .08 : .02, depthWrite: o === 1 });
 }
 const lathe = (pts, n) => new LatheGeometry(pts, n || 64);
 /* Delarna i ett glas: [geometri, material, ritordning]. g = {shape,h,d,ribs,tint,ceramic,kind,fill}, prof ur PROF */
@@ -145,18 +145,20 @@ function stage(el, { reduced, alpha, fov }) {
   const c = r.domElement; c.className = "t3-c"; el.append(c);
   const cam = new PerspectiveCamera(fov, 1, 1, 1600), S = { r, c, cam, scene: new Scene(), until: 0, dirty: true, seen: true, dead: false, step: () => {} };
   let ratio = Math.min(devicePixelRatio || 1, 2), raf = 0, last = 0, slow = 0, count = 0;
-  const size = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; r.setPixelRatio(ratio); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); S.resize && S.resize(); S.wake() };
+  let lw = 0, lh = 0;
+  const size = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; r.setPixelRatio(ratio); r.setSize(w, h, false); if (w !== lw || h !== lh) { lw = w; lh = h; cam.aspect = w / h; cam.updateProjectionMatrix(); S.resize && S.resize() } S.wake() };
   const loop = t => {
     raf = 0; if (S.dead || !S.seen) return;
     const dt = Math.min(100, last ? t - last : 16); last = t;
     const busy = t < S.until; S.step(t, dt, busy); if (busy || S.dirty) { S.dirty = false; r.render(S.scene, cam) }
     /* En långsam mobil får lägre upplösning i stället för hack */
     if (busy) { slow += dt; if (++count === 24) { if (slow / 24 > 42 && ratio > 1) { ratio = 1; size() } else if (slow / 24 > 80) S.until = 0; slow = count = 0 } }
-    if (t < S.until || S.dirty) raf = requestAnimationFrame(loop); else last = 0;
+    /* S.step kan redan ha bett om nästa bild. Två varv åt gången fördubblas annars för varje bild */
+    if (raf) return; if (t < S.until || S.dirty) raf = requestAnimationFrame(loop); else last = 0;
   };
   S.wake = ms => { S.dirty = true; if (ms && !reduced) S.until = Math.max(S.until, performance.now() + ms); if (!raf && !S.dead && S.seen) raf = requestAnimationFrame(loop) };
   const ro = new ResizeObserver(size); ro.observe(el);
-  const io = new IntersectionObserver(es => { S.seen = es[es.length - 1].isIntersecting; if (S.seen) S.wake() }); io.observe(el);
+  const io = new IntersectionObserver(es => { S.seen = es[es.length - 1].isIntersecting; if (S.seen) S.wake() }, { rootMargin: "200px" }); io.observe(el);
   S.dispose = () => { S.dead = true; ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); r.dispose(); r.forceContextLoss(); c.remove() };
   c.addEventListener("webglcontextlost", e => { e.preventDefault(); if (!S.dead) { S.dead = true; S.lost && S.lost() } });
   size(); return S;

@@ -24,7 +24,21 @@ def ask(pg, q):
 
 
 # Fråga, ord som ska finnas i svaret, ord som inte får finnas
-SV = [("Vilket glas passar till Barolo?", ["Här är 2 förslag: Kupa Bourgogne"], ["Berätta gärna"]),
+SV = [("Jag beställde i fredags, när kommer paketet?", ["Leveranstiden står"], ["Nej, inget"]),
+      ("Jag vill ångra min beställning från i måndags", ["14 dagars ångerrätt"], ["Nej, inget"]),
+      ("Har ni öppet på lördag? Kan jag komma förbi?", [], ["hinner", "Berätta gärna"]),
+      ("Jag behöver glas till lördag", ["lördag"], ["Berätta gärna"]),
+      ("Vad är viktigt när jag väljer vinglas?", [], ["Vikten"]),
+      ("Finns ni på Instagram?", ["sociala medier"], ["Vikten"]),
+      ("Hur mycket väger Kupa Bourgogne?", ["Vikten för Kupa Bourgogne"], []),
+      ("Vi blir femtio gäster", ["50 gäster"], []),
+      ("glas till nio gäster", ["9 gäster"], []),
+      ("Ett glas är trasigt, måste jag skicka tillbaka alla?", ["rätt att reklamera"], ["Ett vinglas med rundad"]),
+      ("Vad kostar ett glas? Är det samma pris för alla?", ["Priset är olika"], ["Ett vinglas med rundad"]),
+      ("Jag söker ett glas som passar för alla sorters öl", ["Humle"], ["Ett vinglas med rundad"]),
+      ("Finns det ett glas som passar till allt?", ["Ett vinglas med rundad"], []),
+      ("Är frakten inte för dyr?", ["Frakten är"], ["Lägst pris"]),
+      ("Vilket glas passar till Barolo?", ["Här är 2 förslag: Kupa Bourgogne"], ["Berätta gärna"]),
       ("glas till riesling", ["Här är 2 förslag: Kupa Vitvin"], ["Berätta gärna"]),
       ("vilket glas till negroni?", ["förslag: Bölja Tumbler"], ["Berätta gärna"]),
       ("har ni presentkort?", ["Presentkort har vi inte än"], ["Kupa"]),
@@ -67,7 +81,7 @@ SV = [("Vilket glas passar till Barolo?", ["Här är 2 förslag: Kupa Bourgogne"
       ("Vilket glas till rosé?", ["Kupa Vitvin", "rosévin"], ["Berätta gärna"]),
       ("tumbler", ["Tumbler", "Bölja Tumbler"], ["Berätta gärna", "Highball"]),
       ("coupe", ["Champagneskål", "Sval Coupe"], ["Berätta gärna"]),
-      ("Rekommendera något snyggt", ["mest sparade"], ["Berätta gärna"]),
+      ("Rekommendera något snyggt", ["våra favoriter"], ["Berätta gärna"]),
       ("Jag har tappat ett glas, kan jag köpa bara ett?", ["förpackningar", "Ett glas gick sönder"], ["Berätta gärna"]),
       ("julklapp till en whiskyvän", ["Näsa Provglas"], ["Berätta gärna"]),
       # Version 32: kunskapsbanken, om glas, dryck och sajten
