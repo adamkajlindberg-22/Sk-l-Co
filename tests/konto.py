@@ -93,7 +93,7 @@ with sync_playwright() as pw:
     # 10. datum strax efter midnatt i Sverige
     c=ctx(b,{KEY:{**TOM,"dates":[{"name":"Eva","date":"2027-03-05"},{"name":"Bo","date":"2027-03-06"},{"name":"Gammal","date":"2027-01-01"}]}});p=c.new_page()
     p.clock.install(time="2027-03-04T23:30:00Z");p.goto(B+"glasskap/");p.clock.run_for(900);p.click("[data-guest]");t=p.inner_text("#gk")
-    ok("I dag · 2027-03-05" in t and "I morgon · 2027-03-06" in t and t.index("I morgon")<t.index("Har passerat"),"dagar räknas i svensk tid, passerade sist");c.close()
+    ok("I dag · 5 mars 2027" in t and "I morgon · 6 mars 2027" in t and t.index("I morgon")<t.index("Har passerat"),"dagar räknas i svensk tid, passerade sist");c.close()
     # 11. långa namn på mobil
     c=ctx(b,{KEY:{**FULL,"lists":[{"id":"onske","name":"Önskelista","type":"onske","items":[]},{"id":"w","name":"B"*40,"type":"brollop","items":[]}],"owned":[{"name":"M"*50,"shape":"rott","count":1}]}},mobile=True);p=page(c)
     p.click("[data-guest]");bred=[]
