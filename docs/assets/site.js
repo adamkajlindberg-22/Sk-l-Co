@@ -445,17 +445,26 @@ const STYLEADJ={skandinavisk:"skandinaviska",klassisk:"klassiska",modern:"modern
 const tier=p=>per(p)<170?"low":per(p)<300?"mid":"high";
 
 /* ---------- Säsong ---------- */
-function seasonKey(){const m=new Date().getMonth();return m>=10||m===0?"julbord":m<5?"middag":m<8?"midsommar":"krafta"}
-function seasonName(){return {julbord:"Julbord",middag:"Vårmiddag",midsommar:"Midsommar",krafta:"Kräftskiva"}[seasonKey()]}
-/* Säsongens bild: en egen per säsong. Megamenyn visar samma bild, eftersom det är samma erbjudande */
-const seasonImg=()=>{const m=new Date().getMonth();return m>=10||m===0?"sa-jul":m<5?"sa-var":m<8?"sa-midsommar":"sa-krafta"};
+/* Från och med datum (månad och dag): etikett, tillfället i Dukningsstudion, rubrik, text, bild, och namnet i megamenyn.
+   En bild per säsong. Megamenyn visar samma bild, eftersom det är samma erbjudande. Gå runt bordet i 3D läggs till efter texten */
+const SEASONCAL=[
+ [101,"Vinter","middag","Vinterns middagar","Vin, vatten och bubbel per kuvert, och karaffen mitt på bordet.","sa-vinter","en vintermiddag"],
+ [215,"Påsk och vår","middag","Vårens middagar","Ljusa viner och färgade vattenglas.","sa-var","en vårmiddag"],
+ [601,"Midsommar","midsommar","Midsommarbordet","Tumblers i färg, bubbel och snapsglas.","sa-midsommar","midsommar"],
+ [627,"Sommar","midsommar","Sommarens långbord","Tumblers i färg, bubbel och snapsglas.","sa-midsommar","ett långbord"],
+ [801,"Kräftskiva","krafta","Kräftskivan","Öl, snaps och vatten i tåliga glas.","sa-krafta","en kräftskiva"],
+ [1001,"Höst","middag","Höstens middagar","Rött vin i stora kupor, vatten bredvid och en karaff mitt på bordet.","sa-host","en höstmiddag"],
+ [1101,"Julbord","julbord","Ett julbord för tolv","Vin, bubbel och vatten per kuvert, och karaffen mitt på bordet.","sa-jul","ett julbord"],
+ [1226,"Nyår","nyar","Nyårsbordet","Bubbel till skålen, drinkar och vatten per kuvert.","sa-vinter","nyår"]];
+const seasonNow=(d=new Date())=>{const n=(d.getMonth()+1)*100+d.getDate();return SEASONCAL.filter(s=>s[0]<=n).pop()};
 function renderSeason(){
-  const m=new Date().getMonth();
-  const s=m>=10||m===0?["Julbord","julbord","Ett julbord för tolv","Vin, bubbel och vatten per kuvert, och karaffen mitt på bordet. Gå runt bordet i 3D och byt det du vill.","sa-jul"]:m<5?["Påsk och vår","middag","Vårens middagar","Ljusa viner och färgade vattenglas. Gå runt bordet i 3D och byt det du vill.","sa-var"]:m<8?["Midsommar","midsommar","Midsommarbordet","Tumblers i färg, bubbel och snapsglas. Gå runt bordet i 3D och byt det du vill.","sa-midsommar"]:["Kräftskiva","krafta","Kräftskivan","Öl, snaps och vatten i tåliga glas. Gå runt bordet i 3D och byt det du vill.","sa-krafta"];
+  const [,tag,k,title,lead,pic]=seasonNow(),s=[tag,k,title,lead+" Gå runt bordet i 3D och byt det du vill.",pic];
   $("#season").innerHTML=`<div class="ph"><img src="assets/${s[4]}.webp" alt="" loading="lazy"></div><div class="txt"><span class="mono">Säsongen · ${s[0]}</span><h2>${s[2]}.</h2><p class="lead">${s[3]}</p><div><a class="btn btn-primary" href="dukning/" data-season="${s[1]}">Gå till bordet</a></div></div>`;
 }
 document.addEventListener("click",e=>{const s=e.target.closest("[data-season]");if(s)pendingSeason=s.dataset.season});
 let pendingSeason=null;
+/* Årtalet i sidfoten följer kalendern */
+{const y=new Date().getFullYear(),c=$("#copyY");if(c&&y>2026)c.textContent=c.textContent.replace("2026",y)}
 /* Knapparna i scenen Från dryck till glas följer med när exempelglasen byts ut */
 $$('.show-ch a[href^="glas/"]').forEach(a=>{const id=a.getAttribute("href").split("/")[1];if(byId[id])return;const p=slot(id);if(!p){a.setAttribute("href","handla/");a.firstChild.textContent="Se alla glas ";return}a.setAttribute("href","glas/"+p.id+"/");a.firstChild.textContent="Se "+p.name+" "});
 
@@ -561,7 +570,7 @@ function renderMega(){
   <div><span class="mono">Kategorier</span><ul><li><a href="handla/">Hela sortimentet</a></li>${CATS.map(c=>`<li><a href="${shopHref("dryck:"+c[0])}" data-go="dryck:${c[0]}">${c[1]}</a></li>`).join("")}</ul></div>
   <div><span class="mono">Handla efter</span><ul>${[["tillfalle:middag","Middagsbjudning"],["tillfalle:hemmabar","Hemmabar"],["tillfalle:present","Presenter"],["stil:skandinavisk","Skandinavisk stil"],["stil:lyx","Modern lyx"],["egenskap:kristall","Kristallglas"],["egenskap:munblast","Handgjort glas"],["egenskap:fargat","Färgat glas"],["antal:4","Glas i set"]].map(x=>`<li><a href="${shopHref(x[0])}" data-go="${x[0]}">${x[1]}</a></li>`).join("")}</ul></div>
   <div><span class="mono">Kollektioner</span><ul>${COLL.map(c=>`<li><a href="${shopHref(c[3])}" data-go="${c[3]}">${c[0]}</a></li>`).join("")}<li><a href="set/">Färdiga set</a></li><li><a href="varumarken/">Varumärken A till Ö</a></li><li><a href="hitta/">Hitta ditt glas</a></li></ul></div>
-  <div class="mega-feat"><a class="mega-card" href="dukning/" data-season="${seasonKey()}"><img src="assets/${seasonImg()}-800.webp" alt="" loading="lazy"><span><span class="mono">Säsongen</span><b>Duka ${seasonName().toLowerCase()} på tio minuter</b></span></a>
+  <div class="mega-feat"><a class="mega-card" href="dukning/" data-season="${seasonNow()[2]}"><img src="assets/${seasonNow()[5]}-800.webp" alt="" loading="lazy"><span><span class="mono">Säsongen</span><b>Duka ${seasonNow()[6]} på tio minuter</b></span></a>
    <span class="mono" style="display:block;margin:16px 0 8px">Våra favoriter</span>${trend.map(p=>`<a class="mega-p" href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><span><b>${esc(p.name)}</b><small>${kr(p.price)}</small></span></a>`).join("")}</div></div>`;
 }
 function openMega(on){mega.hidden=!on;megaBtn.setAttribute("aria-expanded",String(on));nav.classList.toggle("mega-open",on);if(on)renderMega();onScroll()}
@@ -2787,7 +2796,7 @@ function renderGlasskap(){
   </section>
   ${missing.length?`<section class="gk"><span class="mono">Komplettera din serie</span><h2 class="gk-h">Hör ihop med det du har.</h2><div class="gk-list">${missing.slice(0,3).map(p=>`<div class="gk-item"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" data-open="${p.id}" style="cursor:pointer"><div><b>${plink(p)}</b><small>Serie ${esc(p.series)} · ${kr(p.price)}</small></div><button class="small-btn" data-add="${p.id}">Köp<span class="sr-only"> ${esc(p.name)}</span></button></div>`).join("")}</div></section>`:""}
   <section class="gk"><span class="mono">Kalender</span><h2 class="gk-h">Kommande presenter</h2>
-    <div class="gk-list">${upcoming.map(d=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${esc(d.name)}<small style="display:block;color:var(--muted)">${dayTxt(d.days,"Har passerat")} · ${esc(dateTxt(d.date))}</small></span><span style="display:flex;gap:6px"><a class="small-btn" href="present/">Hitta present</a><button class="small-btn" data-ddel="${S.dates.indexOf(S.dates.find(x=>x.name===d.name&&x.date===d.date))}" aria-label="Ta bort">×</button></span></div>`).join("")||'<p class="gk-empty">Spara födelsedagar och bröllop i Presentguiden.</p>'}</div>
+    <div class="gk-list">${upcoming.map(d=>`<div class="gk-date"><span>${esc(d.name)}<small style="display:block;color:var(--muted)">${dayTxt(d.days,"Har passerat")} · ${esc(dateTxt(d.date))}</small></span><span style="display:flex;gap:6px"><a class="small-btn" href="present/">Hitta present</a><button class="small-btn" data-ddel="${S.dates.indexOf(S.dates.find(x=>x.name===d.name&&x.date===d.date))}" aria-label="Ta bort">×</button></span></div>`).join("")||'<p class="gk-empty">Spara födelsedagar och bröllop i Presentguiden.</p>'}</div>
     <p class="note">Påminnelser skickas inte i visningsversionen. Datumen står här.</p>
   </section>
   <section class="gk"><span class="mono">Läsning för dig</span><h2 class="gk-h">Utvalt utifrån dina glas</h2>
@@ -4041,7 +4050,7 @@ new MutationObserver(ms=>{for(const m of ms){
 const titleEl=$("title");if(titleEl)new MutationObserver(tTitle).observe(titleEl,{childList:true,characterData:true,subtree:true});
 function loadI18n(){
   if(I18N)return Promise.resolve();
-  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=91654960").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
+  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=6ad8f68a").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
   return i18nLoading;
 }
 async function setLang(l,quiet){
