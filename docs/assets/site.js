@@ -919,7 +919,7 @@ function openProduct(id){
   const canEngrave=p.props.includes("kristall")&&p.cat!=="karaff",engraveOn=fam==="stjalk"?"foten":"glaset";
   const series=P.filter(x=>x.id!==id&&x.series===p.series);
   const pairs=(PAIRS[p.cat]||[]).map(slot).filter((x,i,L)=>x&&x.id!==id&&!series.some(y=>y.id===x.id)&&L.indexOf(x)===i).slice(0,2);
-  pState={id,tab:"foto",lightOn:light(),pour:0,shot:0};
+  pState={id,tab:"foto",pour:0,shot:0};
   openModal(`<div class="pdp">
   <div class="gal"><div class="mtabs" role="tablist">${[["foto","Foto"],["form","Form och storlek"]].map(([k,l])=>`<button role="tab" data-mt="${k}" aria-selected="${k==="foto"}">${l}</button>`).join("")}</div>
     <div class="mstage" id="mstage"></div>
@@ -1003,12 +1003,11 @@ function drawStage(){
   const p=byId[pState.id],st=$("#mstage");if(!st)return;
   $("#pThumbs").hidden=pState.tab!=="foto";
   if(pState.tab==="foto"){
-    const src=pState.shot===0?(pState.lightOn&&hasDay(p)?"assets/d-"+p.img+".webp":"assets/p-"+p.img+".webp"):(pShots(p)[pState.shot]||pShots(p)[0])[0];
+    const src=pState.shot===0?img(p):(pShots(p)[pState.shot]||pShots(p)[0])[0];
     /* Den förra bilden ligger kvar under tills den nya är framme, så att bytet blir en mjuk toning och aldrig en svart ruta */
     const old=$(":scope>img",st),under=old&&old.naturalWidth&&old.getAttribute("src")!==src?old.getAttribute("src"):"";
-    st.innerHTML=`${under?`<div class="was" aria-hidden="true"><img src="${esc(under)}" alt=""></div>`:""}<img src="${src}" alt="${esc(p.name)}">${pState.shot===0&&hasDay(p)?`<div class="lightsw" role="group" aria-label="Ljus"><button data-l="0" aria-pressed="${!pState.lightOn}">Kvällsljus</button><button data-l="1" aria-pressed="${pState.lightOn}">Dagsljus</button></div>`:""}`;
+    st.innerHTML=`${under?`<div class="was" aria-hidden="true"><img src="${esc(under)}" alt=""></div>`:""}<img src="${src}" alt="${esc(p.name)}">`;
     if(under){const im=$(":scope>img",st),bort=()=>setTimeout(()=>$(".was",st)?.remove(),700);if(im.complete)bort();else{im.addEventListener("load",bort);im.addEventListener("error",bort)}}
-    $$("[data-l]",st).forEach(b=>b.addEventListener("click",()=>{pState.lightOn=b.dataset.l==="1";renderStage()}));
   } else if(pState.tab==="form"){
     const pl=pours(p),[lab,cl]=pl[pState.pour]||pl[0];
     const frac=Math.min(1,cl/p.vol);
@@ -1879,7 +1878,7 @@ const PAL3={
 const TOP3={ek:["tra","#8a6340"],marmor:["marmor","#e6e1d8"],linne:["linne","#d8d0bf"],kol:["tra","#211a16"]};
 const GREEN3={julbord:{leaf:"#2c4a2c",dots:["#9a1b22","#7c1420"],size:.72},midsommar:{leaf:"#5d8a3a",dots:["#f4efe2","#e8c04a","#6f86c4"],size:1},krafta:{leaf:"#74923a",dots:["#c23a1e"],size:.7},brollop:{leaf:"#7f9270",dots:["#f6f0e4","#eadfce"],size:1.05}};
 function state3(){const q=PAL3[T.style],top=TOP3[T.table]||[q[5],q[6]];
-  return {guests:T.guests,items:tableOrder().map(x=>spec3(x.p,x.role[0],x.need)),light:(T.light||(light()?"dag":"kvall")),top:top[0],topColor:top[1],
+  return {guests:T.guests,items:tableOrder().map(x=>spec3(x.p,x.role[0],x.need)),light:light()?"dag":"kvall",top:top[0],topColor:top[1],
     palette:{under:q[0],plate:q[1],napkin:q[2],candle:T.season==="julbord"?"#8c1c24":q[3],gold:!!q[4]},green:GREEN3[T.season]||(T.style==="naturlig"?{leaf:"#6d7d52",dots:["#f0e8d6"],size:.8}:null)}}
 
 let T3=null,t3Wait=false,t3Role=null;
@@ -1900,13 +1899,13 @@ function table3d(){
 }
 /* Tillbaka till teckningen om grafiken försvinner eller filen inte går att hämta */
 function drop3(){const t=T3;T3=null;t3Role=null;try{t&&t.dispose()}catch(e){}t3Wait=true;$("#t3").hidden=true;$("#scene").classList.remove("t3-on","t3-wait");$$("[data-3d]").forEach(b=>b.hidden=true);$('[data-tv="side"]').textContent="Från sidan";if(T.view==="seat")T.view="side";card3();renderTable()}
-function sync3(){const l=T.light||(light()?"dag":"kvall");$$("[data-tl]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tl===l)));
+function sync3(){
   $("#t3").setAttribute("aria-label",`Bordet i 3D med ${T.guests} kuvert. Vrid med piltangenterna.`)}
 function card3(){const c=$("#t3Card"),r=t3Role&&ROLES.find(x=>x[0]===t3Role),p=r&&byId[T.pick[r[0]]];
   $("#t3Hint").hidden=!!p||!T3;c.hidden=!p||!T3;if(!p||!T3){c.innerHTML="";return}
   refocus(c,()=>{c.innerHTML=`<div><b>${esc(p.name)}</b><span>${p.cat==="karaff"?kr(p.price):kr(per(p))+" per glas"}${inStock(p)?"":" · slut just nu"}</span></div><div class="t3-acts">${r[2].length>1?`<button class="small-btn" type="button" id="t3Swap">Byt glas</button>`:""}<a class="small-btn" href="glas/${p.id}/" data-open="${p.id}">Se glaset</a></div>`})}
 $("#t3Card").addEventListener("click",e=>{if(!e.target.closest("#t3Swap"))return;const r=ROLES.find(x=>x[0]===t3Role),L=r[2].filter(id=>id===T.pick[t3Role]||inStock(byId[id]));T.pick[t3Role]=L[(L.indexOf(T.pick[t3Role])+1)%L.length];renderTable();T3&&T3.mark(t3Role)});
-$("#scene").addEventListener("click",e=>{const l=e.target.closest("[data-tl]"),v=e.target.closest("[data-turn]");if(l){T.light=l.dataset.tl;renderTable()}if(v&&T3)T3.turn(+v.dataset.turn*.6)});
+$("#scene").addEventListener("click",e=>{const v=e.target.closest("[data-turn]");if(v&&T3)T3.turn(+v.dataset.turn*.6)});
 $("#t3").addEventListener("keydown",e=>{const k={ArrowLeft:[-.14,0],ArrowRight:[.14,0],ArrowUp:[0,-.1],ArrowDown:[0,.1],"+":[0,0,.9],"-":[0,0,1.1]}[e.key];if(!k||!T3)return;e.preventDefault();T3.key(...k)});
 new MutationObserver(()=>{T.light=null;if(T3)renderTable();if(G3&&G3.last)G3.show(G3.last)}).observe(root,{attributes:true,attributeFilter:["data-skin"]});
 
@@ -3140,7 +3139,7 @@ $("#concX").addEventListener("click",closeConc);
 
 /* ---------- Mörkt och ljust läge ---------- */
 function setSkin(s){root.dataset.skin=s;try{localStorage.setItem("skal-skin",s)}catch(e){}$("#skinBtn").setAttribute("aria-label",s==="dark"?"Byt till ljust läge":"Byt till mörkt läge");document.querySelector('meta[name="theme-color"]').content=s==="dark"?"#141110":"#f3eee6";refreshImages();cmpScale()}
-$("#skinBtn").addEventListener("click",()=>{setSkin(root.dataset.skin==="dark"?"light":"dark");if(modal.classList.contains("open")&&modal.dataset.kind==="product"&&pState.tab==="foto"){pState.lightOn=light();renderStage()}});
+$("#skinBtn").addEventListener("click",()=>{setSkin(root.dataset.skin==="dark"?"light":"dark");if(modal.classList.contains("open")&&modal.dataset.kind==="product"&&pState.tab==="foto")renderStage()});
 
 /* ---------- Meny ---------- */
 const mm=$("#mmenu");
@@ -3706,11 +3705,10 @@ const LB=(()=>{
 
 /* Produktbilderna: alla vyer i bildvisningen, lupp med mus, svep mellan bilder på mobil */
 function productShots(p){return [
-  {src:"assets/p-"+p.img+".webp",thumb:img(p,true),alt:p.name+", kvällsljus"},
-  ...(hasDay(p)?[{src:"assets/d-"+p.img+".webp",thumb:"assets/d-"+p.img+"-480.webp",alt:p.name+", dagsljus"}]:[]),
+  {src:img(p),thumb:img(p,true),alt:p.name},
   ...(p.gallery||[]).map((u,i)=>({src:u,thumb:u,alt:p.name+", bild "+(i+2)})),
   {src:"assets/s-ask.webp",thumb:"assets/s-ask-800.webp",alt:"Så packas det"}]}
-function shotIndex(){const d=hasDay(byId[pState.id]);return pState.shot===0?(pState.lightOn&&d?1:0):pState.shot+(d?1:0)}
+function shotIndex(){return pState.shot}
 function luxStage(){
   const st=$("#mstage"),p=byId[pState.id];if(!st||!p||pState.tab!=="foto")return;
   const im=$(":scope>img",st);if(!im)return;
@@ -4043,7 +4041,7 @@ new MutationObserver(ms=>{for(const m of ms){
 const titleEl=$("title");if(titleEl)new MutationObserver(tTitle).observe(titleEl,{childList:true,characterData:true,subtree:true});
 function loadI18n(){
   if(I18N)return Promise.resolve();
-  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=d91967f7").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
+  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=91654960").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
   return i18nLoading;
 }
 async function setLang(l,quiet){

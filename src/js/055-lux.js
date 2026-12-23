@@ -122,11 +122,10 @@ const LB=(()=>{
 
 /* Produktbilderna: alla vyer i bildvisningen, lupp med mus, svep mellan bilder på mobil */
 function productShots(p){return [
-  {src:"assets/p-"+p.img+".webp",thumb:img(p,true),alt:p.name+", kvällsljus"},
-  ...(hasDay(p)?[{src:"assets/d-"+p.img+".webp",thumb:"assets/d-"+p.img+"-480.webp",alt:p.name+", dagsljus"}]:[]),
+  {src:img(p),thumb:img(p,true),alt:p.name},
   ...(p.gallery||[]).map((u,i)=>({src:u,thumb:u,alt:p.name+", bild "+(i+2)})),
   {src:"assets/s-ask.webp",thumb:"assets/s-ask-800.webp",alt:"Så packas det"}]}
-function shotIndex(){const d=hasDay(byId[pState.id]);return pState.shot===0?(pState.lightOn&&d?1:0):pState.shot+(d?1:0)}
+function shotIndex(){return pState.shot}
 function luxStage(){
   const st=$("#mstage"),p=byId[pState.id];if(!st||!p||pState.tab!=="foto")return;
   const im=$(":scope>img",st);if(!im)return;
