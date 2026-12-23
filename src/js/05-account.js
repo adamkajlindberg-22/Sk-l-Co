@@ -468,7 +468,7 @@ $("#concX").addEventListener("click",closeConc);
 
 /* ---------- Mörkt och ljust läge ---------- */
 function setSkin(s){root.dataset.skin=s;try{localStorage.setItem("skal-skin",s)}catch(e){}$("#skinBtn").setAttribute("aria-label",s==="dark"?"Byt till ljust läge":"Byt till mörkt läge");document.querySelector('meta[name="theme-color"]').content=s==="dark"?"#141110":"#f3eee6";refreshImages();cmpScale()}
-$("#skinBtn").addEventListener("click",()=>{setSkin(root.dataset.skin==="dark"?"light":"dark");if(modal.classList.contains("open")&&modal.dataset.kind==="product"&&pState.tab==="foto"){pState.lightOn=light();renderStage()}});
+$("#skinBtn").addEventListener("click",()=>{setSkin(root.dataset.skin==="dark"?"light":"dark");if(modal.classList.contains("open")&&modal.dataset.kind==="product"&&pState.tab==="foto")renderStage()});
 
 /* ---------- Meny ---------- */
 const mm=$("#mmenu");

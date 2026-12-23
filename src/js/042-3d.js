@@ -28,7 +28,7 @@ const PAL3={
 const TOP3={ek:["tra","#8a6340"],marmor:["marmor","#e6e1d8"],linne:["linne","#d8d0bf"],kol:["tra","#211a16"]};
 const GREEN3={julbord:{leaf:"#2c4a2c",dots:["#9a1b22","#7c1420"],size:.72},midsommar:{leaf:"#5d8a3a",dots:["#f4efe2","#e8c04a","#6f86c4"],size:1},krafta:{leaf:"#74923a",dots:["#c23a1e"],size:.7},brollop:{leaf:"#7f9270",dots:["#f6f0e4","#eadfce"],size:1.05}};
 function state3(){const q=PAL3[T.style],top=TOP3[T.table]||[q[5],q[6]];
-  return {guests:T.guests,items:tableOrder().map(x=>spec3(x.p,x.role[0],x.need)),light:(T.light||(light()?"dag":"kvall")),top:top[0],topColor:top[1],
+  return {guests:T.guests,items:tableOrder().map(x=>spec3(x.p,x.role[0],x.need)),light:light()?"dag":"kvall",top:top[0],topColor:top[1],
     palette:{under:q[0],plate:q[1],napkin:q[2],candle:T.season==="julbord"?"#8c1c24":q[3],gold:!!q[4]},green:GREEN3[T.season]||(T.style==="naturlig"?{leaf:"#6d7d52",dots:["#f0e8d6"],size:.8}:null)}}
 
 let T3=null,t3Wait=false,t3Role=null;
@@ -49,13 +49,13 @@ function table3d(){
 }
 /* Tillbaka till teckningen om grafiken försvinner eller filen inte går att hämta */
 function drop3(){const t=T3;T3=null;t3Role=null;try{t&&t.dispose()}catch(e){}t3Wait=true;$("#t3").hidden=true;$("#scene").classList.remove("t3-on","t3-wait");$$("[data-3d]").forEach(b=>b.hidden=true);$('[data-tv="side"]').textContent="Från sidan";if(T.view==="seat")T.view="side";card3();renderTable()}
-function sync3(){const l=T.light||(light()?"dag":"kvall");$$("[data-tl]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tl===l)));
+function sync3(){
   $("#t3").setAttribute("aria-label",`Bordet i 3D med ${T.guests} kuvert. Vrid med piltangenterna.`)}
 function card3(){const c=$("#t3Card"),r=t3Role&&ROLES.find(x=>x[0]===t3Role),p=r&&byId[T.pick[r[0]]];
   $("#t3Hint").hidden=!!p||!T3;c.hidden=!p||!T3;if(!p||!T3){c.innerHTML="";return}
   refocus(c,()=>{c.innerHTML=`<div><b>${esc(p.name)}</b><span>${p.cat==="karaff"?kr(p.price):kr(per(p))+" per glas"}${inStock(p)?"":" · slut just nu"}</span></div><div class="t3-acts">${r[2].length>1?`<button class="small-btn" type="button" id="t3Swap">Byt glas</button>`:""}<a class="small-btn" href="glas/${p.id}/" data-open="${p.id}">Se glaset</a></div>`})}
 $("#t3Card").addEventListener("click",e=>{if(!e.target.closest("#t3Swap"))return;const r=ROLES.find(x=>x[0]===t3Role),L=r[2].filter(id=>id===T.pick[t3Role]||inStock(byId[id]));T.pick[t3Role]=L[(L.indexOf(T.pick[t3Role])+1)%L.length];renderTable();T3&&T3.mark(t3Role)});
-$("#scene").addEventListener("click",e=>{const l=e.target.closest("[data-tl]"),v=e.target.closest("[data-turn]");if(l){T.light=l.dataset.tl;renderTable()}if(v&&T3)T3.turn(+v.dataset.turn*.6)});
+$("#scene").addEventListener("click",e=>{const v=e.target.closest("[data-turn]");if(v&&T3)T3.turn(+v.dataset.turn*.6)});
 $("#t3").addEventListener("keydown",e=>{const k={ArrowLeft:[-.14,0],ArrowRight:[.14,0],ArrowUp:[0,-.1],ArrowDown:[0,.1],"+":[0,0,.9],"-":[0,0,1.1]}[e.key];if(!k||!T3)return;e.preventDefault();T3.key(...k)});
 new MutationObserver(()=>{T.light=null;if(T3)renderTable();if(G3&&G3.last)G3.show(G3.last)}).observe(root,{attributes:true,attributeFilter:["data-skin"]});
 

@@ -48,7 +48,6 @@ with sync_playwright() as p:
             run(pg, f"location.hash='p-{i}'", 500)
             for t in ["Form och storlek", "3D"]:
                 click(pg, f"#modal button:has-text('{t}')", 400)
-            click(pg, "#modal [data-light='day'], #modal button:has-text('Dagsljus')")
             pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
         # varukorg och kassa
         run(pg, "location.hash='handla'")

@@ -1,4 +1,4 @@
-"""Version 45: produkten under varukorgen, kort med tangentbord, bytet kvällsljus till dagsljus, hällningar, Glasguiden på mobil,
+"""Version 45: produkten under varukorgen, kort med tangentbord, mjukt bildbyte, hällningar, Glasguiden på mobil,
 Glas-swipe utan stil, grupper utan dubbletter, och engelska på alla sidor även inloggad."""
 import glob,json,os,sys
 from playwright.sync_api import sync_playwright
@@ -20,11 +20,11 @@ with sync_playwright() as pw:
             c,p=ny(w,h);n="dator" if w>999 else "mobil"
             p.goto(B+"handla/",wait_until="load");p.wait_for_timeout(400);p.evaluate("scrollTo(0,600)");p.wait_for_timeout(200)
             p.evaluate("document.querySelectorAll('#products .ph')[5].click()");p.wait_for_timeout(900)
-            p.evaluate("document.querySelector('.lightsw [data-l=\"1\"]').click();document.querySelector('#qPlus').click()")
+            p.evaluate("document.querySelector('[data-shot=\"1\"]').click();document.querySelector('#qPlus').click()")
             p.click("#pAdd" if w>999 else ".buybar button");p.wait_for_timeout(500)
             p.go_back();p.wait_for_timeout(500)
-            s=p.evaluate("[document.querySelector('#drawer').classList.contains('open'),document.querySelector('#modal').classList.contains('open'),document.querySelector('.lightsw [aria-pressed=true]')?.textContent,document.querySelector('#qN')?.textContent]")
-            ok(s==[False,True,"Dagsljus","2"],f"{n}: bakåt stänger bara varukorgen, produkten är orörd {s}")
+            s=p.evaluate("[document.querySelector('#drawer').classList.contains('open'),document.querySelector('#modal').classList.contains('open'),document.querySelector('#pThumbs [aria-pressed=true]')?.getAttribute('aria-label'),document.querySelector('#qN')?.textContent]")
+            ok(s==[False,True,"Så packas det","2"],f"{n}: bakåt stänger bara varukorgen, produkten är orörd {s}")
             p.go_back();p.wait_for_timeout(600);y=p.evaluate("Math.round(scrollY)");ok(abs(y-600)<30 and "/handla/" in p.url,f"{n}: tillbaka i butiken på samma plats ({y})")
             ok(not p.errs,f"{n}: inga skriptfel {p.errs}");c.close()
         c,p=ny();p.goto(B+"handla/",wait_until="load");p.wait_for_timeout(400)
@@ -34,9 +34,9 @@ with sync_playwright() as pw:
         with c.expect_page(timeout=4000) as f:p.locator("#products .card .plink").nth(1).click(modifiers=["Control"])
         ok("/glas/" in f.value.url,"ctrl och klick öppnar en ny flik");f.value.close()
         p.evaluate("document.querySelectorAll('#products .ph')[0].click()");p.wait_for_timeout(900)
-        c.route("**/assets/d-*",lambda r:(p.wait_for_timeout(0),r.continue_()))
-        p.evaluate("document.querySelector('.lightsw [data-l=\"1\"]').click()");n0=p.locator(".mstage .was").count();p.wait_for_timeout(1500)
-        ok(n0==1 and p.locator(".mstage .was").count()==0,"kvällsbilden ligger kvar tills dagsljuset har laddat")
+        c.route("**/assets/s-ask*",lambda r:(p.wait_for_timeout(0),r.continue_()))
+        p.evaluate("document.querySelector('[data-shot=\"1\"]').click()");n0=p.locator(".mstage .was").count();p.wait_for_timeout(1500)
+        ok(n0==1 and p.locator(".mstage .was").count()==0,"förra bilden ligger kvar tills nästa har laddat")
         # hällningar: rätt dryck i rätt form
         t={}
         for i in ("whisky","coupe","boljahigh","humle"):

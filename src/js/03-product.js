@@ -92,7 +92,7 @@ function openProduct(id){
   const canEngrave=p.props.includes("kristall")&&p.cat!=="karaff",engraveOn=fam==="stjalk"?"foten":"glaset";
   const series=P.filter(x=>x.id!==id&&x.series===p.series);
   const pairs=(PAIRS[p.cat]||[]).map(slot).filter((x,i,L)=>x&&x.id!==id&&!series.some(y=>y.id===x.id)&&L.indexOf(x)===i).slice(0,2);
-  pState={id,tab:"foto",lightOn:light(),pour:0,shot:0};
+  pState={id,tab:"foto",pour:0,shot:0};
   openModal(`<div class="pdp">
   <div class="gal"><div class="mtabs" role="tablist">${[["foto","Foto"],["form","Form och storlek"]].map(([k,l])=>`<button role="tab" data-mt="${k}" aria-selected="${k==="foto"}">${l}</button>`).join("")}</div>
     <div class="mstage" id="mstage"></div>
@@ -176,12 +176,11 @@ function drawStage(){
   const p=byId[pState.id],st=$("#mstage");if(!st)return;
   $("#pThumbs").hidden=pState.tab!=="foto";
   if(pState.tab==="foto"){
-    const src=pState.shot===0?(pState.lightOn&&hasDay(p)?"assets/d-"+p.img+".webp":"assets/p-"+p.img+".webp"):(pShots(p)[pState.shot]||pShots(p)[0])[0];
+    const src=pState.shot===0?img(p):(pShots(p)[pState.shot]||pShots(p)[0])[0];
     /* Den förra bilden ligger kvar under tills den nya är framme, så att bytet blir en mjuk toning och aldrig en svart ruta */
     const old=$(":scope>img",st),under=old&&old.naturalWidth&&old.getAttribute("src")!==src?old.getAttribute("src"):"";
-    st.innerHTML=`${under?`<div class="was" aria-hidden="true"><img src="${esc(under)}" alt=""></div>`:""}<img src="${src}" alt="${esc(p.name)}">${pState.shot===0&&hasDay(p)?`<div class="lightsw" role="group" aria-label="Ljus"><button data-l="0" aria-pressed="${!pState.lightOn}">Kvällsljus</button><button data-l="1" aria-pressed="${pState.lightOn}">Dagsljus</button></div>`:""}`;
+    st.innerHTML=`${under?`<div class="was" aria-hidden="true"><img src="${esc(under)}" alt=""></div>`:""}<img src="${src}" alt="${esc(p.name)}">`;
     if(under){const im=$(":scope>img",st),bort=()=>setTimeout(()=>$(".was",st)?.remove(),700);if(im.complete)bort();else{im.addEventListener("load",bort);im.addEventListener("error",bort)}}
-    $$("[data-l]",st).forEach(b=>b.addEventListener("click",()=>{pState.lightOn=b.dataset.l==="1";renderStage()}));
   } else if(pState.tab==="form"){
     const pl=pours(p),[lab,cl]=pl[pState.pour]||pl[0];
     const frac=Math.min(1,cl/p.vol);

@@ -1,5 +1,5 @@
 """3D-bordet i Dukningsstudion och 3D-glaset i Glasguiden: hämtas bara där, visar rätt glas och antal, går att vrida,
-tryck byter glas, dagsljus, bilden att skicka, och teckningen ligger kvar när 3D inte går att visa."""
+tryck byter glas, bilden att skicka, och teckningen ligger kvar när 3D inte går att visa."""
 import os
 import sys
 from playwright.sync_api import sync_playwright
@@ -58,8 +58,7 @@ with sync_playwright() as p:
     namn = pg.inner_text("#t3Card b"); summa = pg.inner_text("#tTotal")
     pg.click("#t3Swap"); pg.wait_for_timeout(300)
     check(pg.inner_text("#t3Card b") != namn and pg.inner_text("#tTotal") != summa, "Byt glas ändrade inget")
-    pg.click("[data-tl='dag']"); pg.wait_for_timeout(300)
-    check(pg.get_attribute("[data-tl='dag']", "aria-pressed") == "true", "dagsljus")
+    check(pg.locator("[data-tl]").count() == 0 and "Kvällsljus" not in pg.inner_text("#scene"), "ingen knapp för ljuset på bordet")
     with pg.expect_download(timeout=30000) as d:
         pg.click("#tPhoto")
     check(d.value.suggested_filename == "dukning-skal-co.jpg" and os.path.getsize(d.value.path()) > 60000, "bilden av bordet blev tom")
