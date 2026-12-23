@@ -1489,8 +1489,6 @@ html.lb-on{overflow:hidden}
 .cart-empty p{color:var(--ink2);max-width:30ch}
 .cart-empty-go{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
 .btn:disabled{opacity:.45;cursor:default;box-shadow:none}
-/* Startsidan har redan ett nyhetsbrev strax ovanför sidfoten: visa inte två formulär efter varandra */
-body:has([data-view="hem"]:not([hidden])) .foot-news{display:none}
 /* Barstudion: mörkare bakom listan, så att pris och glas går att läsa över bilden */
 .bar::before{background:linear-gradient(90deg,rgba(14,11,10,.95) 0%,rgba(14,11,10,.88) 48%,rgba(14,11,10,.2) 100%)}
 /* Luft mellan sidans sista innehåll och sidfoten (startsidan slutar med en helbild och behöver ingen) */
@@ -2304,3 +2302,23 @@ a.gk-item:hover{border-color:var(--accent)}
 /* Svep mellan produktbilderna fungerar med fingret, och rutan tar inte med sig sidan bakom */
 #mstage>img{touch-action:pan-y pinch-zoom}
 .modal .box{overscroll-behavior:contain}
+/* ---------- Version 47: kontroll av allt ---------- */
+/* Glasskåpets rader: knappen hamnar under namnet på mobil, så att långa glasnamn inte bryts mitt i ett ord */
+.gk-date{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.gk-date .small-btn{white-space:nowrap}
+@media (max-width:600px){
+  .gk-list>.gk-item:has(>.small-btn[data-broke]){grid-template-columns:52px minmax(0,1fr)}
+  .gk-list>.gk-item>.small-btn[data-broke]{grid-column:2;justify-self:start}
+  .gk-date{flex-wrap:wrap}
+}
+/* Surfplatta: mörkare bakom texten i avslutet och tre guider i bredd på startsidan */
+@media (min-width:641px) and (max-width:1080px){
+  .final::after{background:linear-gradient(90deg,rgba(20,17,16,.93) 0%,rgba(20,17,16,.78) 52%,rgba(20,17,16,.15) 92%)}
+  .final p{max-width:32ch}
+  #journalHome,.art-page .journal{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+}
+@media (max-width:640px){.final::after{background:linear-gradient(0deg,rgba(20,17,16,.96) 12%,rgba(20,17,16,.82) 46%,rgba(20,17,16,.12) 78%)}}
+/* Megamenyns bild: etiketten syns i båda lägena. Glassommelieren i mobilmenyn har samma typsnitt som de andra verktygen */
+.mega-card::after{background:linear-gradient(0deg,rgba(14,11,10,.92) 0%,rgba(14,11,10,.72) 42%,rgba(14,11,10,0) 78%)}
+.mega-card .mono{color:#d8b27a}
+.mmenu .mm-sub button{font-family:var(--serif)}

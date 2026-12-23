@@ -41,6 +41,7 @@ const NOT_IN_SITEMAP = new Set(["glasskap", "provladan"]);
 // För sidor vars ingress skrivs av JavaScript
 const DESC = {
   handla: "Vinglas, champagneglas, whiskyglas, cocktailglas, vardagsglas, koppar och karaffer. Kombinera dryck, tillfälle, stil, egenskaper, prisnivå och storlek.",
+  set: "Glas som hör ihop, valda för en stund. Ställ in hur många ni är, så räknar vi ut hur många förpackningar som behövs.",
   glasskap: "Dina glas, favoriter, listor och dukningar på ett ställe. Logga in med Google eller e-post, eller fortsätt utan konto.",
 };
 
@@ -107,7 +108,7 @@ function write(rel, html) {
 const urls = [SITE];
 for (const [v, name] of Object.entries(VIEWS)) {
   const url = SITE + v + "/";
-  write(v + "/index.html", page({ depth: 1, title: `SKÅL & CO · ${name}`, desc: lead(v) || DESC[v] || name, url, show: v, noindex: NOT_IN_SITEMAP.has(v) && v !== "glasskap",
+  write(v + "/index.html", page({ depth: 1, title: `SKÅL & CO · ${name}`, desc: DESC[v] || lead(v) || name, url, show: v, noindex: NOT_IN_SITEMAP.has(v) && v !== "glasskap",
     extraHead: crumbs([["Start", SITE], [name, url]]) }));
   if (!NOT_IN_SITEMAP.has(v)) urls.push(url);
 }
@@ -127,9 +128,18 @@ for (const [slug, filter] of Object.entries(CATPAGE)) {
 
 // En sida per guide i Glasjournalen. Texten står i HTML, så att den syns utan skript och för sökmotorer.
 const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+// Kort ingress: fyll på med hela meningar ur guiden, så att beskrivningen i sökresultatet säger något (högst 158 tecken)
+const guideDesc = (intro, paras) => {
+  let d = intro;
+  for (const m of paras.filter(t => !t.startsWith("## ")).join(" ").match(/[^.!?]+[.!?]+(?=\s|$)/g) || []) {
+    if (d.length >= 70 || d.length + m.trim().length + 1 > 158) break;
+    d += " " + m.trim();
+  }
+  return d;
+};
 for (const [, time, title, intro, paras, slug] of ART) {
   const url = SITE + "journal/" + slug + "/";
-  let h = page({ depth: 2, title: `${title} · SKÅL & CO`, desc: intro, url, show: "artikel",
+  let h = page({ depth: 2, title: `${title} · SKÅL & CO`, desc: guideDesc(intro, paras), url, show: "artikel",
     extraHead: ld({ "@type": "Article", headline: title, description: intro, url, inLanguage: "sv", publisher: { "@type": "Organization", name: "SKÅL & CO" } }) + "\n" +
       crumbs([["Start", SITE], ["Glasjournalen", SITE + "journal/"], [title, url]]) });
   const body = `<article class="article art-page"><nav class="crumbs" aria-label="Brödsmulor"><a href="journal/">Glasjournalen</a></nav><span class="mono">${esc(time)} läsning</span><h1>${esc(title)}</h1><p class="lead">${esc(intro)}</p>${paras.map(t => t.startsWith("## ") ? `<h2>${esc(t.slice(3))}</h2>` : `<p>${esc(t)}</p>`).join("")}</article>`;
