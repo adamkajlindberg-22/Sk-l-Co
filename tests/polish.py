@@ -36,7 +36,7 @@ with sync_playwright() as p:
         pg.click("#coForm button.btn-primary"); pg.wait_for_timeout(300)
         order = pg.evaluate("JSON.parse(localStorage.getItem('skal-glasskap-v1')).orders[0]")
         assert order["total"] == 788 and order["ship"] == 89, order
-        pg.keyboard.press("Escape")
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(800)  # Escape backar i historiken, låt det bli klart
 
         # Produktsidan: valen finns kvar som knappar, och ett glas man har blir markerat
         pg.goto(B + "glas/coupe/", wait_until="networkidle")

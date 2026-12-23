@@ -205,7 +205,7 @@ const KB=[
  {n:/dessertvin|portvin|madeira|sherry|avec|(?:^|[^a-zåäö])likör/,
   p:["Söta viner, portvin och avec serveras i mindre mängd, så ett mindre glas med smal öppning passar. Det samlar den täta doften."],
   g:"glas-till-dessertvin",d:"vitt"},
- {n:/alkoholfri/,
+ {n:/alkoholfri|dricker inte alkohol|utan alkohol|nykterist/,
   p:["Alkoholfria viner och drinkar blir godare i samma glas som originalet. Formen gör samma nytta för doften."],
   g:"glas-till-alkoholfritt"},
  {n:/vattenglas|glas till vatten/,
@@ -266,7 +266,7 @@ function kbAnswer(t,raw,siteOnly){
   if(e.d){const L=P.filter(p=>inStock(p)&&(p.drinks.includes(e.d)||p.cat===e.d)).sort((a,b)=>a.drinks.indexOf(e.d)-b.drinks.indexOf(e.d)).slice(0,2);
     if(L.length)h+=`<p class="note" style="margin-top:10px">Hos oss passar:</p>`+L.map(p=>prodMini(p)).join("")}
   const a=e.g?artOf(e.g):null,links=(e.l||[]).map(x=>lnk(x[0],x[1],x[2]));
-  if(a)links.push(lnk("journal/"+a[5]+"/","Läs guiden: "+a[2]));
+  if(a)links.push(lnk("journal/"+a[5]+"/","<span>Läs guiden:</span> <span>"+esc(a[2])+"</span>"));
   return h+(links.length?`<p style="margin-top:8px">${links.join(" ")}</p>`:"");
 }
 /* Vanliga kundfrågor som kräver en titt i produktdatan: jämförelser, tunnast, stapla, ett glas till allt,
@@ -274,14 +274,24 @@ function kbAnswer(t,raw,siteOnly){
 const guestsIn=t=>{const m=t.match(new RegExp("(?:^|[^a-zåäö\\d])(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")\\s*(?:st\\s)?(?:gäst|person|kuvert|vuxna|vänner|kompisar|pers"+Z+")"));return m?(+m[1]||NUMSV[m[1]]||0):0};
 const VDAG=["söndag","måndag","tisdag","onsdag","torsdag","fredag","lördag"];
 /* Glas som nämns med namn. Längsta namnet först, så att "Serie Bistro" inte också räknas som "Serie" */
-function namedIn(t){let s=" "+t+" ";const f=new Set();
+/* Ett glas kan också nämnas med första ordet: "Tål Nora diskmaskin?". Bara om ordet är ensamt om sitt namn, och inte är ett vanligt ord i våra texter
+   (Svala, Humle). Ett vanligt ord räknas när det är skrivet med stor bokstav inne i meningen */
+let NICK=null;
+function nicks(){if(NICK&&NICK.n===P.length)return NICK;
+  const w=x=>x.toLowerCase().split(/[^a-zåäöé]+/).filter(Boolean),c={},m=new Map(),common=new Set([...ART.flatMap(a=>w(a[2]+" "+a[3]+" "+a[4].join(" "))),...P.flatMap(p=>w((p.why||"")+" "+(p.mat||"")))]);
+  P.forEach(p=>{const f=w(p.name)[0]||"";c[f]=(c[f]||0)+1});
+  P.forEach(p=>{const f=w(p.name)[0]||"";if(f.length>3&&c[f]===1&&!VOCAB.some(([,,r])=>r.test(f))&&!Object.values(SHNAME).some(s=>s.toLowerCase().includes(f)))m.set(f,[p,common.has(f)])});
+  return NICK={n:P.length,m}}
+function namedIn(t,raw){let s=" "+t+" ";const f=new Set();
   [...P].sort((a,b)=>b.name.length-a.name.length).forEach(p=>{const n=p.name.toLowerCase();if(!s.includes(n))return;
     const re=new RegExp("(^|[^a-zåäöé0-9])"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=(?:et|en|t|n|s|ets|ens)?(?:$|[^a-zåäöé0-9]))","g");if(re.test(s)){f.add(p);s=s.replace(re,"$1 | ")}});
+  nicks().m.forEach(([p,common],n)=>{if(f.has(p))return;const re=new RegExp("(?:^|[^a-zåäöé0-9])"+n+"(?:s|n|t)?(?:$|[^a-zåäöé0-9])");
+    if(re.test(s)&&(!common||new RegExp("[a-zåäö,] "+n[0].toUpperCase()+n.slice(1)+"(?![a-zåäö])").test(String(raw||""))))f.add(p)});
   return P.filter(p=>f.has(p))}
-function smartAnswer(t){
-  const L=namedIn(t),cup=p=>p.cat!=="karaff";
+function smartAnswer(t,raw){
+  const L=namedIn(t,raw),cup=p=>p.cat!=="karaff";
   if(L.length>1){
-    const row=p=>`<p><b>${esc(p.name)}</b><br><span>${p.vol} cl</span>, <span>${cm(p.h)} hög</span>, <span>${cm(p.d)} bred</span>. <span>${p.cat==="karaff"?kr(p.price):kr(per(p))+" per glas"}</span>.</p>${p.why?`<p>${esc(p.why)}</p>`:""}<p class="note"><span>Passar till:</span> ${drinkList(p).map(d=>`<span>${esc(d)}</span>`).join(", ")}. <span>${careTxt(p)}</span></p>${prodMini(p)}`;
+    const row=p=>`<p><b>${esc(p.name)}</b><br><span>${cl(p.vol)}</span>, <span>${cm(p.h)} hög</span>, <span>${cm(p.d)} bred</span>. <span>${p.cat==="karaff"?kr(p.price):kr(per(p))+" per glas"}</span>.</p>${p.why?`<p>${esc(p.why)}</p>`:""}<p class="note"><span>Passar till:</span> ${drinkList(p).map(d=>`<span>${esc(d)}</span>`).join(", ")}. <span>${careTxt(p)}</span></p>${prodMini(p)}`;
     return `<p>Här är skillnaden:</p>`+L.slice(0,3).map(row).join("")}
   if(/tunnast|tunnare än|hur tunn|väggtjocklek/.test(t)){
     const m=stockFirst(P.filter(p=>cup(p)&&p.props.includes("munblast"))).slice(0,3);

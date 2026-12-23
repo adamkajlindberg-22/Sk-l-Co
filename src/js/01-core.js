@@ -8,6 +8,7 @@ const starRow=r=>`<i class="st" aria-hidden="true" style="--r:${Math.min(100,par
 const kr=n=>Math.round(n).toLocaleString("sv-SE")+" kr";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cm=n=>String(n).replace(".",",")+" cm";
+const cl=n=>String(n).replace(".",",")+" cl";
 const root=document.documentElement;
 const hasWord=(t,w)=>new RegExp("(^|[^a-zåäöé0-9])"+w+"($|[^a-zåäöé0-9])").test(t);
 
@@ -143,28 +144,84 @@ function pullState(){
   try{const raw=localStorage.getItem(KEY);if(!raw||raw===rawS)return;rawS=raw;S=cleanState(JSON.parse(raw))}catch(e){return}
   listeners.forEach(fn=>{try{fn()}catch(e){console.error(e)}});
 }
-const cloud={on:false,doc:null,name:"",writing:false,dirty:false,t:0};
+const cloud={on:false,doc:null,name:"",uid:"",writing:null,dirty:false,t:0,last:0};
 const listeners=new Set();
 function onState(fn){listeners.add(fn)}
+const tell=()=>listeners.forEach(fn=>{try{fn()}catch(e){console.error(e)}});
+/* Vems glasskåp som ligger i webbläsaren, och vilken version av det som senast fanns på kontot: {uid, ts}. Saknas den är det en gästs */
+const ACCKEY="skal-konto";
+function accGet(){try{const a=JSON.parse(localStorage.getItem(ACCKEY)||"null");return isObj(a)&&a.uid?a:null}catch(e){return null}}
+function accSet(a){try{a?localStorage.setItem(ACCKEY,JSON.stringify(a)):localStorage.removeItem(ACCKEY)}catch(e){}}
+/* Skriver utan att ändra tidsstämpeln */
+function writeLocal(){try{const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);rawS=raw}catch(e){}}
 function save(quiet){
-  S.ts=Date.now();
-  try{const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);rawS=raw}catch(e){}
-  if(!quiet)listeners.forEach(fn=>{try{fn()}catch(e){console.error(e)}});
+  S.ts=Math.max(Date.now(),(S.ts||0)+1);
+  writeLocal();
+  if(!quiet)tell();
   if(cloud.on){cloud.dirty=true;clearTimeout(cloud.t);cloud.t=setTimeout(flush,900)}
 }
-async function flush(){
-  if(cloud.writing||!cloud.dirty||!cloud.doc)return;
-  cloud.writing=true;cloud.dirty=false;
-  try{await cloud.doc.set(JSON.parse(JSON.stringify(S)))}catch(e){console.warn("Kunde inte spara till kontot",e)}
-  cloud.writing=false;
-  if(cloud.dirty)flush();
+/* Skriver till kontot. Har en annan enhet hunnit ändra något läses det in först. Svarar true när allt är sparat */
+function flush(){
+  if(!cloud.doc)return Promise.resolve(false);
+  if(cloud.writing)return cloud.writing.then(()=>cloud.dirty?flush():true);
+  if(!cloud.dirty)return Promise.resolve(true);
+  const doc=cloud.doc,uid=cloud.uid,late=()=>new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),10000));
+  const run=async()=>{
+    cloud.dirty=false;
+    try{
+      const remote=await Promise.race([doc.get(),late()]);if(cloud.doc!==doc)return false;
+      const changed=takeRemote(remote,uid);
+      const now=JSON.parse(JSON.stringify(S));
+      await Promise.race([doc.set(now),late()]);if(cloud.doc!==doc)return false;
+      accSet({uid,ts:now.ts});if(changed)tell();return true;
+    }catch(e){if(cloud.doc===doc)cloud.dirty=true;console.warn("Kunde inte spara till kontot",e);return false}
+  };
+  cloud.writing=run().then(ok=>{cloud.writing=null;if(ok&&cloud.dirty){clearTimeout(cloud.t);cloud.t=setTimeout(flush,900)}return ok});
+  return cloud.writing;
 }
-function mergeState(a,b){/* b = moln */
+/* Slår ihop två glasskåp utan att något försvinner eller blir dubbelt. Det nyaste gäller där bara ett värde får plats */
+function joinState(a,b){
   a=cleanState(a);b=cleanState(b);
-  const out=Object.assign(DEF(),(b.ts||0)>(a.ts||0)?b:a);
-  out.favs=[...new Set([...(a.favs||[]),...(b.favs||[])])];
-  out.recent=[...new Set([...(a.recent||[]),...(b.recent||[])])].slice(0,12);
+  const [n,o]=(a.ts||0)>=(b.ts||0)?[a,b]:[b,a],out={...o,...n};
+  const uni=(k,key)=>{const seen=new Set();out[k]=[...n[k],...o[k]].filter(x=>{const id=key(x);if(seen.has(id))return false;seen.add(id);return true})},me=x=>x,all=x=>JSON.stringify(x);
+  uni("favs",me);uni("recent",me);out.recent=out.recent.slice(0,12);uni("read",me);
+  uni("orders",x=>x.id);uni("saved",x=>x.type+x.ts+x.title);uni("watches",x=>x.series||all(x));uni("dates",x=>x.name+x.date);uni("reviews",x=>x.id);uni("rooms",x=>x.code);uni("pointsLog",all);
+  out.rooms=out.rooms.slice(0,10);out.orders.sort((x,y)=>(y.ts||0)-(x.ts||0));out.saved.sort((x,y)=>(y.ts||0)-(x.ts||0));
+  out.lists=n.lists.map(l=>{const m=o.lists.find(x=>x.id===l.id);return m?{...m,...l,items:[...new Set([...l.items,...m.items])]}:l}).concat(o.lists.filter(l=>!n.lists.some(x=>x.id===l.id)));
+  const gk=x=>x.id||"eget:"+x.name+x.shape,own=new Map();[...n.owned,...o.owned].forEach(x=>{const h=own.get(gk(x));own.set(gk(x),h?{...h,count:Math.max(h.count||1,x.count||1)}:{...x})});out.owned=[...own.values()];
+  out.profile=n.profile||o.profile;out.finder=n.finder||o.finder;out.points=Math.max(a.points,b.points);
   return out;
+}
+/* Tar in det som ligger på kontot. Bara ena sidan ändrad: den gäller, så att det man tagit bort förblir borta. Båda ändrade: ihop.
+   En gästs saker följer med in på kontot, men aldrig saker från ett annat konto. Svarar true om något ändrades här */
+function takeRemote(remote,uid){
+  const a=accGet(),before=JSON.stringify({...S,ts:0});
+  if(!remote){if(a&&a.uid!==uid)S=DEF();}
+  else{
+    const r=cleanState(remote);
+    if(a&&a.uid!==uid)S=r;
+    else if(!a){const g=S.ts?joinState(S,r):r;S=g;}
+    else if((S.ts||0)===a.ts)S=r;
+    else if((r.ts||0)!==a.ts){S=joinState(S,r);S.ts=Date.now()}
+  }
+  writeLocal();
+  return JSON.stringify({...S,ts:0})!==before;
+}
+/* Första hämtningen efter inloggning */
+async function cloudStart(doc,uid){
+  const remote=await Promise.race([doc.get(),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),10000))]);
+  return ()=>{pullState();const guest=!accGet()&&!!S.ts;takeRemote(remote,uid);if(guest||!remote)S.ts=Math.max(Date.now(),S.ts||0);
+    writeLocal();accSet({uid,ts:remote?(cleanState(remote).ts||0):-1});
+    cloud.doc=doc;cloud.uid=uid;cloud.on=true;cloud.last=Date.now();
+    if(!remote||S.ts!==accGet().ts){cloud.dirty=true;flush()}};
+}
+/* När fliken visas igen: hämta det en annan enhet har sparat */
+async function cloudPull(){
+  if(!cloud.on||!cloud.doc||cloud.dirty||cloud.writing||Date.now()-cloud.last<15000)return;
+  cloud.last=Date.now();const doc=cloud.doc,uid=cloud.uid;
+  try{const r=await doc.get();if(cloud.doc!==doc||cloud.dirty||cloud.writing||!r)return;
+    const rt=cleanState(r).ts||0,a=accGet();if(a&&a.uid===uid&&rt===a.ts)return;
+    const ch=takeRemote(r,uid);accSet({uid,ts:rt});if(S.ts!==rt){cloud.dirty=true;flush()}if(ch)tell()}catch(e){}
 }
 async function connectCloud(){
   if(!window.claude||typeof window.claude.use!=="function")return;
@@ -173,15 +230,17 @@ async function connectCloud(){
     if(!db||!user)return;
     const id=await user.id(); if(!id)return;
     try{const me=await user.me();cloud.name=(me&&me.name)||""}catch(e){}
-    const doc=db.doc("data/users/"+id+"/glasskap");
-    const snap=await Promise.race([doc.get(),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),10000))]);
-    if(snap&&snap.exists){const remote=snap.data()||{};S=mergeState(S,remote)}
-    cloud.doc=doc;cloud.on=true;
-    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-    listeners.forEach(fn=>{try{fn()}catch(e){}});
-    if(!snap||!snap.exists){cloud.dirty=true;flush()}
+    const ref=db.doc("data/users/"+id+"/glasskap");
+    (await cloudStart({get:async()=>{const s=await ref.get();return s&&s.exists?s.data()||null:null},set:o=>ref.set(o)},"claude:"+id))();
+    tell();
   }catch(e){console.warn("Kontot svarade inte, sparar lokalt",e)}
 }
+/* Datum räknas i besökarens egen tid. isoDay() ger i dag som 2026-12-23, daysTo() hela dagar dit */
+const isoDay=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,"0")).join("-");
+const daysTo=d=>Math.round((new Date(d+"T00:00")-new Date().setHours(0,0,0,0))/864e5);
+/* "2027-06-12" blir "12 juni 2027" */
+const dateTxt=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");return m?+m[3]+" "+["januari","februari","mars","april","maj","juni","juli","augusti","september","oktober","november","december"][m[2]-1]+" "+m[1]:String(iso||"")};
+const dayTxt=(n,past)=>n<0?past:n===0?"I dag":n===1?"I morgon":"Om "+n+" dagar";
 function addPoints(n,why){if(!POINTS_ON)return;S.points=(S.points||0)+n;S.pointsLog.unshift({n,why,ts:Date.now()});S.pointsLog=S.pointsLog.slice(0,30)}
 function isFav(id){return S.favs.includes(id)}
 function toggleFav(id){const i=S.favs.indexOf(id);if(i>=0)S.favs.splice(i,1);else{S.favs.unshift(id);toast(byId[id].name+" sparad i favoriter");track("add_to_wishlist",{items:[itemOf(byId[id])]});nudgeLogin("fav")}save()}
@@ -194,10 +253,12 @@ let tt;function toast(m){const el=$("#toast");el.textContent=m;el.classList.add(
 
 /* ---------- Produktkort ---------- */
 const heartSvg=`<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;
+/* Glasets namn som riktig länk: går att nå med tangentbord och skärmläsare och att öppna i en ny flik */
+const plink=p=>`<a class="plink" href="glas/${p.id}/" data-open="${p.id}">${esc(p.name)}</a>`;
 function card(p,why,eager){
   const sw=p.colors?`<div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join("")}</div>`:"";
   return `<article class="card"><div class="ph" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="${esc(p.name)}, ${esc(p.mat.toLowerCase())}" ${eager?'fetchpriority="high"':'loading="lazy"'} width="480" height="600"><img class="alt" data-palt="${p.id}" alt="" aria-hidden="true">${(t=>t?`<span class="tag">${esc(t)}</span>`:"")(p.was?"Kampanj":p.tag||(p.isNew?"Nyhet":""))}<button class="heart" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="Spara ${esc(p.name)} i favoriter">${heartSvg}</button><label class="cmp"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label><button class="add" data-add="${p.id}">Lägg i varukorg</button></div>
-  <div class="info" data-open="${p.id}"><div class="brand">${esc(p.brand||p.mat)}</div><h3>${esc(p.name)}</h3><div class="spec">${p.vol} cl · ${packTxt(p)}${p.props.includes("diskmaskin")?`<span class="sp-x"> · tål diskmaskin</span>`:""}</div>${p.rating?`<div class="stars">${starRow(p.rating)}<span>${esc(p.rating)} (${+p.reviews||0})</span></div>`:""}${sw}<div class="price"><b>${kr(p.price)}</b>${p.was?`<s><span class="sr-only">Lägsta pris 30 dagar före sänkningen: </span>${kr(p.was)}</s>`:""}${p.pack>1?`<span>${kr(per(p))} per glas</span>`:""}</div><div class="stock${STOCK[p.id]?" low":""}${inStock(p)?"":" out"}">${stockTxt(p)}</div>${why?`<div class="why">${esc(why)}</div>`:""}</div></article>`;
+  <div class="info" data-open="${p.id}"><div class="brand">${esc(p.brand||p.mat)}</div><h3>${plink(p)}</h3><div class="spec">${cl(p.vol)} · ${packTxt(p)}${p.props.includes("diskmaskin")?`<span class="sp-x"> · tål diskmaskin</span>`:""}</div>${p.rating?`<div class="stars">${starRow(p.rating)}<span>${esc(p.rating)} (${+p.reviews||0})</span></div>`:""}${sw}<div class="price"><b>${kr(p.price)}</b>${p.was?`<s><span class="sr-only">Lägsta pris 30 dagar före sänkningen: </span>${kr(p.was)}</s>`:""}${p.pack>1?`<span>${kr(per(p))} per glas</span>`:""}</div><div class="stock${STOCK[p.id]?" low":""}${inStock(p)?"":" out"}">${stockTxt(p)}</div>${why?`<div class="why">${esc(why)}</div>`:""}</div></article>`;
 }
 const cmpSet=new Set();
 function refreshHearts(){$$("[data-fav]").forEach(b=>b.setAttribute("aria-pressed",String(isFav(b.dataset.fav))));const n=S.favs.length,fb=$("#favBadge");fb.textContent=n;fb.classList.toggle("on",n>0);try{renderUserBtn()}catch(e){}}

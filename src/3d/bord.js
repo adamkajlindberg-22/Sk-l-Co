@@ -152,7 +152,7 @@ function stage(el, { reduced, alpha, fov }) {
     const dt = Math.min(100, last ? t - last : 16); last = t;
     const busy = t < S.until; S.step(t, dt, busy); if (busy || S.dirty) { S.dirty = false; r.render(S.scene, cam) }
     /* En långsam mobil får lägre upplösning i stället för hack */
-    if (busy) { slow += dt; if (++count === 24) { if (slow / 24 > 42 && ratio > 1) { ratio = 1; size() } else if (slow / 24 > 80) S.until = 0; slow = count = 0 } }
+    if (busy) { slow += dt; if (++count === 24) { if (slow / 24 > 42 && ratio > 1) { ratio = 1; size() } else if (slow / 24 > 80) { /* Går det för trögt hoppar vi till slutläget i stället för att stanna halvvägs */ S.until = 0; S.rush && S.rush(t); S.dirty = true } slow = count = 0 } }
     /* S.step kan redan ha bett om nästa bild. Två varv åt gången fördubblas annars för varje bild */
     if (raf) return; if (t < S.until || S.dirty) raf = requestAnimationFrame(loop); else last = 0;
   };
@@ -264,6 +264,7 @@ export function createTable(el, opt) {
     flames.forEach(([f, s, i]) => { const q = reduced ? 1 : 1 + Math.sin(t * .011 + i * 2.1) * .06 + Math.sin(t * .023 + i) * .04; f.scale.y = 2.2 * q; s.material.opacity = .92 * q });
     setCam();
   };
+  S.rush = () => { if (goal) t0 = -1e9 };
   S.resize = () => { if (state) { Object.assign(view, preset(mode)); goal = null; setCam() } };
 
   /* Vrid med finger eller mus. Sidan går fortfarande att scrolla uppåt och nedåt på mobil */
@@ -307,6 +308,7 @@ export function createGlass(el, { reduced, prof, onLost }) {
   const lamp = new PointLight("#ffcfa0", 1500, 120, 1.7); lamp.position.set(-16, 26, 16); scene.add(lamp);
   const frame = () => { const f = Math.max(H + 7, 23 / Math.min(1, cam.aspect * 1.35)); cam.position.set(Math.sin(S.a || 0) * 14, H * .5 + 13, f / 2 / Math.tan(cam.fov * Math.PI / 360) * 1.06); cam.lookAt(0, H * .47 - .6, 0) };
   S.resize = frame;
+  S.rush = t => { born = Math.min(born, t - 1100) };
   S.step = t => {
     const k = reduced ? 1 : clamp((t - born) / 1100, 0, 1), e = ease(k); S.a = reduced ? .25 : Math.sin((t - born) / 2600) * .5; const s = reduced ? 1 : ease(clamp((t - born) / 420, 0, 1)); G.scale.setScalar(.9 + s * .1);
     liquids.forEach(([m, y]) => { m.scale.y = Math.max(.02, e); m.position.y = y * (1 - m.scale.y); m.visible = e > .02 });

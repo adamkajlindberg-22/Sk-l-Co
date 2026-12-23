@@ -1,10 +1,13 @@
 
 /* ---------- Öppna produkt via adress ---------- */
+let opener=""; // glaset som trycktes på, så att fokus hittar tillbaka även efter ett tryck på bilden
 function showProduct(id){
   if(modal.classList.contains("open")&&modal.dataset.kind==="product"){history.replaceState(null,"",urlFor("p-"+id));openProduct(id)}
-  else{openedByUs=true;underHref=location.href;history.pushState(null,"",urlFor("p-"+id));route()}
+  else{opener=id;openedByUs=true;underHref=location.href;history.pushState(null,"",urlFor("p-"+id));route()}
 }
-document.addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(!o||e.target.closest("[data-add],.cmp,[data-fav]"))return;e.preventDefault();showProduct(o.dataset.open)});
+document.addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(!o||e.target.closest("[data-add],.cmp,[data-fav]"))return;
+  if((e.metaKey||e.ctrlKey||e.shiftKey)&&e.target.closest("a[href]"))return; // ny flik eller nytt fönster
+  e.preventDefault();showProduct(o.dataset.open)});
 
 /* ---------- Glasguiden: flera drycker, stilar och krav. Ett glas per dryck. ---------- */
 const FQ=[
@@ -57,14 +60,35 @@ function finderSet(){
     return {d,all:ordered,pick};
   });
 }
-let finderRes=[],fEdit=false,fDone=false;
+let finderRes=[],fEdit=false,fDone=false,fOld=null;
+/* Halvfärdiga svar ligger kvar om sidan laddas om, och bakåtknappen går till förra frågan */
+function fKeep(){try{fs<FQ.length&&!fEdit&&(fs||fa.drinks.length)?sessionStorage.setItem("skal-guide",JSON.stringify({fa,fs})):fs>=FQ.length&&sessionStorage.removeItem("skal-guide")}catch(e){}}
+const fPush=()=>{if(curView==="glasguiden"&&!fEdit)try{history.pushState({g:fs},"",location.href)}catch(e){}};
+function finderBack(){
+  if(fEdit){fCancel();renderFinder();return true}
+  const g=history.state&&history.state.g;if(fs===0&&g==null)return false;
+  const miss=FQ.findIndex(q=>q.need?!fa[q.k].length:!q.multi&&fa[q.k]==null);
+  fs=Math.min(g||0,miss<0?FQ.length:miss);popNav=false;renderFinder();return true}
+function fCancel(){if(fOld)fa[fOld[0]]=fOld[1];fOld=null;fs=FQ.length;fEdit=false}
 /* Behåll tangentbordsfokus när en yta ritas om */
 function refocus(root,fn){const a=document.activeElement,inside=!!(a&&root&&root.contains(a));let sel="";
   if(inside){if(a.id)sel="#"+CSS.escape(a.id);else sel=[...a.attributes].filter(x=>x.name.startsWith("data-")).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join("")}
   fn();
   if(inside&&!root.contains(document.activeElement)){const n=(sel&&root.querySelector(sel))||root.querySelector("h2,h3,button,a");if(n){if(!n.matches("button,a,input,select,[tabindex]"))n.tabIndex=-1;n.focus({preventScroll:true})}}}
+/* Ritar om en yta med formulär: det man har skrivit, öppna rader och markören ligger kvar */
+function keepForm(root,fn){
+  if(!root)return fn();
+  const a=document.activeElement,sel=root.contains(a)&&/^(text|search|)$/.test(a.type||"-")&&a.selectionStart!=null?[a.selectionStart,a.selectionEnd]:null;
+  const F=$$("input[id],textarea[id],select[id]",root).filter(x=>x.tagName==="SELECT"?x.selectedIndex>0:x.value!==x.defaultValue).map(x=>[x.id,x.value]);
+  const open=$$("details[open]>summary",root).map(x=>x.textContent);
+  refocus(root,fn);
+  F.forEach(([id,v])=>{const x=document.getElementById(id);if(x&&root.contains(x))x.value=v});
+  $$("details>summary",root).forEach(x=>{if(open.includes(x.textContent))x.parentNode.open=true});
+  const b=document.activeElement;if(sel&&root.contains(b)&&b.setSelectionRange)try{b.setSelectionRange(...sel)}catch(e){}
+}
 function renderFinder(quiet){refocus($("#fq"),()=>drawFinder(quiet))}
 function drawFinder(quiet){
+  fKeep();
   $$("#dots i").forEach((d,i)=>d.classList.toggle("on",i<=fs));
   if(fs<FQ.length){
     const q=FQ[fs],val=fa[q.k];
@@ -89,33 +113,34 @@ function drawFinder(quiet){
   <div class="fquick" role="group" aria-label="Justera förslagen"><span class="note">Justera:</span>${[["billigare","Billigare"],["lyx","Mer lyx"],["disk","Bara diskmaskin"],["farg","Med färg"]].map(([k,t])=>`<button class="chip" data-fquick="${k}" aria-pressed="${k==="disk"?fa.must.includes("diskmaskin"):k==="farg"?fa.must.includes("fargat"):k==="lyx"?fa.styles.includes("lyx"):fa.budget==="150"}">${t}</button>`).join("")}</div>
   <div class="fres">${rows.map(r=>{if(!r.pick)return `<div class="pick none"><div><span class="mono">${esc(FLAB("drinks",r.d))}</span><p>Vi har inget sådant glas i visningsversionen än.</p></div></div>`;
     const p=r.pick.p,packs=Math.ceil(n/p.pack);
-    return `<article class="pick"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" data-open="${p.id}" style="cursor:pointer"><div><span class="mono">${r.ds.map(d=>`<span>${esc(FLAB("drinks",d))}</span>`).join(" + ")}<em class="match">${r.pick.pct} % match</em></span><b>${esc(p.name)}</b><p>${esc(r.pick.why)}</p>${r.ds.length>1?`<p class="note">Inget annat glas uppfyller dina krav för ${esc(andL(r.ds.slice(1).map(dName)))}, så det här får göra ${r.ds.length>2?"alla":"båda"}.</p>`:""}${r.pick.miss?`<p class="fmiss">Uppfyller inte alla dina krav. Det här är närmast.</p>`:""}<p>${packs} × ${packTxt(p)} = ${kr(packs*p.price)}</p>
+    return `<article class="pick"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" data-open="${p.id}" style="cursor:pointer"><div><span class="mono">${r.ds.map(d=>`<span>${esc(FLAB("drinks",d))}</span>`).join(" + ")}<em class="match">${r.pick.pct} % match</em></span><b>${plink(p)}</b><p>${esc(r.pick.why)}</p>${r.ds.length>1?`<p class="note">Inget annat glas uppfyller dina krav för ${esc(andL(r.ds.slice(1).map(dName)))}, så det här får göra ${r.ds.length>2?"alla":"båda"}.</p>`:""}${r.pick.miss?`<p class="fmiss">Uppfyller inte alla dina krav. Det här är närmast.</p>`:""}<p>${packs} × ${packTxt(p)} = ${kr(packs*p.price)}</p>
       <div class="pick-acts">${r.all.length>1?r.ds.map((d,k)=>`<button class="small-btn" data-fswap="${d}">${r.ds.length>1?"Annat för "+esc(dName(d)):"Visa ett annat ("+(r.all.length-1)+")"}</button>`).join(""):""}<label class="note" style="display:inline-flex;gap:6px;align-items:center;margin:0;cursor:pointer"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label></div></div><button class="round" data-add="${p.id}" data-qty="${packs}" aria-label="Lägg ${esc(p.name)} i varukorgen">+</button></article>`}).join("")}</div>
   ${finderRes.length>buyable.length?`<p class="note">${qn(finderRes.filter(r=>!inStock(r.p)).map(r=>esc(r.p.name)).join(" och "))} är slut just nu och räknas inte med.</p>`:""}${buyable.length?`<div class="ftotal"><span>Hela setet, ${glasN} glas</span><b>${kr(total)}</b></div>`:""}
   <div class="fnav"><button class="btn btn-ghost" id="fRestart">Börja om</button>${finderRes.length?'<button class="btn btn-ghost" id="fShare">Dela</button><button class="btn btn-ghost" id="fSave">Spara</button>':""}${buyable.length?'<button class="btn btn-primary" id="fAll">Lägg hela setet i varukorgen</button>':""}</div></div>`;
 }
 /* Visa senaste förslagen direkt om de finns sparade */
-if(S.finder&&S.finder.drinks&&S.finder.count){fa.drinks=[...S.finder.drinks];fa.occ=[...(S.finder.occs||(S.finder.occ?[S.finder.occ]:[]))];fSwap={...(S.finder.swap||{})};fa.styles=[...(S.finder.styles||[])];fa.must=[...(S.finder.must||[])];fa.budget=S.finder.budget;fa.count=S.finder.count;fs=FQ.length}
+if(S.finder&&(S.finder.drinks||[]).length&&S.finder.count){fa.drinks=[...S.finder.drinks];fa.occ=[...(S.finder.occs||(S.finder.occ?[S.finder.occ]:[]))];fSwap={...(S.finder.swap||{})};fa.styles=[...(S.finder.styles||[])];fa.must=[...(S.finder.must||[])];fa.budget=S.finder.budget;fa.count=S.finder.count;fs=FQ.length}
+try{const g=JSON.parse(sessionStorage.getItem("skal-guide")||"null");if(isObj(g)&&isObj(g.fa)&&Array.isArray(g.fa.drinks)&&FQ[g.fs]){for(const q of FQ)if(q.multi?Array.isArray(g.fa[q.k]):typeof g.fa[q.k]==="string")fa[q.k]=g.fa[q.k];fs=fa.drinks.length?g.fs:0}}catch(e){}
 $("#fq").addEventListener("click",e=>{
+  const step=()=>{if(fEdit)fs=FQ.length;else{fs++;if(fs===FQ.length)fDone=true;fPush()}fOld=null;fSwap={};renderFinder()};
   const a=e.target.closest("[data-fa]");
   if(a){const q=FQ[fs],v=a.dataset.fa;
-    const next=()=>{if(fEdit)fs=FQ.length;else{fs++;if(fs===FQ.length)fDone=true}fSwap={};renderFinder()};
+    const next=step;
     if(q.multi){const L=fa[q.k],i=L.indexOf(v);if(i>=0)L.splice(i,1);else{if(q.max&&L.length>=q.max){toast("Välj högst "+q.max);return}L.push(v);
         if(q.k==="must"&&(v==="fargat"||v==="klart")){const o=L.indexOf(v==="fargat"?"klart":"fargat");if(o>=0)L.splice(o,1)}}
       if(q.k==="drinks"&&L.length){const d=L[L.length-1];drawShape(...DRINKSHAPE[d]);glass3d(d)}renderFinder();return}
     fa[q.k]=v;next();return}
-  const step=()=>{if(fEdit)fs=FQ.length;else{fs++;if(fs===FQ.length)fDone=true}fSwap={};renderFinder()};
   if(e.target.closest("#fNext")){step();return}
   if(e.target.closest("#fSkip")){fa[FQ[fs].k]=[];step();return}
-  if(e.target.closest("#fBack")){if(fEdit)fs=FQ.length;else fs--;renderFinder();return}
-  const ed=e.target.closest("[data-fedit]");if(ed){fs=+ed.dataset.fedit;fEdit=true;renderFinder();return}
+  if(e.target.closest("#fBack")){if(fEdit)fCancel();else if(history.state&&history.state.g===fs){history.back();return}else fs--;renderFinder();return}
+  const ed=e.target.closest("[data-fedit]");if(ed){fs=+ed.dataset.fedit;fEdit=true;const k=FQ[fs].k;fOld=[k,Array.isArray(fa[k])?[...fa[k]]:fa[k]];renderFinder();return}
   const sw=e.target.closest("[data-fswap]");if(sw){fSwap[sw.dataset.fswap]=(fSwap[sw.dataset.fswap]||0)+1;renderFinder();return}
   const qk=e.target.closest("[data-fquick]");if(qk){const k=qk.dataset.fquick,tog=(L,v)=>{const i=L.indexOf(v);i>=0?L.splice(i,1):L.push(v)};
     if(k==="billigare"){if(fa.budget==="150"){toast("Det här är redan den lägsta prisnivån");return}fa.budget=fa.budget==="9999"||fa.budget==="0"?"300":"150"}
     if(k==="lyx"){if(!fa.styles.includes("lyx")&&fa.styles.length>=3)fa.styles.pop();tog(fa.styles,"lyx")}if(k==="disk")tog(fa.must,"diskmaskin");
     if(k==="farg"){tog(fa.must,"fargat");fa.must=fa.must.filter(m=>m!=="klart")}
     fSwap={};renderFinder();return}
-  if(e.target.closest("#fRestart")){fs=0;fEdit=false;fa.drinks=[];fa.occ=[];fa.styles=[];fa.must=[];delete fa.budget;delete fa.count;fSwap={};renderFinder();return}
+  if(e.target.closest("#fRestart")){if(history.state&&history.state.g!=null)history.replaceState({g:0},"",location.href);fs=0;fEdit=false;fa.drinks=[];fa.occ=[];fa.styles=[];fa.must=[];delete fa.budget;delete fa.count;fSwap={};renderFinder();return}
   if(e.target.closest("#fSave")){saveOnce({type:"guide",title:"Glasguiden: "+finderSummary(S.finder),data:{ids:finderRes.map(r=>r.p.id),count:+fa.count}},"Sparat i Mitt glasskåp");return}
   if(e.target.closest("#fShare")){copy(`Mitt glasskåp från SKÅL & CO (${finderSummary(S.finder)}):\n`+finderRes.map(r=>`${r.p.name}, ${kr(per(r.p))} per glas`).join("\n")+`\n${urlFor("glasguiden")}`,"Förslagen är kopierade. Klistra in dem var du vill.");return}
   if(e.target.closest("#fAll")){const out=finderRes.filter(r=>!inStock(r.p));finderRes.filter(r=>inStock(r.p)).forEach(r=>addCart(r.p.id,Math.ceil(+fa.count/r.p.pack),true));toast(out.length?`Setet ligger i varukorgen, utom ${qn(out.map(r=>r.p.name).join(" och "))} som är slut just nu`:"Hela setet ligger i varukorgen")}
@@ -148,7 +173,7 @@ let swI=0,swW={},swLog=[];
 const swLen=()=>swRoundK==="duell"?DUEL.length:SWDECK.length;
 const buzz=()=>{if(!reduce&&navigator.vibrate&&matchMedia("(pointer:coarse)").matches)try{navigator.vibrate(8)}catch(e){}};
 /* Baksidan av ett kort: bara det som står i produktdatan */
-function swBack(p){return `<div class="sback" aria-hidden="true"><span class="mono">Om glaset</span><b>${esc(p.name)}</b>${p.why?`<p>${esc(p.why)}</p>`:""}<dl><div><dt>Passar till</dt><dd>${esc(listJoin(drinkList(p)))}</dd></div><div><dt>Mått</dt><dd>${p.vol} cl · ${p.h} cm hög</dd></div><div><dt>Diskmaskin</dt><dd>${esc(dishTxt(p))}</dd></div><div><dt>Pris</dt><dd>${kr(per(p))} per glas · ${p.pack} i förpackningen</dd></div></dl><small>Tryck igen för att vända tillbaka</small></div>`}
+function swBack(p){return `<div class="sback" aria-hidden="true"><span class="mono">Om glaset</span><b>${esc(p.name)}</b>${p.why?`<p>${esc(p.why)}</p>`:""}<dl><div><dt>Passar till</dt><dd>${esc(listJoin(drinkList(p)))}</dd></div><div><dt>Mått</dt><dd>${cl(p.vol)} · ${cm(p.h)} hög</dd></div><div><dt>Diskmaskin</dt><dd>${esc(dishTxt(p))}</dd></div><div><dt>Pris</dt><dd>${kr(per(p))} per glas · ${p.pack} i förpackningen</dd></div></dl><small>Tryck igen för att vända tillbaka</small></div>`}
 function swFlip(){const el=$('.scard[data-top="true"]');if(!el||!$(".sback",el))return;const on=el.classList.toggle("flip");$(".sback",el).setAttribute("aria-hidden",String(!on));
   const n=$("#swSay");if(n)n.textContent=on?$(".sback",el).innerText.replace(/Tryck igen.*$/,""):""}
 const PROFNAME={skandinavisk:["Nordiskt ljus","enkel nordisk form"],klassisk:["Klassisk kristall","tidlös kristall"],modern:["Ren modern","moderna linjer"],fargstark:["Färgglad vardag","glas med färg"],vintage:["Vintagesalongen","vintage och 1920-tal"],lyx:["Kvällslyx","lyx och tyngd"],rustik:["Rustik värme","hantverk och struktur"]};
@@ -175,8 +200,8 @@ function bindDrag(el){
   el.addEventListener("pointermove",e=>{if(!on)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;st("yes").style.opacity=Math.max(0,dx/110);st("no").style.opacity=Math.max(0,-dx/110);st("save").style.opacity=Math.max(0,-dy/110)*(Math.abs(dx)<60?1:0)});
   const end=()=>{if(!on)return;on=false;el.style.transition="";
     if(dx>110)swipe("yes");else if(dx<-110)swipe("no");else if(dy<-110)swipe("save");
-    else{el.style.transform="";$$(".stamp",el).forEach(s=>s.style.opacity=0);if(Math.abs(dx)<6&&Math.abs(dy)<6&&swMode!=="group")swFlip()}dx=dy=0};
-  el.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&swMode!=="group"){e.preventDefault();swFlip()}});
+    else{el.style.transform="";$$(".stamp",el).forEach(s=>s.style.opacity=0);if(Math.abs(dx)<6&&Math.abs(dy)<6)swFlip()}dx=dy=0};
+  el.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")){e.preventDefault();swFlip()}});
   el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
 }
 function flyCard(kind){const el=$('.scard[data-top="true"]');
@@ -229,6 +254,8 @@ $("#deck").addEventListener("click",e=>{const b=e.target.closest("[data-duel]");
 function swStart(k){swRoundK=k||swRoundK;swI=0;swW={};swLog=[];if(swRoundK==="duell")buildDuel();else buildDeck();track("tool_use",{tool:"glas-swipe",round:swRoundK});renderDeck()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-swround]");if(!b)return;if(b.dataset.swround===swRoundK&&swI===0)return;swStart(b.dataset.swround)});
 const swLiked=()=>[...new Set(swLog.filter(l=>(l.kind==="yes"||l.kind==="save")&&byId[l.id]).map(l=>l.id))].map(id=>byId[id]);
+/* Har man bara svept nej finns ingen stil att sätta namn på */
+const hasStyle=w=>Object.keys(STYLEN).some(s=>(w["s:"+s]||0)>0);
 function buildProfile(w){
   const styles=Object.keys(STYLEN).filter(s=>(w["s:"+s]||0)>0).sort((a,b)=>w["s:"+b]-w["s:"+a]);
   const drinks=Object.keys(DRINKN).filter(d=>(w["d:"+d]||0)>0).sort((a,b)=>w["d:"+b]-w["d:"+a]);
@@ -237,6 +264,9 @@ function buildProfile(w){
   return {name:PROFNAME[top][0],summary:summary||"öppen för det mesta",w:{...w},ts:Date.now()};
 }
 function renderProfile(done){
+  if(done&&!hasStyle(swW)){
+    $("#profile").innerHTML=`<span class="mono">Din stil</span><h2 class="pc-h">Ingen tydlig stil än.</h2><p class="lead" style="font-size:17px">Inget glas stack ut den här gången. Prova en runda till, eller börja med vad du ska dricka i Glasguiden.</p><div class="pdp-actions"><button class="btn btn-primary" id="swAgain">Igen med nya glas</button><a class="btn btn-ghost" href="glasguiden/">Glasguiden</a></div>`;
+    $("#swAgain").addEventListener("click",()=>swStart());return}
   const w=swW,keys=Object.keys(w).filter(k=>k.startsWith("s:")||k.startsWith("d:")).filter(k=>w[k]>0).sort((a,b)=>w[b]-w[a]).slice(0,4);
   const max=Math.max(1,...keys.map(k=>w[k]));
   const label=k=>k.startsWith("s:")?STYLEN[k.slice(2)]:DRINKN[k.slice(2)];
@@ -244,7 +274,7 @@ function renderProfile(done){
   const liked=done?swLiked():[],neg=done?Object.keys(STYLEN).filter(st=>(w["s:"+st]||0)<0).sort((a,b)=>w["s:"+a]-w["s:"+b])[0]:null,other=swRoundK==="duell"?["stil","Svep en runda"]:["duell","Prova Det här eller det där"];
   $("#profile").innerHTML=done?`<span class="mono">Din stil</span><h2 class="pc-h">${esc(prof.name)}</h2><p class="lead" style="font-size:17px">Du gillar ${esc(prof.summary)}.</p><div class="bars">${keys.map(k=>`<div>${esc(label(k))}<i style="--w:${Math.round(w[k]/max*100)}%"></i></div>`).join("")}</div>${neg?`<p class="note sw-neg">Minst lockar: ${esc(PROFNAME[neg][1])}.</p>`:""}${liked.length?`<span class="mono">Glasen du gillade</span><div class="sw-liked">${liked.slice(0,8).map(p=>`<a href="glas/${p.id}/" data-open="${p.id}" title="${esc(p.name)}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="${esc(p.name)}"></a>`).join("")}</div>${liked.length>1?`<p style="margin:0 0 18px"><button class="small-btn" id="swCmp">Jämför ${Math.min(liked.length,MAXCMP)} av dem</button></p>`:""}`:""}<span class="mono">Tre glas för dig</span><div class="gk-list">${recommend(3).map(r=>`<a class="gk-item" href="glas/${r.p.id}/" data-open="${r.p.id}"><img src="${img(r.p,true)}" data-pimg="${r.p.id}" alt=""><div><b>${esc(r.p.name)}</b><small>${esc(r.why||r.p.why)}</small></div><span>${kr(r.p.price)}</span></a>`).join("")}</div><div class="pdp-actions" style="margin-top:16px"><button class="small-btn" id="swShare">${navigator.share?"Dela min stil":"Kopiera min stil"}</button><button class="small-btn" id="swAgain">Igen, med nya glas</button><button class="small-btn" data-swround="${other[0]}">${other[1]}</button><a class="small-btn" href="glasskap/">Mitt glasskåp</a></div>`
   :!swI&&S.profile&&S.profile.name?`<span class="mono">Din stil</span><h2 class="pc-h">${esc(S.profile.name)}</h2><p class="lead" style="font-size:17px">Du gillar ${esc(S.profile.summary||"")}.</p><p class="note">Swipea igen för att uppdatera din stil. Glasguiden och förslagen på sajten använder den.</p>`
-  :`<span class="mono">Din smak hittills</span><h2 class="pc-h">${swI>=3&&keys.length?"Just nu: "+esc(buildProfile(w).name):swI?"Vi lär oss.":swRoundK==="duell"?"Välj ett av två.":"Börja swipea."}</h2>${keys.length?`<div class="bars">${keys.map(k=>`<div>${esc(label(k))}<i style="--w:${Math.round(w[k]/max*100)}%"></i></div>`).join("")}</div>`:`<p class="note">${swRoundK==="duell"?`Två glas i taget. Välj det du helst ställer fram. Efter ${DUEL.length} par`:`Varje bild säger något om din stil. Efter ${SWDECK.length} bilder`} får du ett namn på din stil och tre glas som passar. Tryck på ett glas för att vända det och läsa mer.</p>`}<p class="note">${swI} av ${swLen()} ${swRoundK==="duell"?"par":"bilder"}</p>`;
+  :`<span class="mono">Din smak hittills</span><h2 class="pc-h">${swI>=3&&hasStyle(w)?"Just nu: "+esc(buildProfile(w).name):swI?"Vi lär oss.":swRoundK==="duell"?"Välj ett av två.":"Börja swipea."}</h2>${keys.length?`<div class="bars">${keys.map(k=>`<div>${esc(label(k))}<i style="--w:${Math.round(w[k]/max*100)}%"></i></div>`).join("")}</div>`:`<p class="note">${swRoundK==="duell"?`Två glas i taget. Välj det du helst ställer fram. Efter ${DUEL.length} par`:`Varje bild säger något om din stil. Efter ${SWDECK.length} bilder`} får du ett namn på din stil och tre glas som passar. Tryck på ett glas för att vända det och läsa mer.</p>`}<p class="note">${swI} av ${swLen()} ${swRoundK==="duell"?"par":"bilder"}</p>`;
   if(done){
     $("#swAgain").addEventListener("click",()=>swStart());
     const txt=`Min glasstil hos SKÅL & CO: ${prof.name}. Jag gillar ${prof.summary}.`;
@@ -254,7 +284,8 @@ function renderProfile(done){
 }
 function finishSwipe(){
   $("#deck").classList.add("fin");
-  $("#deck").innerHTML=`<div class="scard" style="cursor:default;display:grid;place-items:center;text-align:center;padding:30px"><div class="t" style="position:relative;inset:auto"><b>Klart!</b><span>${authOn()&&!AUTH.user?"Logga in för att spara din stil på kontot.":"Din stil är sparad i Mitt glasskåp."}</span></div></div>`;
+  $("#deck").innerHTML=`<div class="scard" style="cursor:default;display:grid;place-items:center;text-align:center;padding:30px"><div class="t" style="position:relative;inset:auto"><b>Klart!</b><span>${!hasStyle(swW)?"Vi hittade ingen tydlig stil.":authOn()&&!AUTH.user?"Logga in för att spara din stil på kontot.":"Din stil är sparad i Mitt glasskåp."}</span></div></div>`;
+  if(!hasStyle(swW)){track("tool_complete",{tool:"glas-swipe",style:"ingen"});renderProfile(true);return}
   S.profile=buildProfile(swW);track("tool_complete",{tool:"glas-swipe",style:buildProfile(swW).name});S.saved=S.saved.filter(x=>x.type!=="swipe");S.saved.unshift({type:"swipe",title:"Glas-swipe: "+S.profile.name,data:{log:swLog.slice(-20)},ts:Date.now()});save();nudgeLogin("stil");
   renderProfile(true);
 }
@@ -386,28 +417,35 @@ $("#menuGo").addEventListener("click",async()=>{
     if(out&&Array.isArray(out.roles))plan={guests:Math.min(12,Math.max(2,parseInt(out.guests)||6)),roles:out.roles.filter(r=>ROLES.some(x=>x[0]===r)),style:STY[out.style]?out.style:T.style,why:String(out.why||"").slice(0,200),ai:true};
   }catch(e){if(e&&e.code==="not_granted")aiOff=true}}
   if(!plan)plan=menuRules(q);track("tool_use",{tool:"beskriv-middagen",ai:!!plan.ai});
-  T.guests=plan.guests;T.on=new Set(plan.roles.length?plan.roles:["vatten"]);T.style=plan.style;T.why=plan.why;
-  renderTable();btn.disabled=false;note.textContent=plan.ai?"Förslag från Claude. Ändra det du vill.":"Förslag utifrån dina ord. Ändra det du vill.";
+  T.guests=plan.guests;T.on=new Set(plan.roles.length?plan.roles:["vatten"]);T.style=plan.style;T.why=plan.why;if(plan.season)T.season=plan.season;
+  renderTable();btn.disabled=false;note.textContent=plan.ai?"Förslag från Claude. Ändra det du vill.":plan.none?"Vi hittade ingen dryck i texten, så bordet har bara vattenglas. Skriv gärna vad ni ska dricka.":"Förslag utifrån dina ord. Ändra det du vill.";
 });
+/* Tillfället i texten sätter bordets tillfälle, och engelska översätts först */
+const MSEASON=[["julbord","jul[a-zåäöé]*|christmas|xmas"],["krafta","kräft[a-zåäöé]*|crayfish"],["midsommar","midsommar[a-zåäöé]*|midsummer"],["nyar","nyår[a-zåäöé]*|new year[a-z']*"],["brollop","bröllop[a-zåäöé]*|vigsel[a-zåäöé]*"]];
 function menuRules(q){
-  const NUMW={två:2,tre:3,fyra:4,fem:5,sex:6,sju:7,åtta:8,nio:9,tio:10,elva:11,tolv:12};
+  const raw=svQuery(q).toLowerCase();
   /* "inget vin" och "utan kaffe" ska inte räknas som vin och kaffe */
-  const t=" "+q.toLowerCase().replace(/\b(inget|ingen|inga|utan|ej|inte)\s+[a-zåäöé]+/g," ")+" ";
-  const dry=/alkoholfri|utan alkohol|ingen alkohol|nykter/.test(q.toLowerCase());
-  const has=re=>new RegExp("(^|[^a-zåäöé])(?:"+re+")(?![a-zåäöé])").test(t),W="[a-zåäöé]*";
-  let g=guestsIn(t)||+(t.match(/(?:för|blir|är|vi)\s+(\d{1,2})(?!\d|\s*(?:rätt|sort|olika|kr|cl))/)||[])[1]||0;if(!g)for(const [w,v] of Object.entries(NUMW))if(new RegExp("(?:^|[^a-zåäö])"+w+"(?![a-zåäö]|\\s+(?:rätt|sort|olika))").test(t)){g=v;break}
+  const t=" "+raw.replace(/\b(inget|ingen|inga|utan|ej|inte|no|without)\s+[a-zåäöé]+/g," ")+" ";
+  const dry=/alkoholfri|utan alkohol|ingen alkohol|nykter|no alcohol/.test(raw);
+  const W="[a-zåäöé]*",re1=re=>new RegExp("(^|[^a-zåäöé])(?:"+re+")(?![a-zåäöé])"),has=re=>re1(re).test(t),N=Object.keys(NUMSV).join("|");
+  const num=x=>+x||NUMSV[x]||0;
+  /* Alla sällskap räknas ihop: "2 vuxna och 3 barn" är fem */
+  let g=0;for(const m of t.matchAll(new RegExp("(?:^|[^a-zåäöé\\d])(\\d{1,3}|"+N+")\\s*(?:st\\s)?(?:gäst|person|kuvert|vuxna|barn(?![a-zåäö])|vänner|kompisar|pers(?![a-zåäö]))","g")))g+=num(m[1]);
+  if(!g){const m=t.match(new RegExp("(?:för|blir|är|vi|for)\\s+(\\d{1,3}|"+N+")(?![\\da-zåäö]|\\s*(?:rätt|sort|olika|kr|cl))"))||t.match(new RegExp("(?:^|[^a-zåäö])("+N+")(?![a-zåäö]|\\s+(?:rätt|sort|olika))"));if(m)g=num(m[1])}
   const roles=["vatten"];const why=[];
-  if(!dry&&has("(?:röd|vit|rosé)?vin(?:et|er|glas)?|lamm"+W+"|kött"+W+"|oxfilé"+W+"|vilt"+W+"|ost(?:ar|bricka)?|pasta|fisk"+W+"|skaldjur")){roles.push("vin");why.push("vinglas till maten")}
-  if(!dry&&has("bubbel|champagne|cava|prosecco|skål(?:a|en)?|nyår"+W+"|fördrink"+W)){roles.push("bubbel");why.push("bubbel till skålen")}
-  if(!dry&&has("drink"+W+"|cocktail"+W+"|martini|gin"))roles.push("drink");
-  if(!dry&&has("whisky|avec|cognac|snaps"+W+"|kräft"+W)){roles.push("avec");why.push("avecglas")}
-  if(has("kaffe|kaffet|espresso")){roles.push("kaffe");why.push("kaffe efter maten")}
+  if(!dry&&has("(?:röd|vit|rosé)?vin(?:et|er|glas)?|(?:rött|vitt|rosé)(?! (?:vin|bord|porslin|glas))|vinprovning"+W+"|sake|lamm"+W+"|kött"+W+"|oxfilé"+W+"|vilt"+W+"|ost(?:ar|bricka)?|pasta|fisk"+W+"|skaldjur")){roles.push("vin");why.push("vinglas till maten")}
+  if(!dry&&has("bubbel|skumpa"+W+"|mousserande|champagne"+W+"|crémant|cava|prosecco|skål(?:a|en)?|nyår"+W+"|new year"+W+"|fördrink"+W)){roles.push("bubbel");why.push("bubbel till skålen")}
+  if(!dry&&has("drink"+W+"|cocktail"+W+"|martini|gin|spritz|negroni"))roles.push("drink");
+  if(!dry&&has("whisk"+W+"|avec|cognac|konjak|snaps"+W+"|schnapps|nubbe"+W+"|akvavit|julbord"+W+"|kräft"+W+"|crayfish")){roles.push("avec");why.push("avecglas")}
+  if(has("kaffe|kaffet|espresso|te|tea|teet|glögg"+W)){roles.push("kaffe");why.push(has("glögg"+W)&&!has("kaffe"+W)?"glas till glöggen":has("te|tea|teet")&&!has("kaffe"+W+"|espresso")?"glas till teet":"kaffe efter maten")}
   if(has("efterrätt"+W+"|dessert"+W+"|panna cotta|glass")){roles.push("dessert");why.push("dessertskålar")}
-  if(!dry&&has("öl|ölen|ölglas|ipa|pilsner|kräft"+W)){roles.push("ol");why.push("ölglas")}
-  if(roles.includes("vin")&&(+g||6)>=4)roles.push("karaff");
-  const style=has("jul"+W+"|elegant"+W+"|fin|fint|fina|lyx"+W)?"lyx":has("sommar"+W+"|midsommar"+W+"|färg"+W)?"fargstark":has("vintage|20-tal")?"vintage":has("enkel|enkelt|vardag"+W)?"skandinavisk":T.style;
+  if(!dry&&has("öl|ölen|ölglas|ölprovning"+W+"|ipa|lager|pilsner|julbord"+W+"|kräft"+W+"|crayfish")){roles.push("ol");why.push("ölglas")}
+  const season=(MSEASON.find(([,re])=>re1(re).test(" "+raw+" "))||[])[0]||null,known=roles.length>1;
+  if(season&&!known&&!dry)SEASONS[season][1].on.forEach(r=>{if(!roles.includes(r)&&ROLES.some(x=>x[0]===r))roles.push(r)});
+  if(roles.includes("vin")&&(+g||6)>=4&&!roles.includes("karaff"))roles.push("karaff");
+  const style=has("jul"+W+"|christmas|elegant"+W+"|fin|fint|fina|lyx"+W)?"lyx":has("sommar"+W+"|midsommar"+W+"|färg"+W)?"fargstark":has("vintage|20-tal")?"vintage":has("enkel|enkelt|simple|vardag"+W)?"skandinavisk":season?SEASONS[season][1].style:T.style;
   const txt=[why.length?"Vi lade till "+why.join(", ")+".":"",+g>12?"Studion visar högst 12 kuvert.":""].filter(Boolean).join(" ");
-  return {guests:Math.min(12,Math.max(2,+g||6)),roles,style,why:txt};
+  return {guests:Math.min(12,Math.max(2,+g||(season?SEASONS[season][1].guests:6))),roles,style,season:season||"middag",why:txt,none:!known&&!season&&!dry};
 }
 
 /* Barstudion ligger nu i Färdiga set. Sparade barkit öppnar setet som motsvarar kitet */
@@ -421,7 +459,7 @@ function renderTrial(){
   $("#trialPaused").hidden=TRIAL_ON;$('[data-view="provladan"] .page-head .lead').hidden=!TRIAL_ON;$("#trialOn").hidden=!TRIAL_ON;$("#trial").hidden=!TRIAL_ON;$("#trialAdd").closest(".scene").hidden=!TRIAL_ON;
   if(TRIAL_ON)refocus($("#trial"),drawTrial)}
 function drawTrial(){
-  $("#trial").innerHTML=P.filter(p=>p.cat!=="karaff").map(p=>`<label><input type="checkbox" data-trial="${p.id}" ${trialSel.has(p.id)?"checked":""}><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><span><b style="display:block;font-weight:500">${esc(p.name)}</b><small style="color:var(--muted)">${esc(p.mat)} · ${p.vol} cl</small></span></label>`).join("");
+  $("#trial").innerHTML=P.filter(p=>p.cat!=="karaff").map(p=>`<label><input type="checkbox" data-trial="${p.id}" ${trialSel.has(p.id)?"checked":""}><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><span><b style="display:block;font-weight:500">${esc(p.name)}</b><small style="color:var(--muted)">${esc(p.mat)} · ${cl(p.vol)}</small></span></label>`).join("");
   $("#trialSum").textContent=trialSel.size===3?"Tre glas valda: "+[...trialSel].map(i=>byId[i].name).join(", "):`Välj ${3-trialSel.size} glas till`;
   $("#trialAdd").disabled=trialSel.size!==3;
 }
@@ -455,7 +493,7 @@ function giftScore(p,a){
   let sc=int?6:0;if(int&&a.who!=="allt")why.push("Till "+GINT[a.who][0]);
   const occHit=(o.occ||[]).filter(x=>p.occ.includes(x)).length+(o.drinks||[]).filter(x=>p.drinks.includes(x)).length;
   sc+=occHit*1.5;if(occHit)why.push("Passar till "+GOCC[a.occ][0]);
-  (o.props||[]).forEach(x=>{if(p.props.includes(x)){sc+=1.2;why.push(x==="kristall"?"Kristall, kan graveras":PROPS[x])}});
+  (o.props||[]).forEach(x=>{if(p.props.includes(x)){sc+=1.2;why.push(x==="kristall"&&p.cat!=="karaff"&&ADDP.grav!==null?"Kristall, kan graveras":PROPS[x])}});
   (o.style||[]).forEach(x=>{if(p.style.includes(x))sc+=.6});
   if(a.style&&p.style.includes(a.style)){sc+=3;why.push(STYLEN[a.style])}
   if(a.for==="par"&&p.pack>=2){sc+=1;why.push(p.pack+" st i förpackningen")}
@@ -485,14 +523,15 @@ function renderGift(){
     if(!html)html='<p class="lead">Ett helt set ryms inte i budgeten. Höj budgeten, eller välj en sak.</p>';
   }else{
     const L=ranked.filter(r=>r.p.price<=bud).slice(0,3);
-    html=L.map(card).join("")||'<p class="lead">Höj budgeten lite, så hittar vi något.</p>';
+    const near=L.length?null:[...ranked].filter(r=>inStock(r.p)).sort((x,y)=>x.p.price-y.p.price)[0];
+    html=L.map(card).join("")||(near?`<p class="lead" style="grid-column:1/-1;margin:0">Inget ryms i budgeten. Det här är närmast:</p>`+card(near):'<p class="lead">Höj budgeten lite, så hittar vi något.</p>');
   }
   $("#gRes").innerHTML=html;
 }
 ["gWho","gFor","gOcc","gBud","gStyle","gSet"].forEach(id=>$("#"+id).addEventListener("change",()=>{renderGift();track("tool_use",{tool:"presentguiden",who:$("#gWho").value,occasion:$("#gOcc").value,set:$("#gSet").value})}));
-$("#dDate").min=new Date().toISOString().slice(0,10);
+$("#dDate").min=isoDay();
 $("#dateForm").addEventListener("submit",e=>{e.preventDefault();const n=$("#dName").value.trim(),d=$("#dDate").value;if(!n||!d){toast("Fyll i namn och datum");return}
-  if(d<new Date().toISOString().slice(0,10)){toast("Välj ett datum som inte har varit");return}
+  if(d<isoDay()){toast("Välj ett datum som inte har varit");return}
   S.dates.push({name:n.slice(0,40),date:d,budget:+$("#gBud").value,who:$("#gWho").value,occ:$("#gOcc").value});save();$("#dName").value="";$("#dDate").value="";nudgeLogin("sparat");toast("Datumet är sparat i Mitt glasskåp")});
 
 /* ---------- Glasjournalen ----------

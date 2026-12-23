@@ -12,7 +12,7 @@ function viewEnter(v){
 /* Bilder tonar in när de är avkodade, i stället för att ritas uppifrån */
 const FADE=".card .ph img:not(.alt),.cat img,.coll img,.setc-img img,.mstage>img,.lb-img";
 const fadeOk=im=>im.classList.add("ok");
-document.addEventListener("load",e=>{const t=e.target;if(t.tagName==="IMG"&&t.matches(FADE))fadeOk(t)},true);
+document.addEventListener("load",e=>{const t=e.target;if(t.tagName==="IMG"&&(t.matches(FADE)||t.matches(".card .ph .alt")))fadeOk(t)},true);
 document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG")fadeOk(t)},true);
 const markImgs=r=>$$("img",r).forEach(im=>{if(im.complete&&im.matches(FADE))fadeOk(im)});
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)n.tagName==="IMG"?(n.complete&&n.matches(FADE)&&fadeOk(n)):markImgs(n)}))).observe(document.body,{childList:true,subtree:true});
@@ -219,10 +219,12 @@ function closeLayers(){
   if($("#mmenu").classList.contains("open"))closeMenu();
   if(layerOpen(modal))closeModal();
 }
+/* Hjulet eller fingret på den mörka ytan runt en ruta ska inte flytta sidan bakom */
+["wheel","touchmove"].forEach(n=>modal.addEventListener(n,e=>{if(!e.target.closest(".box")&&e.cancelable)e.preventDefault()},{passive:false}));
 const layerMo=new MutationObserver(()=>queueMicrotask(layerSync));
 LAYERS().forEach(el=>layerMo.observe(el,{attributes:true,attributeFilter:["class"]}));
-addEventListener("popstate",e=>{
-  if(skipPop){skipPop=false;e.stopImmediatePropagation();queueMicrotask(layerSync);return}
-  if(anyLayer()){e.stopImmediatePropagation();closeLayers();queueMicrotask(()=>{if(anyLayer())layerSync()});return}
-  popNav=true;
-},true);
+popGuard=()=>{
+  if(skipPop){skipPop=false;queueMicrotask(layerSync);return true}
+  if(anyLayer()){closeLayers();queueMicrotask(()=>{if(anyLayer())layerSync()});return true}
+  popNav=true;return false;
+};
