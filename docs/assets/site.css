@@ -2262,3 +2262,54 @@ html.splash-quick.splash-out .splash{transition:opacity .45s ease,transform .55s
   .role input[type=checkbox]{width:28px;height:28px}
   html:not(.show-on) .show-ch .btn{min-height:44px}
 }
+
+/* ---------- Version 45 ---------- */
+/* Glasets namn är en länk, men ser ut som förut */
+.plink{color:inherit;text-decoration:none}
+.card h3 .plink:hover,.gk-item .plink:hover,.mp .plink:hover,.pick .plink:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+a.gk-item:hover{border-color:var(--accent)}
+/* En rubrik som får fokus av sidan själv behöver ingen ram */
+:is(h1,h2,h3)[tabindex="-1"]:focus-visible{outline:none}
+/* Kväll till dag: den gamla bilden ligger kvar under tills den nya är framme */
+.mstage .was{position:absolute;inset:0;pointer-events:none}
+.mstage .was img{width:100%;height:100%;object-fit:cover}
+@media (hover:hover){.lux .card .ph:hover .alt:not(.ok){opacity:0}}
+/* Verktygen börjar högre upp, så att själva verktyget syns direkt */
+:is([data-view="glasguiden"],[data-view="present"],[data-view="dukning"]) .page-head{padding-top:clamp(96px,8vw,118px);padding-bottom:24px}
+:is([data-view="glasguiden"],[data-view="present"],[data-view="dukning"]) .page-head .mono{margin-bottom:8px}
+:is([data-view="glasguiden"],[data-view="present"],[data-view="dukning"]) .page-head h1{font-size:clamp(34px,4vw,54px)}
+:is([data-view="glasguiden"],[data-view="present"],[data-view="dukning"]) .page-head .lead{max-width:76ch;margin-top:10px}
+.ways-w{margin-top:16px}
+#fToggle{white-space:nowrap}
+@media (min-width:1081px){
+  .finder{padding:clamp(28px,3vw,48px)}
+  .g-stage.g3-on{width:auto;height:clamp(300px,calc(100svh - 440px),506px);max-width:100%}
+}
+@media (min-width:641px) and (max-width:1080px){
+  .finder{grid-template-columns:minmax(0,1fr) 230px;gap:32px;padding:36px}
+  .finder:has(.fres){grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  :is([data-view="glasguiden"],[data-view="present"],[data-view="dukning"]) .page-head{padding-top:86px;padding-bottom:12px}
+  :is([data-view="glasguiden"],[data-view="present"],[data-view="dukning"]) .page-head :is(.mono,.lead){display:none}
+  :is([data-view="glasguiden"],[data-view="present"],[data-view="dukning"]) .page-head h1{font-size:27px}
+  .ways-w{margin-top:12px}
+  .ways-w>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  /* Glaset står bredvid frågan och fylls medan man väljer */
+  .finder{position:relative;gap:0}
+  .finder:not(:has(.fres))>div:last-child{position:absolute;right:12px;top:48px;width:108px}
+  .finder .g-stage,.finder .g-stage.g3-on{max-width:108px;aspect-ratio:3/4}
+  .finder .g-label{display:none}
+  .fq>.mono,.fq>.fq-h,.fq>.fq-h+.note{margin-right:112px!important}
+  .fq{min-height:150px}
+  .fq>.fq-h{font-size:23px}
+}
+/* Långa namn bryts i stället för att göra sidan bredare */
+.wed-head h2,.gk-item b,.gk-list span,.g-room b,.pc-h,.lv-head h1,.bv h2,.gkd-id h1,.gk section b,.gk b,.notis p{overflow-wrap:anywhere}
+.wed-head>div{min-width:0}
+.wed-edit{flex-basis:100%}
+.wed-edit summary,.gk-rest summary{cursor:pointer;color:var(--accent);padding:10px 0;width:max-content;max-width:100%}
+.gk-rest[open] summary{margin-bottom:6px}
+/* Svep mellan produktbilderna fungerar med fingret, och rutan tar inte med sig sidan bakom */
+#mstage>img{touch-action:pan-y pinch-zoom}
+.modal .box{overscroll-behavior:contain}

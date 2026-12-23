@@ -90,7 +90,7 @@ with sync_playwright() as p:
     tab("#checkout"); g.keyboard.press("Enter"); g.wait_for_timeout(400)
     tab("#coName"); g.keyboard.type("Maja Lind")
     tab("#coMail"); g.keyboard.type("maja@exempel.se"); g.keyboard.press("Enter"); g.wait_for_timeout(500)
-    check("Glasen är på väg" in g.inner_text("#mbody"), "köpet gick inte igenom med tangentbord")
+    check("Tack för din beställning" in g.inner_text("#mbody"), "köpet gick inte igenom med tangentbord")
     check(g.evaluate("document.activeElement.id") == "coDone", "fokus ska ligga på kvittot")
     # Skötselrådet säger samma sak som guiderna
     g.goto(B + "glas/bourgogne/", wait_until="load"); g.wait_for_timeout(300)

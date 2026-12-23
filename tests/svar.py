@@ -19,12 +19,27 @@ def check(ok, msg):
 
 def ask(pg, q):
     n = pg.evaluate("document.querySelectorAll('#msgs > *').length")
-    pg.fill("#concIn", q); pg.keyboard.press("Enter"); pg.wait_for_timeout(1300)
-    return pg.evaluate("n=>[...document.querySelectorAll('#msgs > *')].slice(n+1).map(e=>e.innerText).join(' ').replace(/\\s+/g,' ')", n)
+    las = "n=>[...document.querySelectorAll('#msgs > *')].slice(n+1).map(e=>e.innerText).join(' ').replace(/\\s+/g,' ')"
+    pg.fill("#concIn", q); pg.keyboard.press("Enter")
+    # Vänta tills svaret har kommit och står stilla
+    old, lika = "", 0
+    for _ in range(40):
+        pg.wait_for_timeout(100)
+        t = pg.evaluate(las, n)
+        lika = lika + 1 if t and t == old else 0
+        old = t
+        if lika >= 3:
+            break
+    return old
 
 
 # Fråga, ord som ska finnas i svaret, ord som inte får finnas
-SV = [("Jag beställde i fredags, när kommer paketet?", ["Leveranstiden står"], ["Nej, inget"]),
+SV = [("Finns Pärla i lager?", ["finns i lager", "Pärla"], ["Ölglas"]), ("tål nora diskmaskin", ["Nora", "handdisk"], []), ("öl med mycket humle", ["Humle Ölglas"], []),
+      ("Kan jag ångra ett graverat glas?", ["omfattas normalt inte"], []), ("Jag hatar champagne", ["hoppar vi över"], ["Champagneflöjt", "Coupe"]), ("Jag dricker inte alkohol", ["Alkoholfria"], ["hoppar vi över"]),
+      ("Får jag spårning på paketet?", ["egen spårning"], []), ("Hur många glas är det i en förpackning?", ["Det är olika"], []), ("Slår ni in presenter?", ["Presentinslagning"], []),
+      ("Har ni färgade glas?", ["Bölja"], ["Kupa"]), ("Vilket är ert dyraste glas?", ["Högst pris"], []), ("Kan jag hämta i butik?", ["ingen fysisk butik"], []), ("Säljer ni tallrikar?", ["bara glas"], []),
+      ("Kan jag köpa till mitt företag?", ["privatpersoner"], []), ("Jag har slagit sönder ett glas", ["reklamera"], []), ("present under 500", ["ryms i budgeten"], []),
+      ("Jag beställde i fredags, när kommer paketet?", ["Leveranstiden står"], ["Nej, inget"]),
       ("Jag vill ångra min beställning från i måndags", ["14 dagars ångerrätt"], ["Nej, inget"]),
       ("Har ni öppet på lördag? Kan jag komma förbi?", [], ["hinner", "Berätta gärna"]),
       ("Jag behöver glas till lördag", ["lördag"], ["Berätta gärna"]),
@@ -96,7 +111,8 @@ SV = [("Jag beställde i fredags, när kommer paketet?", ["Leveranstiden står"]
       ("Stavas det whisky eller whiskey?", ["Skotsk och japansk"], ["Berätta gärna"]),
       ("Kan jag köpa glasen på riktigt?", ["visningsversion"], ["Berätta gärna"]),
       ("Vinglas som tål diskmaskin", ["Kupa"], ["Formen styr"])]
-EN = [("which glass is thinnest?", ["does not say how thin"]), ("which glasses are stackable?", ["These are stackable"]), ("will it get here by friday?", ["Friday", "examples"]),
+EN = [("Can I buy a single glass?", ["sold in packs"]), ("Do you ship to Germany?", ["delivery in Sweden"]), ("Can I get gift wrapping?", ["Gift wrapping"]), ("Is Pärla in stock?", ["is in stock"]),
+      ("Where is my order?", ["own tracking"]), ("I hate champagne", ["skip that"]), ("I don't drink alcohol", ["Alcohol free"]), ("which glass is thinnest?", ["does not say how thin"]), ("which glasses are stackable?", ["These are stackable"]), ("will it get here by friday?", ["Friday", "examples"]),
       ("how much is shipping?", ["Shipping is 39 kr", "examples"]),
       ("What is the Glass Guide?", ["one glass per drink"]),
       ("How do I hold a wine glass?", ["foot or the stem"]),
@@ -110,7 +126,7 @@ EN = [("which glass is thinnest?", ["does not say how thin"]), ("which glasses a
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
-    c = b.new_context(service_workers="block", viewport={"width": 1366, "height": 900})
+    c = b.new_context(reduced_motion="reduce", service_workers="block", viewport={"width": 1366, "height": 900})
     c.add_init_script("localStorage.setItem('skal-consent','no');try{sessionStorage.setItem('skal-nudge','1')}catch(e){}")
     pg = c.new_page()
     pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -189,7 +205,7 @@ with sync_playwright() as p:
     c5.close()
 
     # Engelska: svaren och de nya texterna är översatta
-    c4 = b.new_context(service_workers="block", viewport={"width": 1366, "height": 900})
+    c4 = b.new_context(reduced_motion="reduce", service_workers="block", viewport={"width": 1366, "height": 900})
     c4.add_init_script("localStorage.setItem('skal-consent','no');localStorage.setItem('skal-lang','en');try{sessionStorage.setItem('skal-nudge','1')}catch(e){}")
     e = c4.new_page(); e.on("pageerror", lambda x: errs.append("en: " + str(x)))
     e.goto(B + "hitta/", wait_until="networkidle"); e.wait_for_timeout(700)

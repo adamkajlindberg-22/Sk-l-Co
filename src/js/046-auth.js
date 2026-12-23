@@ -25,30 +25,33 @@ async function initAuth(){
       store={get:async uid=>{const s=await dbm.getDoc(r(uid));return s.exists()?s.data():null},set:(uid,v)=>dbm.setDoc(r(uid),v),del:uid=>dbm.deleteDoc(r(uid))};}
     AUTH.api={auth,au,store};
     auth.onAuthStateChanged(au,u=>onUser(u));
-  }catch(e){console.warn("Inloggningen kunde inte laddas",e);AUTH.ready=true;AUTH.failed=true;renderUserBtn()}
+  }catch(e){console.warn("Inloggningen kunde inte laddas",e);AUTH.ready=true;AUTH.failed=true;renderUserBtn();tell()}
 }
 async function onUser(u){
+  const was=AUTH.user&&AUTH.user.uid;
   AUTH.user=u;AUTH.ready=true;
+  if(typeof gReset==="function"&&was!==(u&&u.uid))gReset();
+  cloud.on=false;cloud.doc=null;cloud.name="";cloud.uid="";clearTimeout(cloud.t);cloud.dirty=false;
   if(u){
-    const {store}=AUTH.api;
+    const {store}=AUTH.api,uid=u.uid;
     try{
-      const d=await store.get(u.uid);
-      if(d&&d.json){try{S=mergeState(S,JSON.parse(d.json))}catch(e){}}
-      cloud.doc={set:obj=>store.set(u.uid,{json:JSON.stringify(obj),ts:Date.now()})};
-      cloud.on=true;cloud.name=u.displayName||(u.email||"").split("@")[0];cloud.provider="firebase";
-      try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-      cloud.dirty=true;flush();
+      const ready=await cloudStart({get:async()=>{const d=await store.get(uid);if(!d||!d.json)return null;try{return JSON.parse(d.json)}catch(e){return null}},set:obj=>store.set(uid,{json:JSON.stringify(obj),ts:Date.now()})},uid);
+      if(!AUTH.user||AUTH.user.uid!==uid)return;
+      ready();cloud.name=u.displayName||(u.email||"").split("@")[0];cloud.provider="firebase";
       track("login",{method:u.providerData[0]?.providerId==="google.com"?"google":"e-post"});
-    }catch(e){console.warn("Kunde inte läsa glasskåpet",e);toast("Inloggad, men glasskåpet kunde inte hämtas just nu.")}
-  }else{cloud.on=false;cloud.doc=null;cloud.name="";}
-  listeners.forEach(fn=>{try{fn()}catch(e){}});
+    }catch(e){if(!AUTH.user||AUTH.user.uid!==uid)return;cloud.name=u.displayName||(u.email||"").split("@")[0];console.warn("Kunde inte läsa glasskåpet",e);toast("Inloggad, men glasskåpet kunde inte hämtas just nu.");AUTH.retry=true}
+  }
+  tell();
   renderUserBtn();
 }
+/* Nådde vi inte kontot vid inloggningen provar vi igen när nätet kommer tillbaka eller fliken visas */
+const authRetry=()=>{if(AUTH.retry&&AUTH.user&&!cloud.on&&!document.hidden){AUTH.retry=false;onUser(AUTH.user)}else if(cloud.on&&cloud.dirty)flush()};
+addEventListener("online",authRetry);document.addEventListener("visibilitychange",authRetry);
 function renderUserBtn(){
   const b=$("#userBtn");if(!b)return;
   const u=AUTH.user;
   const nf=S.favs.length,fv=nf?`, ${nf} ${nf===1?"favorit":"favoriter"}`:"";
-  $("#userSr").textContent=(u?`, inloggad som ${u.displayName||u.email}`:", logga in")+fv;
+  $("#userSr").textContent=(u?`, inloggad som ${qn(u.displayName||u.email)}`:", logga in")+fv;
   b.classList.toggle("signed",!!u);
   $(".u-init",b).textContent=u?((u.displayName||u.email||"?").trim()[0]||"?").toUpperCase():"";
 }
@@ -73,7 +76,7 @@ function openLogin(mode="in",ctx){
   ${ctx?`<button type="button" class="linkbtn" data-mclose style="margin-top:14px">Inte nu, fortsätt utan konto</button>`:""}
   <p class="note" style="margin-top:14px">Genom att skapa ett konto godkänner du att vi sparar ditt glasskåp enligt <a href="villkor/" data-lj="l-integritet" data-mclose>integritetspolicyn</a>.</p></div>`,"Logga in","login");
   const mb=$("#mbody"),err=m=>{$("#lErr",mb).textContent=m||""};
-  $$("[data-lm]",mb).forEach(b=>b.addEventListener("click",()=>openLogin(b.dataset.lm,ctx)));
+  $$("[data-lm]",mb).forEach(b=>b.addEventListener("click",()=>{const m=$("#lMail",mb).value;openLogin(b.dataset.lm,ctx);$("#lMail",mb).value=m;$(`[data-lm="${b.dataset.lm}"]`,mb).focus()}));
   $("#gLogin",mb).addEventListener("click",()=>googleLogin(err));
   $("#loginForm",mb).addEventListener("submit",async e=>{e.preventDefault();
     const mail=$("#lMail",mb).value.trim(),pass=$("#lPass",mb).value,{auth,au}=AUTH.api;
@@ -94,20 +97,42 @@ async function googleLogin(err){
   try{await auth.signInWithPopup(au,p);if(modal.classList.contains("open")&&modal.dataset.kind==="login")closeModal();toast("Välkommen! Ditt glasskåp sparas nu på kontot.")}
   catch(e){if(e.code==="auth/popup-blocked"){auth.signInWithRedirect(au,p);return}(err||toast)(authMsg(e))}
 }
-async function logout(){
+function wipeLocal(){cloud.on=false;cloud.doc=null;cloud.dirty=false;clearTimeout(cloud.t);S=DEF();accSet(null);writeLocal()}
+async function logout(force){
   if(!AUTH.api||!AUTH.user)return;
-  await flush();
-  await AUTH.api.auth.signOut(AUTH.api.au);
-  S=DEF();try{const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);rawS=raw}catch(e){}
-  save();toast("Du är utloggad. Ditt glasskåp finns kvar på kontot.");
+  clearTimeout(cloud.t);
+  if(!force&&!(cloud.on&&await flush())){
+    openModal(`<div class="co"><span class="mono">Logga ut</span><h2 style="margin:8px 0 12px">Det senaste är inte sparat än.</h2><p class="lead" style="font-size:17px">Vi når inte ditt konto just nu. Loggar du ut nu försvinner det du ändrat sedan sist. Vänta gärna tills du har nät.</p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-primary" data-mclose>Vänta</button><button class="btn btn-ghost" id="loForce">Logga ut ändå</button></div></div>`,"Logga ut","logout");
+    $("#loForce").addEventListener("click",()=>{closeModal();logout(true)});return}
+  try{await AUTH.api.auth.signOut(AUTH.api.au)}catch(e){toast(authMsg(e));return}
+  wipeLocal();tell();toast("Du är utloggad. Ditt glasskåp finns kvar på kontot.");
 }
+/* Tar bort det man delat: listor, dukningar man vill ha röster på och den egna raden i grupper. Reglerna låter ägaren tömma dem */
+async function unshareList(pub){const rt=AUTH.rt;if(!rt||!AUTH.user||!pub)return;
+  const k=await rt.get(rt.ref("listor/"+pub+"/kopt"));for(const id of Object.keys(k.val()||{}))await rt.remove(rt.ref("listor/"+pub+"/kopt/"+id));
+  await rt.set(rt.ref("listor/"+pub+"/meta"),{owner:AUTH.user.uid,borta:true,ts:Date.now()})}
+const unshareBord=id=>AUTH.rt&&AUTH.user?AUTH.rt.set(AUTH.rt.ref("bord/"+id+"/meta"),{owner:AUTH.user.uid,borta:true,ts:Date.now()}):Promise.resolve();
+async function unshareAll(){const uid=AUTH.user.uid;
+  for(const l of S.lists)if(l.pub)await unshareList(l.pub);
+  for(const s of S.saved)if(s.bord)await unshareBord(s.bord);
+  for(const r of S.rooms){await AUTH.rt.remove(AUTH.rt.ref("rum/"+r.code+"/folk/"+uid));
+    const m=(await AUTH.rt.get(AUTH.rt.ref("rum/"+r.code+"/meta"))).val();if(m&&m.host===uid)await AUTH.rt.update(AUTH.rt.ref("rum/"+r.code+"/meta"),{hostName:"Någon"})}}
 async function deleteAccount(){
-  const u=AUTH.user;if(!u)return;
-  openModal(`<div class="co"><span class="mono">Radera konto</span><h2 style="margin:8px 0 12px">Radera kontot och glasskåpet?</h2><p class="lead" style="font-size:17px">Kontot, favoriter, listor, glas och sparade val${POINTS_ON?" och poäng":""} tas bort för gott. Kvitton för köp sparar vi ändå i sju år, eftersom bokföringslagen kräver det.</p><p class="login-err" id="dErr" role="alert"></p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-primary" id="dYes">Ja, radera kontot</button><button class="btn btn-ghost" data-mclose>Avbryt</button></div></div>`,"Radera konto","delacc");
-  $("#dYes").addEventListener("click",async()=>{
-    const {store,auth}=AUTH.api;
-    try{await store.del(u.uid);await auth.deleteUser(u);S=DEF();cloud.on=false;cloud.doc=null;save();closeModal();toast("Kontot är raderat.")}
-    catch(e){$("#dErr").textContent=authMsg(e)}
+  const u=AUTH.user;if(!u)return;const pw=u.providerData[0]?.providerId==="password";
+  openModal(`<div class="co"><span class="mono">Radera konto</span><h2 style="margin:8px 0 12px">Radera kontot och glasskåpet?</h2><p class="lead" style="font-size:17px">Kontot, favoriter, listor, glas och sparade val${POINTS_ON?" och poäng":""} tas bort för gott, och länkar du har delat slutar fungera. Kvitton för köp sparar vi ändå i sju år, eftersom bokföringslagen kräver det.</p>
+  <form id="dForm" novalidate>${pw?`<label class="note" for="dPass" style="display:block;margin:16px 0 6px">Ditt lösenord</label><input class="field" id="dPass" type="password" autocomplete="current-password">`:`<p class="note" style="margin-top:14px">Google kan be dig att välja ditt konto igen.</p>`}<p class="login-err" id="dErr" role="alert"></p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-primary" id="dYes">Ja, radera kontot</button><button type="button" class="btn btn-ghost" data-mclose>Avbryt</button></div></form></div>`,"Radera konto","delacc");
+  $("#dForm").addEventListener("submit",async e=>{e.preventDefault();
+    const {store,auth,au}=AUTH.api,b=$("#dYes"),err=m=>{const d=$("#dErr");if(d)d.textContent=m};
+    if(pw&&!$("#dPass").value){err("Skriv ditt lösenord först.");$("#dPass").focus();return}
+    b.disabled=true;err("");
+    /* Först bekräftas att det är rätt person. Annars kunde glasskåpet raderas men kontot bli kvar */
+    try{
+      if(pw)await auth.reauthenticateWithCredential(u,auth.EmailAuthProvider.credential(u.email,$("#dPass").value));
+      else await auth.reauthenticateWithPopup(u,new auth.GoogleAuthProvider());
+      try{await unshareAll()}catch(x){console.warn("Något delat kunde inte tas bort",x)}
+      clearTimeout(cloud.t);cloud.on=false;cloud.doc=null;
+      await store.del(u.uid);await auth.deleteUser(u);wipeLocal();tell();closeModal();toast("Kontot är raderat.")
+    }catch(x){b.disabled=false;err(authMsg(x))}
   });
 }
 document.addEventListener("click",e=>{
