@@ -117,8 +117,9 @@ function followUp(t,raw){
   if(!named&&!ks.length&&CH.keys.length&&(b||n||ex)&&!/varför|hur |vad är|skillnad|glas till|vilke[tn]a? glas|^(?:har ni|finns det|säljer ni|visa|jag (?:söker|letar))/.test(t)){const bud=b?+b[1].replace(/\s/g,""):CH.b,c=n||CH.cnt;return CH.keys.length>1?manyDrinks((c?c+" gäster ":"")+(bud?"under "+bud+" kr":""),CH.keys):answer(compose(CH.keys,{cnt:c,b:bud,gift:CH.gift,extra:ex}))}
   return null}
 function talk(raw){
+  raw=tolka(raw);
   const t=svQuery(raw).trim().replace(/\s+/g," ");
-  const ks=drinkKeys(t),know=/skillnad|varför|(?:^|\s)hur(?! många)|vad är|ska man|kan man|temperatur|grader|(?:^|\s)eller(?:\s|$)|hatar|inte /.test(t);
+  const ks=drinkKeys(t),know=/skillnad|varför|behöver (?:man|jag|vi) (?:verkligen )?(?:olika|flera)|måste|(?:^|\s)hur(?! många)|vad är|ska man|kan man|temperatur|grader|(?:^|\s)eller(?:\s|$)|hatar|inte /.test(t);
   let h=followUp(t,raw);
   if(h===null&&ks.length>1&&!know&&!namedIn(t,raw).length&&/,|(?:^|\s)(?:och|samt|plus|sedan|sen)(?:\s|$)|&/.test(t))h=manyDrinks(t,ks)||null;
   if(h===null)h=answer(raw);
@@ -131,6 +132,8 @@ function talk(raw){
   return h}
 /* Förslagen under samtalet följer det som nyss sades. Namnen översätts inte */
 function chips(){const L=CH.ids.map(i=>byId[i]).filter(Boolean),el=$("#sugg");
+  /* Har svaret egna knappar behövs inga förslag under det */
+  const sist=[...msgs.querySelectorAll(".msg.bot")].pop();if(sist&&sist.querySelector(".conc-val")){el.hidden=true;return}
   if(!L.length)return renderSugg();
   const one=(CH.focus&&byId[CH.focus])||(L.length===1?L[0]:null);
   const C=CH.ask?[...(L.length>1?L.slice(0,3).map(p=>[p.name,p.name,1]):[["Ja, lägg den i varukorgen"]]),["Nej tack"]]:
@@ -143,11 +146,11 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-chcart]"))openC
 const SITEIX=[
  ["Glasguiden","Ett glas för varje dryck, med skälen","glasguiden/",/glasguid|vilket glas|guide|välja glas/],
  ["Glas-swipe","Hitta din stil på en minut","upptack/",/swipe|svep|min stil/],
- ["Dukningsstudion","Duka bordet i 3D","dukning/",/duka|dukning|(?:^|\s)bord/],
- ["Färdiga set","Glas som hör ihop, räknade efter antal gäster","set/",/(?:^|\s)set(?![a-zåäö]{3})|färdig|gäster/],
+ ["Dukningsstudion","Duka bordet i 3D","dukning/",/duka|dukning|(?:^|\s)bord|(?:^|\s)3d(?![a-z])/],
+ ["Färdiga set","Glas som hör ihop, räknade efter antal gäster","set/",/(?:^|\s)set(?![a-zåäö]{3})|färdig|gäster|^\d+ glas$/],
  ["Bröllopslistan","Önska glas och dela länken","brollop/",/bröllop|gifta|önskelist/],
  ["Presentguiden","En present efter mottagare och budget","present/",/present|gåva|julklapp|ge bort/],
- ["Mitt glasskåp","Dina glas, listor och köp","glasskap/",/logga|konto|glasskåp|mina (?:köp|glas|ordrar)|orderhist|favorit|lösenord/],
+ ["Mitt glasskåp","Dina glas, listor och köp","glasskap/",/logga|konto|glasskåp|min(?:a|)? (?:köp|glas|ordrar|order|beställning)|mitt köp|kvitto|(?:^|\s)order(?![a-zåäö])|(?:^|\s)beställning(?![a-zåäö])|orderhist|favorit|lösenord/],
  ["Varumärken","Glasbruken från A till Ö","varumarken/",/varumärk|märken|glasbruk/],
  ["Skötsel av glas","Disk, torkning och förvaring","journal/skota-glas/",/sköt|diska|tvätta|polera|torka|rengör|förvara|fläck/],
  ["Glasjournalen","Guider om glas, dryck och skötsel","journal/",/journal|guider|artik/],
@@ -161,14 +164,14 @@ const SITEIX=[
 ];
 const siteRow=(href,b,s,lj)=>`<a class="hit hit-s" href="${href}"${lj?` data-lj="${lj}"`:""} data-site><div><b>${b}</b><small>${s}</small></div><span aria-hidden="true">→</span></a>`;
 function siteHits(q,glas){
-  const t=svQuery(q).toLowerCase().trim();if(t.length<3)return {};
+  const t=svQuery(q).toLowerCase().trim();if(t.length<3&&t!=="3d")return {};
   const ask=serviceAnswer(t),pre=w=>w.toLowerCase().startsWith(t),
     pages=SITEIX.filter(x=>x[3].test(t)||(t.length>3&&pre(x[0]))).slice(0,3),
     sets=SETS.filter(s=>s.it.every(i=>slot(i[0]))&&t.length>3&&(s.name.toLowerCase().includes(t)||t.includes(s.name.toLowerCase().replace(/(?:en|et)$/,"")))).slice(0,2),
     W=t.split(/[^a-zåäöé]+/).filter(w=>w.length>3&&!GSTOP.test(w)&&!/glas(?:en|et)?$/.test(w)),
     arts=W.length?ART.map(a=>{const ti=a[2].toLowerCase(),ing=a[3].toLowerCase(),br=a[4].join(" ").toLowerCase();return [a,W.reduce((n,w)=>{const s=w.length>5?w.slice(0,-1):w;return n+(ti.includes(s)?4:ing.includes(s)?2:br.includes(s)?.5:0)},0)/W.length]}).filter(x=>x[1]>=(glas?2:1)).sort((a,b)=>b[1]-a[1]).slice(0,glas?2:3).map(x=>x[0]):[];
   /* Hittar vi varken glas eller hjälp svarar glassommelierens kunskapsbank */
-  const kb=!ask&&(!glas&&!pages.length||/^(?:hur|varför|vad är|ska man|kan man|när ska)(?![a-zåäö])/.test(t))?kbAnswer(t,q+"?",false):"";
+  const kb=!ask&&(!glas&&!pages.length||/^(?:hur|varför|vad är|ska man|kan man|när ska)(?![a-zåäö])|presentkort|gåvokort/.test(t))?kbAnswer(t,q+"?",false):"";
   const rows=pages.map(x=>siteRow(x[2],x[0],x[1],x[4])).concat(sets.map(s=>siteRow("set/",s.name,"Färdigt set"))).concat(arts.map(a=>siteRow("journal/"+a[5]+"/",esc(a[2]),"Guide i Glasjournalen")));
   if(!ask&&!kb&&!rows.length)return {};
   /* Ett svar på en fråga står överst, före glasen */

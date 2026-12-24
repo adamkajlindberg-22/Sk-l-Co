@@ -424,7 +424,7 @@ $("#menuGo").addEventListener("click",async()=>{
 /* Tillfället i texten sätter bordets tillfälle, och engelska översätts först */
 const MSEASON=[["julbord","jul[a-zåäöé]*|christmas|xmas"],["krafta","kräft[a-zåäöé]*|crayfish"],["midsommar","midsommar[a-zåäöé]*|midsummer"],["nyar","nyår[a-zåäöé]*|new year[a-z']*"],["brollop","bröllop[a-zåäöé]*|vigsel[a-zåäöé]*"]];
 function menuRules(q){
-  const raw=svQuery(q).toLowerCase();
+  const raw=svQuery(tolka(q)).toLowerCase();
   /* "inget vin" och "utan kaffe" ska inte räknas som vin och kaffe */
   const t=" "+raw.replace(/\b(inget|ingen|inga|utan|ej|inte|no|without)\s+[a-zåäöé]+/g," ")+" ";
   const dry=/alkoholfri|utan alkohol|ingen alkohol|nykter|no alcohol/.test(raw);
