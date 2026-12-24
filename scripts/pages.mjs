@@ -61,7 +61,7 @@ function replaceTag(html, re, tag) {
   return html.replace(re, tag);
 }
 
-function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extraHead = "", noindex = false, base, shop }) {
+function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extraHead = "", noindex = false, base, shop, images = [], cards, chip }) {
   let h = tpl;
   const b = base || "../".repeat(depth);
   // <base> görs absolut direkt, så att den inte räknas om när adressen byts med pushState
@@ -81,6 +81,8 @@ function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extra
   }
   if (imageAlt) h = replaceTag(h, /<meta property="og:image:alt" content="[^"]*">/, `<meta property="og:image:alt" content="${attr(imageAlt)}">`);
   if (show !== "hem") {
+    // Bara filmen har genomskinlig menyrad
+    h = replaceTag(h, /<nav class="nav" id="nav"/, '<nav class="nav solid" id="nav"');
     // Hjältens bilder behövs inte på andra sidor
     h = h.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
     h = h.replace('data-view="hem">', 'data-view="hem" hidden>');
@@ -96,6 +98,45 @@ function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extra
       `<span class="mono" id="shopKicker">${attr(kick)}</span><h1 id="shopTitle">${attr(head)}</h1><p class="lead" id="shopLead">${attr(lead)}</p>`);
   }
   if (extraHead) h = h.replace("</head>", extraHead + "\n</head>");
+  if (cards) h = shopCards(h, cards, chip);
+  return early(h, images);
+}
+
+/* Bilderna som syns först hämtas direkt i stället för att vänta på skriptet. Följer sajtens läge (ljust eller mörkt).
+   Ligger före stilmallen, eftersom ett skript efter den väntar på den */
+function early(h, list) {
+  if (!list.length) return h;
+  const s = `<script>try{(function(L,l){L.forEach(function(x){var e=document.createElement("link");e.rel="preload";e.as="image";e.fetchPriority="high";e.href="assets/"+(l&&x[1]?"d-":"p-")+x[0]+".webp";document.head.appendChild(e)})})(${JSON.stringify(list)},document.documentElement.dataset.skin==="light")}catch(e){}</script>`;
+  return replaceTag(h, /<link rel="stylesheet"/, s + '\n<link rel="stylesheet"');
+}
+
+/* Butikens glas ligger direkt i sidan, så att de syns innan skriptet har laddat och finns för sökmotorer.
+   Korten ritas av samma card() som på sajten (läses ur 01-core.js). Skriptet ritar om dem när det tar över */
+const coreLine = n => {
+  const m = core.match(new RegExp(`^const ${n}=.*$`, "m")); if (!m) throw new Error(n + " saknas i 01-core.js"); return m[0];
+};
+const shopFilled = /const SHOPIFY=\{[^}]*domain:"[^"]/.test(core);
+const card = new Function(`const light=()=>false,isFav=()=>false,shopOn=()=>${shopFilled};
+${["hasDay", "img", "esc", "cl", "kr", "per", "packTxt", "plink", "inStock", "STOCK", "stockTxt", "heartSvg", "starRow", "cmpSet"].map(coreLine).join("\n")}
+${core.slice(core.indexOf("function card("), core.indexOf("\n}", core.indexOf("function card(")) + 2)}
+return card`)();
+// Filtrets namn så som det står i butiken (FACETS i 02-pages.js)
+const facets = pagesJs.slice(pagesJs.indexOf("const FACETS=["));
+const facetName = (v, name) => (facets.match(new RegExp(`\\["${v}","([^"]+)"\\]`)) || [, name])[1].split(",")[0];
+const FIRST = 24; // resten kommer med skriptet, längre ner på sidan
+function shopCards(h, list, chip) {
+  const L = [...list].sort((a, b) => (b.pop || 0) - (a.pop || 0));
+  const S = [...L.filter(p => p.avail !== false), ...L.filter(p => p.avail === false)].slice(0, FIRST);
+  const html = S.map((p, i) => card(p, "", i < 4)).join(""); // de fyra första syns direkt, så deras bilder väntar inte
+  /* Den som har en egen smak, sparade filter eller en sökning i adressen får sin egen ordning av skriptet i stället.
+     Ljust läge får dagsljusbilderna */
+  const one = S.filter(p => p.day === false).map(p => p.id);
+  const own = `<script>(function(){try{var d=document,g=d.getElementById("products"),s=JSON.parse(localStorage.getItem("skal-glasskap-v1")||"{}"),f=sessionStorage.getItem("skal-filter")||"";if(s.profile||s.finder||(s.favs||[]).length||(s.owned||[]).length||location.search.length>1${chip ? "" : '||f.indexOf(\'["\')>0'})g.textContent="";else if(d.documentElement.dataset.skin==="light")g.querySelectorAll("img[data-pimg]").forEach(function(i){if(${JSON.stringify(one)}.indexOf(i.dataset.pimg)<0)i.src=i.getAttribute("src").replace("assets/p-","assets/d-")})}catch(e){}})()</script>`;
+  h = replaceTag(h, /<div class="products" id="products"><\/div>/, () => `<div class="products" id="products">${html}</div>${own}`);
+  h = replaceTag(h, /<span id="count"><\/span>/, `<span id="count">${list.length}${list.length === 1 ? " produkt" : " produkter"}</span>`);
+  if (chip) h = replaceTag(h, /(id="fToggle"[^>]*>)Filter</, "$1Filter (1)<");
+  // Filtret som är valt tar en rad, så den finns från början
+  if (chip) h = replaceTag(h, /<div class="activef" id="activeF"><\/div>/, `<div class="activef" id="activeF"><span class="ichip">${attr(chip)}<button tabindex="-1" aria-hidden="true">×</button></span></div>`);
   return h;
 }
 
@@ -109,7 +150,7 @@ const urls = [SITE];
 for (const [v, name] of Object.entries(VIEWS)) {
   const url = SITE + v + "/";
   write(v + "/index.html", page({ depth: 1, title: `SKÅL & CO · ${name}`, desc: DESC[v] || lead(v) || name, url, show: v, noindex: NOT_IN_SITEMAP.has(v) && v !== "glasskap",
-    extraHead: crumbs([["Start", SITE], [name, url]]) }));
+    cards: v === "handla" ? P : null, extraHead: crumbs([["Start", SITE], [name, url]]) }));
   if (!NOT_IN_SITEMAP.has(v)) urls.push(url);
 }
 
@@ -118,7 +159,7 @@ for (const [slug, filter] of Object.entries(CATPAGE)) {
   const url = SITE + "handla/" + slug + "/";
   const items = P.filter(p => inCat(p, filter));
   write(`handla/${slug}/index.html`, page({
-    depth: 2, title: `${name} · SKÅL & CO`, desc: `${head} ${text}`, url, show: "handla", shop: ["Handla · " + name, name + ". " + head, text],
+    depth: 2, title: `${name} · SKÅL & CO`, desc: `${head} ${text}`, url, show: "handla", shop: ["Handla · " + name, name + ". " + head, text], cards: items, chip: facetName(filter[1], name),
     extraHead: crumbs([["Start", SITE], ["Handla", SITE + "handla/"], [name, url]]) + "\n" +
       ld({ "@type": "ItemList", name, itemListElement: items.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + "glas/" + p.id + "/", name: p.name })) }),
   }));
@@ -167,7 +208,7 @@ for (const p of P) {
     image: share ? SITE + "assets/dela/" + p.id + ".jpg" : image, imageSize: share ? [1200, 630] : [880, 1100],
     imageAlt: `${p.name}, ${p.mat.toLowerCase()}`,
     // Produktbilden är det första man ser, så den hämtas före allt annat
-    extraHead: `<link rel="preload" as="image" href="assets/p-${p.img}.webp" fetchpriority="high">\n` + ld(product) + "\n" + crumbs([["Start", SITE], ["Handla", SITE + "handla/"],
+    images: [[p.img, p.day === false ? 0 : 1]], extraHead: ld(product) + "\n" + crumbs([["Start", SITE], ["Handla", SITE + "handla/"],
       ...(catOf(p) ? [[CATINTRO[p.cat][0], SITE + "handla/" + catOf(p)[0] + "/"]] : []), [p.name, url]]),
   }));
   urls.push(url);

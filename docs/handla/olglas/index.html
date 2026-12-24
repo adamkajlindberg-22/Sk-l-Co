@@ -33,7 +33,7 @@
 <script>try{if(localStorage.getItem("skal-lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("lang-wait")}}catch(e){}</script>
 <script>try{var s=localStorage.getItem("skal-skin");if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SKÅL & CO","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/","description":"Glas, koppar och karaffer från Europas glasbruk. Visningsversion."}</script>
-<link rel="stylesheet" href="assets/site.css?v=3510b838">
+<link rel="stylesheet" href="assets/site.css?v=46f80981">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/"},{"@type":"ListItem","position":2,"name":"Handla","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/handla/"},{"@type":"ListItem","position":3,"name":"Ölglas","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/handla/olglas/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Ölglas","itemListElement":[{"@type":"ListItem","position":1,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/humle/","name":"Humle Ölglas"}]}</script>
 </head>
@@ -58,7 +58,7 @@
 <div class="env" aria-hidden="true"></div>
 <canvas id="motes" aria-hidden="true"></canvas>
 
-<nav class="nav" id="nav" aria-label="Huvudmeny">
+<nav class="nav solid" id="nav" aria-label="Huvudmeny">
   <div class="nav-in">
     <a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M20 94 V44 A30 30 0 0 1 80 44 V94 Z" fill="none" stroke="currentColor" stroke-width="6"/><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M35 36 C34 60 42 67 50 67 C58 67 66 60 65 36"/><path d="M50 67 V83"/><path d="M41 86 H59"/></g><path d="M35.4 49 H64.6 C63.5 60 57 65.5 50 65.5 C43 65.5 36.5 60 35.4 49 Z" fill="var(--accent)"/></svg><span class="logo-txt">SKÅL <span>&amp;</span> CO</span></a>
     <ul class="nav-links">
@@ -194,11 +194,12 @@
     <div class="shop">
       <aside class="facets" id="facets" aria-label="Filter"></aside>
       <div>
-        <div class="gridbar"><span style="display:flex;gap:10px;align-items:center"><button class="small-btn" id="fToggle" aria-expanded="false" aria-controls="facets">Filter</button><span id="count"></span></span>
+        <div class="gridbar"><span style="display:flex;gap:10px;align-items:center"><button class="small-btn" id="fToggle" aria-expanded="false" aria-controls="facets">Filter (1)</button><span id="count">1 produkt</span></span>
           <label><span class="sortl">Sortera</span> <select id="sort"><option value="rek">Rekommenderat</option><option value="pop">Våra favoriter</option><option value="new">Nyast</option><option value="low">Lägst pris</option><option value="high">Högst pris</option></select></label>
         </div>
-        <div class="activef" id="activeF"></div>
-        <h2 class="sr-only">Glas</h2><div class="products" id="products"></div>
+        <div class="activef" id="activeF"><span class="ichip">Öl<button tabindex="-1" aria-hidden="true">×</button></span></div>
+        <h2 class="sr-only">Glas</h2><div class="products" id="products"><article class="card"><div class="ph" data-open="humle"><img src="assets/p-ol-480.webp" data-pimg="humle" alt="Humle Ölglas, klart glas" fetchpriority="high" width="480" height="600"><img class="alt" data-palt="humle" alt="" aria-hidden="true"><span class="tag">Öl</span><button class="heart" data-fav="humle" aria-pressed="false" aria-label="Spara Humle Ölglas i favoriter"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><label class="cmp"><input type="checkbox" data-cmp="humle" > Jämför</label><button class="add" data-add="humle">Lägg i varukorg</button></div>
+  <div class="info" data-open="humle"><div class="brand">Klart glas</div><h3><a class="plink" href="glas/humle/" data-open="humle">Humle Ölglas</a></h3><div class="spec">40 cl · 4-pack<span class="sp-x"> · tål diskmaskin</span></div><div class="price"><b>349 kr</b><span>87 kr per glas</span></div><div class="stock">I lager hos glasbruket</div></div></article></div><script>(function(){try{var d=document,g=d.getElementById("products"),s=JSON.parse(localStorage.getItem("skal-glasskap-v1")||"{}"),f=sessionStorage.getItem("skal-filter")||"";if(s.profile||s.finder||(s.favs||[]).length||(s.owned||[]).length||location.search.length>1)g.textContent="";else if(d.documentElement.dataset.skin==="light")g.querySelectorAll("img[data-pimg]").forEach(function(i){if([].indexOf(i.dataset.pimg)<0)i.src=i.getAttribute("src").replace("assets/p-","assets/d-")})}catch(e){}})()</script>
       </div>
     </div>
     <section class="shop-coll"><div class="head"><div><span class="mono">Utvalda kollektioner</span><h2>Sammanställt för olika stunder.</h2></div></div>
@@ -417,7 +418,7 @@
     <section class="block">
       <div class="gift contact" style="grid-template-columns:1fr 1fr">
         <div><span class="mono">Kontakt</span><h2 style="margin:10px 0 14px">Fråga oss om glas.</h2><p class="lead">Glassommelieren svarar direkt, dygnet runt.</p><div class="pdp-actions" style="margin-top:20px"><button type="button" class="btn btn-ghost" data-ask>Fråga glassommelieren</button></div></div>
-        <div><p>Vardagar 9 till 17</p><p>hej@skalochco.se</p><p>08 000 00 00</p><p>SKÅL &amp; CO AB, Exempelgatan 1, 111 11 Stockholm</p><p class="legal-note">Kontaktuppgifterna är exempel i visningsversionen.</p><div class="pdp-actions" style="margin-top:14px"><a class="small-btn" href="villkor/">Villkor och integritet</a></div></div>
+        <div><p>Vardagar 9 till 17</p><p>hej@skalochco.se</p><p data-notr>08 000 00 00</p><p>SKÅL &amp; CO AB, Exempelgatan 1, 111 11 Stockholm</p><p class="legal-note">Kontaktuppgifterna är exempel i visningsversionen.</p><div class="pdp-actions" style="margin-top:14px"><a class="small-btn" href="villkor/">Villkor och integritet</a></div></div>
       </div>
     </section>
   </div>
@@ -484,7 +485,7 @@
 <footer>
   <div class="wrap">
     <div class="foot">
-      <div><a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M20 94 V44 A30 30 0 0 1 80 44 V94 Z" fill="none" stroke="currentColor" stroke-width="6"/><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M35 36 C34 60 42 67 50 67 C58 67 66 60 65 36"/><path d="M50 67 V83"/><path d="M41 86 H59"/></g><path d="M35.4 49 H64.6 C63.5 60 57 65.5 50 65.5 C43 65.5 36.5 60 35.4 49 Z" fill="var(--accent)"/></svg><span class="logo-txt">SKÅL <span>&amp;</span> CO</span></a><p style="margin-top:12px;max-width:34ch">Glas, koppar och karaffer för varje skål. Valda från Europas glasbruk och förklarade på riktigt.</p><div class="pay"><span>Swish</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>Klarna</span></div></div>
+      <div><a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M20 94 V44 A30 30 0 0 1 80 44 V94 Z" fill="none" stroke="currentColor" stroke-width="6"/><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M35 36 C34 60 42 67 50 67 C58 67 66 60 65 36"/><path d="M50 67 V83"/><path d="M41 86 H59"/></g><path d="M35.4 49 H64.6 C63.5 60 57 65.5 50 65.5 C43 65.5 36.5 60 35.4 49 Z" fill="var(--accent)"/></svg><span class="logo-txt">SKÅL <span>&amp;</span> CO</span></a><p style="margin-top:12px;max-width:34ch">Glas, koppar och karaffer för varje skål. Valda från Europas glasbruk och förklarade på riktigt.</p><div class="pay"><span>Swish</span><span data-notr>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>Klarna</span></div></div>
       <div><h2 class="foot-h">Handla</h2><ul><li><a href="set/">Färdiga set</a></li><li><a href="handla/vinglas/" data-go="dryck:vin">Vinglas</a></li><li><a href="handla/champagneglas/" data-go="dryck:champagne">Champagneglas</a></li><li><a href="handla/whiskyglas/" data-go="dryck:whisky">Whiskyglas</a></li><li><a href="handla/cocktailglas/" data-go="dryck:cocktail">Cocktailglas</a></li><li><a href="handla/kaffeglas/" data-go="dryck:kaffe">Kaffe och te</a></li><li><a href="present/">Presenter</a></li><li><a href="brollop/">Bröllopslistan</a></li></ul></div>
       <div><h2 class="foot-h">Hitta ditt glas</h2><ul><li><a href="hitta/">Var ska jag börja?</a></li><li><a href="glasguiden/">Glasguiden</a></li><li><a href="upptack/">Glas-swipe</a></li><li><a href="dukning/">Dukningsstudion</a></li></ul></div>
       <div><h2 class="foot-h">Hjälp</h2><ul><li><a href="glasskap/">Mitt glasskåp</a></li><li><a href="villkor/" data-lj="l-kop">Krossgaranti</a></li><li><a href="villkor/" data-lj="l-anger">Frakt och retur</a></li><li><a href="om/">Kontakt</a></li><li><a href="journal/">Glasjournalen</a></li><li><a href="varumarken/">Varumärken</a></li><li><button type="button" class="foot-app" data-install hidden>Hämta appen</button></li></ul></div>
@@ -542,6 +543,6 @@
 </div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 
-<script src="assets/site.js?v=1f9b334c" defer></script>
+<script src="assets/site.js?v=5bf3f80c" defer></script>
 </body>
 </html>

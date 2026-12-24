@@ -80,8 +80,8 @@ function gkLanding(){
 /* Ett köp som ett kvitto: varje glas med antal och pris, frakt och summa. Köp från före version 50 saknar pris per rad */
 const DELN={ombud:"Hämta hos ombud",skap:"Paketskåp",hem:"Hemleverans kväll"};
 const lineName=l=>l.id==="provlada"?"Provlåda":byId[l.id]?esc(byId[l.id].name):l.n?esc(qn(l.n)):"Ett glas som har utgått";
-function orderCard(o){const no=/^SK/.test(o.id);
-  return `<article class="ord"><header><div><h3>${no?`<span data-notr>Order ${esc(o.id)}</span>`:esc(o.id)}</h3><small>${fmtDay(o.ts)}</small></div>${o.withdrawn?`<small>Ångrat ${fmtDay(o.withdrawn)}</small>`:Date.now()-o.ts<60*864e5?`<button class="small-btn" data-anger="${esc(o.id)}">Ångra köpet</button>`:""}</header>
+function orderCard(o,nytt){const no=/^SK/.test(o.id);
+  return `<article class="ord"><header><div><h3>${no?`<span data-notr>Order ${esc(o.id)}</span>`:esc(o.id)}</h3><small>${fmtDay(o.ts)}</small></div>${o.withdrawn?`<small>Ångrat ${fmtDay(o.withdrawn)}</small>`:!nytt&&Date.now()-o.ts<60*864e5?`<button class="small-btn" data-anger="${esc(o.id)}">Ångra köpet</button>`:""}</header>
     ${o.lines.map(l=>`<div class="co-row"><span><span>${l.q||1} × </span><span>${lineName(l)}</span>${l.grav?`<small>gravyr: ”${esc(qn(l.grav))}”</small>`:""}${l.wrap?"<small>presentinslagning</small>":""}</span>${l.kr?`<span>${kr(l.kr*(l.q||1))}</span>`:""}</div>`).join("")}
     ${o.shop?"":`<div class="co-row"><span>${DELN[o.del]||"Frakt"}</span><span>${o.ship?kr(o.ship):"Fri frakt"}</span></div>`}
     <div class="co-row co-sum"><b>Totalt</b><b>${kr(o.total)}</b></div>${o.shop?`<p class="note">Frakt och ordernummer står i orderbekräftelsen.</p>`:""}</article>`}
@@ -158,7 +158,7 @@ function renderGlasskap(){
     <p class="note">Notiser skickas inte i visningsversionen. Bevakningarna sparas här.</p>
   </section>`;
   T.kop=`<section class="gk wide"><span class="mono">Kvitton</span><h2 class="gk-h">${S.orders.length?"Dina köp":"Inga köp än"}</h2>
-    ${S.orders.map(orderCard).join("")||'<p class="gk-empty">Dina kvitton samlas här, med knappen för att ångra ett köp.</p>'}
+    ${S.orders.map(o=>orderCard(o)).join("")||'<p class="gk-empty">Dina kvitton samlas här, med knappen för att ångra ett köp.</p>'}
   </section>`;
   const acct=authOn()?(u?`<section class="gk wide acct"><div><span class="mono">Ditt konto</span><h2 class="gk-h">${esc(u.displayName||"Inloggad")}</h2><p style="color:var(--ink2)">${esc(u.email||"")}${u.email&&!u.emailVerified&&u.providerData[0]?.providerId==="password"?" · bekräfta e-posten via länken vi skickade":""}</p></div><div class="pdp-actions"><button class="small-btn" data-logout>Logga ut</button><button class="small-btn" data-delacc>Radera konto</button></div></section>`
     :`<section class="gk wide acct acct-out"><div><span class="mono">Konto</span><h2 class="gk-h">Spara ditt glasskåp på alla enheter.</h2><p style="color:var(--ink2)">Logga in med Google eller e-post. Det du redan sparat här följer med in på kontot.</p></div><div class="pdp-actions"><button class="btn btn-google" data-login="google">${GSVG} Fortsätt med Google</button><button class="btn btn-ghost" data-login="in">Logga in med e-post</button></div></section>`)
