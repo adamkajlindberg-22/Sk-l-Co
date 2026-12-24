@@ -52,7 +52,7 @@ document.addEventListener("click",e=>{
 function openAnger(orderId){
   const open=S.orders.filter(o=>!o.withdrawn&&Date.now()-o.ts<60*864e5);
   openModal(`<div class="co"><span class="mono">Ångerrätt</span><h2 style="margin:8px 0 10px">Ångra ett köp.</h2><p class="lead" style="font-size:17px">Du har 14 dagars ångerrätt enligt lag. 60 dagars öppet köp är ett exempel i visningsversionen. Fyll i uppgifterna, så får du ett kvitto direkt.</p>
-  <form id="angerForm" style="display:grid;gap:10px;margin-top:16px;max-width:520px">
+  <form id="angerForm" novalidate style="display:grid;gap:10px;margin-top:16px;max-width:520px">
     <label class="note" style="margin:0" for="aName">Ditt namn</label><input class="field" id="aName" autocomplete="name" required>
     <label class="note" style="margin:0" for="${open.length?"aOrder":"aOrderTxt"}">Vilket köp</label>
     ${open.length?`<select class="field" id="aOrder">${open.map(o=>`<option value="${esc(o.id)}" ${o.id===orderId?"selected":""}>${esc(o.id)}, ${fmtDate(o.ts)}, ${kr(o.total)}</option>`).join("")}<option value="">Annat ordernummer</option></select>`:""}
@@ -60,16 +60,15 @@ function openAnger(orderId){
     <fieldset style="border:0;display:grid;gap:6px"><legend class="note" style="margin:0 0 6px">Hur vill du få bekräftelsen?</legend>
       <label class="radio"><input type="radio" name="aForm" value="mail" checked> Med e-post</label>
       <label class="radio"><input type="radio" name="aForm" value="fil"> Som fil att spara</label></fieldset>
-    <input class="field" id="aMail" type="email" autocomplete="email" placeholder="Din e-post" aria-label="E-post för bekräftelsen">
+    <div class="f-w" id="aMailW"><label for="aMail">Din e-post</label><input class="field" id="aMail" type="email" autocomplete="email"></div>
     <button class="btn btn-primary" style="justify-self:start">Fortsätt</button>
   </form></div>`,"Ångra ett köp","anger");
   const mb=$("#mbody");
-  $("#aOrder",mb)?.addEventListener("change",e=>{$("#aOrderTxt",mb).hidden=!!e.target.value});
-  $$("[name=aForm]",mb).forEach(r=>r.addEventListener("change",()=>{$("#aMail",mb).hidden=$("[name=aForm]:checked",mb).value!=="mail"}));
+  $("#aOrder",mb)?.addEventListener("change",e=>{fieldErrs([["aOrderTxt",true]]);$("#aOrderTxt",mb).hidden=!!e.target.value});
+  $$("[name=aForm]",mb).forEach(r=>r.addEventListener("change",()=>{$("#aMailW",mb).hidden=$("[name=aForm]:checked",mb).value!=="mail"}));
   $("#angerForm",mb).addEventListener("submit",e=>{e.preventDefault();
     const name=$("#aName",mb).value.trim(),oid=($("#aOrder",mb)?.value||$("#aOrderTxt",mb).value).trim(),form=$("[name=aForm]:checked",mb).value,mail=$("#aMail",mb).value.trim();
-    if(!name||!oid){toast("Fyll i namn och ordernummer");return}
-    if(form==="mail"&&!mailOk(mail)){toast("Skriv en giltig e-postadress");return}
+    if(!fieldErrs([["aName",!!name,"Skriv ditt namn."],["aOrderTxt",!!oid,"Skriv ordernumret. Det står i orderbekräftelsen."],["aMail",form!=="mail"||mailOk(mail),"Skriv en giltig e-postadress."]]))return;
     $("#mbody").innerHTML=`<div class="co"><span class="mono">Bekräfta</span><h2 style="margin:8px 0 12px">Vill du ångra köpet ${esc(qn(oid))}?</h2><p class="lead" style="font-size:17px">${esc(qn(name))}, när du bekräftar har du frånträtt avtalet. Du får sedan instruktioner för returen.</p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-primary" id="aYes">Bekräfta ånger</button><button class="btn btn-ghost" data-mclose>Avbryt</button></div></div>`;
     $("#aYes").addEventListener("click",async e=>{
       const at=new Date();
@@ -84,7 +83,7 @@ function openAnger(orderId){
       /* Ett ångrat köp tar med sig glasen ur Mitt glasskåp och poängen som köpet gav */
       const o=S.orders.find(x=>x.id===oid);
       if(o&&!o.withdrawn){o.withdrawn=at.getTime();
-        (o.lines||[]).forEach(l=>{const p=byId[l.id],i=p?S.owned.findIndex(x=>x.id===p.id):-1;if(i<0)return;S.owned[i].count-=p.pack*l.q;if(S.owned[i].count<=0)S.owned.splice(i,1)});
+        (o.lines||[]).forEach(l=>{const p=byId[l.id],i=p?S.owned.findIndex(x=>x.id===p.id):-1;if(i<0)return;S.owned[i].count-=(l.pk||p.pack)*l.q;if(S.owned[i].count<=0)S.owned.splice(i,1)});
         const pts=Math.min(S.points||0,o.pts!=null?o.pts:Math.floor((o.total-(o.ship||0))/10));if(pts>0)addPoints(-pts,"Ångrat köp "+o.id);
         save()}
       track("refund_request",{transaction_id:oid});

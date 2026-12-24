@@ -50,7 +50,7 @@ addEventListener("online",authRetry);document.addEventListener("visibilitychange
 function renderUserBtn(){
   const b=$("#userBtn");if(!b)return;
   const u=AUTH.user;
-  const nf=S.favs.length,fv=nf?`, ${nf} ${nf===1?"favorit":"favoriter"}`:"";
+  const nf=favP().length,fv=nf?`, ${nf} ${nf===1?"favorit":"favoriter"}`:"";
   $("#userSr").textContent=(u?`, inloggad som ${qn(u.displayName||u.email)}`:", logga in")+fv;
   b.classList.toggle("signed",!!u);
   $(".u-init",b).textContent=u?((u.displayName||u.email||"?").trim()[0]||"?").toUpperCase():"";

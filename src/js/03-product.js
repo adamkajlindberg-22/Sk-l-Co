@@ -143,7 +143,7 @@ function openProduct(id){
   $("#oGrav",mb)?.addEventListener("change",upd);$("#oWrap",mb)?.addEventListener("change",upd);
   let qty=1;const setQ=n=>{qty=Math.max(1,Math.min(24,n));$("#qN",mb).textContent=qty};
   $("#qMinus",mb).addEventListener("click",()=>setQ(qty-1));$("#qPlus",mb).addEventListener("click",()=>setQ(qty+1));
-  const addMain=n=>{const g=$("#oGrav",mb)?.checked,txt=($("#oGravTxt",mb)?.value||"").trim();if(g&&!txt){toast("Skriv texten för gravyren");$("#oGravTxt",mb).focus();return false}return addCart(p.id,n,true,{grav:g?txt:"",wrap:$("#oWrap",mb)?.checked})!==false};
+  const addMain=n=>{const g=$("#oGrav",mb)?.checked,txt=($("#oGravTxt",mb)?.value||"").trim();if(g&&!fieldErrs([["oGravTxt",!!txt,"Skriv texten för gravyren."]]))return false;return addCart(p.id,n,true,{grav:g?txt:"",wrap:$("#oWrap",mb)?.checked})!==false};
   const buy=()=>{if(addMain(qty))openCart(true)};
   $("#pTable",mb).addEventListener("click",()=>{const role=ROLEOF[p.cat];if(role){T.pick[role]=p.id;T.on.add(role)}pendingSeason=null;if(!role)T.why="";
     /* Adressen till glaset byts mot sidan under, annars backar webbläsaren förbi studion */
@@ -244,7 +244,7 @@ function addCart(id,q=1,quiet,opt={}){
 }
 document.addEventListener("click",e=>{
   const a=e.target.closest("[data-add]");if(a){e.preventDefault();addCart(a.dataset.add,+(a.dataset.qty||1),false);return}
-  const q=e.target.closest("[data-q]");if(q){const cut=q.dataset.q.lastIndexOf("~"),k=q.dataset.q.slice(0,cut),d=q.dataset.q.slice(cut+1);const L=cart.find(l=>l.key===k);if(L){if(+d>0&&L.q>=24){toast("Högst 24 av samma vara. Hör av dig om du behöver fler.");return}L.q+=+d;if(+d<0&&byId[L.id])track("remove_from_cart",{items:[itemOf(byId[L.id],1)]});if(L.q<=0)cart=cart.filter(x=>x!==L)}saveCart();renderCart()}
+  const q=e.target.closest("[data-q]");if(q){const cut=q.dataset.q.lastIndexOf("~"),k=q.dataset.q.slice(0,cut),d=q.dataset.q.slice(cut+1);const L=cart.find(l=>l.key===k);if(L){if(+d>0&&L.q>=24){toast("Högst 24 av samma vara. Hör av dig om du behöver fler.");return}L.q+=+d;if(+d<0&&byId[L.id])track("remove_from_cart",{items:[itemOf(byId[L.id],-d)]});if(L.q<=0)cart=cart.filter(x=>x!==L)}saveCart();renderCart()}
   const cl=e.target.closest("[data-close]");/* Andra klicket i ett dubbelklick på köpknappen hamnar på bakgrunden */if(cl&&!(cl.classList.contains("shade")&&performance.now()-cartAt<600))openCart(false);
 });
 $("#cartBtn").addEventListener("click",()=>openCart(true));
@@ -258,7 +258,7 @@ function drawCart(){
   const rows=cart.map(l=>{n+=l.q;
     if(l.id==="provlada"){sups.add("A");return `<div class="line"><img src="assets/s-ask.webp" alt=""><div><b>Provlåda</b><span>${l.items.map(i=>byId[i]?.name).filter(Boolean).map(esc).join(", ")}</span><div class="qty"><button data-q="${esc(l.key)}~-1" aria-label="Minska antalet provlådor">−</button>${l.q}<button data-q="${esc(l.key)}~1" aria-label="Öka antalet provlådor">+</button></div></div><span>${kr(149*l.q)}</span></div>`}
     const p=byId[l.id];sups.add(p.sup);
-    return `<div class="line"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><div><b>${esc(p.name)}</b><span>${inStock(p)?"":`<em class="line-out">Slut just nu. Ta bort glaset för att gå vidare.</em>`}${packTxt(p)}${l.grav?` · gravyr: ”${esc(l.grav)}”`:""}${l.wrap?" · presentinslagning":""}</span><div class="qty"><button data-q="${esc(l.key)}~-1" aria-label="Minska antalet ${esc(p.name)}">−</button>${l.q}<button data-q="${esc(l.key)}~1" aria-label="Öka antalet ${esc(p.name)}"${l.q>=24||!inStock(p)?" disabled":""}>+</button></div></div><span>${kr(unit(l)*l.q)}</span></div>`});
+    return `<div class="line"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><div><b>${esc(p.name)}</b><span>${inStock(p)?"":`<em class="line-out">Slut just nu. Ta bort glaset för att gå vidare.</em>`}${packTxt(p)}${l.grav?` · gravyr: ”${esc(l.grav)}”`:""}${l.wrap?" · presentinslagning":""}</span><div class="qty"><button data-q="${esc(l.key)}~-1" aria-label="Minska antalet ${esc(p.name)}">−</button>${l.q}<button data-q="${esc(l.key)}~1" aria-label="Öka antalet ${esc(p.name)}"${l.q>=24||!inStock(p)?" disabled":""}>+</button><button type="button" class="linkbtn line-del" data-q="${esc(l.key)}~-${l.q}">Ta bort<span class="sr-only"> ${esc(p.name)}</span></button></div></div><span>${kr(unit(l)*l.q)}</span></div>`});
   const t=cartTotal();
   badge.textContent=n;badge.classList.toggle("on",n>0);$("#cartBtn").setAttribute("aria-label",`Varukorg, ${n} varor`);
   $("#lines").innerHTML=(rows.join("")||`<div class="cart-empty"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 94 V44 A30 30 0 0 1 80 44 V94 Z" fill="none" stroke="currentColor" stroke-width="2.5"/><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M35 36 C34 60 42 67 50 67 C58 67 66 60 65 36"/><path d="M50 67 V83"/><path d="M41 86 H59"/></g></svg><h3>Här är det tomt än.</h3><p>Glasguiden hjälper dig att hitta rätt glas på en minut.</p><div class="cart-empty-go"><a class="btn btn-primary" href="glasguiden/" data-close>Hitta ditt glas</a><a class="btn btn-ghost" href="handla/" data-close>Se hela butiken</a></div></div>`)+(sups.size>1?`<p class="split">Din order skickas i ${sups.size} paket direkt från glasbruken. Du får spårning för varje paket.</p>`:"");
@@ -273,10 +273,21 @@ function drawCart(){
 
 $("#ship").addEventListener("click",e=>{const b=e.target.closest("[data-shipadd]");if(b)addCart(b.dataset.shipadd,1)});
 
+/* Raderna i ett köp bär med sig namn, pris och förpackning. Kvittot ska stämma även när glaset har utgått eller fått nytt pris */
+const orderLines=L=>L.map(l=>({id:l.id,q:l.q,grav:l.grav,wrap:l.wrap,items:l.items,n:l.id==="provlada"?"Provlåda":byId[l.id]?.name||"",kr:unit(l),pk:byId[l.id]?.pack||1}));
 /* Köpta glas läggs i Mitt glasskåp */
 function addOwned(L){L.forEach(l=>{const p=byId[l.id];if(!p)return;const o=S.owned.find(x=>x.id===p.id);if(o)o.count+=p.pack*l.q;else S.owned.push({id:p.id,name:p.name,shape:p.shape,count:p.pack*l.q})})}
 /* ---------- Kassa (visning) ---------- */
 let coKeep={};
+/* Fel i ett formulär står vid fältet och ligger kvar tills det är rättat. Det första fältet får fokus.
+   L är [id, godkänd?, text]. Ger true när allt stämmer */
+function fieldErrs(L){let first=null;
+  L.forEach(([id,ok,msg])=>{const x=$("#"+id);if(!x)return;let e=$("#"+id+"Err");
+    if(ok){x.removeAttribute("aria-invalid");if(e)e.remove();x.removeAttribute("aria-describedby");return}
+    if(!e){e=document.createElement("p");e.className="f-err";e.id=id+"Err";x.after(e);x.setAttribute("aria-describedby",e.id);
+      x.addEventListener("input",()=>fieldErrs([[id,true]]),{once:true})}
+    e.textContent=msg;x.setAttribute("aria-invalid","true");first=first||x});
+  if(first)first.focus();return !first}
 const mailOk=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
 $("#checkout").addEventListener("click",()=>{
   if(!cart.length||cart.some(l=>byId[l.id]&&!inStock(byId[l.id])))return;openCart(false);$("#toast").classList.remove("on");if(modal.classList.contains("open")&&modal.dataset.kind==="product"){history.replaceState(null,"",openedByUs&&underHref?underHref:urlFor(curView));openedByUs=false;closeModal(true)}track("begin_checkout",{value:cartTotal()});
@@ -285,11 +296,11 @@ $("#checkout").addEventListener("click",()=>{
   openModal(`<div class="co"><span class="mono">Kassa · visningsversion</span><h2 style="margin:8px 0 6px;font-size:clamp(28px,3vw,40px)">Nästan klart.</h2><p class="note" style="margin-bottom:10px">Inget köp genomförs och ingen betalning tas. Så här kommer kassan att fungera.</p>
   <form id="coForm" class="co-grid" novalidate><div>
     <h3>Dina uppgifter</h3><p class="note" style="margin:0 0 8px">Du kan handla som gäst. Konto behövs inte.</p>
-    <input class="field" id="coName" autocomplete="name" required placeholder="För- och efternamn" aria-label="För- och efternamn" style="margin-bottom:8px">
-    <input class="field" id="coMail" type="email" autocomplete="email" required placeholder="E-post för orderbekräftelse" aria-label="E-post" style="margin-bottom:8px">
+    <div class="f-w"><label for="coName">För- och efternamn</label><input class="field" id="coName" autocomplete="name" required></div>
+    <div class="f-w"><label for="coMail">E-post för orderbekräftelse</label><input class="field" id="coMail" type="email" autocomplete="email" required></div>
     <h3>Leverans</h3>
     ${DEL.map((o,i)=>`<label class="radio"><input type="radio" name="del" value="${o[0]}" data-fee="${o[2]}" ${i===0?"checked":""}> ${o[1]}<span>${o[2]?kr(o[2]):"Fri frakt"}</span></label>`).join("")}
-    <div id="coAddr" class="co-addr" hidden><input class="field" id="coStreet" autocomplete="street-address" placeholder="Gatuadress" aria-label="Gatuadress"><input class="field" id="coZip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9 ]{5,6}" placeholder="Postnummer" aria-label="Postnummer"><input class="field" id="coCity" autocomplete="address-level2" placeholder="Ort" aria-label="Ort"></div>
+    <div id="coAddr" class="co-addr" hidden><div class="f-w"><label for="coStreet">Gatuadress</label><input class="field" id="coStreet" autocomplete="street-address"></div><div class="f-w"><label for="coZip">Postnummer</label><input class="field" id="coZip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9 ]{5,6}"></div><div class="f-w"><label for="coCity">Ort</label><input class="field" id="coCity" autocomplete="address-level2"></div></div>
     <h3>Betalning</h3>
     ${/* Betaltjänstlagen 7 a kap: ett sätt att betala på kredit får inte ligga först eller vara förvalt */[["kort","Kort, Apple Pay eller Google Pay"],["swish","Swish"],["klarna","Klarna, betala senare"]].map((o,i)=>`<label class="radio"><input type="radio" name="pay" value="${o[0]}" ${i===0?"checked":""}> ${o[1]}</label>`).join("")}
   </div><div>
@@ -309,11 +320,11 @@ $("#checkout").addEventListener("click",()=>{
   $$("#coForm .field").forEach(i=>{if(coKeep[i.id])i.value=coKeep[i.id]});
   $("#coForm").addEventListener("input",e=>{if(e.target.id)coKeep[e.target.id]=e.target.value});
   $("#coForm").addEventListener("submit",e=>{e.preventDefault();
-    const bad=[["coName",v=>v.length>1,"Skriv ditt namn."],["coMail",v=>mailOk(v),"Skriv en giltig e-postadress."],["coStreet",v=>v.length>2,"Skriv din gatuadress."],["coZip",v=>/^\d{3}\s?\d{2}$/.test(v),"Postnumret ska ha fem siffror."],["coCity",v=>v.length>1,"Skriv din ort."]].find(([id,ok])=>{const x=$("#"+id);x.value=x.value.trim();return !x.disabled&&!ok(x.value)});
-    if(bad){toast(bad[2]);$("#"+bad[0]).focus();return}
+    const ok=fieldErrs([["coName",v=>v.length>1,"Skriv ditt namn."],["coMail",v=>mailOk(v),"Skriv en giltig e-postadress."],["coStreet",v=>v.length>2,"Skriv din gatuadress."],["coZip",v=>/^\d{3}\s?\d{2}$/.test(v),"Postnumret ska ha fem siffror."],["coCity",v=>v.length>1,"Skriv din ort."]].map(([id,f,m])=>{const x=$("#"+id);x.value=x.value.trim();return [id,x.disabled||f(x.value),m]}));
+    if(!ok)return;
     coKeep={};$("#toast").classList.remove("on");
     const pick=n=>($(`#coForm input[name="${n}"]:checked`)||{}).value||"";
-    const order={id:"SK"+String(Date.now()).slice(-6),ts:Date.now(),total:t+fee(),ship:fee(),del:pick("del"),pay:pick("pay"),pts:Math.floor(t/10),lines:cart.map(l=>({id:l.id,q:l.q,grav:l.grav,wrap:l.wrap,items:l.items}))};
+    const order={id:"SK"+String(Date.now()).slice(-6),ts:Date.now(),total:t+fee(),ship:fee(),del:pick("del"),pay:pick("pay"),pts:Math.floor(t/10),lines:orderLines(cart)};
     S.orders.unshift(order);
     addOwned(cart);
     addPoints(Math.floor(t/10),"Köp "+order.id);track("purchase",{transaction_id:order.id,value:t,shipping:order.ship,currency:"SEK"});

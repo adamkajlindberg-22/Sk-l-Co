@@ -111,7 +111,7 @@ async function shopDone(){
     lines.forEach(l=>{const c=cart.find(x=>x.key===l.key);if(c)c.q-=l.q});
     cart=cart.filter(l=>l.q>0);saveCart();renderCart();
     addOwned(lines);
-    S.orders.unshift({id:"Köp "+new Date(w.ts).toLocaleString("sv-SE",{dateStyle:"short",timeStyle:"short"}),ts:w.ts,total:+w.total||lines.reduce((a,l)=>a+unit(l)*l.q,0),shop:true,lines:lines.map(l=>({id:l.id,q:l.q,grav:l.grav,wrap:l.wrap,items:l.items}))});
+    S.orders.unshift({id:"Köp "+new Date(w.ts).toLocaleString("sv-SE",{dateStyle:"short",timeStyle:"short"}),ts:w.ts,total:+w.total||lines.reduce((a,l)=>a+unit(l)*l.q,0),shop:true,lines:orderLines(lines)});
     save();
     toast("Tack för köpet! Glasen ligger i Mitt glasskåp.");
   }catch(e){console.warn("Shopify",e)}finally{shopChecking=false}
