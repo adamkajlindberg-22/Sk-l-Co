@@ -113,5 +113,31 @@ with sync_playwright() as p:
     ok(pg2.locator("#splash").count() == 0, "startbilden visas igen i samma körning av appen")
     br.close()
 
+# Segt nät: en sida man varit på visas ur lagringen efter högst tre sekunder i stället för att vänta
+import functools, threading, time
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+seg = threading.Event()
+
+class Seg(SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        if seg.is_set(): time.sleep(9)
+        try: super().do_GET()
+        except (BrokenPipeError, ConnectionResetError): pass
+
+docs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
+srv = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Seg, directory=docs)); srv.daemon_threads = True
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+with sync_playwright() as p:
+    br = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
+    pg = br.new_page(); S = f"http://127.0.0.1:{srv.server_port}/"
+    pg.goto(S + "handla/"); pg.evaluate("navigator.serviceWorker.ready.then(()=>1)")
+    for _ in range(2): pg.reload(); pg.wait_for_timeout(900)
+    seg.set(); t = time.time()
+    pg.goto(S + "handla/", wait_until="commit", timeout=30000); pg.wait_for_selector(".card .price", timeout=30000)
+    t = time.time() - t
+    ok(t < 7, f"segt nät: priserna kom först efter {t:.1f} s")
+    br.close()
+
 assert not errs, errs
 print("app ok")

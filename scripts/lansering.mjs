@@ -34,6 +34,7 @@ h = core.split("\n").flatMap((l, i) => /^\s*\{id:"/.test(l) && !/brand:"/.test(l
 need(!h.length, "Glas utan märke", "Exempelglasen saknar märke. Riktiga glas ska ha brand och verifierade uppgifter.", h);
 need(!/github\.io/.test(src["docs/index.html"].match(/<link rel="canonical"[^>]*>/)?.[0] || ""), "Egen domän saknas", 'Bygg med SITE="https://er-doman.se/" npm run build och lägg till domänen i Firebase.');
 
+need(false, "Betalsätten i Shopifys kassa behöver kontrolleras", "Kort eller Swish ska ligga först. Ett sätt att betala på kredit, som Klarna betala senare, får inte ligga först eller vara förvalt (7 a kap. betaltjänstlagen).");
 nice(!/const GTM_ID=""/.test(legal), "Statistik är inte kopplad", "Fyll i GTM_ID i src/js/045-legal.js och uppdatera cookietexten i villkoren.");
 nice(/const TRIAL_ON=true/.test(core), "Provlådan är pausad", "Slå på TRIAL_ON bara om en leverantör går med på prov och returer.");
 nice(/const POINTS_ON=true/.test(core), "Skålpoängen är gömda", "Slå på POINTS_ON när det finns regler för vad poängen är värda.");

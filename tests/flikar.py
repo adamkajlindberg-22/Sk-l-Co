@@ -99,7 +99,7 @@ with sync_playwright() as p:
     c.close()
 
     # Ångerfunktionen: med en mottagare påslagen sägs ångern vara mottagen först när den har kommit fram
-    src = open("docs/assets/site.js", encoding="utf-8").read().replace('const ANGER_URL="";', 'const ANGER_URL="https://anger.test/ta-emot";', 1)
+    src = open("tests/out/site.src.js", encoding="utf-8").read().replace('const ANGER_URL="";', 'const ANGER_URL="https://anger.test/ta-emot";', 1)
     check("anger.test" in src, "ANGER_URL har ändrats, uppdatera testet")
     c = ctx(b)
     svar = [500, 200]; fick = []

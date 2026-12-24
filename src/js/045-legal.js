@@ -33,6 +33,14 @@ function loadGTM(){
   const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtm.js?id="+encodeURIComponent(GTM_ID);document.head.appendChild(s);
 }
 const itemOf=(p,q=1)=>({item_id:p.id,item_name:p.name,item_category:p.cat,price:p.price,quantity:q});
+/* Vi frågar bara när det finns något att fråga om. Utan GTM_ID mäts ingenting, och då ska ingen ruta ligga i vägen.
+   ?samtycke visar rutan ändå, så att den går att granska innan statistiken slås på. */
+const ASKSTAT=!!GTM_ID||/[?&]samtycke(?:[=&]|$)/.test(location.search);
+$$("[data-consent-open]").forEach(b=>b.hidden=!ASKSTAT);
+if(ASKSTAT&&consent===null)$("#consent").hidden=false;
+/* Fel i webbläsaren räknas som en mätpunkt (GA4: exception), aldrig med något kunden har skrivit */
+{const seen=new Set(),err=(m,src,line)=>{const d=(String(m||"").slice(0,90)+" "+String(src||"").split("/").pop().split("?")[0]+(line?":"+line:"")).trim();if(!d||seen.has(d)||seen.size>4)return;seen.add(d);track("exception",{description:d,fatal:false})};
+addEventListener("error",e=>{if(e.message)err(e.message,e.filename,e.lineno)});addEventListener("unhandledrejection",e=>err(e.reason&&e.reason.name||"promise"))}
 function showConsent(on,focus=true){$("#consent").hidden=!on;if(on&&focus)setTimeout(()=>$("#consent [data-consent='no']").focus(),50)}
 function setConsent(v){consent=v;try{localStorage.setItem(CONSENT_KEY,v)}catch(e){}showConsent(false);toast(v==="yes"?"Tack! Statistik är tillåten.":"Okej, vi mäter ingenting.");if(v==="yes"){loadGTM();track("consent_granted");track("page_view",{page:curView,page_location:location.href})}else if(gtmLoaded)gtag("consent","update",{analytics_storage:"denied"})}
 document.addEventListener("click",e=>{

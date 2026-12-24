@@ -182,7 +182,7 @@ def run(p, name, opts, lang="sv"):
     pg.fill("#coStreet", "Exempelgatan 1"); pg.fill("#coZip", "111 22"); pg.fill("#coCity", "Stockholm")
     js("document.querySelector('#coForm').requestSubmit()"); wait(400)
     o = js(STORE + ".orders[0]")
-    assert o["del"] == "hem" and o["pay"] == "klarna" and o["ship"] == 89, o
+    assert o["del"] == "hem" and o["pay"] == "kort" and o["ship"] == 89, o
     assert "mail" not in json.dumps(o) and "example.com" not in json.dumps(o), "e-posten ska inte sparas i visningsversionen"
     js("document.querySelector('[data-gkgo]').click()"); wait(700)
     assert pg.url.endswith("/glasskap/") and pg.get_attribute('#gk [data-gtab="kop"]', "aria-pressed") == "true", pg.url

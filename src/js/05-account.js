@@ -154,7 +154,8 @@ function renderGlasskap(){
     :`<section class="gk wide acct acct-out"><div><span class="mono">Konto</span><h2 class="gk-h">Spara ditt glasskåp på alla enheter.</h2><p style="color:var(--ink2)">Logga in med Google eller e-post. Det du redan sparat här följer med in på kontot.</p></div><div class="pdp-actions"><button class="btn btn-google" data-login="google">${GSVG} Fortsätt med Google</button><button class="btn btn-ghost" data-login="in">Logga in med e-post</button></div></section>`)
     :`<section class="gk wide acct"><div><span class="mono">Ditt konto</span><h2 class="gk-h">${window.claude?"Inloggad via Claude":"Inloggning kommer snart"}</h2><p style="color:var(--ink2)">${window.claude?"Glasskåpet sparas på ditt Claude-konto.":"Tills dess sparas allt i den här webbläsaren."}</p></div></section>`;
   T.konto=acct+`<section class="gk wide" style="display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap"><div><span class="mono">Din data</span><p style="color:var(--ink2);margin-top:6px">${cloud.on?"Sparas privat på ditt konto. Bara du kan se den.":"Sparas bara i den här webbläsaren. Logga in för att spara på ditt konto."}</p></div><button class="small-btn" id="gkWipe">Radera all min data</button></section>`;
-  el.innerHTML=head+guestBar+tabs+`<div class="gk-grid" id="gkPanel">${T[gkTab]||T.oversikt}</div>`;
+  /* Inloggningsrutan ligger under flikarna och bara på Översikt och Konto. Då syns glasen och köpen direkt på de andra */
+  el.innerHTML=head+tabs+(gkTab==="konto"||!T[gkTab]||gkTab==="oversikt"?guestBar:"")+`<div class="gk-grid" id="gkPanel">${T[gkTab]||T.oversikt}</div>`;
   if(gkTab==="glas")renderPhotoOut();
 }
 document.addEventListener("click",e=>{
@@ -270,7 +271,7 @@ function botBubble(){const d=document.createElement("div");d.className="msg bot"
 function meSay(t,own){const d=document.createElement("div");d.className="msg me";if(own)d.dataset.notr="";d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
 function prodMini(p,qty){return `<div class="mp"><img src="${img(p,true)}" alt="" data-open="${p.id}" style="cursor:pointer"><div><b>${plink(p)}</b><small>${esc(p.mat)} · ${cl(p.vol)} · <span>${p.cat==="karaff"?kr(p.price):kr(per(p))+" per glas"}</span>${p.props.includes("diskmaskin")?" · <span>tål diskmaskin</span>":""}</small></div><button class="round" data-add="${p.id}" ${qty?`data-qty="${qty}"`:""} aria-label="Lägg ${esc(p.name)} i varukorgen">+</button></div>`}
 function renderAI(text){
-  const parts=String(text).split(/\[\[([a-z]+)\]\]/);
+  const parts=String(text).split(/\[\[([a-z0-9-]+)\]\]/);
   return parts.map((s,i)=>i%2?(byId[s]?prodMini(byId[s]):""):esc(s).trim().replace(/\n{2,}/g,"<br><br>").replace(/\n/g,"<br>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")).join("");
 }
 const NUM={två:2,tre:3,fyra:4,fem:5,sex:6,sju:7,åtta:8,tio:10,tolv:12};
@@ -306,7 +307,7 @@ function serviceAnswer(t){
   if(/bara ett|ett enda|enstaka|styckvis|per styck|lösa glas|lösglas|köpa ett glas/.test(t))return `<p>Glasen säljs i förpackningar. Hur många som ingår står vid priset på varje glas, tillsammans med priset per glas.</p>${broke?"<p>Har du glaset i Mitt glasskåp hittar du samma glas igen under Ett glas gick sönder.</p>":""}`+(broke?lnk("glasskap/","Öppna Mitt glasskåp"):lnk("handla/","Se alla glas"));
   if(broke)return `<p>Har du glaset i Mitt glasskåp hittar du samma glas igen under Ett glas gick sönder. Kom glaset trasigt i paketet har du rätt att reklamera enligt lag.</p><p class="note">Krossgarantin är ett exempel i visningsversionen.</p>`+lnk("glasskap/","Öppna Mitt glasskåp")+lnk("villkor/","Läs om reklamation","l-reklamation");
   if(/leveranstid|hur snabbt|när kommer|hur lång tid|levereras|leverans/.test(t))return `<p>Leveranstiden står på varje glas sida, under köpknappen.</p><p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>`;
-  if(/betal|klarna|swish|faktura/.test(t))return `<p>I kassan väljer du mellan Klarna, Swish och kort.</p><p class="note">Visningsversion: ingen betalning tas.</p>`;
+  if(/betal|klarna|swish|faktura/.test(t))return `<p>I kassan väljer du mellan kort, Swish och Klarna.</p><p class="note">Visningsversion: ingen betalning tas.</p>`;
   return "";
 }
 /* Rätt guide ur Journalen för en fråga: ord i rubriken väger tyngst */
@@ -355,7 +356,8 @@ function answer(raw){
   /* Frågor om sajten och verktygen, och allmänna frågor om glas och dryck, besvaras ur kunskapsbanken (052-kunskap.js).
      Ber kunden om glas till en dryck svarar vi med glasen, om det inte är en fråga om varför eller hur. */
   if(mine&&!/vad är|hur fungerar|vad finns|logga|konto/.test(t)){const r=recommend(3,S.owned.map(o=>o.id));return (S.owned.length?`Du har ${S.owned.length} sorters glas i Mitt glasskåp. Det här kompletterar dem:`:"Du har inga glas i Mitt glasskåp än. Det här är bra att börja med:")+r.map(x=>prodMini(x.p)).join("")}
-  if(!budget&&!cnt){const want=drinks.length&&/har ni|vilket glas|vilka glas|föreslå|letar|vill ha|behöver|köpa|tips på/.test(t)&&!/varför|skillnad|vad är|hur (?!många)|temperatur|grader/.test(t);
+  /* En present med en dryck i frågan: glasen till drycken, inte det allmänna presentsvaret */
+  if(!budget&&!cnt&&!(drinks.length&&/present|julklapp|gåva|(?:till|åt) (?:min|mitt|mina|en) /.test(t)&&!/hur |vad är|varför/.test(t))){const want=drinks.length&&/har ni|vilket glas|vilka glas|föreslå|letar|vill ha|behöver|köpa|tips på/.test(t)&&!/varför|skillnad|vad är|hur (?!många)|temperatur|grader/.test(t);
     const kb=kbAnswer(t,raw,want);if(kb)return kb}
   const many=gst;
   if(!drinks.length&&!budget&&((many>=3)||(/bröllop/.test(t)&&/gäst|vi ska|gifta/.test(t))))return `<p>${many?`För ${many} gäster är Färdiga set enklast.`:"För många gäster är Färdiga set enklast."} Välj ett set och ställ in antalet gäster, så räknas förpackningarna om.</p>${/bröllop|gifta/.test(t)?"<p>Ska ni gifta er kan ni samla önskningarna i Bröllopslistan och dela länken med gästerna.</p>":"<p>Vill du se bordet först dukar du det i 3D i Dukningsstudion.</p>"}`+lnk("set/","Se färdiga set")+(/bröllop|gifta/.test(t)?lnk("brollop/","Öppna Bröllopslistan"):lnk("dukning/","Duka bordet"));
@@ -424,10 +426,10 @@ const TOOLS_AI=[
 ];
 async function ask(q,raw,own){
   if(busy)return;busy=true;$("#sugg").hidden=true;
-  meSay(q,own);const done=()=>{msgs.scrollTop=msgs.scrollHeight;busy=false;$("#sugg").hidden=false};
+  meSay(q,own);const done=()=>{/* Ett långt svar läses uppifrån: frågan ligger kvar överst */const m=[...msgs.querySelectorAll(".msg.me")].pop();msgs.scrollTop=m&&msgs.scrollHeight-m.offsetTop+msgs.offsetTop>msgs.clientHeight?m.offsetTop-msgs.offsetTop-8:msgs.scrollHeight;busy=false;$("#sugg").hidden=false};
   const sample=await getSample();track("tool_use",{tool:"glassommelieren",ai:!!sample});
   const bub=botBubble();
-  if(!sample){bub.innerHTML='<span class="spin"></span>';await new Promise(r=>setTimeout(r,reduce?0:400));bub.innerHTML=answer(raw||q);done();return}
+  if(!sample){bub.innerHTML='<span class="spin"></span>';await new Promise(r=>setTimeout(r,reduce?0:400));bub.innerHTML=talk(raw||q);done();chips();return}
   convo.push({role:"user",content:q});convo=convo.slice(-10);
   const messages=convo.map((m,i)=>i===0?{role:"user",content:SYS+(typeof lang!=="undefined"&&lang==="en"?"\n\nSidan visas på engelska. Svara på enkel engelska.":"")+"\n\nKunden skriver: "+m.content}:m);
   bub.innerHTML='<span class="spin"></span>';
@@ -439,14 +441,14 @@ async function ask(q,raw,own){
   }catch(e){
     convo.pop();
     if(e&&e.code==="not_granted"){aiOff=true;setConcMode()}
-    bub.innerHTML=(e&&e.code==="rate_limited"?"Många frågor just nu. Här är ett snabbt svar så länge:<br>":"")+answer(raw||q);
+    bub.innerHTML=(e&&e.code==="rate_limited"?"Många frågor just nu. Här är ett snabbt svar så länge:<br>":"")+talk(raw||q);
   }
   done();
 }
 const SUG=["Fyra tunna vinglas för 1 000 kr","Vad passar till glasen jag har?","Present till en whiskyälskare","Är glasen blyfria?"];
-function renderSugg(){const own=[];if(S.finder&&S.finder.picks&&S.finder.picks.length)own.push("Vad passar till mitt set?");else if(S.profile)own.push("Glas som passar min stil");$("#sugg").innerHTML=[...own,...SUG].slice(0,4).map(s=>`<button type="button" data-q="${esc(s)}">${s}</button>`).join("")}
+function renderSugg(){const own=[];if(S.finder&&S.finder.picks&&S.finder.picks.length)own.push("Vad passar till mitt set?");else if(S.profile)own.push("Glas som passar min stil");$("#sugg").innerHTML=[...own,...SUG].slice(0,4).map(s=>`<button type="button" data-cq="${esc(s)}">${s}</button>`).join("")}
 renderSugg();
-$("#sugg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent,b.dataset.q)});
+$("#sugg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent,b.dataset.cq,"notr" in b.dataset)});
 $("#concForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#concIn").value.trim();if(v){ask(v.slice(0,500),null,true);$("#concIn").value=""}});
 async function setConcMode(){const s=await getSample();$("#concMode").textContent=s?"Drivs av Claude. Svarar bara utifrån vårt sortiment.":"Svarar utifrån vårt sortiment. Visningsversion."}
 let concFrom=null;

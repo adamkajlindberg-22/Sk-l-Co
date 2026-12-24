@@ -92,7 +92,7 @@ const KB=[
  {s:1,n:/sökrutan|söka efter|hur söker/,
   p:["Sökrutan i menyraden hittar glas, guider och märken. Skriv en dryck, ett glas eller en form, till exempel coupe."]},
  {s:1,n:/cookie|personuppgift|integritet|gdpr|mina uppgifter/,
-  p:["Vi mäter bara hur sajten används om du säger ja i samtyckesrutan. E-post och adress från kassan sparas inte i visningsversionen."],
+  p:["Vi mäter bara hur sajten används om du säger ja, och än så länge är ingen statistik påslagen. E-post och adress från kassan sparas inte i visningsversionen."],
   l:[["villkor/","Läs om integritet","l-integritet"]]},
  {s:1,n:/förpackning|hur många (?:glas )?ingår|säljs (?:de|glasen) (?:i|styck)/,
   p:["Glasen säljs i förpackningar. Hur många som ingår står vid priset på varje glas, tillsammans med priset per glas."],

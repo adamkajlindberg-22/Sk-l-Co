@@ -6,7 +6,7 @@ import os, re, sys, time
 from playwright.sync_api import sync_playwright
 
 B = os.environ.get("BASE", "http://localhost:8765/")
-SRC = open("docs/assets/site.js", encoding="utf8").read()
+SRC = open("tests/out/site.src.js", encoding="utf8").read()
 MARK = "/* En form som saknar silhuett"
 assert SRC.count(MARK) == 1, "raden efter P har ändrats, uppdatera testet"
 GEN = r"""

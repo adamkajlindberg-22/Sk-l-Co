@@ -9,7 +9,13 @@ async def main():
         for name,vp in [("desk",{"width":1440,"height":900}),("mob",{"width":390,"height":844})]:
             ctx=await b.new_context(viewport=vp,is_mobile=(name=="mob"),has_touch=(name=="mob"));pg=await ctx.new_page();errs=[]
             pg.on("pageerror",lambda e: errs.append(str(e)))
+            # Version 48: utan statistiktjänst frågar vi ingenting. Med ?samtycke går rutan att granska
             await pg.goto("http://localhost:8765/",wait_until="networkidle");await pg.wait_for_timeout(500)
+            assert not await pg.is_visible("#consent"),"rutan ligger i vägen fast inget mäts"
+            assert await pg.evaluate("[...document.querySelectorAll('[data-consent-open]')].every(b=>b.hidden)")
+            await pg.goto("http://localhost:8765/?samtycke",wait_until="networkidle");await pg.wait_for_timeout(500)
+            h=(await pg.locator("#consent").bounding_box())["height"]
+            assert h<vp["height"]*.2,("samtyckesrutan är för hög",h)
             await pg.screenshot(path=O+name+"-consent.png")
             await pg.click("[data-consent='yes']")
             await pg.evaluate("location.hash='villkor'");await pg.wait_for_timeout(400);await pg.screenshot(path=O+name+"-villkor.png")
