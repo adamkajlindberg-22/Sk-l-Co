@@ -198,7 +198,7 @@ tests/                Playwright och axe. Skärmbilder hamnar i tests/out/ (igno
   - **Utskrift:** `@media print` sist i site.css. Svart på vitt utan menyer. En öppen ruta (kvittot) skrivs ut i stället för sidan bakom. Nya fasta element läggs till i listan där.
   - **Kopiera** (`copy`) har en reserv för webbläsare inne i andra appar.
   - **Stora skärmar:** `--max` är 1480 från 1800 px och 1720 från 2300 px.
-  - **Engelska:** märken och telefonnummer får `data-notr`. "1 st" blir "1 pc".
+  - **Engelska:** märken och telefonnummer får `data-notr`. "1 st" blir "1 pc". Ordlistan hämtas med två nya försök om nätet svajar, och EN går att trycka på igen efter ett misslyckande.
 - **Kvitton, formulär och laptop (version 50):**
   - **Köpen är riktiga kvitton.** Varje rad i en order bär med sig namn, pris och förpackning (`orderLines`: `n`, `kr`, `pk`), så att kvittot stämmer även när glaset har utgått eller fått nytt pris. `orderCard` i 05-account.js ritar dem på fliken Mina köp. Lita aldrig bara på `P` för ett glas som redan är köpt.
   - **Fel i formulär** står vid fältet (`fieldErrs([[id, godkänd, text]])` i 03-product.js), alla på en gång, och försvinner när man skriver. Rubriken ligger synlig ovanför fältet (`.f-w`), inte bara som platshållare. Använd det i nya formulär med flera fält. Notisen (`toast`) räcker i formulär med ett enda fält, men flytta alltid markören dit.

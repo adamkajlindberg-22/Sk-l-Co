@@ -50,8 +50,9 @@ const listGone=()=>{$("#listaV").innerHTML=`<div class="lv-empty"><span class="m
 const LISTK="skal-lista-kop";
 function listKop(o){
   if(o!==undefined){try{o?localStorage.setItem(LISTK,JSON.stringify(o)):localStorage.removeItem(LISTK)}catch(e){}return o}
-  try{const r=JSON.parse(localStorage.getItem(LISTK)||"null");return isObj(r)&&idOk(r.id)&&Array.isArray(r.ids)&&Array.isArray(r.done)&&Date.now()-r.ts<12096e5?r:null}catch(e){return null}
+  try{const r=JSON.parse(localStorage.getItem(LISTK)||"null");return isObj(r)&&idOk(r.id)&&Array.isArray(r.ids)&&Array.isArray(r.done)&&Date.now()-r.ts<12096e5?r:r?listKop(null):null}catch(e){return null}
 }
+listKop(); // rensar det som är för gammalt
 // Ett köp är klart: vilka glas kom från listan?
 function listBought(lines){const r=listKop();if(!r)return null;const n=r.ids.filter(id=>lines.some(l=>l.id===id));if(!n.length)return null;
   r.ids=r.ids.filter(id=>!n.includes(id));r.done=[...new Set([...r.done,...n])];return listKop(r)}

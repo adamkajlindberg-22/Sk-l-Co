@@ -52,6 +52,10 @@ with sync_playwright() as p:
     assert "2 av 4" in g.inner_text(".lv-prog").replace("\n", " ")
     klar("gästens köp från en lista")
 
+    # Minnet raderas efter två veckor
+    g.evaluate("localStorage.setItem('skal-lista-kop',JSON.stringify({id:'ABCDEFGHJK',name:'x',ids:[],done:['perla'],ts:Date.now()-15*864e5}))"); g.reload(); g.wait_for_selector(".lv-item")
+    assert g.locator(".lv-mark").count() == 0 and g.evaluate("localStorage.getItem('skal-lista-kop')") is None
+
     # Den som köper utan att komma från en lista får ingen påminnelse
     g = ny(b); g.goto(B + "handla/"); g.click('#products [data-add="perla"]'); g.wait_for_timeout(300)
     if not g.locator(".drawer.open #checkout").count(): g.evaluate("document.querySelector('#dockCart').click()"); g.wait_for_timeout(500)
@@ -93,6 +97,18 @@ with sync_playwright() as p:
     g.goto(B + "#lista-" + ID); g.wait_for_selector(".lv-item"); g.wait_for_timeout(300)
     miss = [x for x in g.evaluate("[...(window.__i18nMiss||[])]") if re.search(r"[åäö]|\b(och|att|som)\b", x) and "Adam och" not in x]
     assert not miss, miss
+    # Ordlistan kommer inte fram första gången: sajten försöker igen
+    n = [0]
+    def tappa(r):
+        n[0] += 1
+        r.abort() if n[0] == 1 else r.continue_()
+    g = ny(b, 1280, 900, lang="en"); g.route("**/i18n-en.json*", tappa); g.goto(B + "om/"); g.wait_for_timeout(1500)
+    assert n[0] == 2 and "We choose the glasses" in g.inner_text("[data-view=om] h1"), (n, g.inner_text("[data-view=om] h1"))
+    # Helt borta: sidan blir svensk, och ett nytt tryck på EN fungerar när nätet är tillbaka
+    g = ny(b, 1280, 900, lang="en"); g.route("**/i18n-en.json*", lambda r: r.abort()); g.goto(B + "om/"); g.wait_for_timeout(2600)
+    assert "Vi väljer glasen" in g.inner_text("[data-view=om] h1")
+    g.unroute("**/i18n-en.json*"); g.click("#nav [data-lang]"); g.wait_for_timeout(900)
+    assert "We choose the glasses" in g.inner_text("[data-view=om] h1")
     klar("engelska")
 
     # 5. Kopiera i en webbläsare som stoppar clipboard (inne i Instagram och liknande)

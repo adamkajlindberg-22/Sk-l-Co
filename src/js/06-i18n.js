@@ -105,7 +105,9 @@ new MutationObserver(ms=>{for(const m of ms){
 const titleEl=$("title");if(titleEl)new MutationObserver(tTitle).observe(titleEl,{childList:true,characterData:true,subtree:true});
 function loadI18n(){
   if(I18N)return Promise.resolve();
-  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=1").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
+  // Svajigt nät: två nya försök. Går det inte då heller börjar nästa tryck på EN om från början
+  const get=n=>fetch("assets/i18n-en.json?v=1").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).catch(e=>{if(!n)throw e;return new Promise(ok=>setTimeout(ok,n===2?400:1200)).then(()=>get(n-1))});
+  if(!i18nLoading)i18nLoading=get(2).then(j=>{I18N=j}).catch(e=>{i18nLoading=null;throw e});
   return i18nLoading;
 }
 async function setLang(l,quiet){
