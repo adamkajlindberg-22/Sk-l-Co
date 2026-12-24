@@ -34,7 +34,7 @@ async def main():
             await pg.screenshot(path=OUT+name+"-cats.png")
             await pg.evaluate("document.querySelector('#searchBtn').click()");await pg.wait_for_timeout(300);await pg.screenshot(path=OUT+name+"-search0.png")
             await pg.fill("#sIn","champange");await pg.wait_for_timeout(300);await pg.screenshot(path=OUT+name+"-search-typo.png")
-            await pg.keyboard.press("Escape")
+            await pg.keyboard.press("Escape");await pg.wait_for_timeout(250) # rutan städas ur historiken efter 80 ms
             await pg.evaluate("location.hash='p-perla'");await pg.wait_for_timeout(600)
             await pg.click("#qPlus");await pg.click("#pAdd");await pg.wait_for_timeout(400)
             # Köpet öppnar varukorgen ovanpå produkten. Escape stänger den och produkten ligger kvar

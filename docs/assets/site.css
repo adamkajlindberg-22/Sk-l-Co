@@ -2367,3 +2367,62 @@ a.gk-item:hover{border-color:var(--accent)}
   .view[data-view="handla"] .page-head .lead{font-size:15.5px;max-width:none;margin-top:4px}
 }
 @media (min-width:1240px) and (max-height:720px){.shop .card .ph{aspect-ratio:1}}
+
+/* ---------- Version 51 ---------- */
+/* Riktigt stora skärmar: innehållet växer med skärmen i stället för att ligga i en smal spalt */
+@media (min-width:1800px){:root{--max:1480px}}
+@media (min-width:2300px){:root{--max:1720px}}
+/* Pris per glas alltid på en egen rad när två kort delar mobilens bredd, så att priserna i raden hamnar jämnt */
+@media (max-width:640px){
+  .card .price{gap:2px 10px}
+  .card .price>span{flex-basis:100%}
+  .card .price:not(:has(>span)){padding-bottom:22px}
+  .wordmark{padding-bottom:10px}
+}
+@media (max-width:359px){.card .tag{font-size:10.5px;letter-spacing:0;padding:5px 7px}}
+/* Loggan leder hem: hela höjden i menyraden går att trycka på */
+@media (pointer:coarse){.nav .logo{padding:10px 0;margin:-10px 0}}
+/* Delade listor har samma luft överst som andra sidor */
+#listaV:has(>.page-head){padding-top:0}
+/* Delad lista på mobil: ett glas per rad med bilden bredvid, i stället för en skärm per glas */
+.lv-body .plink{color:inherit;text-decoration:none}
+.lv-body .plink:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.lv-empty h1{margin:8px 0 10px}
+@media (max-width:640px){
+  .lv-grid{grid-template-columns:1fr;gap:12px}
+  .lv-item{display:grid;grid-template-columns:116px minmax(0,1fr);border-radius:18px}
+  .lv-img{aspect-ratio:auto;min-height:150px;height:100%}
+  .lv-img img{position:absolute;inset:0}
+  .lv-tag{left:8px;top:8px;padding:4px 9px;font-size:12px}
+  .lv-body{padding:14px 14px 16px;align-content:center}
+  .lv-body b{font-size:20px}
+  .lv-body .pdp-actions{gap:8px}
+  .lv-head{padding-bottom:20px}
+}
+.lv-mark,.rc-gava{border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:18px;padding:16px 18px;background:var(--card)}
+.lv-mark{margin-top:20px;max-width:560px}
+.lv-mark p,.rc-gava p{margin:0 0 12px}
+.lv-mark div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.lv-mark div+div{margin-top:10px}
+.lv-mark b{font-family:var(--serif);font-weight:400;font-size:20px}
+.rc-gava{max-width:560px;margin:26px auto 0}
+@media (max-width:640px){body:has(.dock:not(.away)) .notis{bottom:92px}}
+/* Utskrift: kvitton, villkor, guider och inköpslistor i svart på vitt, utan menyer */
+@media print{
+  :root,[data-skin]{--bg:#fff;--surface:#fff;--card:#fff;--ink:#000;--ink2:#222;--muted:#444;--accent:#000;--line:#bbb;--line2:#999;--chip:#fff}
+  html,body{background:#fff!important;color:#000!important;overflow:visible!important;height:auto!important}
+  body::before,body::after,.nav,.dock,.conc-btn,.conc,.toast,.notis,.cmpbar,.sbar,.splash,.drawer,.search,.mmenu,.modal .shade,.modal .x,.buybar,.legal-toc,body>footer,.btn,.small-btn,video,canvas{display:none!important}
+  *{box-shadow:none!important;text-shadow:none!important;animation:none!important;transition:none!important}
+  .rv,.motion .head.rv{opacity:1!important;transform:none!important;clip-path:none!important}
+  .modal:not(.open){display:none!important}
+  .modal.open{position:static!important;display:block!important;overflow:visible!important;background:none!important;padding:0!important}
+  .modal.open .box{position:static!important;max-height:none!important;height:auto!important;width:auto!important;max-width:none!important;overflow:visible!important;border:0!important;transform:none!important;background:#fff!important}
+  body:has(.modal.open) .view{display:none!important}
+  .page-head{padding-top:0!important}
+  h1,h2,h3{break-after:avoid}
+  .co-row,.ord,.card,.lv-item,.setc{break-inside:avoid}
+}
+.lv-p{font-weight:600}
+.rc-ord{text-align:left;max-width:560px;margin:26px auto 0}
+.rc-ord .ord{border:1px solid var(--line);border-radius:18px;padding:16px 18px 8px;margin:0;background:var(--card)}
+.ord header .small-btn{white-space:nowrap;flex:none}

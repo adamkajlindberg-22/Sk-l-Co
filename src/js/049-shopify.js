@@ -113,6 +113,8 @@ async function shopDone(){
     addOwned(lines);
     S.orders.unshift({id:"Köp "+new Date(w.ts).toLocaleString("sv-SE",{dateStyle:"short",timeStyle:"short"}),ts:w.ts,total:+w.total||lines.reduce((a,l)=>a+unit(l)*l.q,0),shop:true,lines:orderLines(lines)});
     save();
+    const gava=listBought(lines);
+    if(gava)goto("lista-"+gava.id);
     toast("Tack för köpet! Glasen ligger i Mitt glasskåp.");
   }catch(e){console.warn("Shopify",e)}finally{shopChecking=false}
 }

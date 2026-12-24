@@ -37,6 +37,9 @@ function route(){
   if(/^lista-[A-Za-z0-9]{10}$/.test(h)){showView("lista");openList(h.slice(6));return}
   if(/^bord-[A-Za-z0-9]{10}$/.test(h)){showView("dukning");openBord(h.slice(5));return}
   if(h==="tillsammans"){showView("upptack");setSwMode("group");return}
+  /* En delad länk som klippts av på vägen (sms, mejl) får ett besked, inte startsidan */
+  if(/^lista-/.test(h)){showView("lista");listGone();return}
+  if(/^(bord|rum)-/.test(h)){const b=h[0]==="b",k=b?"dukning":"upptack";history.replaceState(null,"",urlFor(k));showView(k);if(!b)setSwMode("group");toast("Länken är inte hel. Be om den en gång till.");return}
   if(h==="top"||VIEWS.includes(h)||MOVED[h]||(h.startsWith("p-")&&byId[h.slice(2)]))history.replaceState(null,"",urlFor(MOVED[h]||h));
   /* Glasväggen ligger nu i Jämför och Barstudion i Färdiga set */
   {const mv=location.pathname.match(/\/(glasvaggen|barstudion)\/?(?:index\.html)?$/);if(mv)history.replaceState(null,"",urlFor(MOVED[mv[1]]))}

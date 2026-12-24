@@ -19,7 +19,8 @@ const DAYS={måndag:"Monday",tisdag:"Tuesday",onsdag:"Wednesday",torsdag:"Thursd
 const MONTHS={januari:"January",februari:"February",mars:"March",april:"April",maj:"May",juni:"June",juli:"July",augusti:"August",september:"September",oktober:"October",november:"November",december:"December"};
 const DAY_RE=new RegExp("\\b("+Object.keys(DAYS).join("|")+")\\b"),MONTH_RE=new RegExp("\\b("+Object.keys(MONTHS).join("|")+")\\b");
 // 1 398 blir 1,398 och 4,9 blir 4.9
-const enNum=x=>x.replace(/[  ](?=\d{3}\b)/g,",").replace(/,(\d{1,2})$/,".$1");
+// Ett telefonnummer (börjar på 0) får vara som det är
+const enNum=x=>/^0\d/.test(x)?x:x.replace(/[  ](?=\d{3}\b)/g,",").replace(/,(\d{1,2})$/,".$1");
 function tKey(s){
   const v={n:[],p:[],q:[],d:null,m:null};
   // Egna namn först, så att siffror och glasnamn i dem får vara som de är
@@ -29,12 +30,12 @@ function tKey(s){
   k=k.replace(NAMES_RE,x=>"{p"+(v.p.push(x)-1)+"}");
   return [k,v];
 }
-const tFill=(t,v)=>t.replace(/\{([npqdm])(\d+)\}/g,(_,c,i)=>c==="n"?enNum(v.n[+i]||""):c==="p"?(v.p[+i]||""):c==="q"?(v.q[+i]||""):c==="d"?(DAYS[v.d]||v.d||""):(MONTHS[v.m]||v.m||""));
+const tFill=(t,v)=>t.replace(/\{([npqdm])(\d+)\}/g,(_,c,i)=>c==="n"?enNum(v.n[+i]||""):c==="p"?(v.p[+i]||""):c==="q"?(v.q[+i]||""):c==="d"?(DAYS[v.d]||v.d||""):(MONTHS[v.m]||v.m||"")).replace(/(^|\s)1 pcs\b/g,"$11 pc");
 function tOne(s){
   const [k,v]=tKey(s);
   const hit=I18N.full[k]||I18N.parts[k];
   if(hit)return tFill(hit,v);
-  if(!/[A-Za-zÅÄÖåäö]/.test(k.replace(/\{[npqdm]\d+\}|\b(kr|cl|cm|ml|st|min|pack|D)\b/g,"")))return tFill(k,v);
+  if(!/[A-Za-zÅÄÖåäö]/.test(k.replace(/\{[npqdm]\d+\}|\b(kr|cl|cm|ml|min|pack|D)\b/g,"")))return tFill(k,v);
   if(/\.$/.test(k)){const h=I18N.full[k.slice(0,-1)]||I18N.parts[k.slice(0,-1)];if(h)return tFill(h,v)+"."}
   return null;
 }
@@ -104,7 +105,9 @@ new MutationObserver(ms=>{for(const m of ms){
 const titleEl=$("title");if(titleEl)new MutationObserver(tTitle).observe(titleEl,{childList:true,characterData:true,subtree:true});
 function loadI18n(){
   if(I18N)return Promise.resolve();
-  if(!i18nLoading)i18nLoading=fetch("assets/i18n-en.json?v=1").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).then(j=>{I18N=j});
+  // Svajigt nät: två nya försök. Går det inte då heller börjar nästa tryck på EN om från början
+  const get=n=>fetch("assets/i18n-en.json?v=1").then(r=>{if(!r.ok)throw new Error("i18n "+r.status);return r.json()}).catch(e=>{if(!n)throw e;return new Promise(ok=>setTimeout(ok,n===2?400:1200)).then(()=>get(n-1))});
+  if(!i18nLoading)i18nLoading=get(2).then(j=>{I18N=j}).catch(e=>{i18nLoading=null;throw e});
   return i18nLoading;
 }
 async function setLang(l,quiet){

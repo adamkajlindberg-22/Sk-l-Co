@@ -290,7 +290,11 @@ function finishSwipe(){
   S.profile=buildProfile(swW);track("tool_complete",{tool:"glas-swipe",style:buildProfile(swW).name});S.saved=S.saved.filter(x=>x.type!=="swipe");S.saved.unshift({type:"swipe",title:"Glas-swipe: "+S.profile.name,data:{log:swLog.slice(-20)},ts:Date.now()});save();nudgeLogin("stil");
   renderProfile(true);
 }
-async function copy(text,msg){track("share",{method:"kopiera"});try{await navigator.clipboard.writeText(text);toast(msg||"Kopierat")}catch(e){toast("Kunde inte kopiera här. Markera texten och kopiera själv.")}}
+/* Webbläsare inne i andra appar (Instagram, Facebook) stoppar ofta clipboard. Då kopieras texten på det gamla sättet,
+   och går inte det heller visas texten så att den går att markera */
+function copyOld(text){const a=document.activeElement,t=document.createElement("textarea");t.value=text;t.readOnly=true;t.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";(a&&a.closest&&a.closest(".modal,.drawer,.conc")||document.body).append(t);t.focus({preventScroll:true});t.setSelectionRange(0,text.length);let ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();if(a&&a.focus)a.focus({preventScroll:true});return ok}
+async function copy(text,msg){track("share",{method:"kopiera"});let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){ok=copyOld(text)}
+  if(ok)toast(msg||"Kopierat");else window.prompt(document.documentElement.lang==="en"?"Copy the text here:":"Kopiera texten här:",text)}
 
 /* ---------- Glasen i skala (i Jämför) ---------- */
 /* Handen ritas i en ruta på 85 x 190, alltså millimeter, och skalas som glasen */

@@ -44,6 +44,18 @@ function listBought(pub){/* antal köpta, hämtas i bakgrunden */
   return LKOPT[pub].n;
 }
 let LV=null,listPending=null;
+const listGone=()=>{$("#listaV").innerHTML=`<div class="lv-empty"><span class="mono">Önskelista</span><h1>Vi hittar inte listan.</h1><p class="lead">Länken kan vara fel, eller så har listan tagits bort.</p><a class="btn btn-ghost" href="handla/">Titta på glasen</a></div>`};
+/* Köp från någons lista: gästen påminns om att markera glaset, på kvittot och på listan. Annars köper två gäster samma.
+   {id, name, ids: lagda i varukorgen från listan, done: köpta men inte markerade, ts} i webbläsaren, högst två veckor */
+const LISTK="skal-lista-kop";
+function listKop(o){
+  if(o!==undefined){try{o?localStorage.setItem(LISTK,JSON.stringify(o)):localStorage.removeItem(LISTK)}catch(e){}return o}
+  try{const r=JSON.parse(localStorage.getItem(LISTK)||"null");return isObj(r)&&idOk(r.id)&&Array.isArray(r.ids)&&Array.isArray(r.done)&&Date.now()-r.ts<12096e5?r:r?listKop(null):null}catch(e){return null}
+}
+listKop(); // rensar det som är för gammalt
+// Ett köp är klart: vilka glas kom från listan?
+function listBought(lines){const r=listKop();if(!r)return null;const n=r.ids.filter(id=>lines.some(l=>l.id===id));if(!n.length)return null;
+  r.ids=r.ids.filter(id=>!n.includes(id));r.done=[...new Set([...r.done,...n])];return listKop(r)}
 function openList(id){
   const el=$("#listaV");if(!el)return;
   if(LV&&LV.id===id){if(LV.meta)renderListView();return}
@@ -52,28 +64,30 @@ function openList(id){
   if(!AUTH.rt&&AUTH.failed){listPending=null;el.innerHTML=`<div class="lv-empty"><span class="mono">Önskelista</span><h1>Listan kunde inte hämtas.</h1><p class="lead">Kontrollera nätet och ladda om sidan.</p><button type="button" class="btn btn-ghost" onclick="location.reload()">Ladda om</button></div>`;return}
   if(!AUTH.rt){listPending=id;el.innerHTML=`<p class="ai-note" style="padding:40px 0"><i class="spin"></i>Hämtar listan</p>`;return}
   listPending=null;LV={id,meta:null,kopt:{}};
-  LV.off=AUTH.rt.onValue(AUTH.rt.ref("listor/"+id),s=>{if(!LV||LV.id!==id)return;const v=s.val();if(!v||!v.meta||v.meta.borta){LV.meta=null;el.innerHTML=`<div class="lv-empty"><span class="mono">Önskelista</span><h1>Vi hittar inte listan.</h1><p class="lead">Länken kan vara fel, eller så har listan tagits bort.</p><a class="btn btn-ghost" href="handla/">Titta på glasen</a></div>`;return}
+  LV.off=AUTH.rt.onValue(AUTH.rt.ref("listor/"+id),s=>{if(!LV||LV.id!==id)return;const v=s.val();if(!v||!v.meta||v.meta.borta){LV.meta=null;listGone();return}
     LV.meta=v.meta;LV.kopt=v.kopt||{};if(curView==="lista")renderListView()},e=>{el.innerHTML=`<div class="lv-empty"><h1>Listan kunde inte hämtas.</h1><p class="lead">Prova att ladda om sidan.</p></div>`;console.warn(e)});
 }
 function renderListView(){refocus($("#listaV"),drawListView)}
 function drawListView(){
   const el=$("#listaV"),m=LV.meta,k=LV.kopt,mine=AUTH.user&&AUTH.user.uid===m.owner;
   document.title="SKÅL & CO · "+m.name;
-  const items=(m.items||[]).map(id=>byId[id]).filter(Boolean),n=items.filter(p=>k[p.id]).length;
+  const all=(m.items||[]).map(id=>byId[id]).filter(Boolean),items=[...all.filter(p=>!k[p.id]),...all.filter(p=>k[p.id])],n=all.filter(p=>k[p.id]).length;
+  const r=mine?null:listKop(),mark=r&&r.id===LV.id?r.done.map(id=>byId[id]).filter(p=>p&&m.items.includes(p.id)&&!k[p.id]):[];
   el.innerHTML=`<header class="page-head lv-head"><span class="mono">${m.type==="brollop"?"Bröllopslista":"Önskelista"}</span><h1>${esc(m.name)}</h1><p class="lead">${mine?"Det här är din lista. Dela länken, så ser gästerna vad som redan är köpt.":esc(qn(m.ownerName||"Någon"))+" önskar sig de här glasen. Köp ett och markera det, så köper ingen annan samma."}</p>
     <div class="lv-prog"><span><b>${n}</b> av ${items.length} köpta</span><i style="--w:${items.length?Math.round(n/items.length*100):0}%"></i></div>
-    ${mine?`<div class="pdp-actions"><button class="btn btn-primary" data-lvshare>Dela listan</button><a class="btn btn-ghost" href="glasskap/" data-gtab="sparat">Ändra i Mitt glasskåp</a></div>`:""}</header>
+    ${mine?`<div class="pdp-actions"><button class="btn btn-primary" data-lvshare>Dela listan</button><a class="btn btn-ghost" href="glasskap/" data-gtab="sparat">Ändra i Mitt glasskåp</a></div>`:""}${mark.length?`<div class="lv-mark" role="status"><p>Har du köpt det här? Markera det, så köper ingen annan samma.</p>${mark.map(p=>`<div><b>${esc(p.name)}</b><button class="btn btn-primary btn-sm" data-lvbuy="${p.id}">Markera som köpt</button></div>`).join("")}</div>`:""}</header>
   <div class="lv-grid">${items.map(p=>{const b=k[p.id];return `<article class="lv-item${b?" bought":""}"><div class="lv-img" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="${esc(p.name)}" loading="lazy">${b?`<span class="lv-tag">${mine?"Köpt av "+esc(qn(b.name)):"Redan köpt"}</span>`:""}</div>
-    <div class="lv-body"><b>${esc(p.name)}</b><small>${esc(p.mat)} · ${packTxt(p)} · ${kr(p.price)}</small>
-    <div class="pdp-actions">${b?(mine?`<button class="small-btn" data-lvundo="${p.id}">Ångra köpt</button>`:`<span class="note" style="margin:0">Tack, den är redan köpt.</span>`):`<button class="small-btn" data-add="${p.id}">Lägg i varukorgen</button><button class="small-btn" data-lvbuy="${p.id}">Jag har köpt den</button>`}</div></div></article>`}).join("")||'<p class="lead">Listan är tom än så länge.</p>'}</div>
+    <div class="lv-body"><b>${plink(p)}</b><small>${esc(p.mat)} · ${packTxt(p)}</small><span class="lv-p">${kr(p.price)}</span>
+    <div class="pdp-actions">${b?(mine?`<button class="small-btn" data-lvundo="${p.id}">Ångra köpt</button>`:`<span class="note" style="margin:0">Tack, den är redan köpt.</span>`):`${inStock(p)?`<button class="small-btn" data-add="${p.id}">Lägg i varukorgen</button>`:`<span class="note" style="margin:0">Slut just nu</span>`}<button class="small-btn" data-lvbuy="${p.id}">Jag har köpt den</button>`}</div></div></article>`}).join("")||'<p class="lead">Listan är tom än så länge.</p>'}</div>
   <p class="note" style="margin-top:24px">Visningsversion: inget köp görs på riktigt.</p>`;
 }
 function markBought(pid){
   const p=byId[pid];if(!p||!LV)return;
   openModal(`<div class="co"><span class="mono">Markera som köpt</span><h2 style="margin:8px 0 10px">${esc(p.name)}</h2><p class="lead" style="font-size:17px">Då ser alla andra att den redan är köpt. ${esc(qn(LV.meta.ownerName||"Den som önskar"))} kan se ditt namn.</p>
-    <form id="lvForm" style="display:grid;gap:10px;margin-top:14px"><label class="note" for="lvName" style="margin:0">Ditt namn</label><input class="field" id="lvName" maxlength="40" value="${esc(gMe())}" autocomplete="name" required><button class="btn btn-primary">Markera som köpt</button></form></div>`,"Markera som köpt","lvbuy");
-  $("#lvForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("#lvName").value.trim().slice(0,40);if(!name){toast("Skriv ditt namn");return}
-    try{await AUTH.rt.set(AUTH.rt.ref("listor/"+LV.id+"/kopt/"+pid),{name,ts:Date.now()});closeModal();toast("Tack! Den är markerad som köpt.");track("tool_use",{tool:"delad-lista",action:"kopt"})}
+    <form id="lvForm" novalidate style="display:grid;gap:10px;margin-top:14px"><label class="note" for="lvName" style="margin:0">Ditt namn</label><input class="field" id="lvName" maxlength="40" value="${esc(gMe())}" autocomplete="name" required><button class="btn btn-primary">Markera som köpt</button></form></div>`,"Markera som köpt","lvbuy");
+  $("#lvForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("#lvName").value.trim().slice(0,40);if(!fieldErrs([["lvName",!!name,"Skriv ditt namn."]]))return;
+    try{await AUTH.rt.set(AUTH.rt.ref("listor/"+LV.id+"/kopt/"+pid),{name,ts:Date.now()});const r=listKop();if(r&&r.id===LV.id){r.ids=r.ids.filter(x=>x!==pid);r.done=r.done.filter(x=>x!==pid);listKop(r.ids.length||r.done.length?r:null)}
+      closeModal();if(curView==="lista")renderListView();toast("Tack! Den är markerad som köpt.");track("tool_use",{tool:"delad-lista",action:"kopt"})}
     catch(x){closeModal();toast(/permission/i.test(String(x&&(x.code||x.message)))?"Någon hann markera den före dig.":"Det gick inte. Prova igen.")}});
 }
 
@@ -125,6 +139,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-bvshare]")&&BV){shareOut("Vad tycker du om dukningen?",`Vad tycker du om dukningen till ${BV.meta.title.toLowerCase()}? Rösta hos SKÅL & CO.`,shareLink("bord-"+BV.id));return}
   if(e.target.closest("[data-bvclose]")){if(BV&&BV.off)try{BV.off()}catch(x){}BV=null;$("#bordVote").hidden=true;$("#bordVote").innerHTML="";history.replaceState(null,"",urlFor("dukning"));return}
   if(e.target.closest("[data-lvshare]")&&LV){const L=S.lists.find(l=>l.pub===LV.id);if(L)pubList(L);else shareOut(LV.meta.name,LV.meta.name+" hos SKÅL & CO",shareLink("lista-"+LV.id));return}
+  const la=e.target.closest("#listaV [data-add]");if(la&&LV&&LV.meta&&!(AUTH.user&&AUTH.user.uid===LV.meta.owner)){const r=listKop(),o=r&&r.id===LV.id?r:{id:LV.id,ids:[],done:[]};o.name=String(LV.meta.name||"").slice(0,60);o.ts=Date.now();o.ids=[...new Set([...o.ids,la.dataset.add])];listKop(o)}
   const lb=e.target.closest("[data-lvbuy]");if(lb){markBought(lb.dataset.lvbuy);return}
   const lu=e.target.closest("[data-lvundo]");if(lu&&LV){AUTH.rt.remove(AUTH.rt.ref("listor/"+LV.id+"/kopt/"+lu.dataset.lvundo)).catch(gErr);return}
   const lp=e.target.closest("[data-lpub]");if(lp){const L=S.lists.find(l=>l.id===lp.dataset.lpub);if(L)pubList(L);return}
