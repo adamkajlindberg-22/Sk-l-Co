@@ -135,6 +135,9 @@ with sync_playwright() as p:
     pg.goto(B + "hitta/", wait_until="networkidle"); pg.wait_for_timeout(500)
     pg.evaluate("document.querySelector('[data-ask]').click()"); pg.wait_for_timeout(500)
     for q, must, never in SV:
+        # Samtalet minns drycken sedan version 48. De här två provas som första fråga
+        if q in ("Vi blir femtio gäster", "vi blir fyra personer på lördag, vad behövs?"):
+            pg.evaluate("sessionStorage.setItem('skal-nudge','1')"); pg.reload(); pg.wait_for_timeout(700); pg.evaluate("document.querySelector('#concBtn').click()"); pg.wait_for_timeout(300)
         a = ask(pg, q)
         for m in must:
             check(m.lower() in a.lower(), f"sommelieren: '{q}' ska nämna '{m}', svarade: {a[:160]}")

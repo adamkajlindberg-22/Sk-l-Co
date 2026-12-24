@@ -3,7 +3,7 @@ import json, os
 from playwright.sync_api import sync_playwright
 
 B = "http://localhost:8765/"
-SRC = open("docs/assets/site.js").read().replace('const SHOPIFY={domain:"",token:"",', 'const SHOPIFY={domain:"test.myshopify.com",token:"publik-test",', 1)
+SRC = open("tests/out/site.src.js").read().replace('const SHOPIFY={domain:"",token:"",', 'const SHOPIFY={domain:"test.myshopify.com",token:"publik-test",', 1)
 assert "test.myshopify.com" in SRC, "SHOPIFY-raden har ändrats, uppdatera testet"
 sent = []
 betald = []
@@ -109,7 +109,7 @@ with sync_playwright() as p:
     lage["pris"] = 749
 
     # Testbutiken: bara i en flik öppnad med ?testbutik, och adressen kan inte komma från länken
-    bas = open("docs/assets/site.js").read()
+    bas = open("tests/out/site.src.js").read()
     assert 'const SHOPTEST={domain:"' in bas
     import re
     TEST = re.sub(r'const SHOPTEST=\{domain:"[^"]*",token:"[^"]*"\}', 'const SHOPTEST={domain:"test.myshopify.com",token:"publik-test"}', re.sub(r'const SHOPIFY=\{domain:"[^"]*",token:"[^"]*"', 'const SHOPIFY={domain:"",token:""', bas))
