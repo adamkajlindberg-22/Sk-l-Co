@@ -134,7 +134,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("submit",e=>{
   if(e.target.id==="gNew"){e.preventDefault();const n=$("#gName").value.trim();if(!n){toast("Ge gruppen ett namn");$("#gName").focus();return}gCreate(n,gTheme)}
-  if(e.target.id==="gJoin"){e.preventDefault();const c=$("#gCode").value.trim().toUpperCase();if(!gCodeOk(c)){toast("Koden ska vara sex tecken.");return}gOpen(c)}
+  if(e.target.id==="gJoin"){e.preventDefault();const c=$("#gCode").value.trim().toUpperCase();if(!gCodeOk(c)){toast("Koden ska vara sex tecken.");$("#gCode").focus();return}gOpen(c)}
 });
 /* Kom någon via en inbjudan innan inloggningen var klar, gå med så fort den är det. */
 let gAsked=false;

@@ -1,6 +1,8 @@
 
 /* ---------- Mitt glasskåp ---------- */
 const fmtDate=ts=>new Date(ts).toLocaleDateString("sv-SE",{day:"numeric",month:"short"});
+/* Kvitton behöver årtal */
+const fmtDay=ts=>new Date(ts).toLocaleDateString("sv-SE",{day:"numeric",month:"long",year:"numeric"});
 const silBox=sh=>`<span class="sil">${sil(sh,"currentColor",6)}</span>`;
 let photoState=null;
 /* I kväll: Glasguiden baklänges. Välj dryck, få veta vilket av dina egna glas som passar och hur mycket du häller upp.
@@ -53,9 +55,10 @@ let gkTab="oversikt";try{gkTab=sessionStorage.getItem("skal-gk-flik")||gkTab}cat
 const setGkTab=k=>{gkTab=k;try{sessionStorage.setItem("skal-gk-flik",k)}catch(e){}};
 let gkGuest=false;try{gkGuest=sessionStorage.getItem("skal-gk-guest")==="1"}catch(e){}
 const GKTABS=[["oversikt","Översikt"],["glas","Mina glas"],["sparat","Sparat"],["kop","Mina köp"],["konto","Konto"]];
-const gkGate=()=>authOn()&&!AUTH.user&&!gkGuest;
+/* Inloggningssidan är till för den som är ny. Har man handlat eller sparat något här visas det direkt */
+const gkHas=()=>["favs","owned","saved","orders","dates","watches","rooms"].some(k=>(S[k]||[]).length)||S.lists.some(l=>l.items.length)||!!S.profile;
+const gkGate=()=>authOn()&&!AUTH.user&&!gkGuest&&!gkHas();
 function gkLanding(){
-  const local=S.favs.length+S.owned.length+S.saved.length+S.lists.reduce((n,l)=>n+l.items.length,0)+(S.profile?1:0)+S.orders.length;
   const arch=["perla","bourgogne","whisky"].map(slot).filter(Boolean);
   const perks=[["Din stil","Swipea eller svara på Glasguiden. Vi lär oss vad du gillar och visar glas som passar dig över hela sidan."],["Dina glas hemma","Lägg in glasen du har. Se vilket glas du tar fram i kväll, vad som saknas i serien och ersätt ett trasigt glas."],["Favoriter och listor","Spara glas, gör en önskelista eller en bröllopslista och dela den med gästerna."],["Dukningar och set","Spara bordet du byggt i Dukningsstudion och seten du vill ha."],["Presentkalendern","Spara födelsedagar och bröllop. Datumen står i ditt glasskåp med dagar kvar."],["Kvitton","Alla köp samlade på ett ställe, med knappen för att ångra."]];
   const roman=["I","II","III","IV","V","VI"];
@@ -67,7 +70,6 @@ function gkLanding(){
       <div class="gkl-cta"><button class="btn btn-google" data-login="google">${GSVG} Fortsätt med Google</button><button class="btn btn-ghost" data-login="in">Logga in med e-post</button></div>
       <p class="gkl-small">Ny här? <button class="linkbtn" data-login="up">Skapa ett konto med e-post</button>. Gratis, och bara du ser ditt glasskåp.</p>
       <p class="gkl-small gkl-guest"><button class="linkbtn" data-guest>Fortsätt utan konto</button><span>Allt fungerar, men det du sparar stannar i den här webbläsaren.</span></p>
-      ${local?`<p class="gkl-local"><i></i>Du har ${local} ${local===1?"sak":"saker"} sparade i den här webbläsaren. De följer med in när du loggar in.</p>`:""}
     </div>
     <div class="gkl-art" aria-hidden="true">${arch.map((p,i)=>`<div class="arch a${i}"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""></div>`).join("")}<div class="shelf"></div></div>
   </section>
@@ -75,6 +77,14 @@ function gkLanding(){
     <ol>${perks.map((p,i)=>`<li><span class="num">${roman[i]}</span><h3>${p[0]}</h3><p>${p[1]}</p></li>`).join("")}</ol>
   </section>`;
 }
+/* Ett köp som ett kvitto: varje glas med antal och pris, frakt och summa. Köp från före version 50 saknar pris per rad */
+const DELN={ombud:"Hämta hos ombud",skap:"Paketskåp",hem:"Hemleverans kväll"};
+const lineName=l=>l.id==="provlada"?"Provlåda":byId[l.id]?esc(byId[l.id].name):l.n?esc(qn(l.n)):"Ett glas som har utgått";
+function orderCard(o){const no=/^SK/.test(o.id);
+  return `<article class="ord"><header><div><h3>${no?`<span data-notr>Order ${esc(o.id)}</span>`:esc(o.id)}</h3><small>${fmtDay(o.ts)}</small></div>${o.withdrawn?`<small>Ångrat ${fmtDay(o.withdrawn)}</small>`:Date.now()-o.ts<60*864e5?`<button class="small-btn" data-anger="${esc(o.id)}">Ångra köpet</button>`:""}</header>
+    ${o.lines.map(l=>`<div class="co-row"><span><span>${l.q||1} × </span><span>${lineName(l)}</span>${l.grav?`<small>gravyr: ”${esc(qn(l.grav))}”</small>`:""}${l.wrap?"<small>presentinslagning</small>":""}</span>${l.kr?`<span>${kr(l.kr*(l.q||1))}</span>`:""}</div>`).join("")}
+    ${o.shop?"":`<div class="co-row"><span>${DELN[o.del]||"Frakt"}</span><span>${o.ship?kr(o.ship):"Fri frakt"}</span></div>`}
+    <div class="co-row co-sum"><b>Totalt</b><b>${kr(o.total)}</b></div>${o.shop?`<p class="note">Frakt och ordernummer står i orderbekräftelsen.</p>`:""}</article>`}
 function renderGlasskap(){
   const el=$("#gk");if(!el)return;
   el.classList.toggle("gk-gate",gkGate());
@@ -94,9 +104,9 @@ function renderGlasskap(){
   const head=`<header class="gkd-head">
     <div class="gkd-id"><span class="gkd-av" aria-hidden="true">${name?esc(name[0].toUpperCase()):`<svg viewBox="0 0 24 24"><path d="M5.5 21V10.5a6.5 6.5 0 0 1 13 0V21"/><path d="M3.5 21h17"/><path d="M9.8 9.5h4.4c0 2.4-1 3.6-2.2 3.6s-2.2-1.2-2.2-3.6z"/><path d="M12 13.1v3.6M10.4 16.7h3.2"/></svg>`}</span>
       <div><span class="mono">Mitt glasskåp</span><h1>${name?"Hej "+esc(qn(name))+".":"Välkommen."}</h1><p class="gkd-sub ${cloud.on?"on":""}"><i></i>${status}</p></div></div>
-    <dl class="gkd-stats"><div><dt>Favoriter</dt><dd>${S.favs.length}</dd></div><div><dt>Glas hemma</dt><dd>${nGlas}</dd></div>${POINTS_ON?`<div><dt>Skålpoäng</dt><dd>${S.points||0}</dd></div>`:`<div><dt>Listor</dt><dd>${S.lists.length}</dd></div>`}</dl>
+    <dl class="gkd-stats"><div><dt>Favoriter</dt><dd>${favP().length}</dd></div><div><dt>Glas hemma</dt><dd>${nGlas}</dd></div>${POINTS_ON?`<div><dt>Skålpoäng</dt><dd>${S.points||0}</dd></div>`:`<div><dt>Listor</dt><dd>${S.lists.length}</dd></div>`}</dl>
   </header>`;
-  const guestBar=authOn()&&!u?`<div class="gkd-guest"><p><b>Du använder glasskåpet utan konto.</b> Logga in så sparas din stil och allt du sparat på kontot.</p><div class="pdp-actions"><button class="btn btn-google btn-sm" data-login="google">${GSVG} Fortsätt med Google</button><button class="small-btn" data-login="in">E-post</button></div></div>`:"";
+  const guestBar=authOn()&&!u&&(AUTH.ready||!accGet())?`<div class="gkd-guest"><p><b>Du använder glasskåpet utan konto.</b> Logga in så sparas din stil och allt du sparat på kontot.</p><div class="pdp-actions"><button class="btn btn-google btn-sm" data-login="google">${GSVG} Fortsätt med Google</button><button class="small-btn" data-login="in">E-post</button></div></div>`:"";
   const tabs=`<div class="gkd-tabs" role="group" aria-label="Delar av Mitt glasskåp">${GKTABS.map(([k,v])=>`<button type="button" data-gtab="${k}" aria-pressed="${gkTab===k}">${v}</button>`).join("")}</div>`;
   const T={};
   T.oversikt=`<section class="gk ${POINTS_ON?"span8":"wide"} gk-feature"><span class="mono">Din stil</span>${prof?`<h2 class="gk-h">${esc(prof.name)}</h2><p style="color:var(--ink2)">Du gillar ${esc(prof.summary)}.</p>`:`<h2 class="gk-h">Vi känner dig inte än.</h2><p style="color:var(--ink2)">Svep några glas i Glas-swipe eller svara på Glasguiden. Sedan anpassas förslagen på hela sidan efter dig.</p>`}
@@ -132,8 +142,8 @@ function renderGlasskap(){
     <div class="photo-drop" id="photoDrop" tabindex="0" role="button">${photoState?.url?`<img src="${photoState.url}" alt="Ditt foto">`:`<span>Klicka för att välja eller ta en bild</span>`}</div>
     <div id="photoOut"></div>
   </section>`;
-  T.sparat=`<section class="gk"><span class="mono">Favoriter</span><h2 class="gk-h">${S.favs.length?S.favs.length+" sparade":"Inga favoriter än"}</h2>
-    <div class="gk-list">${S.favs.map(id=>byId[id]).filter(Boolean).map(p=>`<div class="gk-item"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" data-open="${p.id}" style="cursor:pointer"><div><b>${plink(p)}</b><small>${kr(p.price)}</small></div><div class="acts"><button class="small-btn" data-add="${p.id}">Köp</button><button class="small-btn" data-fav="${p.id}" aria-pressed="true" aria-label="Ta bort favorit">${heartSvg}</button></div></div>`).join("")||'<p class="gk-empty">Tryck på hjärtat på ett glas, eller swipea uppåt i Glas-swipe.</p>'}</div>
+  T.sparat=`<section class="gk"><span class="mono">Favoriter</span><h2 class="gk-h">${favP().length?favP().length+" sparade":"Inga favoriter än"}</h2>
+    <div class="gk-list">${favP().map(p=>`<div class="gk-item"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" data-open="${p.id}" style="cursor:pointer"><div><b>${plink(p)}</b><small>${kr(p.price)}</small></div><div class="acts"><button class="small-btn" data-add="${p.id}">Köp</button><button class="small-btn" data-fav="${p.id}" aria-pressed="true" aria-label="Ta bort favorit">${heartSvg}</button></div></div>`).join("")||'<p class="gk-empty">Tryck på hjärtat på ett glas, eller swipea uppåt i Glas-swipe.</p>'}</div>
   </section>
   <section class="gk"><span class="mono">Listor</span><h2 class="gk-h">Önskelistor och bröllopslistor.</h2>
     ${S.lists.map(l=>`<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(l.name)}</b><span class="acts" style="display:flex;gap:6px;flex-wrap:wrap">${l.pub?`<a class="small-btn" href="#lista-${esc(l.pub)}">${(n=>n==null?"Öppna":n+" av "+l.items.length+" köpta")(listBought(l.pub))}</a>`:""}<button class="small-btn" data-lpub="${esc(l.id)}">${l.pub?"Dela igen":"Dela länk"}</button>${l.id!=="onske"?`<button class="small-btn" data-ldel="${esc(l.id)}">Ta bort</button>`:""}</span></div><div class="gk-list">${l.items.map(id=>byId[id]).filter(Boolean).map(p=>`<div class="gk-item"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><div><b>${esc(p.name)}</b><small>${kr(p.price)}</small></div><button class="small-btn" data-lrm="${esc(l.id)}~${p.id}">Ta bort</button></div>`).join("")||'<p class="gk-empty">Tom. Spara glas hit från produktsidan.</p>'}</div></div>`).join("")}
@@ -148,14 +158,14 @@ function renderGlasskap(){
     <p class="note">Notiser skickas inte i visningsversionen. Bevakningarna sparas här.</p>
   </section>`;
   T.kop=`<section class="gk wide"><span class="mono">Kvitton</span><h2 class="gk-h">${S.orders.length?"Dina köp":"Inga köp än"}</h2>
-    <div class="gk-list">${S.orders.map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px"><span><b>${esc(o.id)}</b> · ${fmtDate(o.ts)}<small style="display:block;color:var(--muted)">${o.lines.map(l=>l.id==="provlada"?"Provlåda":esc(byId[l.id]?.name||"")).join(", ")}</small>${o.shop?`<small style="display:block;color:var(--muted)">Frakt och ordernummer står i orderbekräftelsen.</small>`:""}</span><span style="text-align:right">${kr(o.total)}<br>${o.withdrawn?`<small style="color:var(--muted)">Ångrat ${fmtDate(o.withdrawn)}</small>`:Date.now()-o.ts<60*864e5?`<button class="small-btn" data-anger="${esc(o.id)}" style="margin-top:6px">Ångra köpet</button>`:""}</span></div>`).join("")||'<p class="gk-empty">Dina kvitton samlas här, med knappen för att ångra ett köp.</p>'}</div>
+    ${S.orders.map(orderCard).join("")||'<p class="gk-empty">Dina kvitton samlas här, med knappen för att ångra ett köp.</p>'}
   </section>`;
   const acct=authOn()?(u?`<section class="gk wide acct"><div><span class="mono">Ditt konto</span><h2 class="gk-h">${esc(u.displayName||"Inloggad")}</h2><p style="color:var(--ink2)">${esc(u.email||"")}${u.email&&!u.emailVerified&&u.providerData[0]?.providerId==="password"?" · bekräfta e-posten via länken vi skickade":""}</p></div><div class="pdp-actions"><button class="small-btn" data-logout>Logga ut</button><button class="small-btn" data-delacc>Radera konto</button></div></section>`
     :`<section class="gk wide acct acct-out"><div><span class="mono">Konto</span><h2 class="gk-h">Spara ditt glasskåp på alla enheter.</h2><p style="color:var(--ink2)">Logga in med Google eller e-post. Det du redan sparat här följer med in på kontot.</p></div><div class="pdp-actions"><button class="btn btn-google" data-login="google">${GSVG} Fortsätt med Google</button><button class="btn btn-ghost" data-login="in">Logga in med e-post</button></div></section>`)
     :`<section class="gk wide acct"><div><span class="mono">Ditt konto</span><h2 class="gk-h">${window.claude?"Inloggad via Claude":"Inloggning kommer snart"}</h2><p style="color:var(--ink2)">${window.claude?"Glasskåpet sparas på ditt Claude-konto.":"Tills dess sparas allt i den här webbläsaren."}</p></div></section>`;
   T.konto=acct+`<section class="gk wide" style="display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap"><div><span class="mono">Din data</span><p style="color:var(--ink2);margin-top:6px">${cloud.on?"Sparas privat på ditt konto. Bara du kan se den.":"Sparas bara i den här webbläsaren. Logga in för att spara på ditt konto."}</p></div><button class="small-btn" id="gkWipe">Radera all min data</button></section>`;
-  /* Inloggningsrutan ligger under flikarna och bara på Översikt och Konto. Då syns glasen och köpen direkt på de andra */
-  el.innerHTML=head+tabs+(gkTab==="konto"||!T[gkTab]||gkTab==="oversikt"?guestBar:"")+`<div class="gk-grid" id="gkPanel">${T[gkTab]||T.oversikt}</div>`;
+  /* Inloggningsrutan ligger under flikarna och bara på Översikt. Konto har sin egen */
+  el.innerHTML=head+tabs+(!T[gkTab]||gkTab==="oversikt"?guestBar:"")+`<div class="gk-grid" id="gkPanel">${T[gkTab]||T.oversikt}</div>`;
   if(gkTab==="glas")renderPhotoOut();
 }
 document.addEventListener("click",e=>{
@@ -209,8 +219,8 @@ $("#gk").addEventListener("click",e=>{
 });
 $("#gk").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="photoDrop")$("#photoIn").click()});
 $("#gk").addEventListener("submit",e=>{e.preventDefault();
-  if(e.target.id==="ownAdd"){const id=$("#ownSel").value,n=Math.max(1,+$("#ownCnt").value||1);if(!id){toast("Välj ett glas");return}const p=byId[id],o=S.owned.find(x=>x.id===id);if(o)o.count+=n;else S.owned.push({id,name:p.name,shape:p.shape,count:n});e.target.reset();save()}
-  if(e.target.id==="ownCustom"){const n=$("#ownName").value.trim();if(!n){toast("Ge glaset ett namn");return}S.owned.push({name:n.slice(0,50),shape:$("#ownShape").value,count:1});e.target.reset();save()}
+  if(e.target.id==="ownAdd"){const id=$("#ownSel").value,n=Math.max(1,+$("#ownCnt").value||1);if(!id){toast("Välj ett glas");$("#ownSel").focus();return}const p=byId[id],o=S.owned.find(x=>x.id===id);if(o)o.count+=n;else S.owned.push({id,name:p.name,shape:p.shape,count:n});e.target.reset();save()}
+  if(e.target.id==="ownCustom"){const n=$("#ownName").value.trim();if(!n){toast("Ge glaset ett namn");$("#ownName").focus();return}S.owned.push({name:n.slice(0,50),shape:$("#ownShape").value,count:1});e.target.reset();save()}
   if(e.target.id==="listNew"){const n=$("#listName").value.trim().slice(0,40);if(!n){toast("Ge listan ett namn");$("#listName").focus();return}
     if(S.lists.some(l=>l.name.toLowerCase()===n.toLowerCase())){toast("Du har redan en lista som heter "+qn(n));return}S.lists.push({id:"l"+Date.now(),name:n.slice(0,40),type:/bröllop/i.test(n)?"brollop":"egen",items:[]});e.target.reset();save()}
 });

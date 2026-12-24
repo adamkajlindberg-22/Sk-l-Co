@@ -1023,8 +1023,6 @@ body:has(.modal.open,.drawer.open,.search.open,.mmenu.open) .conc-btn{opacity:0!
 .gkl-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .gkl-cta .btn{min-height:52px;padding:0 26px}
 .gkl-small{margin-top:18px;color:var(--ink2);font-size:15px}
-.gkl-local{display:flex;gap:10px;align-items:center;margin-top:22px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;color:var(--ink2);font-size:14.5px;max-width:34em}
-.gkl-local i{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
 .gkl-art{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.6vw,22px);align-items:end;padding:0 4% 26px}
 .gkl-art::before{content:"";position:absolute;inset:6% 0 0;background:radial-gradient(60% 55% at 50% 60%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%);filter:blur(10px);z-index:-1}
 .arch{position:relative;aspect-ratio:3/5;border-radius:999px 999px 14px 14px;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:var(--surface);box-shadow:0 30px 60px -30px rgba(0,0,0,.55)}
@@ -1110,7 +1108,6 @@ body:has(.modal.open,.drawer.open,.search.open,.mmenu.open) .conc-btn{opacity:0!
 .sw-mode{display:inline-flex;gap:4px;padding:5px;border-radius:999px;border:1px solid var(--line);margin:0 0 28px;background:var(--chip)}
 .sw-mode button{padding:10px 22px;border-radius:999px;border:0;background:none;color:var(--ink2);font:inherit;font-size:15px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
 .sw-mode button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
-.sw-new{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid currentColor;opacity:.85}
 .sbtn.undo{width:46px;height:46px;align-self:center;color:var(--muted)}
 .sbtn.undo svg{width:20px;height:20px}
 .g-lobby{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,70px);align-items:start;padding:clamp(26px,4vw,56px);border-radius:28px;background:var(--panel);border:1px solid var(--line)}
@@ -1405,7 +1402,6 @@ html.lb-on{overflow:hidden}
 }
 /* Glas-swipe: brickan Nytt får plats, och tangenttipset visas bara där det finns tangenter */
 .sw-mode button{white-space:nowrap}
-.sw-new{flex:none;line-height:1.5;white-space:nowrap}
 @media (max-width:600px){.sw-mode button{padding:10px 12px}}
 @media (hover:none){.kbd-hint{display:none}}
 /* Glasväggen: glasen i full storlek, väggen rullar i sidled */
@@ -1490,7 +1486,7 @@ body:has(.modal.open[data-kind="cmp"]) .cmpbar{visibility:hidden}
 /* Kassan: adressen visas vid hemleverans */
 .co-addr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
 .co-addr[hidden]{display:none}
-.co-addr input:first-child{grid-column:1/-1}
+.co-addr>:first-child{grid-column:1/-1}
 /* Butikens filter på mobil: en knapp som visar resultatet */
 .f-show{display:none}
 @media (max-width:1080px){.facets.open .f-show{display:flex;justify-content:center;width:100%;position:sticky;bottom:14px;margin-top:18px;box-shadow:0 14px 30px -12px rgba(0,0,0,.6)}}
@@ -2322,3 +2318,52 @@ a.gk-item:hover{border-color:var(--accent)}
 .gift{align-items:start}
 .conc-val{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .conc-val .small-btn{min-height:40px}
+
+/* ---------- Version 50 ---------- */
+/* Formulär: rubriken står kvar ovanför fältet, och felet står under */
+.f-w{display:grid;gap:5px;margin-bottom:12px;align-content:start}
+.f-w[hidden]{display:none}
+.f-w label{font-size:14px;color:var(--ink2)}
+.co-addr .f-w{margin-bottom:4px}
+.field[aria-invalid="true"]{border-color:#e08080}
+.f-err{color:#e08080;font-size:14px;margin:0}
+[data-skin="light"] .field[aria-invalid="true"]{border-color:#9b2c2c}
+[data-skin="light"] .f-err{color:#9b2c2c}
+.qty .line-del{width:auto;height:auto;min-height:26px;border:0;border-radius:0;margin-left:6px;padding:0 4px;font-size:13px;white-space:nowrap}
+#oGravRow{flex-wrap:wrap}
+#oGravRow .f-err{flex-basis:100%}
+/* Köpen i Mitt glasskåp */
+.ord{padding:18px 0 6px;border-top:1px solid var(--line);margin-top:14px}
+.ord header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+.ord h3{font-size:19px;margin:0}
+.ord small{color:var(--muted);font-size:13.5px}
+.ord .co-row small{display:block}
+.ord .co-row:last-of-type{border:0}
+/* Glas-swipe på en vanlig laptop: kortet och knapparna ryms utan att scrolla */
+@media (min-width:641px) and (max-height:940px){
+  [data-view="upptack"] .page-head{padding-top:92px;padding-bottom:12px}
+  [data-view="upptack"] .page-head .mono{display:none}
+  [data-view="upptack"] .page-head h1{font-size:38px;margin:0 0 6px}
+  [data-view="upptack"] .page-head .lead{font-size:16px;max-width:90ch;margin:0}
+  [data-view="upptack"] .sw-mode,[data-view="upptack"] .sw-round:not([hidden]){margin-bottom:14px}
+  [data-view="upptack"] .sprog{margin-bottom:14px}
+  [data-view="upptack"] .deck:not(.fin):not(.duel-on){height:clamp(230px,calc(100svh - 400px),560px)}
+  [data-view="upptack"] .sbtns{margin-top:14px}
+}
+@media (min-width:901px){[data-view="upptack"] .deck.fin{height:200px}[data-view="upptack"] .deck.fin~.sbtns,[data-view="upptack"] .deck.fin~.kbd-hint{display:none}}
+/* Klart-rutan följer sajtens läge i stället för att vara svart */
+[data-view="upptack"] .deck.fin .scard{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+[data-view="upptack"] .deck.fin .scard .t,[data-view="upptack"] .deck.fin .scard .t span{color:inherit;text-shadow:none}
+[data-view="upptack"] .deck.fin .scard::after,[data-view="upptack"] .deck.fin .scard::before{display:none}
+/* Ingressen slutar aldrig på ett ensamt ord */
+.lead,.page-head h1{text-wrap:pretty}
+/* Laptop: låg skärm. Mindre luft överst, så att det man kom för syns utan att scrolla */
+@media (min-width:1081px) and (max-height:820px){
+  .view:not([data-view="upptack"]) .page-head{padding-top:96px;padding-bottom:20px}
+  .view:not([data-view="upptack"]) .page-head h1{font-size:clamp(32px,3.6vw,48px)}
+  .view:not([data-view="upptack"]) .page-head .lead{font-size:17px;max-width:78ch;margin-top:8px}
+  .view[data-view="handla"] .page-head{padding-top:84px;padding-bottom:0}
+  .view[data-view="handla"] .page-head h1{font-size:34px}
+  .view[data-view="handla"] .page-head .lead{font-size:15.5px;max-width:none;margin-top:4px}
+}
+@media (min-width:1240px) and (max-height:720px){.shop .card .ph{aspect-ratio:1}}

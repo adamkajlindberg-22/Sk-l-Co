@@ -321,7 +321,7 @@ if(matchMedia("(hover:hover)").matches){
 mega.addEventListener("click",e=>{if(e.target.closest("a"))closeMega()});
 
 /* ---------- Nyhetsbrev ---------- */
-document.addEventListener("submit",e=>{const f=e.target.closest("[data-news]");if(!f)return;e.preventDefault();const em=$("input",f).value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast("Skriv en giltig e-postadress");return}S.newsletter=true;save(true);track("sign_up",{method:"nyhetsbrev"});$("input",f).value="";toast("Tack! Visningsversion, så inget utskick görs.")});
+document.addEventListener("submit",e=>{const f=e.target.closest("[data-news]");if(!f)return;e.preventDefault();const em=$("input",f).value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast("Skriv en giltig e-postadress");$("input",f).focus();return}S.newsletter=true;save(true);track("sign_up",{method:"nyhetsbrev"});$("input",f).value="";toast("Tack! Visningsversion, så inget utskick görs.")});
 
 /* ---------- Glass Match: jämför upp till fyra glas ----------
    Allt som visas räknas fram ur produktdatan. Saknas en uppgift står det så. */

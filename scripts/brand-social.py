@@ -1,5 +1,6 @@
 """Bilder för sociala medier i rätt storlekar, med den vita logotypen på mörk bakgrund.
 Kör efter scripts/brand.py: python3 scripts/brand-social.py. Skriver brand/sociala-medier/ och en zip-fil."""
+from PIL import Image
 import os, base64, zipfile
 from playwright.sync_api import sync_playwright
 
@@ -59,8 +60,9 @@ with sync_playwright() as p:
     b.close()
 
 # Delningsbilden används också av sajten när någon delar en länk
-import shutil
-shutil.copy(os.path.join(OUT, "delningsbild-1200x630.png"), os.path.join(ROOT, "docs", "assets", "delningsbild.png"))
+
+# JPG på sajten: en tung delningsbild hoppas över av vissa meddelandeappar
+Image.open(os.path.join(OUT, "delningsbild-1200x630.png")).convert("RGB").save(os.path.join(ROOT, "docs", "assets", "delningsbild.jpg"), quality=86, optimize=True, progressive=True)
 
 # Zip med allt: sociala medier, logotyper och ikoner
 z = os.path.join(ROOT, "brand", "SKAL-CO-logotyp-och-sociala-medier.zip")

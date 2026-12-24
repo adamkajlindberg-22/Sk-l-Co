@@ -34,7 +34,7 @@ Vit logga på mörk bakgrund med de svävande glasen. Byggs med `python3 scripts
 | `instagram-inlagg-1080x1080.png` | Första inlägget eller fäst inlägg |
 | `instagram-inlagg-bild-1080x1350.png` | Inlägg i stående format, med glasen bakom |
 | `instagram-story-1080x1920.png` | Story eller höjdpunkt |
-| `delningsbild-1200x630.png` | Bilden som visas när någon delar en länk till sajten (används i `docs/assets/delningsbild.png`) |
+| `delningsbild-1200x630.png` | Bilden som visas när någon delar en länk till sajten (används i `docs/assets/delningsbild.jpg`) |
 
 Skriptet skapar också `SKAL-CO-logotyp-och-sociala-medier.zip` med allt samlat. Den sparas inte i git.
 

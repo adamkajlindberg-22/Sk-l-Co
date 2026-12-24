@@ -197,7 +197,7 @@ document.addEventListener("submit",e=>{if(e.target.id!=="wedEdit")return;e.preve
 document.addEventListener("submit",e=>{if(e.target.id!=="wedNew")return;e.preventDefault();
   const n=$("#wedNames").value.trim(),d=$("#wedDate").value;
   if(!n){toast("Skriv era namn");$("#wedNames").focus();return}
-  if(d&&d<isoDay()){toast("Välj ett datum som inte har varit");return}
+  if(d&&d<isoDay()){toast("Välj ett datum som inte har varit");$("#wedDate").focus();return}
   S.lists.push({id:"l"+Date.now(),name:("Bröllop "+n).slice(0,40),type:"brollop",date:d||"",items:[]});save();nudgeLogin("list");
   track("tool_use",{tool:"brollopslistan"});toast("Bröllopslistan är skapad");
   requestAnimationFrame(()=>{const h=$("#wed h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}})});
