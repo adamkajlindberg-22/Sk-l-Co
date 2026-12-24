@@ -49,7 +49,7 @@ SV = [
     ([("vi blir 8 personer på middag", ["8 gäster"], []),
       ("vi ska dricka rött", ["2 796 kr totalt"], []),
       ("och bubbel innan", ["1 996 kr totalt"], [])], ""),
-    ([("rött, öl och whisky för 6 personer", ["Rött vin", "Öl", "Whisky", "Tillsammans: 3 992 kr"], ["Berätta gärna"]),
+    ([("rött, öl och whisky för 6 personer", ["Rött vin", "Öl", "Whisky", "Tillsammans: 3 992 kr"], ["inte säker på att jag förstod"]),
       ("vilken skulle du välja?", ["Kupa Bourgogne"], []),
       ("något billigare?", ["Kupa Vitvin"], ["Provglas", "Ölglas"])], ""),
     ([("vitt vin och öl till 4 gäster", ["Kupa Vitvin", "Humle"], []),
