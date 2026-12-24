@@ -76,7 +76,7 @@ EN = [
 ]
 SOK = {"sv": [("frakt", ["Frakten är", "Köpvillkor"]), ("retur", ["14 dagars ångerrätt"]), ("glasguiden", ["Glasguiden"]), ("logga in", ["Mitt glasskåp"]),
               ("julbord", ["Julbordet"]), ("skötsel", ["Skötsel av glas"]), ("dekantera", ["karaff"]), ("glögg", ["Vilket glas till glögg?"]), ("cookies", ["Cookies"]),
-              ("xyzzy", ["Vi hittar inget"]), ("svart", ["Vi hittar inget"]), ("champange", ["Visar resultat för"])],
+              ("xyzzy", ["Vi hittar inget"]), ("svart", ["Vilka färger som finns ser du på varje glas"]), ("champange", ["Visar resultat för"])],
        "en": [("shipping", ["Shipping is"]), ("log in", ["glass cabinet"]), ("care", ["Glass care"]), ("christmas", ["Christmas"])]}
 
 with sync_playwright() as p:

@@ -518,7 +518,7 @@ footer{padding:70px 0 96px;border-top:1px solid var(--line);font-size:15px;color
 body:has(.modal.open,.drawer.open,.search.open,.mmenu.open) .conc-btn{opacity:0!important;pointer-events:none}
 .conc-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5}
 .conc-btn:hover{transform:translateY(-2px)}
-.conc{position:fixed;right:22px;bottom:22px;z-index:96;width:min(400px,calc(100% - 28px));height:min(600px,calc(100vh - 44px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.4);transform:translateY(20px) scale(.97);opacity:0;pointer-events:none;transition:all .45s var(--ease)}
+.conc{position:fixed;right:22px;bottom:22px;z-index:96;width:min(400px,calc(100% - 28px));height:min(680px,calc(100dvh - 44px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.4);transform:translateY(20px) scale(.97);opacity:0;pointer-events:none;transition:all .45s var(--ease)}
 .conc.open{transform:none;opacity:1;pointer-events:auto}
 .conc header{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
 .conc header b{font-family:var(--serif);font-weight:400;font-size:20px;display:block}
@@ -2310,3 +2310,15 @@ a.gk-item:hover{border-color:var(--accent)}
 .gkd-tabs+.gkd-guest{margin:0 0 22px}
 /* Långa glasnamn får hela raden på mobil, knapparna under */
 @media (max-width:480px){.gk-list>.gk-item:has(>.acts){grid-template-columns:52px minmax(0,1fr)}.gk-list>.gk-item>.acts{grid-column:2;justify-content:flex-start}}
+/* ---------- Version 49: sidfoten fyller raden, dagen sparas efter förslagen, val i chatten ---------- */
+@media (min-width:900px){
+  .foot-news{max-width:none;display:flex;justify-content:space-between;align-items:center;gap:20px 40px}
+  .foot-news .news-row{width:min(460px,50%);margin:0}
+  .foot-legal{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+}
+.gdate{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.gdate h2.mono{margin:0;font:400 12px/1.5 var(--mono);letter-spacing:.14em}
+.gdate .note{margin:4px 0 0}
+.gift{align-items:start}
+.conc-val{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.conc-val .small-btn{min-height:40px}

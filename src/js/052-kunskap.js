@@ -296,7 +296,7 @@ function smartAnswer(t,raw){
   if(/tunnast|tunnare än|hur tunn|väggtjocklek/.test(t)){
     const m=stockFirst(P.filter(p=>cup(p)&&p.props.includes("munblast"))).slice(0,3);
     return `<p>Hur tunna glasen är står inte i produktdatan än, så jag vill inte peka ut det tunnaste.</p>`+(m.length?`<p>De här är munblåsta, och munblåst glas är ofta tunnare än maskingjort:</p>`+m.map(p=>prodMini(p)).join(""):"")}
-  if(/stapl|stapelbar|litet kök|liten plats|ont om plats/.test(t)){
+  if(/stapl|stapelbar|litet kök|liten plats|lite plats|ont om plats|liten lägenhet|små skåp|trångt/.test(t)){
     const m=stockFirst(P.filter(p=>p.props.includes("stapelbart")));
     return m.length?`<p>De här går att stapla:</p>`+m.slice(0,3).map(p=>prodMini(p)).join("")+`<p class="note">Glas på fot staplar man inte. Ställ dem upprätt i skåpet.</p>`:`<p>Inget glas i sortimentet är märkt som stapelbart än.</p>`}
   if(/(?:ett|en|samma) (?:enda )?(?:sorts )?(?:glas|sort)(?: som)?(?: (?:kan |ska )?(?:funkar?|fungerar?|passar?|räcker?|duger?|användas?|klarar?))?(?: bra)?(?: (?:till|för))? (?:nästan |typ )?(?:allt(?! öl| vin| te)|alla (?:drycker|sorters drycker|dryckerna|tillfällen)|det mesta)(?![a-zåäö])|allroundglas|universalglas/.test(t)){
@@ -324,7 +324,7 @@ KB.push(
  {n:/skaldjur|ostron|räkor|hummer|musslor|(?:till|äta|med|for|with) fisk|lax(?:en)?(?![a-zåäö])/,p:["Till fisk och skaldjur är friskt vitt vin eller bubbel vanligast. Då passar ett smalare vinglas eller en flöjt, som håller drycken sval."],d:"vitt",g:"vinglas-till-vilka-viner"},
  {n:/(?:till|äta|med|for|with) (?:kött|biff|lamm|vilt|gryta|grillat)|biff|entrecote|lammstek/,p:["Till kött och grytor väljer många ett fylligt rött vin. Det mår bra av en bred kupa, som ger vinet luft."],d:"rott",g:"vinglas-till-vilka-viner"},
  {n:/ostbricka|(?:till|äta|med|for|with) ost(?:ar|en)?(?![a-zåäö])/,p:["Till ost passar både rött vin, vitt vin, portvin och öl. Till portvin tar du ett litet vinglas som smalnar av upptill."],d:"vitt",g:"vinglas-till-vilka-viner"},
- {n:/(?:till|äta|med|for|with) (?:pizza|pasta|taco|tacos|hamburgare)/,p:["Till pizza, pasta och tacos passar ett rött vin eller en öl. Välj glasen efter drycken, så blir vardagsmaten lite mer middag."],d:"rott"}
+ {n:/(?:till|äta|med|for|with) pasta|pastarätt|spagetti|spaghetti|köttbullar/,p:["Till pasta passar ett rött vin, eller ett friskt vitt om såsen är ljus. Välj glasen efter drycken, så blir vardagsmaten lite mer middag."],d:"rott"}
 );
 /* Samma kunskap för glassommelieren när den drivs av Claude */
 const kbText=()=>KB.map(e=>({om:e.s?"sajten":"glas och dryck",svar:e.p.map(x=>typeof x==="function"?x():x).join(" "),guide:e.g||null}));

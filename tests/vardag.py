@@ -1,0 +1,76 @@
+"""Version 49: stavfel, talspråk och vardagsfrågor i sökrutan, hos glassommelieren och i Beskriv middagen, på båda språken."""
+import sys
+from playwright.sync_api import sync_playwright
+
+B = "http://localhost:8765/"
+LAS = "n=>[...document.querySelectorAll('#msgs > *')].slice(n+1).map(e=>e.innerText).join(' ').replace(/\\s+/g,' ')"
+VET = "Jag är inte säker"
+
+# (fråga, ord som ska finnas, ord som inte får finnas)
+CHAT = {"sv": [
+    ("vilket glas till champange?", ["Pärla"], [VET]), ("ja vill ha nåt till wisky", ["Näsa Provglas"], [VET]), ("har ni vinglass?", ["Kupa Bourgogne"], [VET, "Dessert"]),
+    ("jag har fått fel glas", ["reklamera"], [VET]), ("kan jag ändra min beställning?", ["ordernumret"], [VET]), ("har ni studentrabatt", ["ingen rabattkod"], []),
+    ("är sidan säker?", ["visningsversion"], [VET]), ("kan jag prata med en människa", ["Om oss"], [VET]), ("finns det klimatkompenserad frakt", ["inga verifierade"], ["39 kr"]),
+    ("hur vet jag att glasen kommer hela?", ["reklamera"], [VET]), ("finns det glas utan fot", ["Bölja Tumbler"], ["Kupa"]), ("är glasen handgjorda?", ["munblåsta", "Kupa Bourgogne"], ["Humle"]),
+    ("hur högt är det högsta glaset", ["24 cm"], [VET]), ("kan man ha varmt i glasen", ["gjort för varm dryck", "Kaffekopp"], []), ("mina glas är grumliga", ["kalk"], ["Du har inga glas"]),
+    ("vilka glas är bäst för en liten lägenhet", ["stapla"], []), ("behöver man olika glas för rött och vitt?", ["Nej, det behöver du inte"], []), ("jag ska ha tacos på fredag, vilka glas?", ["Till tacos"], [VET]),
+    ("min flickvän fyller 30, vad ska jag köpa?", ["present"], ["Vi börjar med drycken"]), ("vad ska jag välja?", ["Vi börjar med drycken", "Whisky"], []), ("hjälp mig", ["Vi börjar med drycken"], []),
+    ("Martin gillar whisky", ["Näsa Provglas"], ["Nora"]), ("norra sverige", [VET], ["Nora"]), ("har ni 6-pack?", ["Förpackningarna"], [VET])],
+ "en": [("which glass for champange?", ["Pärla"], ["not sure"]), ("i got the wrong glass", ["right glass"], []), ("can i talk to a human", ["About us"], []), ("glasses without a stem", ["Bölja"], ["Kupa"]),
+    ("do i need different glasses for red and white?", ["No, you don't need to"], []), ("what is the tallest glass?", ["24 cm"], []), ("can i pour hot drinks in them", ["hot drinks"], []), ("what should i choose?", ["start with the drink"], [])]}
+# (sökning, första glaset eller text överst)
+SOK = {"sv": [("champange", "Pärla"), ("wiskey", "Näsa Provglas"), ("vinglass", "Kupa Bourgogne"), ("kupa borgogne", "Kupa Bourgogne"), ("gin tonic", "Bölja Highball"), ("negroni", "Bölja Tumbler"), ("ölsejdel", "Humle"), ("drickglas", "Bölja Tumbler"),
+    ("räfflade", "Bölja"), ("billiga glas", "Humle"), ("billiga vinglas", "Kupa Vitvin"), ("stora glas", "Kupa Bourgogne"), ("små glas", "Svävar"), ("höga glas", "Pärla"), ("nora", "Nora Cocktailglas"), ("4-pack", "Bölja Tumbler"),
+    ("mitt köp", "Mitt glasskåp"), ("order", "Mitt glasskåp"), ("3d", "Dukningsstudion"), ("6 glas", "Färdiga set"), ("frukt", None), ("norrsken", None)],
+ "en": [("cheap wine glasses", "Kupa Vitvin"), ("big glasses", "Kupa Bourgogne"), ("ribbed", "Bölja"), ("my order", "My glass cabinet"), ("wisky", "Näsa Provglas")]}
+
+
+def check(ok, msg):
+    if not ok:
+        raise AssertionError(msg)
+
+
+def sida(b, lang):
+    c = b.new_context(viewport={"width": 1280, "height": 800}, reduced_motion="reduce", service_workers="block")
+    c.add_init_script(f"localStorage.setItem('skal-lang','{lang}');sessionStorage.setItem('skal-nudge','1')")
+    pg = c.new_page(); pg.route("**/*gstatic*", lambda r: r.abort()); fel = []; pg.on("pageerror", lambda e: fel.append(str(e)))
+    return pg, fel
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for lang in ("sv", "en"):
+        pg, fel = sida(b, lang)
+        for q, ska, inte in CHAT[lang]:
+            pg.goto(B + "om/"); pg.wait_for_timeout(260); pg.evaluate("document.querySelector('#concBtn').click()")
+            n = pg.evaluate("document.querySelectorAll('#msgs > *').length"); pg.fill("#concIn", q); pg.keyboard.press("Enter")
+            pg.wait_for_function("n=>{const m=[...document.querySelectorAll('#msgs > *')];return m.length>n+1&&!document.querySelector('#msgs .spin')}", arg=n); pg.wait_for_timeout(120)
+            a = pg.evaluate(LAS, n)
+            for m in ska: check(m.lower() in a.lower(), f"{lang} '{q}' saknar '{m}': {a[:200]}")
+            for m in inte: check(m.lower() not in a.lower(), f"{lang} '{q}' ska inte ha '{m}': {a[:200]}")
+        # Knapparna i svaret "Vad ska du ha i glaset?" ger glasen, och inga dubbla förslag ligger under
+        if lang == "sv":
+            pg.goto(B + "om/"); pg.wait_for_timeout(260); pg.evaluate("document.querySelector('#concBtn').click()"); pg.fill("#concIn", "hjälp mig"); pg.keyboard.press("Enter"); pg.wait_for_selector("#msgs [data-cq]")
+            pg.wait_for_timeout(100); check(pg.locator("#sugg:visible").count() == 0, "förslagen ska vila när svaret har egna knappar")
+            pg.click("#msgs [data-cq]:has-text('Bubbel')"); pg.wait_for_selector("#msgs .mp"); check("Pärla" in pg.inner_text("#msgs .mp >> nth=0"), "Bubbel ska ge flöjten först")
+            pg.wait_for_timeout(100); check(pg.locator("#sugg:visible").count() == 1, "förslagen ska komma tillbaka")
+        pg.goto(B + "om/"); pg.wait_for_timeout(300); pg.click("#searchBtn")
+        for q, ska in SOK[lang]:
+            pg.fill("#sIn", q); pg.wait_for_timeout(90)
+            if ska is None: check(pg.locator("#sRes a.hit").count() == 0, f"{lang} '{q}' ska inte ge träffar"); continue
+            t = pg.locator("#sRes a.hit").first
+            check(t.count() and ska in t.inner_text(), f"{lang} sök '{q}': väntade {ska}, fick {pg.inner_text('#sRes')[:160]}")
+        check(not pg.evaluate("[...(window.__i18nMiss||[])].filter(x=>/förstod|dryck|glasen|Störst|Lägst|Högst/.test(x))"), pg.evaluate("[...(window.__i18nMiss||[])]"))
+        check(not fel, fel); print(lang, "ok")
+    # Dukningsstudion förstår samma stavfel
+    pg, fel = sida(b, "sv"); pg.goto(B + "dukning/"); pg.wait_for_timeout(500)
+    avec = "[...document.querySelectorAll('[data-view=dukning] input[type=checkbox]')].filter(x=>x.checked).map(x=>x.dataset.role||x.closest('label,div').innerText.split(':')[0]).join()"
+    check("avec" not in pg.evaluate(avec).lower(), pg.evaluate(avec))
+    pg.fill("[data-view=dukning] textarea", "tre personer, bara wisky"); pg.click("text=Föreslå dukning"); pg.wait_for_timeout(500)
+    check("avec" in pg.evaluate(avec).lower(), "wisky ska ge ett glas till avec: " + pg.evaluate(avec)); check(not fel, fel)
+    # Presentsidan: förslagen före datumet. Sidfoten: kredit nämns inte först
+    pg.goto(B + "present/"); pg.wait_for_timeout(500)
+    check(pg.evaluate("document.querySelector('#gRes').getBoundingClientRect().top<document.querySelector('#dateForm').getBoundingClientRect().top"), "datumet ska ligga efter förslagen")
+    check(not pg.evaluate("document.querySelector('footer').innerText.replace(/\\s+/g,' ').includes('Klarna Swish')"), "Klarna ska inte stå först")
+    b.close()
+print("vardagsspråket: ok")
