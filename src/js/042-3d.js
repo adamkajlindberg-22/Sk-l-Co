@@ -69,9 +69,7 @@ $("#tPhoto").addEventListener("click",async e=>{
     const head=en?`${tr3(SEASONS[T.season][0])} for ${T.guests}`:`${SEASONS[T.season][0]} för ${T.guests}`;
     g.fillStyle="#eee5d6";g.font="72px Fraunces, serif";g.fillText(head,72,H-B+112);g.fillStyle="#c49a5e";g.font="30px 'Hanken Grotesk', sans-serif";g.fillText(en?"The table is set. Welcome.":"Bordet är dukat. Välkommen.",74,H-B+168);
     g.textAlign="right";g.fillStyle="#eee5d6";g.font="40px Fraunces, serif";g.fillText("SKÅL & CO",W-72,H-B+112);
-    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.9)),f=new File([blob],"dukning-skal-co.jpg",{type:"image/jpeg"});track("share",{method:"bordsbild"});
-    if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({files:[f],title:head})}catch(x){if(x.name!=="AbortError")throw x}}
-    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Bilden av bordet är sparad.")}
+    track("share",{method:"bordsbild"});await sendPic(c,"dukning-skal-co.jpg",head,"Bilden av bordet är sparad.");
   }catch(x){console.warn(x);toast("Bilden gick inte att göra. Försök igen.")}finally{b.disabled=false}
 });
 const tr3=t=>translate(t)||t;

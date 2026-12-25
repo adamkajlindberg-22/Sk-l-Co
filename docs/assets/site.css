@@ -2426,3 +2426,87 @@ a.gk-item:hover{border-color:var(--accent)}
 .rc-ord{text-align:left;max-width:560px;margin:26px auto 0}
 .rc-ord .ord{border:1px solid var(--line);border-radius:18px;padding:16px 18px 8px;margin:0;background:var(--card)}
 .ord header .small-btn{white-space:nowrap;flex:none}
+
+/* ================= Version 52: verktygen ================= */
+/* Glasguiden: resultatet med större bilder, andra glas att välja bland och glasen sida vid sida */
+.g-side{display:none}
+.side-s{display:block;width:100%;max-height:300px;overflow:visible}
+.side-s text{font-family:var(--sans,"Hanken Grotesk",sans-serif);font-size:12px;fill:var(--muted)}
+.side-l{transform-box:fill-box;transform-origin:50% 100%;animation:sidefill .9s calc(.25s + var(--i,0)*.12s) var(--ease) both}
+@keyframes sidefill{from{transform:scaleY(0)}to{transform:none}}
+.fside-m{margin:22px 0 0}
+.finder:has(.fres) #gLabel{display:none}
+@media (min-width:1081px){
+  .finder:has(.fres) .g-stage{display:none}
+  .finder:has(.fres) .g-side{display:block;position:sticky;top:110px;align-self:start;text-align:center}
+  .finder:has(.fres) .g-side .mono{display:block;text-align:left;margin-bottom:18px}
+  .g-side .side-s{max-height:min(420px,52vh)}
+  .fside-m{display:none}
+  .finder:has(.fres){grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+  .fres .pick{grid-template-columns:104px 1fr auto;gap:20px;padding:14px}
+  .fres .pick>img{width:104px;height:126px}
+}
+.fres .pick .fhave{color:var(--accent)}
+.fhave-t{display:flex;gap:8px;align-items:center;margin:12px 0 0;cursor:pointer;min-height:44px}
+.fok{display:grid;place-items:center;border-color:transparent;color:var(--accent)}
+.fshared{margin:0 0 18px;padding:12px 16px;border-radius:14px;border:1px solid var(--accent);font-size:15px}
+.fres .pick .falt{grid-column:1/-1}
+.falt{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:12px}
+.falt button{display:flex;flex-direction:column;gap:3px;padding:0 0 10px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer;overflow:hidden}
+.falt button:hover{border-color:var(--accent)}
+.falt button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.fres .pick .falt img{width:100%;height:92px;border-radius:0;margin-bottom:4px}
+.falt button>span,.falt small{padding:0 10px}
+.falt small span{display:block}
+.falt small{color:var(--muted);font-size:12px}
+@media (max-width:640px){
+  .falt{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .falt button{font-size:13px;overflow-wrap:anywhere;hyphens:auto}
+  .falt button>span,.falt small{padding:0 8px}
+}
+/* Glas-swipe: resultatet är belöningen och får hela bredden */
+.sprog-r{display:flex;align-items:center;gap:14px;margin-bottom:0;position:relative;z-index:2}
+.sprog-r .sprog{flex:1}
+#swNow{margin:-14px 0;min-height:44px;white-space:nowrap}
+#swNow[hidden]{display:none}
+.swipe-wrap.done{grid-template-columns:1fr;gap:0}
+.swipe-wrap.done>div:first-child{display:none}
+.swipe-wrap.done .profile-card{padding:clamp(22px,3.4vw,48px)}
+.swipe-wrap.done .pc-h{font-size:clamp(34px,4.4vw,58px);line-height:1.06;outline:none}
+.swipe-wrap.done .profile-card:has(.pr-b){display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.swipe-wrap.done .pdp-actions{flex-wrap:wrap}
+@media (min-width:901px){
+  .swipe-wrap.done .profile-card:has(.pr-b){grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
+  .swipe-wrap.done .sw-liked a{width:76px;height:95px}
+}
+/* Dukningsstudion: exempel att trycka på */
+.menu-ex{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 4px}
+.menu-ex button{background:none;border:0;padding:6px 0;color:var(--accent);font:inherit;font-size:14px;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#tHaveL{display:flex;gap:8px;align-items:center;margin:8px 0 0;cursor:pointer}
+#tHaveL[hidden]{display:none}
+@media (pointer:coarse){.menu-ex button{min-height:44px}#tHaveL{min-height:44px}}
+/* Presentguiden: köp och skicka förslagen */
+.gres .g{cursor:default;display:flex;flex-direction:column}
+.gres .g>div{display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.gres .g .small-btn{margin-top:auto}
+.gres .g .g-why{margin-bottom:12px}
+.g-send{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.g-send .note{margin:0}
+/* Gissa glaset: tre slags frågor, och glaset fylls när svaret visas */
+.game-show{display:grid;place-items:center;padding:6px 0 18px}
+.game-show .use-sil{width:min(230px,52vw);height:auto;color:var(--ink2)}
+.game-show.fill .use-sil,.game-opt.fill .use-sil{color:var(--accent)}
+.game-opts.txt .game-opt{padding:16px 10px;font-size:16px;justify-content:center;min-height:56px}
+.game-opt small{color:var(--muted);font-size:13px}
+.fill .use-sil path:first-child:not(:last-child){transform-box:fill-box;transform-origin:50% 100%;animation:sidefill .9s var(--ease) both}
+.game-out{min-height:118px}
+.game-a{margin:18px 0 0}
+@media (max-width:640px){.game-out{min-height:150px}}
+@media (prefers-reduced-motion:reduce){.side-l,.fill .use-sil path:first-child:not(:last-child){animation:none}}
+.hitta-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.hitta-row{grid-template-columns:1fr}}
+/* I kväll: hur långt glasen räcker */
+.tn-cov{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px;font-size:15px}
+.tn-bar{flex:0 1 180px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;min-width:90px}
+.tn-bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.chip.tn-has:not([aria-pressed="true"])::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:middle}

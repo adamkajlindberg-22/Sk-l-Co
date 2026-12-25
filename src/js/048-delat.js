@@ -8,10 +8,6 @@ const id10=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz234567
 const idOk=s=>/^[A-Za-z0-9]{10}$/.test(s||"");
 const shareLink=h=>urlFor(h);
 const firstName=()=>gMe().split(" ")[0];
-async function shareOut(title,text,url,msg){
-  if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
-  copy(text+"\n"+url,msg||"Länken är kopierad. Klistra in den i sms, WhatsApp eller mejl.");
-}
 /* Det man höll på med när inloggningen kom i vägen görs klart efteråt */
 let afterLogin=null;
 function shareReady(h,title,text,url){
@@ -54,7 +50,7 @@ function listKop(o){
 }
 listKop(); // rensar det som är för gammalt
 // Ett köp är klart: vilka glas kom från listan?
-function listBought(lines){const r=listKop();if(!r)return null;const n=r.ids.filter(id=>lines.some(l=>l.id===id));if(!n.length)return null;
+function giftBought(lines){const r=listKop();if(!r)return null;const n=r.ids.filter(id=>lines.some(l=>l.id===id));if(!n.length)return null;
   r.ids=r.ids.filter(id=>!n.includes(id));r.done=[...new Set([...r.done,...n])];return listKop(r)}
 function openList(id){
   const el=$("#listaV");if(!el)return;

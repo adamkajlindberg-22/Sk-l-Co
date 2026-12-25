@@ -329,7 +329,7 @@ $("#checkout").addEventListener("click",()=>{
     S.orders.unshift(order);
     addOwned(cart);
     addPoints(Math.floor(t/10),"Köp "+order.id);track("purchase",{transaction_id:order.id,value:t,shipping:order.ship,currency:"SEK"});
-    const gava=listBought(order.lines); // före save(), som ritar om listan när den ligger under kassan
+    const gava=giftBought(order.lines); // före save(), som ritar om listan när den ligger under kassan
     cart=[];saveCart();renderCart();save();
     $("#mbody").innerHTML=`<div class="co" style="text-align:center;padding:clamp(40px,6vw,80px)"><span class="mono">Order ${order.id} · visning</span><h2 style="margin:12px 0" tabindex="-1" id="coDone">Tack för din beställning.</h2><p class="note" style="margin:0 auto 12px">Visningsversion: inget är betalt och inget skickas.</p><p class="lead" style="margin:0 auto">Glasen finns nu i Mitt glasskåp. Där kan du ersätta ett trasigt glas med två klick och se vad som saknas i serien.</p><div class="ctas" style="justify-content:center;margin-top:24px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="glasskap/" data-mclose data-gkgo="kop">Se köpet i Mitt glasskåp</a><button class="btn btn-ghost" data-mclose>Fortsätt handla</button></div>
       <div class="rc-ord">${orderCard(order,true)}</div>

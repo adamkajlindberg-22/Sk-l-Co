@@ -31,7 +31,9 @@ function keyOf(u){
   const j=rel.match(/^journal\/([a-z0-9-]+)$/);if(j)return artOf(j[1])?"journal/"+j[1]:"";
   return VIEWS.includes(rel)&&rel!=="lista"&&rel!=="artikel"?rel:"";
 }
+let linked=false;
 function route(){
+  if(!linked){linked=true;toolLink()} // en delad länk till ett verktyg, med svaren i adressen
   const h=decodeURIComponent(location.hash.slice(1));
   if(/^rum-[A-Za-z0-9]{6}$/.test(h)){showView("upptack");gOpen(h.slice(4).toUpperCase());return}
   if(/^lista-[A-Za-z0-9]{10}$/.test(h)){showView("lista");openList(h.slice(6));return}
@@ -492,6 +494,8 @@ const EN2SV=[
 function svQuery(q){let t=String(q).toLowerCase();if(isEn()){EN2SV.forEach(([r,v])=>{t=t.replace(r,v)});t=t.replace(/\btable\b/g,"dukning")}return t}
 /* Fler vardagsord på engelska. Hela uttryck först, före de enskilda orden */
 EN2SV.unshift([/\b(which|what) glass(es)?\b/g,"vilket glas"],[/\bdo (i|we|you) (really )?need different glasses\b/g,"behöver man olika glas"],[/\btallest glass(es)?\b/g,"högsta glas"],[/\bvilket glas is (the )?tallest\b/g,"vilket glas är högst"],[/\b(arrive|come|get here) (safely|intact|unbroken|whole|in one piece)\b/g,"kommer hela"],[/\b(something hot|hot (drinks?|water|liquids?))\b/g,"varm dryck"],[/\bwhat should (i|we) (choose|pick|get|take)(?=[?!. ]*$)/g,"vad ska jag välja"],[/\b(talk|speak|chat) (to|with) (a |an |some ?)?(human|person|one|body|agent)\b/g,"prata med en människa"],[/\bmy (girlfriend|boyfriend|wife|husband|partner|mum|mom|mother|dad|father|sister|brother|friend|boss)\b/g,"till min vän"],[/\b(is turning|turns|turning)(?= \d)/g,"fyller"]);
+/* Frågor om verktygen */
+EN2SV.unshift([/\b(shelf|shelves|cupboard)\b/g,"hylla"],[/\b(fit|fits|room for)\b(?=.*\bhylla\b)/g,"får plats"],[/\b(send|share)\b(?=.*\b(table setting|table|setting|suggestions|results?)\b)/g,"skicka"],[/\btable setting\b/g,"dukning"],[/\b(challenge|compete with)\b/g,"utmana"],[/\b(match )?percent(age)?s?\b/g,"matchprocent"],[/\b(picture|image|photo) of my style\b/g,"bild av min stil"],[/\b(already have|already own)\b/g,"har redan"],[/\b(impress|date night|romantic)\b/g,"imponera"],[/\bpicnics?\b/g,"picknick"]);
 EN2SV.push([/\b(large|big)\b/g,"stora"],[/\bsmall\b/g,"små"],[/\btall(est)?\b/g,"höga"],[/\b(handmade|hand.?crafted)\b/g,"handgjorda"],[/\bmugs?\b/g,"muggar"],[/\bblue\b/g,"blå"],[/\b(yellow|gold)\b/g,"gula"],[/\bblack\b/g,"svarta"],[/\bpink\b/g,"rosa"],[/\bribbed\b/g,"räfflade"],[/\b(wrong|incorrect) (glas|item|order)\b/g,"fel glas"],[/\b(change|edit|modify) (my |the )?order\b/g,"ändra beställning"],[/\bmy (last )?orders?\b/g,"min order"],[/\breceipt\b/g,"kvitto"],[/\bstudent erbjudande\b|\b(discount|promo) code\b/g,"rabattkod"],[/\b(human|real person)\b/g,"människa"],[/\bhelp( me)?(?=[?!. ]*$)/g,"hjälp mig"],[/\b(spicy( food)?|curry)\b/g,"curry"],[/\b(bbq|barbecue|grill(ed|ing)?)\b/g,"grillat"],[/\bchicken\b/g,"kyckling"],[/\bwithout (a )?(fot|stem)\b|\bstemless\b/g,"utan fot"],[/\b(nicest|prettiest|most beautiful)\b/g,"snyggast"],[/\b(climate|environment(al(ly)?)?)\b/g,"klimat"],[/\b(scam|trustworthy|legit)\b/g,"bluff"],[/\b(small (kitchen|flat|apartment)|små (kitchen|flat|apartment))\b/g,"liten lägenhet"]);
 const NUMSV={två:2,tre:3,fyra:4,fem:5,sex:6,sju:7,åtta:8,nio:9,tio:10,elva:11,tolv:12,femton:15,sexton:16,arton:18,tjugo:20,trettio:30,fyrtio:40,femtio:50,sextio:60,sjuttio:70,åttio:80,hundra:100};
 /* Antal glas i en mening: "6 champagneglas", "sex vinglas", "4 st" */
