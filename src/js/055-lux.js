@@ -55,7 +55,7 @@ const LB=(()=>{
   document.body.appendChild(el);
   const stage=$(".lb-stage",el),im=$(".lb-img",el),foot=$(".lb-foot",el),count=$(".lb-count",el),title=$(".lb-title",el),hint=$(".lb-hint",el);
   let list=[],i=0,s=1,x=0,y=0,bw=0,bh=0,back=null,sw=null,pinch=null,lastTap=0,moved=false;const pts=new Map(),MAX=4;
-  const fit=()=>{const W=stage.clientWidth,H=stage.clientHeight,nw=im.naturalWidth||880,nh=im.naturalHeight||1100,k=Math.min(W/nw,H/nh,1.6);bw=nw*k;bh=nh*k;im.style.width=bw+"px";im.style.height=bh+"px"};
+  const fit=()=>{const W=stage.clientWidth,H=stage.clientHeight,nw=im.naturalWidth||1200,nh=im.naturalHeight||1500,k=Math.min(W/nw,H/nh,1.6);bw=nw*k;bh=nh*k;im.style.width=bw+"px";im.style.height=bh+"px"};
   const clamp=()=>{const mx=Math.max(0,(bw*s-stage.clientWidth)/2),my=Math.max(0,(bh*s-stage.clientHeight)/2);x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y))};
   const paint=a=>{im.classList.toggle("anim",!!a);im.style.transform=`translate(${x-bw*s/2}px,${y-bh*s/2}px) scale(${s})`;el.classList.toggle("zoomed",s>1.01)};
   const zoomAt=(ns,cx,cy,a)=>{const r=stage.getBoundingClientRect(),px=cx-r.left-r.width/2,py=cy-r.top-r.height/2;ns=Math.min(MAX,Math.max(1,ns));x=px-(px-x)*(ns/s);y=py-(py-y)*(ns/s);s=ns;if(s===1){x=0;y=0}clamp();paint(a)};
@@ -63,7 +63,8 @@ const LB=(()=>{
   const show=k=>{
     i=(k+list.length)%list.length;const g=list[i];s=1;x=0;y=0;im.alt=g.alt||"";im.style.opacity=0;im.classList.remove("ok");
     const done=()=>{fit();paint(false);im.style.opacity="";im.classList.add("ok")};
-    im.onload=done;im.src=g.src;if(im.complete&&im.naturalWidth)done();
+    im.onload=done;im.onerror=()=>{im.onerror=null;if(g.low)im.src=g.low}; /* saknas den stora filen räcker produktsidans bild */
+    im.src=g.src;if(im.complete&&im.naturalWidth)done();
     count.textContent=list.length>1?`${i+1} / ${list.length}`:"";
     $$("button",foot).forEach((b,n)=>b.setAttribute("aria-current",String(n===i)));
   };
@@ -122,9 +123,9 @@ const LB=(()=>{
 
 /* Produktbilderna: alla vyer i bildvisningen, lupp med mus, svep mellan bilder på mobil */
 function productShots(p){return [
-  {src:img(p),thumb:img(p,true),alt:p.name},
+  {src:imgBig(p),low:img(p),thumb:img(p,true),alt:p.name},
   ...(p.gallery||[]).map((u,i)=>({src:u,thumb:u,alt:p.name+", bild "+(i+2)})),
-  {src:"assets/s-ask.webp",thumb:"assets/s-ask-800.webp",alt:"Så packas det"}]}
+  {src:"assets/s-ask-2200.webp",thumb:"assets/s-ask-800.webp",alt:"Så packas det"}]}
 function shotIndex(){return pState.shot}
 function luxStage(){
   const st=$("#mstage"),p=byId[pState.id];if(!st||!p||pState.tab!=="foto")return;
@@ -137,6 +138,8 @@ document.addEventListener("click",e=>{
   const p=byId[pState.id];if(p){$("#mstage").classList.remove("loupe");LB.open(productShots(p),shotIndex(),p.name)}
 });
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("#mstage>img")){e.preventDefault();e.target.click()}});
+/* Den förstorade bilden byts till den stora filen när den är hämtad, så att luppen visar mer och inte bara större */
+function skarp(im){const p=byId[pState.id];if(!p||pState.shot!==0||im.dataset.big)return;im.dataset.big="1";const b=new Image();b.onload=()=>{if(im.isConnected)im.src=b.src};b.src=imgBig(p)}
 // Lupp: håll musen still en stund över bilden, så förstoras den där pekaren är
 if(FINE){
   let lt=0;
@@ -144,7 +147,7 @@ if(FINE){
     const st=e.target.closest&&e.target.closest("#mstage");if(!st||pState.tab!=="foto")return;
     const im=$(":scope>img",st);if(!im)return;const r=st.getBoundingClientRect();
     im.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`;
-    if(!st.classList.contains("loupe")&&!lt)lt=setTimeout(()=>{lt=0;if(st.matches(":hover"))st.classList.add("loupe")},420);
+    if(!st.classList.contains("loupe")&&!lt)lt=setTimeout(()=>{lt=0;if(st.matches(":hover")){st.classList.add("loupe");skarp(im)}},420);
   },{passive:true});
   document.addEventListener("mouseout",e=>{const st=e.target.closest&&e.target.closest("#mstage");if(st&&!st.contains(e.relatedTarget)){clearTimeout(lt);lt=0;st.classList.remove("loupe")}});
 }

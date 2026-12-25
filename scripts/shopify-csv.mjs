@@ -38,12 +38,12 @@ for (const p of P) {
     "Variant SKU": "EX-" + p.id.toUpperCase(), "Variant Price": p.price.toFixed(2),
     "Variant Compare At Price": p.was ? p.was.toFixed(2) : "",
     "Variant Inventory Policy": "deny", "Variant Requires Shipping": "TRUE", "Variant Taxable": "TRUE",
-    "Image Src": `${SITE}assets/p-${p.img}.webp`, "Image Position": 1, "Image Alt Text": `${p.name}, kvällsljus`,
+    "Image Src": `${SITE}assets/p-${p.img}-stor.webp`, "Image Position": 1, "Image Alt Text": `${p.name}, kvällsljus`,
   };
   META.forEach(([label, key, get]) => base[`${label} (product.metafields.${NS}.${key})`] = get(p));
   rows.push(base);
   // Dagsljus finns bara när glaset har två bilder (day:false betyder en bild), sedan glasets egna extrabilder
-  const more = [...(p.day === false ? [] : [[`assets/d-${p.img}.webp`, "dagsljus"]]), ...(p.gallery || []).map(g => [g, "bild"])];
+  const more = [...(p.day === false ? [] : [[`assets/d-${p.img}-stor.webp`, "dagsljus"]]), ...(p.gallery || []).map(g => [g, "bild"])];
   more.forEach(([src, what], i) => rows.push({ Handle: p.id, "Image Src": /^https?:/.test(src) ? src : SITE + src, "Image Position": i + 2, "Image Alt Text": `${p.name}, ${what}` }));
 }
 

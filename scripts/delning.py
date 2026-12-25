@@ -42,7 +42,7 @@ def wrap(draw, text, font, width):
 
 
 def make(p):
-    src = os.path.join(A, f"p-{p['img']}.webp")
+    src = os.path.join(A, f"p-{p['img']}-stor.webp")
     if not os.path.exists(src):
         print("saknar bild:", p["id"])
         return False

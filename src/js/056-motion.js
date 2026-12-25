@@ -13,11 +13,13 @@ let showAt=-1;
 function showSpan(){const r=showEl.getBoundingClientRect();return{top:r.top+scrollY,len:Math.max(1,r.height-innerHeight)}}
 function showTick(){
   if(!showEl.offsetParent)return;
-  const s=showSpan(), n=showChs.length, p=clamp01((scrollY-s.top)/s.len)*n, i=Math.min(n-1,Math.floor(p+.19)); /* texten byts när nästa bild täcker halva rutan */
+  const s=showSpan(), full=innerWidth<=820, n=showChs.length, p=clamp01((scrollY-s.top)/s.len)*n, i=Math.min(n-1,Math.floor(p+.19)); /* texten byts när nästa bild täcker halva rutan */
   showChs.forEach((c,k)=>{
     const im=c.firstElementChild, inn=k===0?1:smooth((p-(k-1)-.62)/.38), life=clamp01(p-k+.38);
-    im.style.clipPath=inn>=1?"none":`inset(${((1-inn)*100).toFixed(2)}% 0 0 0)`;
-    im.style.transform=`scale(${(1.16-.16*smooth(life/1.38)).toFixed(4)})`;
+    /* Bilden zoomar innanför en ram som står still. Ramen räknas om till bildens egen skala, så hörnen är alltid runda och inget sticker ut */
+    const z=1.1-.1*smooth(life/1.38), pc=v=>(v*100).toFixed(2)+"%", side=.5-.5/z, rad=(full?0:22)/z, tr=rad*clamp01((inn-.95)/.05);
+    im.style.clipPath=`inset(${pc(.6-.6/z+(1-inn)/z)} ${pc(side)} ${pc(.4-.4/z)} ${pc(side)} round ${tr.toFixed(1)}px ${tr.toFixed(1)}px ${rad.toFixed(1)}px ${rad.toFixed(1)}px)`;
+    im.style.transform=`scale(${z.toFixed(4)})`;
   });
   if(i!==showAt){
     showAt=i;
@@ -77,3 +79,10 @@ if(FINE&&!reduce){
   document.addEventListener("pointerleave",untilt);addEventListener("blur",untilt);
 }
 root.classList.add("motion");
+
+/* Glasen vid de tre vägarna på startsidan fylls när man kommer fram till dem */
+$$("[data-gf]").forEach(el=>{const [s,f,c]=el.dataset.gf.split(" ");
+  const fyll=()=>{el.innerHTML=glasF(s,+f,c,{cls:"gf-in"})};
+  if(reduce||!("IntersectionObserver" in window))return fyll();
+  el.innerHTML=glasF(s,0,c);
+  new IntersectionObserver((L,o)=>{if(L.some(x=>x.isIntersecting)){o.disconnect();fyll()}},{threshold:.9}).observe(el)});

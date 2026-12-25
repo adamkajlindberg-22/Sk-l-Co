@@ -1,6 +1,6 @@
 /* SKÅL & CO som app: lagring så att sajten startar snabbt och fungerar utan nät.
    Byggs av scripts/build.mjs till docs/sw.js, som fyller i VERSION och FÖRLISTA. */
-const V="93e06d0585", PRE=["./","site.webmanifest","assets/site.css?v=b8ab73f9","assets/site.js?v=35915a93","assets/favicon.svg?v=2","assets/icon-192.png","assets/p-bourgogne-480.webp","assets/p-coupe-480.webp","assets/p-dessert-480.webp","assets/p-dubbel-480.webp","assets/p-flojt-480.webp","assets/p-gron-480.webp","assets/p-high-480.webp","assets/p-kaffe-480.webp","assets/p-karaff-480.webp","assets/p-nicknora-480.webp","assets/p-ol-480.webp","assets/p-te-480.webp","assets/p-vitvin-480.webp","assets/p-whisky-480.webp"];
+const V="7a71fda319", PRE=["./","site.webmanifest","assets/site.css?v=69fe8915","assets/site.js?v=4919b34a","assets/favicon.svg?v=2","assets/icon-192.png","assets/p-bourgogne-640.webp","assets/p-coupe-640.webp","assets/p-dessert-640.webp","assets/p-dubbel-640.webp","assets/p-flojt-640.webp","assets/p-gron-640.webp","assets/p-high-640.webp","assets/p-kaffe-640.webp","assets/p-karaff-640.webp","assets/p-nicknora-640.webp","assets/p-ol-640.webp","assets/p-te-640.webp","assets/p-vitvin-640.webp","assets/p-whisky-640.webp"];
 const CORE="skal-core-"+V, IMG="skal-img", FONT="skal-font", MAXIMG=220;
 const HOME=new URL("./",self.registration.scope).href;
 
@@ -33,7 +33,9 @@ async function netFirst(req,fallback){
 /* Lagring först för bilder och typsnitt: de byter namn eller ?v= när de ändras. */
 async function cacheFirst(req,name){
   const c=await caches.open(name),hit=await c.match(req);if(hit)return hit;
-  const r=await fetch(req);if(r.ok||r.type==="opaque"){c.put(req,r.clone());if(name===IMG)trim(IMG,MAXIMG)}return r;
+  try{const r=await fetch(req);if(r.ok||r.type==="opaque"){c.put(req,r.clone());if(name===IMG)trim(IMG,MAXIMG)}return r}
+  catch(err){ /* utan nät: kortets lilla bild av samma glas är bättre än en tom ruta */
+    const low=/-(1200|stor)\.webp$/.test(req.url)&&await caches.match(req.url.replace(/-(1200|stor)\.webp$/,"-640.webp"));if(low)return low;throw err}
 }
 
 self.addEventListener("fetch",e=>{

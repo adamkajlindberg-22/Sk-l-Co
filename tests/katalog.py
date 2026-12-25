@@ -20,7 +20,7 @@ for(let i=0;i<180;i++){const t=base[i%base.length],p=JSON.parse(JSON.stringify(t
  if(i%4===0)p.day=false;
  if(i%5===0)p.props=p.props.filter(x=>x!=="diskmaskin").concat("handdisk");
  if(i%6===0)p.props=p.props.filter(x=>x!=="diskmaskin"&&x!=="handdisk");
- if(i%7===0)p.gallery=["assets/d-"+t.img+".webp"];
+ if(i%7===0)p.gallery=["assets/d-"+t.img+"-1200.webp"];
  if(i%9===0)p.shape="okand";
  if(i%11===0)p.name=p.brand+" Handblåst kristallglas med lång stjälk och tunn kant "+(i+1);
  if(i%13===0)p.was=p.price+120;

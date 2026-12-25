@@ -106,7 +106,7 @@ function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extra
    Ligger före stilmallen, eftersom ett skript efter den väntar på den */
 function early(h, list) {
   if (!list.length) return h;
-  const s = `<script>try{(function(L,l){L.forEach(function(x){var e=document.createElement("link");e.rel="preload";e.as="image";e.fetchPriority="high";e.href="assets/"+(l&&x[1]?"d-":"p-")+x[0]+".webp";document.head.appendChild(e)})})(${JSON.stringify(list)},document.documentElement.dataset.skin==="light")}catch(e){}</script>`;
+  const s = `<script>try{(function(L,l){L.forEach(function(x){var e=document.createElement("link");e.rel="preload";e.as="image";e.fetchPriority="high";e.href="assets/"+(l&&x[1]?"d-":"p-")+x[0]+"-1200.webp";document.head.appendChild(e)})})(${JSON.stringify(list)},document.documentElement.dataset.skin==="light")}catch(e){}</script>`;
   return replaceTag(h, /<link rel="stylesheet"/, s + '\n<link rel="stylesheet"');
 }
 
@@ -193,7 +193,7 @@ const catOf = p => Object.entries(CATPAGE).find(([, f]) => f[0] === "dryck" && f
 
 for (const p of P) {
   const url = SITE + "glas/" + p.id + "/";
-  const image = SITE + "assets/p-" + p.img + ".webp";
+  const image = SITE + "assets/p-" + p.img + "-1200.webp";
   // Delningsbilden (npm run dela) är en JPG i 1200x630, som alla appar visar. Saknas den används fotot
   const share = existsSync(new URL(`../docs/assets/dela/${p.id}.jpg`, import.meta.url));
   const desc = `${p.name}. ${p.mat}, ${p.vol} cl, ${p.pack === 1 ? "1 st" : p.pack + " st i förpackningen"}.${p.why ? " " + p.why : ""}`;
@@ -205,7 +205,7 @@ for (const p of P) {
   };
   write(`glas/${p.id}/index.html`, page({
     depth: 2, title: `${p.name} · SKÅL & CO`, desc, url, show: "handla",
-    image: share ? SITE + "assets/dela/" + p.id + ".jpg" : image, imageSize: share ? [1200, 630] : [880, 1100],
+    image: share ? SITE + "assets/dela/" + p.id + ".jpg" : image, imageSize: share ? [1200, 630] : [1200, 1500],
     imageAlt: `${p.name}, ${p.mat.toLowerCase()}`,
     // Produktbilden är det första man ser, så den hämtas före allt annat
     images: [[p.img, p.day === false ? 0 : 1]], extraHead: ld(product) + "\n" + crumbs([["Start", SITE], ["Handla", SITE + "handla/"],
