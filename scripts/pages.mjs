@@ -183,7 +183,7 @@ for (const [, time, title, intro, paras, slug] of ART) {
   let h = page({ depth: 2, title: `${title} · SKÅL & CO`, desc: guideDesc(intro, paras), url, show: "artikel",
     extraHead: ld({ "@type": "Article", headline: title, description: intro, url, inLanguage: "sv", publisher: { "@type": "Organization", name: "SKÅL & CO" } }) + "\n" +
       crumbs([["Start", SITE], ["Glasjournalen", SITE + "journal/"], [title, url]]) });
-  const body = `<article class="article art-page"><nav class="crumbs" aria-label="Brödsmulor"><a href="journal/">Glasjournalen</a></nav><span class="mono">${esc(time)} läsning</span><h1>${esc(title)}</h1><p class="lead">${esc(intro)}</p>${paras.map(t => t.startsWith("## ") ? `<h2>${esc(t.slice(3))}</h2>` : `<p>${esc(t)}</p>`).join("")}</article>`;
+  const body = `<article class="article art-page"><div id="artText"><nav class="crumbs" aria-label="Brödsmulor"><a href="journal/">Glasjournalen</a></nav><span class="mono">${esc(time)} läsning</span><h1>${esc(title)}</h1><p class="lead">${esc(intro)}</p>${paras.map(t => t.startsWith("## ") ? `<h2>${esc(t.slice(3))}</h2>` : `<p>${esc(t)}</p>`).join("")}</div></article>`;
   h = replaceTag(h, /<div class="wrap" id="artV"><\/div>/, `<div class="wrap" id="artV">${body}</div>`);
   write(`journal/${slug}/index.html`, h);
   urls.push(url);

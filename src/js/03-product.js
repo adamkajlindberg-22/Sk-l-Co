@@ -100,11 +100,12 @@ function openProduct(id){
   </div>
   <div class="body"><span class="brand">${p.brand?esc(p.brand)+" · ":""}${esc(p.mat)}${p.series?" · Serie "+esc(p.series):""}</span><h2>${esc(p.name)}</h2>${p.rating?`<div class="stars">${starRow(p.rating)}<span>${esc(p.rating)} av 5 · ${+p.reviews||0} omdömen</span></div>`:""}
   <div class="price" style="margin-top:14px"><b style="font-size:26px" id="pPrice">${kr(p.price)}</b>${p.pack>1?`<span>${kr(per(p))} per glas · ${p.pack} i förpackningen</span>`:""}</div>${p.was?`<p class="note was-note">Kampanj. Lägsta pris de 30 dagarna före sänkningen: ${kr(p.was)}.</p>`:""}
+  <p class="pdp-facts"><span>${cl(p.vol)}</span><span>${cm(p.h)} hög</span>${dish(p)===1?"<span>tål diskmaskin</span>":dish(p)===0?"<span>diskas för hand</span>":""}</p>
   <div class="opts"${inStock(p)?"":" hidden"}>
     ${canEngrave&&ADDP.grav!==null?`<label class="opt"><input type="checkbox" id="oGrav"> Gravyr på ${engraveOn}, +${kr(ADDP.grav)}</label><label class="opt" id="oGravRow" hidden><input type="text" id="oGravTxt" maxlength="20" placeholder="Max 20 tecken, till exempel E &amp; J 2026" aria-label="Text för gravyr"></label><p class="note" id="oGravNote" style="margin:0 0 8px" hidden>Ett glas med gravyr görs efter din beställning och omfattas normalt inte av ångerrätten.</p>`:""}
     ${ADDP.wrap!==null?`<label class="opt"><input type="checkbox" id="oWrap"> Presentinslagning med kort, +${kr(ADDP.wrap)}</label>`:""}
   </div>
-  <div class="buy"><div class="pq" role="group" aria-label="Antal"${inStock(p)?"":" hidden"}><button type="button" id="qMinus" aria-label="Färre">−</button><output id="qN">1</output><button type="button" id="qPlus" aria-label="Fler">+</button></div><button class="btn ${inStock(p)?"btn-primary":"btn-ghost"}" id="pAdd"${inStock(p)?"":" disabled"}>${inStock(p)?"Lägg i varukorg":"Slut just nu"}</button><button class="small-btn" data-fav="${p.id}" aria-pressed="${isFav(p.id)}">${heartSvg} Spara</button></div>
+  <div class="buy"><div class="pq" role="group" aria-label="Antal"${inStock(p)?"":" hidden"}><button type="button" id="qMinus" aria-label="Färre">−</button><output id="qN">1</output><button type="button" id="qPlus" aria-label="Fler">+</button></div><button class="btn ${inStock(p)?"btn-primary":"btn-ghost"}" id="pAdd"${inStock(p)?"":" disabled"}>${inStock(p)?"Lägg i varukorg":"Slut just nu"}</button><button class="small-btn" data-fav="${p.id}" aria-pressed="${isFav(p.id)}">${heartSvg} <span class="sv">Spara</span></button></div>
   ${inStock(p)?`<p class="deliv"><i${STOCK[p.id]?' style="background:#d9a55a"':""}></i>${stockTxt(p)}. Beställ i dag, hemma senast ${deliveryDate(SUP[p.sup][1])}.</p>${xmasLine(p)}`
     :`<p class="deliv out"><i></i>Slut just nu hos glasbruket. Spara glaset, så ligger det kvar i Mitt glasskåp.</p>${(alt=>alt.length?`<div class="pdp-alt"><span class="mono">Liknande glas i lager</span>${alt.map(x=>`<a href="glas/${x.id}/" class="pdp-alt-i"><img src="${img(x,true)}" alt="" width="48" height="60"><span><b>${esc(x.name)}</b><small>${kr(x.price)}</small></span></a>`).join("")}</div>`:"")(P.filter(x=>x.id!==p.id&&inStock(x)&&(x.cat===p.cat||FAMILY[x.shape]===FAMILY[p.shape])).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat)||b.pop-a.pop).slice(0,3))}`}
   <details class="pdp-more"><summary>Mer med glaset</summary>
@@ -117,7 +118,7 @@ function openProduct(id){
   </div>
   <div class="inline-form pdp-list"><select id="pList" aria-label="Välj lista">${S.lists.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("")}<option value="__ny">Ny lista</option></select><input id="pListNew" placeholder="Namn på listan, till exempel Bröllop" hidden aria-label="Namn på ny lista"><button class="small-btn" id="pListGo">Spara i lista</button></div>
   <div class="pdp-cmp"><label class="small-btn" style="cursor:pointer"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label></div></details>
-  ${p.why?`<div class="story"><h3>Varför formen fungerar</h3><p>${esc(p.why)}</p></div>`:""}
+  ${p.why?`<div class="story story-why">${glasP(p,{cls:"gf-in"})}<h3>Varför formen fungerar</h3><p>${esc(p.why)}</p></div>`:""}
   ${p.story?`<div class="story"><h3>Berättelsen bakom glaset</h3><p>${esc(p.story)}</p></div>`:""}
   <div class="story"><h3>Skötselråd</h3><ul class="care">${care(p).map(c=>`<li>${c}</li>`).join("")}</ul></div>
   <table class="spectable">${specs.map(s=>`<tr><th>${s[0]}</th><td>${esc(s[1])}</td></tr>`).join("")}</table>
@@ -240,7 +241,7 @@ function addCart(id,q=1,quiet,opt={}){
   if(L)L.q=nq;else cart.push({key,id,q:nq,grav:opt.grav||"",wrap:!!opt.wrap,items:opt.items||null});
   saveCart();renderCart();badge.classList.remove("pop");void badge.offsetWidth;badge.classList.add("pop");
   if(had+q>24){toast("Högst 24 av samma vara. Varukorgen har nu 24.");return true}
-  if(!quiet)toast((id==="provlada"?"Provlådan":byId[id].name)+" ligger i varukorgen");
+  if(!quiet){if(byId[id]&&!drawer.classList.contains("open"))toastCart(byId[id]);else toast((id==="provlada"?"Provlådan":byId[id].name)+" ligger i varukorgen")}
 }
 document.addEventListener("click",e=>{
   const a=e.target.closest("[data-add]");if(a){e.preventDefault();addCart(a.dataset.add,+(a.dataset.qty||1),false);return}
@@ -267,7 +268,7 @@ function drawCart(){
   const left=Math.max(0,SHIP.free-t);
   // Förslag som räcker till fri frakt: billigaste glaset som täcker det som fattas och inte redan ligger i korgen
   const inCart=new Set(cart.map(l=>l.id)),tip=left&&left<=500?P.filter(p=>!inCart.has(p.id)&&inStock(p)&&p.price>=left).sort((a,b)=>a.price-b.price)[0]:null;
-  $("#ship").innerHTML=(left?`Du har <b>${kr(left)}</b> kvar till fri frakt.`:"Du har fri frakt till ombud och paketskåp.")+`<div class="bar2"><i style="width:${Math.min(100,t/SHIP.free*100)}%"></i></div>`+(tip?`<div class="ship-tip"><img src="${img(tip,true)}" alt=""><span><b>${esc(tip.name)}</b><small>${kr(tip.price)}, ger fri frakt</small></span><button type="button" class="small-btn" data-shipadd="${tip.id}">Lägg till</button></div>`:"");
+  $("#ship").innerHTML=`<div class="ship-g">${glasF("vitt",Math.min(1,shipWas)*.8,"var(--accent)")}<p>`+(left?`Du har <b>${kr(left)}</b> kvar till fri frakt.`:"Du har fri frakt till ombud och paketskåp.")+"</p></div>"+(tip?`<div class="ship-tip"><img src="${img(tip,true)}" alt=""><span><b>${esc(tip.name)}</b><small>${kr(tip.price)}, ger fri frakt</small></span><button type="button" class="small-btn" data-shipadd="${tip.id}">Lägg till</button></div>`:"");shipGlass(Math.min(1,t/SHIP.free));
   const outN=cart.filter(l=>byId[l.id]&&!inStock(byId[l.id])).length;
   $("#checkout").disabled=!cart.length||outN>0;drawer.classList.toggle("is-empty",!cart.length);
 }
@@ -331,7 +332,7 @@ $("#checkout").addEventListener("click",()=>{
     addPoints(Math.floor(t/10),"Köp "+order.id);track("purchase",{transaction_id:order.id,value:t,shipping:order.ship,currency:"SEK"});
     const gava=giftBought(order.lines); // före save(), som ritar om listan när den ligger under kassan
     cart=[];saveCart();renderCart();save();
-    $("#mbody").innerHTML=`<div class="co" style="text-align:center;padding:clamp(40px,6vw,80px)"><span class="mono">Order ${order.id} · visning</span><h2 style="margin:12px 0" tabindex="-1" id="coDone">Tack för din beställning.</h2><p class="note" style="margin:0 auto 12px">Visningsversion: inget är betalt och inget skickas.</p><p class="lead" style="margin:0 auto">Glasen finns nu i Mitt glasskåp. Där kan du ersätta ett trasigt glas med två klick och se vad som saknas i serien.</p><div class="ctas" style="justify-content:center;margin-top:24px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="glasskap/" data-mclose data-gkgo="kop">Se köpet i Mitt glasskåp</a><button class="btn btn-ghost" data-mclose>Fortsätt handla</button></div>
+    $("#mbody").innerHTML=`<div class="co" style="text-align:center;padding:clamp(32px,4vw,56px) clamp(20px,6vw,80px) clamp(40px,6vw,80px)">${skalSvg(order.lines.map(l=>l.id))}<span class="mono">Order ${order.id} · visning</span><h2 style="margin:12px 0" tabindex="-1" id="coDone">Tack för din beställning.</h2><p class="note" style="margin:0 auto 12px">Visningsversion: inget är betalt och inget skickas.</p><p class="lead" style="margin:0 auto">Glasen finns nu i Mitt glasskåp. Där kan du ersätta ett trasigt glas med två klick och se vad som saknas i serien.</p><div class="ctas" style="justify-content:center;margin-top:24px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="glasskap/" data-mclose data-gkgo="kop">Se köpet i Mitt glasskåp</a><button class="btn btn-ghost" data-mclose>Fortsätt handla</button></div>
       <div class="rc-ord">${orderCard(order,true)}</div>
       ${gava?`<div class="rc-gava"><p>Du köpte från listan <b>${esc(qn(gava.name))}</b>. Markera glaset som köpt, så köper ingen annan samma.</p><a class="btn btn-ghost" href="#lista-${esc(gava.id)}" data-mclose>Öppna listan</a></div>`:""}
       <div class="rc-use"><span class="mono">Så använder du glasen</span>${[...new Set(order.lines.map(l=>l.id))].map(id=>byId[id]).filter(Boolean).map((p,i)=>`<details class="use-d"${i?"":" open"}><summary>${esc(p.name)}</summary>${useCard(p)}</details>`).join("")}</div></div>`;

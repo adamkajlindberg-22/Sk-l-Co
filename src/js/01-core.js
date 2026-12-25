@@ -251,7 +251,7 @@ function pushRecent(id){S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,12);
 /* ---------- Toast ---------- */
 /* Märker ett eget namn (lista, varumärke, serie) med osynliga tecken, så att meningen runt det kan översättas */
 const qn=x=>"\u2060"+x+"\u2060";
-let tt;function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2800)}
+let tt;function toast(m){const el=$("#toast");el.textContent=m;el.classList.remove("rich");el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2800)}
 
 /* ---------- Produktkort ---------- */
 const heartSvg=`<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;

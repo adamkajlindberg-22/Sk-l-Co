@@ -280,7 +280,7 @@ let convo=[],busy=false;
 function botBubble(){const d=document.createElement("div");d.className="msg bot";msgs.appendChild(d);return d}
 /* Det kunden själv skriver översätts aldrig */
 function meSay(t,own){const d=document.createElement("div");d.className="msg me";if(own)d.dataset.notr="";d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
-function prodMini(p,qty){return `<div class="mp"><img src="${img(p,true)}" alt="" data-open="${p.id}" style="cursor:pointer"><div><b>${plink(p)}</b><small>${esc(p.mat)} · ${cl(p.vol)} · <span>${p.cat==="karaff"?kr(p.price):kr(per(p))+" per glas"}</span>${p.props.includes("diskmaskin")?" · <span>tål diskmaskin</span>":""}</small></div><button class="round" data-add="${p.id}" ${qty?`data-qty="${qty}"`:""} aria-label="Lägg ${esc(p.name)} i varukorgen">+</button></div>`}
+function prodMini(p,qty){return `<div class="mp"><img src="${img(p,true)}" alt="" data-open="${p.id}" style="cursor:pointer"><div><b>${plink(p)}</b><small><span class="mp-kr">${p.cat==="karaff"?kr(p.price):kr(per(p))+" per glas"}</span> · ${cl(p.vol)}</small><small><span>${esc(p.mat)}</span>${p.props.includes("diskmaskin")?" · <span>tål diskmaskin</span>":""}</small></div><button class="round" data-add="${p.id}" ${qty?`data-qty="${qty}"`:""} aria-label="Lägg ${esc(p.name)} i varukorgen">+</button></div>`}
 function renderAI(text){
   const parts=String(text).split(/\[\[([a-z0-9-]+)\]\]/);
   return parts.map((s,i)=>i%2?(byId[s]?prodMini(byId[s]):""):esc(s).trim().replace(/\n{2,}/g,"<br><br>").replace(/\n/g,"<br>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")).join("");
@@ -436,7 +436,7 @@ const TOOLS_AI=[
  {name:"my_glasskap",description:"Kundens sparade glas, favoriter och smakprofil från Mitt glasskåp.",inputSchema:{type:"object",properties:{}},execute:()=>({glas_hemma:S.owned.map(o=>({namn:o.name,form:SHNAME[o.shape],antal:o.count,id:o.id||null})),favoriter:S.favs,smakprofil:S.profile?S.profile.name+": "+S.profile.summary:null,glasguiden:S.finder?{sammanfattning:finderSummary(S.finder),valda_glas:S.finder.picks||[],krav:S.finder.must||[],budget_per_glas:S.finder.budget||null}:null})}
 ];
 async function ask(q,raw,own){
-  if(busy)return;busy=true;$("#sugg").hidden=true;
+  if(busy)return;busy=true;$("#sugg").hidden=true;conc.classList.remove("fresh");$(".conc-start")?.remove();
   meSay(q,own);const done=()=>{/* Ett långt svar läses uppifrån: frågan ligger kvar överst */const m=[...msgs.querySelectorAll(".msg.me")].pop();msgs.scrollTop=m&&msgs.scrollHeight-m.offsetTop+msgs.offsetTop>msgs.clientHeight?m.offsetTop-msgs.offsetTop-8:msgs.scrollHeight;busy=false;$("#sugg").hidden=false};
   const sample=await getSample();track("tool_use",{tool:"glassommelieren",ai:!!sample});
   const bub=botBubble();
@@ -464,13 +464,15 @@ msgs.addEventListener("click",e=>{const b=e.target.closest("[data-cq]");if(b)ask
 $("#sugg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent,b.dataset.cq,"notr" in b.dataset)});
 $("#concForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#concIn").value.trim();if(v){ask(v.slice(0,500),null,true);$("#concIn").value=""}});
 async function setConcMode(){const s=await getSample();$("#concMode").textContent=s?"Drivs av Claude. Svarar bara utifrån vårt sortiment.":"Svarar utifrån vårt sortiment. Visningsversion."}
+/* Det första man ser: glasen för de vanligaste dryckerna, i stället för en tom yta */
+const concStart=()=>`<div class="conc-start" role="group" aria-label="Vad ska du dricka?">${[["Rött vin","rott",.4,"#8a2435"],["Vitt vin","vitt",.4,"#d2b362"],["Bubbel","flojt",.75,"#dcbc6c"],["Whisky","whisky",.25,"#b8722a"],["Drink","cocktail",.7,"#cfcbaa"],["Kaffe","dubbel",.8,"#5b3521"]].map(([n,s,f,c])=>`<button type="button" data-cq="${n==="Drink"?"Cocktail":n}">${glasF(s,f,c)}<span>${n}</span></button>`).join("")}</div>`;
 let concFrom=null;
 function openConc(q,prefill){
   if(!conc.classList.contains("open"))concFrom=document.activeElement;
   conc.inert=false;conc.classList.add("open");conc.setAttribute("aria-hidden","false");$("#concBtn").style.opacity=0;
   if(!msgs.children.length){const b=botBubble(),pk=(S.finder&&S.finder.picks||[]).length;
     b.innerHTML=S.profile||pk?`<span>Hej${cloud.name?" "+esc(qn(cloud.name.split(" ")[0])):""}!</span> ${S.profile?"<span>Din stil är "+esc(S.profile.name.toLowerCase())+".</span> ":""}${pk?"<span>Jag ser ditt set från Glasguiden.</span> ":""}<span>${pk?"Vill du att jag kompletterar det, eller letar du efter något annat?":"Vad letar du efter i dag?"}</span>`:"Hej! Jag hjälper dig hitta rätt glas. Vad ska du dricka, hur många glas behöver du och vad får det kosta?";
-    renderSugg();setConcMode()}
+    b.innerHTML=`<div class="hej">${b.innerHTML}</div>`+concStart();conc.classList.add("fresh");renderSugg();setConcMode()}
   if(q)ask(q);
   const inp=$("#concIn");if(prefill)inp.value=prefill;
   setTimeout(()=>{inp.focus();if(prefill)inp.setSelectionRange(inp.value.length,inp.value.length)},200);

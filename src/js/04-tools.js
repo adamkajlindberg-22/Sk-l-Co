@@ -348,7 +348,8 @@ function scaleSvg(L,refKey,shelf){
       svg+=`<g fill="none" stroke="${mut}" stroke-width="1.4" opacity=".8">${shape}</g><text x="${cx}" y="${base+22}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" letter-spacing="1" fill="${mut}">${esc(name.toUpperCase())} ${rh} CM</text>`;
       return}
     const p=it,tall=p.h>shelf;
-    svg+=`<g><g transform="${placeSil(p.shape,cx,base,p.d*ppc,p.h*ppc)}"><path d="${SH[p.shape]||SH.tumbler}" fill="none" stroke="${tall?"#d0475a":col}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" stroke-width="2"/></g><text x="${cx}" y="${base+22}" text-anchor="middle" font-family="Hanken Grotesk,sans-serif" font-size="${small?16:15}" fill="${col}">${wallName(p.name).map((t,i)=>`<tspan x="${cx}" dy="${i?17:0}">${esc(t)}</tspan>`).join(" ")}</text> <text x="${cx}" y="${base+59}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="${tall?"#d0475a":mut}">${esc(cm(p.h))}${tall?" · FÖR HÖG":""}</text></g>`;
+    const pl=pours(p).filter(x=>x[0]!=="Halvfullt")[0],k=SH[p.shape]?p.shape:"tumbler";
+    svg+=`<g><g transform="${placeSil(k,cx,base,p.d*ppc,p.h*ppc)}">${pl?`<path fill="${pourC(p,pl[0])}" opacity=".85" d="${liquid(k,fillY(k,Math.min(1,pl[1]/p.vol)))}"/>`:""}<path d="${SH[p.shape]||SH.tumbler}" fill="none" stroke="${tall?"#d0475a":col}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" stroke-width="2"/></g><text x="${cx}" y="${base+22}" text-anchor="middle" font-family="Hanken Grotesk,sans-serif" font-size="${small?16:15}" fill="${col}">${wallName(p.name).map((t,i)=>`<tspan x="${cx}" dy="${i?17:0}">${esc(t)}</tspan>`).join(" ")}</text> <text x="${cx}" y="${base+59}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="${tall?"#d0475a":mut}">${esc(cm(p.h))}${tall?" · FÖR HÖG":""}</text></g>`;
   });
   return svg+"</svg>";
 }
@@ -611,12 +612,13 @@ const artP=t=>t.startsWith("## ")?`<h2>${t.slice(3)}</h2>`:`<p>${t}</p>`;
 const artOf=slug=>ART.find(a=>a[5]===slug);
 let curArt=null;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-jt]");if(!b)return;jTopic=b.dataset.jt;refocus($("#jTopics"),renderJournal)});
-function artCard(a){const i=ART.indexOf(a);return `<a class="art" href="journal/${a[5]}/" data-art="${i}"><span class="mono">${a[1]}${S.read.includes(i)?" · läst":""}</span><h3>${a[2]}</h3><p>${a[3]}</p><span class="more">Läs guiden →</span></a>`}
+function artCard(a){const i=ART.indexOf(a);return `<a class="art" href="journal/${a[5]}/" data-art="${i}">${artGlas(a,S.read.includes(i)?{cls:"full"}:{from:0})}<span class="mono">${a[1]}${S.read.includes(i)?" · läst":""}</span><h3>${a[2]}</h3><p>${a[3]}</p><span class="more">Läs guiden →</span></a>`}
 /* Ämnen i Journalen, så att listan blir kort på mobil */
 const JTOPIC=[["alla","Alla",null],["vin","Vin och bubbel",["vin","champagne","dessert"]],["bar","Bar, öl och sprit",["whisky","cocktail","ol"]],["kaffe","Kaffe, te och vatten",["kaffe","vatten"]],["hem","Hemma och skötsel",["servis","middag","skotsel","kristall"]]];
 let jTopic="alla";
 function renderJournal(){const t=JTOPIC.find(x=>x[0]===jTopic)||JTOPIC[0];
   $("#jTopics").innerHTML=JTOPIC.map(([k,l,L])=>`<button type="button" class="chip" data-jt="${k}" aria-pressed="${k===jTopic}">${l} <small>${L?ART.filter(a=>L.includes(a[0])).length:ART.length}</small></button>`).join("");
+  $("#jRead").innerHTML=`<span>Glaset fylls när du har läst guiden.</span> <span>${ART.filter((a,i)=>S.read.includes(i)).length} av ${ART.length} lästa.</span>`;
   $("#journalGrid").innerHTML=ART.filter(a=>!t[2]||t[2].includes(a[0])).map(artCard).join("");$("#journalHome").innerHTML=ART.slice(0,3).map(artCard).join("")}
 // Glas som hör till guidens ämne
 const artRel=x=>P.filter(p=>p.cat===x[0]||p.drinks.includes(x[0])||(x[0]==="kristall"&&p.props.includes("kristall"))||(x[0]==="middag"&&p.occ.includes("middag"))||(x[0]==="servis"&&p.occ.includes("vardag"))).slice(0,3);
@@ -625,11 +627,11 @@ function renderArticle(slug){
   const x=artOf(slug||curSub);if(!x)return;curArt=x;const i=ART.indexOf(x);
   if(!S.read.includes(i)){S.read.push(i);save(true)}
   const rel=artRel(x),tool=ARTTOOL[x[0]]||["glasguiden/","Starta Glasguiden"],more=ART.filter(a=>a!==x&&a[0]!==x[0]).slice(i%5,i%5+3);
-  $("#artV").innerHTML=`<article class="article art-page"><nav class="crumbs" aria-label="Brödsmulor"><a href="journal/">Glasjournalen</a></nav><span class="mono">${x[1]} läsning</span><h1>${x[2]}</h1><p class="lead">${x[3]}</p>${x[4].map(artP).join("")}
+  $("#artV").innerHTML=`<article class="article art-page"><div class="art-side" id="artGlas">${artGlas(x,{from:0})}</div><div id="artText"><nav class="crumbs" aria-label="Brödsmulor"><a href="journal/">Glasjournalen</a></nav><span class="mono">${x[1]} läsning</span><h1>${x[2]}</h1><p class="lead">${x[3]}</p>${x[4].map(artP).join("")}</div>
     <div class="pdp-actions"><a class="btn btn-primary" href="${tool[0]}">${tool[1]}</a><a class="btn btn-ghost" href="hitta/">Hitta ditt glas</a></div>
     ${rel.length?`<section class="story"><h2>Glas som passar</h2><div class="complete">${rel.map(p=>`<a href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><b style="display:block;font-weight:500">${esc(p.name)}</b><span style="color:var(--muted)">${kr(p.price)}</span></a>`).join("")}</div></section>`:""}
     <section class="story"><h2>Fler guider</h2><div class="journal">${more.map(artCard).join("")}</div></section></article>`;
-  document.title=x[2]+" · SKÅL & CO";
+  document.title=x[2]+" · SKÅL & CO";artRead();
 }
 viewHooks.artikel=renderArticle;
 // Gamla knappar med data-art (glasskåpet) öppnar guidens sida
