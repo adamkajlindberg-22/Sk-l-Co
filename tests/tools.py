@@ -30,6 +30,7 @@ with sync_playwright() as p:
     pg.click("#cmpClear"); assert pg.inner_text("#cmpTxt") == "0 av 4 valda"
 
     # Presentguiden: alla kombinationer ger glas ur katalogen inom budget
+    pg.wait_for_timeout(500)  # Escape backar i historiken. Låt det bli klart innan nästa sida öppnas
     pg.goto(B + "present/", wait_until="networkidle")
     opts = lambda sel: pg.evaluate(f"[...document.querySelectorAll('{sel} option')].map(o=>o.value)")
     checked = 0
