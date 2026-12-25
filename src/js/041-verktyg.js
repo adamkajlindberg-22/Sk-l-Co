@@ -4,10 +4,11 @@
 function haveN(id){return S.owned.filter(o=>o.id===id).reduce((n,o)=>n+(+o.count||0),0)}
 
 /* All delning på sajten går hit. På telefonen öppnas delningsrutan, på dator kopieras texten */
+const canShare=()=>!!navigator.share&&matchMedia("(pointer:coarse)").matches;
 const inLang=t=>root.lang==="en"?String(t).split("\n").map(r=>translate(r.replace(/\s+/g," "))||r).join("\n"):t;
 async function shareOut(title,text,url,msg){
   text=inLang(text);title=inLang(title);
-  if(navigator.share&&matchMedia("(pointer:coarse)").matches){
+  if(canShare()){
     try{await navigator.share({title,text,url});return}catch(e){if(e&&e.name==="AbortError")return}
   }
   return copy(text+"\n"+url,msg||"Länken är kopierad. Klistra in den i sms, WhatsApp eller mejl.");
@@ -69,7 +70,7 @@ async function stylePic(prof,L){
   /* Ett stort foto och två små bredvid */
   const ph=(await Promise.all(L.slice(0,3).map(p=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=img(p)})))).filter(Boolean),gap=20,top=y+10,h=H-160-top,w2=ph.length>1?300:0,w1=W-160-(w2?w2+gap:0),h2=(h-gap)/2;
   const box=ph.length<3?[[80,top,w1,h],[80+w1+gap,top,w2,h]]:[[80,top,w1,h],[80+w1+gap,top,w2,h2],[80+w1+gap,top+h2+gap,w2,h2]];
-  ph.forEach((im,i)=>{const [X,Y,w,hh]=box[i],s=Math.max(w/im.width,hh/im.height);g.save();g.beginPath();g.roundRect(X,Y,w,hh,26);g.clip();g.drawImage(im,X+(w-im.width*s)/2,Y+(hh-im.height*s)/2,im.width*s,im.height*s);g.restore()});
+  ph.forEach((im,i)=>{const [X,Y,w,hh]=box[i],s=Math.max(w/im.width,hh/im.height);g.save();g.beginPath();g.roundRect?g.roundRect(X,Y,w,hh,26):g.rect(X,Y,w,hh);g.clip();g.drawImage(im,X+(w-im.width*s)/2,Y+(hh-im.height*s)/2,im.width*s,im.height*s);g.restore()});
   g.fillStyle="#eee5d6";g.font="40px Fraunces, serif";g.fillText("SKÅL & CO",80,H-72);g.textAlign="right";g.fillStyle="#c49a5e";g.font="28px 'Hanken Grotesk', sans-serif";g.fillText(t("Vilken är din?"),W-80,H-74);
   return c;
 }

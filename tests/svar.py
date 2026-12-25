@@ -102,7 +102,7 @@ SV = [("Finns Pärla i lager?", ["finns i lager", "Pärla"], ["Ölglas"]), ("tå
       # Version 32: kunskapsbanken, om glas, dryck och sajten
       ("Vad är Glasguiden?", ["ett glas per dryck", "Starta Glasguiden"], ["inte säker på att jag förstod"]),
       ("Hur fungerar Glas-swipe?", ["drar du höger", "Det här eller det där"], ["inte säker på att jag förstod"]),
-      ("Vad är Dukningsstudion?", ["antal gäster", "ovanifrån"], ["inte säker på att jag förstod"]),
+      ("Vad är Dukningsstudion?", ["antal gäster", "går runt bordet i 3D"], ["inte säker på att jag förstod"]),
       ("Hur ska man hålla ett vinglas?", ["foten eller stjälken"], ["inte säker på att jag förstod"]),
       ("Vilken temperatur ska rödvin ha?", ["16 till 18 grader"], ["inte säker på att jag förstod"]),
       ("Måste man dekantera vin?", ["karaff"], ["inte säker på att jag förstod"]),

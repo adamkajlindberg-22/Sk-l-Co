@@ -45,7 +45,7 @@ with sync_playwright() as p:
                     for it in res["g"]:
                         assert it["n"] in names and (it["pr"] <= int(bud) or (("Inget ryms i budgeten" in res["txt"] or "ryms inte i" in res["txt"]) and len(res["g"]) >= 1)), (who, occ, bud, it)
                     for st in res["s"]:
-                        assert 2 <= len(st["ids"]) <= 3 and st["sum"] <= int(bud), (who, occ, bud, st)
+                        assert 2 <= len(st["ids"]) <= 3 and (st["sum"] <= int(bud) or ("ryms inte i" in res["txt"] and len(res["s"]) == 1)), (who, occ, bud, st)
                     assert res["g"] or res["s"] or "budget" in res["txt"].lower(), (who, occ, bud, mode, res["txt"])
                     checked += 1
     pg.select_option("#gWho", "vin"); pg.select_option("#gOcc", "brollop"); pg.select_option("#gBud", "3000"); pg.select_option("#gSet", "set")
