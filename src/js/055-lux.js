@@ -200,8 +200,8 @@ function dockMark(){$$("a",dock).forEach(a=>{if(a.dataset.dock===curView||(a.dat
 
 /* Bakåtknappen (och svepet från kanten på mobilen) stänger det som är öppet i stället för att lämna sidan.
    Varukorg, sök, meny, sommelieren, bildvisningen och rutor som inte är produktsidan lägger en rad i historiken. */
-const LAYERS=()=>[$("#drawer"),$("#search"),$("#mmenu"),$("#conc"),LB.el,modal].filter(Boolean);
-const layerOpen=el=>el===modal?modal.classList.contains("open")&&modal.dataset.kind!=="product":el.classList.contains("open");
+const LAYERS=()=>[$("#drawer"),$("#search"),$("#mmenu"),$("#conc"),LB.el,$("#facets"),modal].filter(Boolean);
+const layerOpen=el=>el===modal?modal.classList.contains("open")&&modal.dataset.kind!=="product":el.id==="facets"?fSheetOpen():el.classList.contains("open");
 const anyLayer=()=>LAYERS().some(layerOpen);
 let layerHref=null,skipPop=false;
 function layerSync(){
@@ -212,6 +212,7 @@ function layerSync(){
 }
 function closeLayers(){
   if(LB.el.classList.contains("open"))return LB.close(); // bildvisningen först, produktsidan under ligger kvar
+  if(fSheetOpen())facetsShow(false);
   if($("#conc").classList.contains("open"))$("#concX").click();
   if($("#drawer").classList.contains("open"))openCart(false);
   if($("#search").classList.contains("open"))openSearch(false);
