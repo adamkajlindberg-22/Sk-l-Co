@@ -343,3 +343,33 @@ rustik värme	Rustic warmth
 passar din stil Rustik värme	suits your style Rustic warmth
 {n0} glas	{n0} glasses
 {n0} behövs	{n0} needed
+bred bourgognekupa	wide Burgundy bowl
+tulpanform	tulip shape
+flöjt	flute
+litet glas på fot	small stemmed glass
+tumbler	tumbler
+dubbla väggar	double walls
+kopp i glas	glass cup
+skål på fot	footed bowl
+{n0} kr per glas, lite över din budget	SEK {n0} per glass, slightly over your budget
+lite över din budget	slightly over your budget
+över din budget	over your budget
+{q0} har du redan	you already have {q0}
+Gjort för rött vin	Made for red wine
+Gjort för vitt vin	Made for white wine
+Gjort för bubbel	Made for bubbly
+Gjort för whisky	Made for whisky
+Gjort för cocktail	Made for cocktails
+Gjort för öl	Made for beer
+Gjort för vatten	Made for water
+Gjort för kaffe	Made for coffee
+Gjort för te	Made for tea
+Gjort för dessert	Made for dessert
+Middag för {n0}	Dinner for {n0}
+Julbord för {n0}	Christmas dinner for {n0}
+Nyår för {n0}	New Year for {n0}
+Midsommar för {n0}	Midsummer for {n0}
+Kräftskiva för {n0}	Crayfish party for {n0}
+Bröllop för {n0}	Wedding for {n0}
+{n0} av varje	{n0} of each
+Totalt {n0} kr	Total SEK {n0}

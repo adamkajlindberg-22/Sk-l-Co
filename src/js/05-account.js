@@ -48,8 +48,9 @@ function tonightSec(){
         <div class="pdp-actions">${own.length?"":`<a class="small-btn" href="glasskap/" data-gtab="glas">Lägg till glas</a>`}${artBtn(TN_ART[tnDrink])}</div></div></div>`;
     }
   }
-  return `<section class="gk wide gk-tn" id="gkTn"><span class="mono">I kväll</span><h2 class="gk-h">Rätt glas ur ditt eget skåp.</h2><p style="color:var(--ink2)">Välj vad ni ska dricka. Du får veta vilket av dina glas du tar fram och hur mycket du häller upp.</p>
-    <div class="chips" role="group" aria-label="Vad ska ni dricka i kväll">${FQ[0].o.map(([k,l])=>`<button type="button" class="chip" data-tn="${k}" aria-pressed="${tnDrink===k}">${l}</button>`).join("")}</div><div class="tn-out" aria-live="polite">${out}</div></section>`}
+  const can=new Set(FQ[0].o.filter(([k])=>own.some(x=>tnFit(x.dr,k)===2)).map(o=>o[0])),all=FQ[0].o.length;
+  return `<section class="gk wide gk-tn" id="gkTn"><span class="mono">I kväll</span><h2 class="gk-h">Rätt glas ur ditt eget skåp.</h2><p style="color:var(--ink2)">Välj vad ni ska dricka. Du får veta vilket av dina glas du tar fram och hur mycket du häller upp.</p>${own.length?`<p class="tn-cov">${can.size===all?"Du har rätt glas till alla dryckerna.":`Du har rätt glas till ${can.size} av ${all} drycker.`}<span class="tn-bar" aria-hidden="true"><i style="width:${can.size/all*100}%"></i></span></p>`:""}
+    <div class="chips" role="group" aria-label="Vad ska ni dricka i kväll">${FQ[0].o.map(([k,l])=>`<button type="button" class="chip${can.has(k)?" tn-has":""}" data-tn="${k}" aria-pressed="${tnDrink===k}">${l}</button>`).join("")}</div><div class="tn-out" aria-live="polite">${out}</div></section>`}
 const GSVG=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.3 14.6 2.3 12 2.3 6.6 2.3 2.3 6.6 2.3 12s4.3 9.7 9.7 9.7c5.6 0 9.3-3.9 9.3-9.5 0-.6-.1-1.1-.2-1.6H12z"/></svg>`;
 let gkTab="oversikt";try{gkTab=sessionStorage.getItem("skal-gk-flik")||gkTab}catch(e){}
 const setGkTab=k=>{gkTab=k;try{sessionStorage.setItem("skal-gk-flik",k)}catch(e){}};
@@ -332,6 +333,7 @@ const VOCAB_ART={...TN_ART,vin:"vinglas-till-vilka-viner"};
 function answer(raw){
   const t=svQuery(raw);
   const names=namedIn(t,raw),named=names[0];
+  const vt=verktygSvar(t);if(vt)return vt;
   /* Det man inte tycker om ska inte föreslås */
   const no=/alkohol/.test(t)?null:t.match(/(?:hatar|gillar (?:verkligen )?inte|tycker inte om|dricker (?:aldrig|inte)|vill inte ha)\s+([a-zåäöé]+(?:\s[a-zåäöé]+)?)/);
   if(no){const bad=VOCAB.filter(([k,,r])=>k==="drink"&&r.test(no[1])).map(x=>x[1]),rest=t.replace(no[0]," ");

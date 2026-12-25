@@ -22,7 +22,7 @@ CHAT = {"sv": [
 SOK = {"sv": [("champange", "Pärla"), ("wiskey", "Näsa Provglas"), ("vinglass", "Kupa Bourgogne"), ("kupa borgogne", "Kupa Bourgogne"), ("gin tonic", "Bölja Highball"), ("negroni", "Bölja Tumbler"), ("ölsejdel", "Humle"), ("drickglas", "Bölja Tumbler"),
     ("räfflade", "Bölja"), ("billiga glas", "Humle"), ("billiga vinglas", "Kupa Vitvin"), ("stora glas", "Kupa Bourgogne"), ("små glas", "Svävar"), ("höga glas", "Pärla"), ("nora", "Nora Cocktailglas"), ("4-pack", "Bölja Tumbler"),
     ("mitt köp", "Mitt glasskåp"), ("order", "Mitt glasskåp"), ("3d", "Dukningsstudion"), ("6 glas", "Färdiga set"), ("frukt", None), ("norrsken", None)],
- "en": [("cheap wine glasses", "Kupa Vitvin"), ("big glasses", "Kupa Bourgogne"), ("ribbed", "Bölja"), ("my order", "My glass cabinet"), ("wisky", "Näsa Provglas")]}
+ "en": [("cheap wine glasses", "Kupa Vitvin"), ("big glasses", "Kupa Bourgogne"), ("ribbed", "Bölja"), ("my order", "My Glass Cabinet"), ("wisky", "Näsa Provglas")]}
 
 
 def check(ok, msg):

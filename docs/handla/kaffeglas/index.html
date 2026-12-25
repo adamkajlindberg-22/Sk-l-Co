@@ -33,7 +33,7 @@
 <script>try{if(localStorage.getItem("skal-lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("lang-wait")}}catch(e){}</script>
 <script>try{var s=localStorage.getItem("skal-skin");if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SKÅL & CO","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/","description":"Glas, koppar och karaffer från Europas glasbruk. Visningsversion."}</script>
-<link rel="stylesheet" href="assets/site.css?v=46f80981">
+<link rel="stylesheet" href="assets/site.css?v=e4f4bb12">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/"},{"@type":"ListItem","position":2,"name":"Handla","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/handla/"},{"@type":"ListItem","position":3,"name":"Kaffeglas och koppar","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/handla/kaffeglas/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Kaffeglas och koppar","itemListElement":[{"@type":"ListItem","position":1,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/kaffe/","name":"Glöd Kaffekopp"},{"@type":"ListItem","position":2,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/svavar/","name":"Svävar Espressoglas"},{"@type":"ListItem","position":3,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/anga/","name":"Ånga Teglas"}]}</script>
 </head>
@@ -225,7 +225,7 @@
     <header class="page-head"><span class="mono">Glasguiden</span><h1>Hitta ditt glas. Eller ett helt glasskåp.</h1><p class="lead">Välj drycker, stil och det som är viktigt för dig. Du får ett glas för varje dryck, och skälen till varför.</p><div class="ways-w"><span id="waysA">Vem är glasen till?</span><nav class="vtoggle ways" aria-labelledby="waysA"><a href="glasguiden/" aria-current="page">Till mig</a><a href="present/">Till någon annan</a></nav></div></header>
     <div class="finder">
       <div><div class="steps-dots" id="dots"></div><div id="fq" aria-live="polite"></div></div>
-      <div><div class="g-stage" aria-hidden="true"><div id="g3" class="g3" hidden></div><svg viewBox="0 0 200 300"><defs><linearGradient id="wine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a2a3a"/><stop offset="1" stop-color="#4a0f18"/></linearGradient></defs><path id="gFill" fill="#9a2a3a" d=""/><path id="gLine" pathLength="1" d=""/></svg></div><p class="g-label" id="gLabel"></p></div>
+      <div><div class="g-stage" aria-hidden="true"><div id="g3" class="g3" hidden></div><svg viewBox="0 0 200 300"><defs><linearGradient id="wine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a2a3a"/><stop offset="1" stop-color="#4a0f18"/></linearGradient></defs><path id="gFill" fill="#9a2a3a" d=""/><path id="gLine" pathLength="1" d=""/></svg></div><p class="g-label" id="gLabel"></p><div class="g-side" id="gSide" aria-hidden="true"></div></div>
     </div>
   </div>
 </div>
@@ -233,13 +233,13 @@
 <!-- ================= UPPTÄCK (SWIPE) ================= -->
 <div class="view" data-view="upptack" hidden>
   <div class="wrap">
-    <header class="page-head"><span class="mono">Glas-swipe</span><h1>Hitta din stil på en minut.</h1><p class="lead">Dra höger på det du gillar, vänster på det du inte gillar, uppåt för att spara. Swipea själv, eller bjud in familj och vänner och se vilka glas ni matchar på.</p></header>
+    <header class="page-head"><span class="mono">Glas-swipe</span><h1>Hitta din stil på en minut.</h1><p class="lead">Swipea själv, eller bjud in familj och vänner och se vilka glas ni matchar på.</p></header>
     <div class="sw-mode" role="group" aria-label="Swipea själv eller tillsammans"><button type="button" data-swmode="solo" aria-pressed="true">Själv</button><button type="button" data-swmode="group" aria-pressed="false">Tillsammans</button></div>
     <div class="sw-round" id="swRound" role="group" aria-label="Välj runda"><button type="button" data-swround="stil" aria-pressed="true"><b>Svep</b><small>Gillar, nej eller spara</small></button><button type="button" data-swround="duell" aria-pressed="false"><b>Det här eller det där</b><small>Två glas, välj ett</small></button></div>
     <div id="swLobby" hidden></div>
     <div class="swipe-wrap" id="swWrap">
       <div>
-        <div class="sprog" aria-hidden="true"><i id="sprog" style="width:0"></i></div>
+        <div class="sprog-r"><div class="sprog" aria-hidden="true"><i id="sprog" style="width:0"></i></div><button type="button" class="linkish" id="swNow" hidden>Se min stil nu</button></div>
         <div class="deck" id="deck" aria-live="polite"></div>
         <p class="sr-only" id="swSay" aria-live="polite" data-notr></p>
         <div class="sbtns" id="sbtns">
@@ -265,16 +265,17 @@
       <div class="ctrl">
         <div class="menu-ai">
           <span class="mono">Beskriv middagen</span>
-          <p class="note" style="margin:6px 0 10px">Till exempel: åtta personer, lamm och rödvin, bubbel till förrätt.</p>
+          <p class="note" style="margin:6px 0 10px">Skriv som du pratar, så dukar vi. Eller prova ett exempel.</p>
           <textarea class="field" id="menuIn" aria-label="Beskriv middagen"></textarea>
+          <div class="menu-ex" id="menuEx"><button type="button">Åtta personer, lamm och rödvin</button><button type="button">Kräftskiva för tio</button><button type="button">Nyårsfest med bubbel</button></div>
           <div class="pdp-actions"><button class="btn btn-ink" id="menuGo" style="padding:11px 18px">Föreslå dukning</button><span class="ai-note" id="menuNote"></span></div>
         </div>
         <h2 class="ctrl-h">Tillfälle</h2><div class="seasons" id="tSeason"></div>
+        <h2 class="ctrl-h">Antal gäster</h2>
+        <div class="guests"><button class="round" id="gMinus" aria-label="Färre gäster">−</button><output id="gNum">6</output><button class="round" id="gPlus" aria-label="Fler gäster">+</button></div>
         <h2 class="ctrl-h">Stil</h2><div class="chips" id="tStyle"></div>
         <h2 class="ctrl-h">Bordsskiva</h2><div class="chips" id="tTable"></div>
         <h2 class="ctrl-h">På bordet</h2><div id="tRoles"></div>
-        <h2 class="ctrl-h">Antal gäster</h2>
-        <div class="guests"><button class="round" id="gMinus" aria-label="Färre gäster">−</button><output id="gNum">6</output><button class="round" id="gPlus" aria-label="Fler gäster">+</button></div>
       </div>
       <div class="stage-col">
         <div class="stage-top"><div class="vtoggle" id="tView"><button data-tv="side" aria-pressed="true">Från sidan</button><button data-tv="seat" data-3d aria-pressed="false" hidden>Från din stol</button><button data-tv="top" aria-pressed="false">Ovanifrån</button></div></div>
@@ -283,8 +284,8 @@
           <div class="t3-turn" data-3d role="group" aria-label="Vrid bordet" hidden><button type="button" data-turn="-1" aria-label="Vrid åt vänster">‹</button><button type="button" data-turn="1" aria-label="Vrid åt höger">›</button></div>
           <p class="t3-hint" id="t3Hint" hidden>Dra för att gå runt bordet. Tryck på ett glas.</p>
           <div class="t3-card" id="t3Card" aria-live="polite" hidden></div></div>
-        <div class="scene-sum"><div><b id="tTotal"></b><small id="tDetail"></small></div><button class="btn btn-primary" id="tAdd">Lägg hela dukningen i varukorgen</button></div>
-        <div class="pdp-actions stage-acts"><button class="small-btn" id="tShare">Dela och få röster</button><button class="small-btn" id="tSave">Spara dukning</button><button class="small-btn" id="tCopy">Kopiera inköpslista</button><button class="small-btn" id="tPhoto" data-3d hidden>Skicka bild av bordet</button></div>
+        <div class="scene-sum"><div><b id="tTotal"></b><small id="tDetail"></small><label class="note" id="tHaveL" hidden><input type="checkbox" id="tHave" checked> Räkna bort glasen jag redan har</label></div><button class="btn btn-primary" id="tAdd">Lägg hela dukningen i varukorgen</button></div>
+        <div class="pdp-actions stage-acts"><button class="small-btn" id="tShare">Dela och få röster</button><button class="small-btn" id="tSave">Spara dukning</button><button class="small-btn" id="tCopy">Skicka lista och länk</button><button class="small-btn" id="tPhoto" data-3d hidden>Skicka bild av bordet</button></div>
         <p class="note t3-note" data-3d hidden>Glasen i 3D är ritade efter form och mått. Fotot på produktsidan visar hur de ser ut.</p>
         <p class="note" id="tWhy"></p>
       </div>
@@ -305,8 +306,8 @@
       <div class="hitta-row">
         <a class="hitta-card" href="upptack/"><b>Swipea fram din stil</b><span>Dra åt höger på det du gillar. Gör det ensam eller med vänner.</span></a>
         <button type="button" class="hitta-card" data-ask><b>Fråga glassommelieren</b><span>Skriv vad du ska dricka och vad du vill lägga.</span></button>
+        <button type="button" class="hitta-card" data-game><b>Gissa glaset</b><span>Fem frågor på en minut. Utmana någon när du är klar.</span></button>
       </div>
-      <p class="note hitta-game">Bara nyfiken? <button type="button" class="linkish" data-game>Gissa glaset</button> är ett spel på en minut.</p>
     </section>
   </div>
 </div>
@@ -371,7 +372,7 @@
         <p class="note">Gravyr, presentinslagning och hälsningskort väljer du på produktsidan.</p>
         <img class="gift-ph" src="assets/s-ask.webp" alt="Ett glas inslaget i silkespapper i en mörk ask" loading="lazy">
       </div>
-      <div><div class="gres" id="gRes" aria-live="polite"></div>
+      <div><div class="gres" id="gRes" aria-live="polite"></div><p class="g-send"><button type="button" class="small-btn" id="gSend">Skicka förslagen</button> <span class="note">Bra när ni är flera som ger tillsammans.</span></p>
         <div class="gdate"><h2 class="mono">Spara dagen</h2><p class="note">Då står den i Mitt glasskåp med dagar kvar.</p><form class="inline-form" id="dateForm" novalidate><input id="dName" placeholder="Vems dag?" aria-label="Vems dag" maxlength="40"><input id="dDate" type="date" aria-label="Datum"><button class="btn btn-ink" style="padding:10px 16px">Spara datum</button></form></div></div>
     </div>
   </div>
@@ -545,6 +546,6 @@
 </div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 
-<script src="assets/site.js?v=cf7a7ad6" defer></script>
+<script src="assets/site.js?v=802727da" defer></script>
 </body>
 </html>

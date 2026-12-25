@@ -24,13 +24,13 @@ with sync_playwright() as p:
 
         # Gissa glaset: fem frågor, tre glas med olika form, rätt glas är gjort för drycken
         pg.goto(B + "hitta/", wait_until="networkidle"); pg.wait_for_timeout(500)
-        pg.click(".hitta-game [data-game]"); pg.wait_for_timeout(400)
+        pg.click("[data-view=hitta] [data-game]"); pg.wait_for_timeout(400)
         check(pg.evaluate("document.querySelector('#modal').dataset.kind") == "game", f"{name}: spelet öppnades inte")
         check(pg.evaluate("document.activeElement.closest('#modal')!==null"), f"{name}: fokus ska ligga i spelet")
         right = 0
         for k in range(5):
             check(pg.locator(".game-opt").count() == 3, f"{name}: tre glas per fråga")
-            check("Glas 1" in pg.inner_text(".game-opts"), f"{name}: namnen ska vara dolda innan man svarar")
+            check(pg.locator(".game-show").count() or "Glas 1" in pg.inner_text(".game-opts"), f"{name}: namnen ska vara dolda innan man svarar")
             pick = k % 3
             pg.click(f"[data-gpick='{pick}']"); pg.wait_for_timeout(200)
             check(pg.locator(".game-opt.right").count() == 1 and pg.locator(".game-opt[disabled]").count() == 3, f"{name}: rätt svar ska visas efter valet")

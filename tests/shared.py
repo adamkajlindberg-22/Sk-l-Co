@@ -33,6 +33,9 @@ with sync_playwright() as p:
         pg.click(a if a.startswith("#") else f"[data-fa='{a}']");pg.wait_for_timeout(120)
     pg.click('#concBtn');pg.wait_for_timeout(400);pg.click('#sugg button');pg.wait_for_timeout(900);pg.screenshot(path='tests/out/shared-somm.png')
     pg.evaluate("location.hash='glasskap'");pg.wait_for_timeout(500);pg.click('#gk [data-gtab="sparat"]');pg.wait_for_timeout(600);pg.screenshot(path='tests/out/shared-gk.png',full_page=True)
+    assert f"1 av {len(L['items'])} köpta" in pg.inner_text("#gk"),"ägaren ska se hur många glas som är köpta"
+    pg.evaluate("localStorage.setItem('skal-lista-kop',JSON.stringify({id:'abcdefghij',name:'X',ids:['vitvin'],done:[],ts:Date.now()}))");pg.click('#gk [data-gtab="glas"]');pg.click('#gk [data-gtab="sparat"]');pg.wait_for_timeout(300)
+    assert "köpta" in pg.inner_text("#gk"),"listorna ska synas även när man har handlat från någon annans lista"
     print("ägare",errs);assert not errs
     # gäst utan konto
     seed={"listor":{L['pub']:pg.evaluate(f"window.__fdb.data.listor['{L['pub']}']")}}
