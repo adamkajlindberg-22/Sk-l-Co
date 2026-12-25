@@ -33,7 +33,9 @@ async function netFirst(req,fallback){
 /* Lagring först för bilder och typsnitt: de byter namn eller ?v= när de ändras. */
 async function cacheFirst(req,name){
   const c=await caches.open(name),hit=await c.match(req);if(hit)return hit;
-  const r=await fetch(req);if(r.ok||r.type==="opaque"){c.put(req,r.clone());if(name===IMG)trim(IMG,MAXIMG)}return r;
+  try{const r=await fetch(req);if(r.ok||r.type==="opaque"){c.put(req,r.clone());if(name===IMG)trim(IMG,MAXIMG)}return r}
+  catch(err){ /* utan nät: kortets lilla bild av samma glas är bättre än en tom ruta */
+    const low=/-(1200|stor)\.webp$/.test(req.url)&&await caches.match(req.url.replace(/-(1200|stor)\.webp$/,"-640.webp"));if(low)return low;throw err}
 }
 
 self.addEventListener("fetch",e=>{

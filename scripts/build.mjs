@@ -39,7 +39,7 @@ console.log(`docs/assets/site.js byggd (${(min.length / 1024).toFixed(0)} kB)`);
   const pick = re => (html.match(re) || [, null])[1];
   const pre = ["./", "site.webmanifest", pick(/href="(assets\/site\.css[^"]*)"/), pick(/src="(assets\/site\.js[^"]*)"/),
     pick(/href="(assets\/favicon\.svg[^"]*)"/), "assets/icon-192.png",
-    ...readdirSync(new URL("../docs/assets/", import.meta.url)).filter(n => /^p-.*-480\.webp$/.test(n)).map(n => "assets/" + n)].filter(Boolean);
+    ...readdirSync(new URL("../docs/assets/", import.meta.url)).filter(n => /^p-.*-640\.webp$/.test(n)).map(n => "assets/" + n)].filter(Boolean);
   const ver = createHash("md5").update(out).update(css).update(html).digest("hex").slice(0, 10);
   const sw = readFileSync(new URL("../src/sw.js", import.meta.url), "utf8").replace("__VERSION__", ver).replace("__PRELIST__", JSON.stringify(pre));
   writeFileSync(new URL("../docs/sw.js", import.meta.url), sw);

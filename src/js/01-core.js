@@ -23,13 +23,13 @@ const SH={
   tumbler:"M66 160 L72 270 Q100 278 128 270 L134 160 M66 160 L134 160 M80 175 L82 262 M93 175 L94 266 M107 175 L106 266 M120 175 L118 262",
   ol:"M68 282 Q100 274 132 282 M100 276 L100 216 M100 216 C66 214 56 185 58 150 C60 120 72 105 70 85 C68 65 66 50 66 40 M100 216 C134 214 144 185 142 150 C140 120 128 105 130 85 C132 65 134 50 134 40 M66 40 L134 40",
   kaffe:"M40 272 Q100 288 160 272 M58 170 L64 240 C66 258 80 266 100 266 C120 266 134 258 136 240 L142 170 M58 170 L142 170 M140 190 C172 186 174 232 134 238",
-  dubbel:"M64 170 L68 262 Q100 274 132 262 L136 170 M64 170 L136 170 M76 186 C78 238 88 250 100 250 C112 250 122 238 124 186",
-  te:"M62 150 L70 250 C72 266 84 272 100 272 C116 272 128 266 130 250 L138 150 M62 150 L138 150",
-  karaff:"M90 30 L110 30 M93 30 L93 112 C44 150 30 232 60 264 Q100 284 140 264 C170 232 156 150 107 112 L107 30",
+  dubbel:"M66 172 C58 198 56 228 66 252 C72 266 84 272 100 272 C116 272 128 266 134 252 C144 228 142 198 134 172 M66 172 L134 172 M75 172 C70 196 71 222 80 239 C85 248 92 252 100 252 C108 252 115 248 120 239 C129 222 130 196 125 172",
+  te:"M42 273 Q100 288 158 273 M56 180 C56 236 72 266 100 266 C128 266 144 236 144 180 M56 180 L144 180 M143 196 C174 192 172 236 134 238",
+  karaff:"M84 30 C92 62 93 100 91 128 C86 172 22 184 20 236 C20 262 50 273 100 273 C150 273 180 262 180 236 C178 184 114 172 109 128 C107 100 108 62 116 30 M84 30 L116 30",
   dessert:"M70 282 Q100 274 130 282 M100 276 L100 200 M100 200 C70 198 54 170 56 130 L144 130 C146 170 130 198 100 200",
   highball:"M70 40 L75 270 Q100 278 125 270 L130 40 M70 40 L130 40 M84 60 L86 262 M100 60 L100 266 M116 60 L114 262"
 };
-const FILL={rott:["M46 132 C48 162 68 182 100 182 C132 182 152 162 154 132 Z","#9a2a3a"],vitt:["M62 150 C64 175 78 190 100 190 C122 190 136 175 138 150 Z","#c9a55a"],flojt:["M81 95 C80 140 84 180 100 180 C116 180 120 140 119 95 Z","#d9b86a"],coupe:["M50 118 L150 118 C145 136 128 147 100 148 C72 147 55 136 50 118 Z","#d9b86a"],whisky:["M60 205 C62 236 78 250 100 250 C122 250 138 236 140 205 Z","#b0702a"],cocktail:["M55 124 L145 124 C140 150 120 164 100 165 C80 164 60 150 55 124 Z","#d8d0b0"],tumbler:["M70 200 L73 268 Q100 275 127 268 L130 200 Z","#7da37a"],ol:["M58 150 C60 190 72 214 100 214 C128 214 140 190 142 150 C140 125 132 112 130 100 L70 100 C68 112 60 125 58 150 Z","#c98a2a"],kaffe:["M60 185 L64 238 C66 256 80 264 100 264 C120 264 134 256 136 238 L140 185 Z","#3a2416"],dubbel:["M78 200 C80 238 88 248 100 248 C112 248 120 238 122 200 Z","#4a2a14"],te:["M65 180 L70 250 C72 264 84 270 100 270 C116 270 128 264 130 250 L135 180 Z","#a8742c"],karaff:["M50 220 C52 250 70 270 100 272 C130 270 148 250 150 220 Z","#7a1f2b"],dessert:["M58 150 C62 178 78 196 100 197 C122 196 138 178 142 150 Z","#c9a56a"],highball:["M72 110 L76 268 Q100 275 124 268 L128 110 Z","#cfe0c0"]};
+const FILL={rott:["M46 132 C48 162 68 182 100 182 C132 182 152 162 154 132 Z","#9a2a3a"],vitt:["M62 150 C64 175 78 190 100 190 C122 190 136 175 138 150 Z","#c9a55a"],flojt:["M81 95 C80 140 84 180 100 180 C116 180 120 140 119 95 Z","#d9b86a"],coupe:["M50 118 L150 118 C145 136 128 147 100 148 C72 147 55 136 50 118 Z","#d9b86a"],whisky:["M60 205 C62 236 78 250 100 250 C122 250 138 236 140 205 Z","#b0702a"],cocktail:["M55 124 L145 124 C140 150 120 164 100 165 C80 164 60 150 55 124 Z","#d8d0b0"],tumbler:["M70 200 L73 268 Q100 275 127 268 L130 200 Z","#7da37a"],ol:["M58 150 C60 190 72 214 100 214 C128 214 140 190 142 150 C140 125 132 112 130 100 L70 100 C68 112 60 125 58 150 Z","#c98a2a"],kaffe:["M60 185 L64 238 C66 256 80 264 100 264 C120 264 134 256 136 238 L140 185 Z","#3a2416"],dubbel:["M73 194 C71 214 74 228 80 239 C85 248 92 252 100 252 C108 252 115 248 120 239 C126 228 129 214 127 194 Z","#4a2a14"],te:["M57 196 C59 238 74 264 100 264 C126 264 141 238 143 196 Z","#a8742c"],karaff:["M30 210 C22 220 20 228 20 236 C20 262 50 273 100 273 C150 273 180 262 180 236 C180 228 178 220 170 210 Z","#7a1f2b"],dessert:["M58 150 C62 178 78 196 100 197 C122 196 138 178 142 150 Z","#c9a56a"],highball:["M72 110 L76 268 Q100 275 124 268 L128 110 Z","#cfe0c0"]};
 const SHNAME={rott:"Rödvinsglas",vitt:"Vitvinsglas",flojt:"Flöjt",coupe:"Champagneskål",whisky:"Whiskyglas",cocktail:"Cocktailglas",tumbler:"Tumbler",ol:"Ölglas",kaffe:"Kaffekopp",dubbel:"Dubbelväggat glas",te:"Teglas",karaff:"Karaff",dessert:"Dessertglas",highball:"Highball"};
 const BOX={};for(const k in SH){const n=SH[k].match(/-?\d+(\.\d+)?/g).map(Number);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i+1<n.length;i+=2){x0=Math.min(x0,n[i]);x1=Math.max(x1,n[i]);y0=Math.min(y0,n[i+1]);y1=Math.max(y1,n[i+1])}BOX[k]={x:x0,y:y0,w:x1-x0,h:y1-y0}}
 const placeSil=(sh,cx,base,w,h)=>{const b=BOX[sh],sx=w/b.w,sy=h/b.h;return `translate(${cx-(b.x+b.w/2)*sx},${base-(b.y+b.h)*sy}) scale(${sx},${sy})`};
@@ -69,11 +69,13 @@ const DRINKN={vin:"Vin",champagne:"Champagne",whisky:"Whisky",cocktail:"Cocktail
 const light=()=>root.dataset.skin==="light";
 /* Ett glas med bara en bild (leverantörens foto) har day:false. Då visas samma bild i båda lägena och ljusknappen göms. */
 const hasDay=p=>p.day!==false;
-const img=(p,small)=>`assets/${light()&&hasDay(p)?"d-":"p-"}${p.img}${small?"-480":""}.webp`;
-const altImg=p=>hasDay(p)?`assets/${light()?"p-":"d-"}${p.img}-480.webp`:img(p,true);
+/* Tre storlekar per bild, gjorda med scripts/bilder.py: -640 på korten, -1200 på produktsidan och -stor i bildvisningen */
+const img=(p,small)=>`assets/${light()&&hasDay(p)?"d-":"p-"}${p.img}${small?"-640":"-1200"}.webp`;
+const imgBig=p=>img(p).replace("-1200.","-stor.");
+const altImg=p=>hasDay(p)?`assets/${light()?"p-":"d-"}${p.img}-640.webp`:img(p,true);
 /* Bilderna i produktsidans rad: [stor bild, namn, miniatyr]. Först glasets egen bild, sedan glasets egna extra bilder
    (p.gallery: adresser från leverantören), sist hur det packas. Ingen allmän miljöbild: ett glas visas bara med sina egna bilder. */
-const pShots=p=>[["assets/p-"+p.img+".webp","Produktbild",img(p,true)],...(p.gallery||[]).map((u,i)=>[u,"Bild "+(i+2),u]),["assets/s-ask.webp","Så packas det","assets/s-ask-800.webp"]];
+const pShots=p=>[[img(p),"Produktbild",img(p,true)],...(p.gallery||[]).map((u,i)=>[u,"Bild "+(i+2),u]),["assets/s-ask-2200.webp","Så packas det","assets/s-ask-800.webp"]];
 const SUP={A:[2,4],B:[3,5],C:[4,7]};
 /* Shopify (Storefront API). Tomt = visningsversion med priserna i P.
    Ifyllt = priser, lagerstatus och kassa kommer från Shopify (049-shopify.js).
@@ -133,7 +135,7 @@ function cleanState(o){
   }
   out.lists=out.lists.filter(l=>isObj(l)&&l.id).map(l=>Array.isArray(l.items)?l:{...l,items:[]});
   if(!out.lists.length)out.lists=d.lists;
-  out.owned=out.owned.filter(isObj);
+  out.owned=out.owned.filter(isObj).map(o=>o.count>0&&isFinite(o.count)?o:{...o,count:1});
   out.orders=out.orders.filter(x=>isObj(x)&&x.id&&Array.isArray(x.lines));
   return out;
 }
@@ -259,7 +261,7 @@ const heartSvg=`<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7
 const plink=p=>`<a class="plink" href="glas/${p.id}/" data-open="${p.id}">${esc(p.name)}</a>`;
 function card(p,why,eager){
   const sw=p.colors?`<div class="swatches">${p.colors.map(c=>`<i style="background:${c}"></i>`).join("")}</div>`:"";
-  return `<article class="card"><div class="ph" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="${esc(p.name)}, ${esc(p.mat.toLowerCase())}" ${eager?'fetchpriority="high"':'loading="lazy"'} width="480" height="600"><img class="alt" data-palt="${p.id}" alt="" aria-hidden="true">${(t=>t?`<span class="tag">${esc(t)}</span>`:"")(p.was?"Kampanj":p.tag||(p.isNew?"Nyhet":""))}<button class="heart" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="Spara ${esc(p.name)} i favoriter">${heartSvg}</button><label class="cmp"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label><button class="add" data-add="${p.id}">Lägg i varukorg</button></div>
+  return `<article class="card"><div class="ph" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="${esc(p.name)}, ${esc(p.mat.toLowerCase())}" ${eager?'fetchpriority="high"':'loading="lazy"'} width="640" height="800"><img class="alt" data-palt="${p.id}" alt="" aria-hidden="true">${(t=>t?`<span class="tag">${esc(t)}</span>`:"")(p.was?"Kampanj":p.tag||(p.isNew?"Nyhet":""))}<button class="heart" data-fav="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="Spara ${esc(p.name)} i favoriter">${heartSvg}</button><label class="cmp"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label><button class="add" data-add="${p.id}">Lägg i varukorg</button></div>
   <div class="info" data-open="${p.id}"><div class="brand">${esc(p.brand||p.mat)}</div><h3>${plink(p)}</h3><div class="spec">${cl(p.vol)} · ${packTxt(p)}${p.props.includes("diskmaskin")?`<span class="sp-x"> · tål diskmaskin</span>`:""}</div>${p.rating?`<div class="stars">${starRow(p.rating)}<span>${esc(p.rating)} (${+p.reviews||0})</span></div>`:""}${sw}<div class="price"><b>${kr(p.price)}</b>${p.was?`<s><span class="sr-only">Lägsta pris 30 dagar före sänkningen: </span>${kr(p.was)}</s>`:""}${p.pack>1?`<span>${kr(per(p))} per glas</span>`:""}</div><div class="stock${STOCK[p.id]?" low":""}${inStock(p)?"":" out"}">${stockTxt(p)}</div>${why?`<div class="why">${esc(why)}</div>`:""}</div></article>`;
 }
 const cmpSet=new Set();

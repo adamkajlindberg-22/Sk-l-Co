@@ -25,7 +25,7 @@ function woodTex(col) {
   return canvasTex(1024, 1024, (g, w, h) => {
     const dark = mix(col, "#000", .55), light = mix(col, "#ffd9a8", .28);
     for (let p = 0; p < 6; p++) {
-      const y = p * h / 6; g.fillStyle = mix(col, p % 2 ? "#000" : "#fff", .05 + r() * .05); g.fillRect(0, y, w, h / 6);
+      const y = p * h / 6; g.fillStyle = mix(col, p % 2 ? "#000" : "#ffd9a8", .03 + r() * .05); g.fillRect(0, y, w, h / 6);
       g.save(); g.beginPath(); g.rect(0, y, w, h / 6); g.clip();
       for (let i = 0; i < 240; i++) {
         g.strokeStyle = r() < .6 ? dark : light; g.globalAlpha = .04 + r() * .13; g.lineWidth = .5 + r() * 2;
@@ -68,8 +68,28 @@ function roomTex(night) {
     } else {
       const f = g.createLinearGradient(0, 0, 0, h); f.addColorStop(0, "#e9e0d2"); f.addColorStop(.52, "#dccfbc"); f.addColorStop(.56, "#b9a78f"); f.addColorStop(1, "#8f7d67"); g.fillStyle = f; g.fillRect(0, 0, w, h);
       [[330, 260, 260, .85], [1120, 250, 280, .8]].forEach(([x, y, q, a]) => blob(x, y, q, `rgba(255,252,244,${a})`));
+      /* Ett ljust rum bakom bordet: höga fönster mot en trädgård, i samma oskärpa som kvällens ljus */
+      for (let i = 0; i < 7; i++) {
+        const x = i * w / 7 + 24, b = 128, y = 120, q = 330, e = g.createLinearGradient(x - 14, 0, x + b + 14, 0);
+        e.addColorStop(0, "rgba(255,252,244,0)"); e.addColorStop(.16, "rgba(252,240,214,.95)"); e.addColorStop(.84, "rgba(252,240,214,.95)"); e.addColorStop(1, "rgba(255,252,244,0)"); g.fillStyle = e; g.fillRect(x - 14, y, b + 28, q);
+        for (let k = 0; k < 70; k++) {
+          const cx = x + 10 + r() * (b - 20), cy = 330 + r() * 108, c = 7 + r() * 15, a = .14 + r() * .3, t = ["142,156,104", "172,180,132", "112,130,84", "236,200,140"][k % 4], d = g.createRadialGradient(cx, cy, c * .4, cx, cy, c);
+          d.addColorStop(0, `rgba(${t},${a})`); d.addColorStop(.8, `rgba(${t},${a * .7})`); d.addColorStop(1, `rgba(${t},0)`); g.fillStyle = d; g.fillRect(cx - c, cy - c, c * 2, c * 2);
+        }
+      }
+      const v = g.createLinearGradient(0, 440, 0, 500); v.addColorStop(0, "rgba(214,199,176,0)"); v.addColorStop(1, "rgba(196,180,156,1)"); g.fillStyle = v; g.fillRect(0, 440, w, 328);
     }
   });
+}
+
+/* Dagsljuset faller in genom ett spröjsat fönster. Ritas litet och skalas upp, så att kanterna blir mjuka */
+function windowTex() {
+  const r = rng(17), s = document.createElement("canvas"); s.width = s.height = 72; const q = s.getContext("2d");
+  q.fillStyle = "#4a4238"; q.fillRect(0, 0, 72, 72); q.save(); q.translate(36, 36); q.rotate(-.2); q.fillStyle = "#fff";
+  for (let i = -3; i < 3; i++) for (let k = -3; k < 3; k++) q.fillRect(i * 13 + (i % 2 ? 0 : 1.5), k * 15, 11, 13.4);
+  q.fillStyle = "#4a4238"; for (let i = 0; i < 46; i++) { q.globalAlpha = .2 + r() * .3; q.beginPath(); q.ellipse(-30 + r() * 26, -32 + r() * 30, 3.4, 1.2, r() * 6, 0, 6.3); q.fill() }
+  q.restore();
+  return canvasTex(512, 512, (g, w, h) => { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(s, 0, 0, w, h); g.globalAlpha = .5; g.drawImage(s, -5, -5, w + 10, h + 10) });
 }
 
 /* ---------- Ljusmiljö att spegla i glaset ---------- */
@@ -91,7 +111,7 @@ function envFor(renderer, night) {
 function glassMat(tint, night, stem) {
   const o = tint ? .46 : stem ? (night ? .13 : .2) : night ? .05 : .025;
   const m = new MeshPhysicalMaterial({ color: tint || (night ? "#1c1712" : "#23211e"), roughness: .03, ior: 1.6, envMapIntensity: night ? (stem ? 3 : 2) : .9, side: DoubleSide, transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor });
-  const edge = night ? `vec3(.95,.7,.46)*(k*.2${stem ? "+.075" : ""})` : stem ? "vec3(.3,.27,.23)*k*.3" : "vec3(.34,.31,.27)*k*.2";
+  const edge = night ? `vec3(.95,.7,.46)*(k*.2${stem ? "+.075" : ""})` : stem ? "vec3(.78,.75,.7)*(k*.34+.085)" : "vec3(.34,.31,.27)*k*.2";
   m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", `float k=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.8);outgoingLight=outgoingLight*(${tint ? ".62" : night ? ".55" : ".6"}+k*${night ? "1." : ".6"})${night || tint ? "" : "*smoothstep(.1,.7,dot(outgoingLight,vec3(.34)))"}+${edge};diffuseColor.a=clamp(${o}+k*${night ? ".34" : ".42"},0.,1.);\n#include <opaque_fragment>`) };
   m.customProgramCacheKey = () => "g" + o + night + !!tint; return m;
 }
@@ -134,7 +154,8 @@ function glassParts(g, prof, night, hi) {
     const s = lathe([V2(.03, .15), V2(g.d * .45, .15), V2(g.d * .62, .45), V2(g.d * .78, 1.05), V2(g.d * .77, 1.15), V2(g.d * .6, .6), V2(.03, .4)], N); s.translate(0, -.1, 0); parts.push([s, body, g.ceramic ? 0 : 3]);
   }
   const shade = new CircleGeometry(smooth[0].x * 1.3 + .4, 36); shade.rotateX(-Math.PI / 2); shade.translate(0, .04, 0);
-  parts.push([shade, new MeshBasicMaterial({ color: "#000", transparent: true, opacity: night ? .32 : .16, depthWrite: false }), 0]);
+  const soft = canvasTex(64, 64, q => { const d = q.createRadialGradient(32, 32, 8, 32, 32, 32); d.addColorStop(0, "rgba(0,0,0,1)"); d.addColorStop(.62, "rgba(0,0,0,.75)"); d.addColorStop(1, "rgba(0,0,0,0)"); q.fillStyle = d; q.fillRect(0, 0, 64, 64) });
+  parts.push([shade, new MeshBasicMaterial({ map: soft, color: "#000", transparent: true, opacity: night ? .4 : .26, depthWrite: false }), 0]);
   return parts;
 }
 
@@ -169,7 +190,7 @@ const free = o => o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.
 export function createTable(el, opt) {
   const { reduced, prof, onPick, onLost } = opt, S = stage(el, { reduced, fov: 32 }), { scene, cam, r, c } = S;
   S.lost = onLost; r.shadowMap.enabled = true;
-  const env = {}, room = {}, rootG = new Group(); scene.add(rootG);
+  const env = {}, room = {}, rootG = new Group(); let sun = null; scene.add(rootG);
   let state = null, W = 200, D = 112, insts = [], seats = [], flames = [], known = new Set(), born = 0, ring = null;
   const view = { az: .5, pol: 1.17, dist: 150, x: 0, y: 7, z: 0 }; let goal = null, from = null, t0 = 0, mode = "side";
   const setCam = () => { const s = Math.sin(view.pol); cam.position.set(view.x + view.dist * s * Math.sin(view.az), view.y + view.dist * Math.cos(view.pol), view.z + view.dist * s * Math.cos(view.az)); cam.lookAt(view.x, view.y, view.z) };
@@ -207,7 +228,7 @@ export function createTable(el, opt) {
   function build() {
     free(rootG); rootG.clear(); insts = []; flames = []; ring = null;
     const night = state.light !== "dag", { pos, mid, per } = layout();
-    env[night] = env[night] || envFor(r, night); scene.environment = env[night];
+    env[night] = env[night] || envFor(r, night); scene.environment = env[night]; scene.environmentIntensity = night ? 1 : .72;
     if (!room[night]) { room[night] = roomTex(night); room[night].mapping = EquirectangularReflectionMapping } scene.background = room[night]; scene.backgroundRotation.y = .6; r.toneMappingExposure = night ? 1.05 : .82;
     /* Bordsskivan */
     const kind = state.top, tex = (kind === "marmor" ? marbleTex : kind === "linne" ? clothTex : woodTex)(state.topColor); tex.wrapS = tex.wrapT = RepeatWrapping; tex.repeat.set(kind === "linne" ? W / 40 : W / 150, kind === "linne" ? D / 40 : 1);
@@ -244,7 +265,7 @@ export function createTable(el, opt) {
       /* Högst fyra lampor, annars blir det tungt på mobilen */
       const L = Math.min(4, Math.max(2, per)); for (let i = 0; i < L; i++) { const p = new PointLight("#ffa65c", 340, 190, 1.65); p.position.set((i - (L - 1) / 2) * (W * .8 / L), 21, 0); rootG.add(p) }
       const k = new SpotLight("#ffd3a0", 17000, 420, .7, .9, 1.9); k.position.set(-80, 130, 70); k.target.position.set(0, 0, 0); shadow(k); rootG.add(k, k.target);
-    } else { const k = new SpotLight("#fff3df", 62000, 700, .8, .6, 1.9); k.position.set(-150, 150, 60); k.target.position.set(0, 0, 0); shadow(k); rootG.add(k, k.target) }
+    } else { const k = new SpotLight("#ffe6bd", 128000, 700, .8, .6, 1.9); k.map = sun = sun || windowTex(); k.position.set(-150, 150, 60); k.target.position.set(0, 0, 0); shadow(k); rootG.add(k, k.target) }
     if (state.green) {
       const lg = new SphereGeometry(1, 8, 6); lg.scale(.62, .1, 1.9); const N = Math.round(W * 2.1), leaf = new InstancedMesh(lg, new MeshStandardMaterial({ roughness: .75, color: "#fff" }), N), c1 = new Color(state.green.leaf), c2 = new Color(mix(state.green.leaf, "#d8e0a0", .3)); let k = 0;
       for (let i = 0; i < N; i++) { const x = (rand() - .5) * W * .84; if (!clear(x)) continue; const z = (rand() + rand() - 1) * 5.4; Q.setFromAxisAngle(new Vector3(rand() - .5, 1.4, rand() - .5).normalize(), rand() * 6.28); leaf.setMatrixAt(k, M.compose(new Vector3(x, .5 + rand() * 1.7 * (1 - Math.abs(z) / 7), z), Q, new Vector3(1, 1, 1).multiplyScalar(.7 + rand() * .7))); leaf.setColorAt(k++, c1.clone().lerp(c2, rand())) } leaf.count = k; leaf.castShadow = leaf.receiveShadow = true; rootG.add(leaf);

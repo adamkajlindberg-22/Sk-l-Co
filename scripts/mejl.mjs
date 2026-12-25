@@ -140,8 +140,8 @@ const hejNews = () => v("Hej{% if first_name %} {{ first_name }}{% endif %},", "
 
 /* ---------- Exempeldata för förhandsvisningen ---------- */
 const S1 = [
-  { img: "p-bourgogne-480.webp", t: "Kupa Bourgogne", m: "2-pack · Antal 2", pr: "1 398 kr" },
-  { img: "p-flojt-480.webp", t: "Pärla Champagneflöjt", m: "2-pack · Antal 1", pr: "499 kr" },
+  { img: "p-bourgogne-640.webp", t: "Kupa Bourgogne", m: "2-pack · Antal 2", pr: "1 398 kr" },
+  { img: "p-flojt-640.webp", t: "Pärla Champagneflöjt", m: "2-pack · Antal 1", pr: "499 kr" },
 ];
 const sampleItems = list => list.map(x => item(asset(x.img), x.t, x.m, x.pr)).join("");
 
@@ -191,7 +191,7 @@ ${v(`{% if fulfillment.tracking_numbers.size > 0 %}${box(`${boxTitle("Spårning"
 ${space(36)}
 ${eyebrow("I det här paketet")}
 ${items(v(`{% for line in fulfillment.fulfillment_line_items %}${item("{% if line.line_item.image %}{{ line.line_item | img_url: '144x180', crop: 'center' }}{% endif %}", "{{ line.line_item.title }}", "Antal {{ line.quantity }}", "")}{% endfor %}`,
-  item(asset("p-bourgogne-480.webp"), "Kupa Bourgogne", "2-pack · Antal 2", "")))}
+  item(asset("p-bourgogne-640.webp"), "Kupa Bourgogne", "2-pack · Antal 2", "")))}
 ${space(20)}
 ${small("Väntar du på fler glas? De kommer i ett eget paket från ett annat glasbruk, med ett eget mejl.")}
 ${box(`${boxTitle("När glasen kommer")}${small("Packa upp dem på en handduk och diska dem innan första användningen. Följ tillverkarens råd om diskmaskin. Är ett glas skadat, ta en bild på glaset och förpackningen och svara på det här mejlet.", "color:" + C.ink)}${small(a("Så tar du hand om dina glas", link("journal/skota-glas/")), "margin:0")}`)}
@@ -224,7 +224,7 @@ ${h1("Pengarna är på väg tillbaka.")}
 ${p(hejShop())}
 ${p(`Vi har betalat tillbaka ${v("{{ amount | money }}", "499 kr")}. Pengarna kommer på samma sätt som du betalade. Hur lång tid det tar beror på betalsättet.`)}
 ${v(`{% if refund_line_items.size > 0 %}${space(12)}${eyebrow("Återbetalt")}${items(`{% for line in refund_line_items %}${item("{% if line.line_item.image %}{{ line.line_item | img_url: '144x180', crop: 'center' }}{% endif %}", "{{ line.line_item.title }}", "Antal {{ line.quantity }}", "")}{% endfor %}`)}{% endif %}`,
-  `${space(12)}${eyebrow("Återbetalt")}${items(item(asset("p-flojt-480.webp"), "Pärla Champagneflöjt", "2-pack · Antal 1", ""))}`)}
+  `${space(12)}${eyebrow("Återbetalt")}${items(item(asset("p-flojt-640.webp"), "Pärla Champagneflöjt", "2-pack · Antal 1", ""))}`)}
 ${space(28)}
 ${small("Har du frågor, svara på det här mejlet.", "margin:0")}
 `,
