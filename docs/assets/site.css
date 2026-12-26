@@ -2692,3 +2692,29 @@ a.gk-item:hover{border-color:var(--accent)}
 /* Korten i Glas-swipe kastar en lätt skugga i dagsljus */
 :root[data-skin="light"] .scard{box-shadow:0 14px 34px rgba(84,62,38,.16)}
 @media (max-width:640px){.gift{padding:22px 20px;gap:26px}.gift .row{margin-top:0}}
+
+/* ---------- v55: samma kontroller i alla webbläsare ----------
+   Safari ritar egna grå menyer, och dess tomma val ser ifyllda ut i mörkt läge. */
+:root{--pil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23c4b8a5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")}
+[data-skin="light"]{--pil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2355504a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")}
+:root select:not([multiple]){-webkit-appearance:none;appearance:none;color:var(--ink);background-image:var(--pil);background-repeat:no-repeat;background-position:right 14px center;background-size:11px 8px;padding-right:36px;text-overflow:ellipsis;cursor:pointer}
+input[type=checkbox],input[type=radio]{-webkit-appearance:none;appearance:none;flex:none;display:inline-grid;place-content:center;width:18px;height:18px;margin:0;border:1.5px solid var(--ink2);border-radius:5px;background:transparent;vertical-align:middle;cursor:pointer;transition:background .2s,border-color .2s}
+input[type=radio]{border-radius:50%}
+input[type=checkbox]::before,input[type=radio]::before{content:"";width:10px;height:10px;transform:scale(0);transition:transform .2s var(--ease)}
+input[type=checkbox]::before{background:var(--bg);clip-path:polygon(14% 44%,0 60%,40% 96%,100% 20%,84% 6%,38% 66%)}
+input[type=radio]::before{border-radius:50%;background:var(--accent)}
+input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+input[type=radio]:checked{border-color:var(--accent)}
+input[type=checkbox]:checked::before,input[type=radio]:checked::before{transform:none}
+.cmp input[type=checkbox]{width:15px;height:15px;border-radius:4px;border-color:currentColor}
+.cmp input[type=checkbox]::before{width:9px;height:9px;background:#141110}
+.cmp input[type=checkbox]:checked{background:#c49a5e;border-color:#c49a5e}
+@media (forced-colors:active){input[type=checkbox],input[type=radio]{-webkit-appearance:auto;appearance:auto}input[type=checkbox]::before,input[type=radio]::before{content:none}}
+.facets,.row-scroll{scrollbar-color:var(--line2) transparent}
+/* Innan skriptet har ritat sidan ligger sidfoten utanför skärmen, så att den inte hoppar */
+html:not(.lux) .view:not([hidden]){min-height:100vh}
+html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes):empty{min-height:90vh}
+/* Få träffar i en kategori: glas som passar ihop, under en tunn linje */
+.mera{margin-top:clamp(36px,4vw,56px);padding-top:clamp(24px,2.6vw,34px);border-top:1px solid var(--line)}
+.mera h2{font-size:clamp(20px,2vw,24px);margin:0 0 20px}
+.mera[hidden]{display:none}

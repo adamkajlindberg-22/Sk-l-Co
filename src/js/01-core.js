@@ -5,7 +5,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* Stjärnorna fylls efter betyget: 4,6 ger inte fem hela stjärnor */
 const starRow=r=>`<i class="st" aria-hidden="true" style="--r:${Math.min(100,parseFloat(String(r).replace(",","."))*20)}%">★★★★★</i>`;
-const kr=n=>Math.round(n).toLocaleString("sv-SE")+" kr";
+const kr=(f=>n=>f.format(Math.round(n))+" kr")(new Intl.NumberFormat("sv-SE"));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cm=n=>String(n).replace(".",",")+" cm";
 const cl=n=>String(n).replace(".",",")+" cl";

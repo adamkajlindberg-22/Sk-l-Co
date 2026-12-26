@@ -32,6 +32,7 @@ if(showEl)showEl.style.setProperty("--n",showChs.length);
 const sceneOn=showEl&&!reduce;
 if(sceneOn){
   root.classList.add("show-on");
+  new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();showChs.forEach(c=>{c.firstElementChild.loading="eager"})}},{rootMargin:"150% 0px"}).observe(showEl);
   showEl.addEventListener("click",e=>{const b=e.target.closest("[data-showgo]");if(b)showGo(+b.dataset.showgo)});
   /* Tangentbord: en länk i ett kapitel som inte visas tar fram sitt kapitel */
   showEl.addEventListener("focusin",e=>{const c=e.target.closest(".show-ch");if(c&&!c.classList.contains("on"))showGo(+c.dataset.ch)});

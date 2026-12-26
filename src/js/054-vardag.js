@@ -5,7 +5,7 @@
 const STAVORD="vinglas vitvin rödvin rosévin champagne champagneglas bubbel flöjt coupe whisky whiskey whiskyglas cognac konjak cocktail cocktailglas martini margarita negroni tumbler highball vattenglas dricksglas drinkglas kaffe kaffekopp espresso cappuccino latte teglas tekopp ölglas dessert dessertglas karaff karaffer dekanter kristall kristallglas diskmaskin munblåst present presentkort bröllop färgat färgade stapelbart frakt leverans retur ångra ångerrätt dekantera glasguiden glögg dukning kontakt glasskåp bröllopslista riesling chardonnay bourgogne bordeaux prosecco beställning rabatt gravyr".split(" ");
 const STAVEN="champagne whisky whiskey cocktail cocktails coffee espresso cappuccino crystal decanter carafe dishwasher delivery shipping returns wedding present dessert bourgogne riesling chardonnay prosecco discount engraving glasses".split(" ");
 /* Riktiga ord som liknar sökorden men betyder något annat. De rättas aldrig */
-const STAVSTOPP=new Set("martin martina kontant frukt procent dubbel dubbla diskning matte platte skaffa klass natur retro krakt kaka vinna vinnas leverera leverar presens fladder kristen kristin konkret coop dessa clean toffee office glass classes classic".split(" "));
+const STAVSTOPP=new Set("martin martina kontant frukt procent dubbel dubbla diskning matte platte skaffa klass natur retro krakt kaka vinna vinnas leverera leverar presens fladder kristen kristin konkret coop dessa clean toffee office glass classes classic gripping griping clipping dripping tipping hopping stopping".split(" "));
 let KANDA=null;
 /* Alla ord som redan står på sajten är rättstavade */
 function kanda(){if(KANDA&&KANDA.n===P.length)return KANDA.s;const s=new Set([...STAVORD,...STAVEN,...STAVSTOPP]),add=x=>String(x||"").toLowerCase().split(/[^a-zåäöéü]+/).forEach(w=>w.length>3&&s.add(w));
@@ -53,6 +53,10 @@ function vardagKop(t){
   if(/(?:student|pensionär|mängd|förening)s?rabatt|rabattkod|kampanjkod/.test(t))return `<p>Vi har ingen rabattkod eller särskild rabatt. Glas som är nedsatta just nu ligger under Erbjudanden.</p>`+lnk("handla/erbjudanden/","Se erbjudanden");
   if(/klimat|koldioxid|fossil|miljövän/.test(t))return `<p>Hur frakten och tillverkningen påverkar klimatet har vi inga verifierade uppgifter om än, så det vill jag inte lova något om.</p>`;
   if(/prata med (?:en |någon |er)|riktig person|mänsklig|(?:till|med|av) (?:en )?människa/.test(t))return `<p>När butiken är öppen når du oss med uppgifterna på Om oss. Där står öppettiderna också.</p><p class="note">Kontaktuppgifterna är exempel i visningsversionen.</p>`+lnk("om/","Kontakta oss");
+  if(/(?:får|kan|går det att|vill|möjligt att).{0,14}byta (?:storlek|färg|modell|ut|varan?|mot|till|glas(?:et|en)?[?!. ]*$)/.test(t)&&!/dukning|glasguid|(?:^|\s)set(?![a-zåäö])/.test(t))return `<p>Du kan ångra köpet inom 14 dagar enligt lag och beställa det glas du hellre vill ha.</p><p class="note">Visningsversion: inget säljs än.</p>`+lnk("villkor/","Läs om ångerrätten","l-anger");
+  if(/(?:blanda|två|flera|olika).{0,24}(?:samma|i ett|i en) (?:paket|förpackning|låda|kartong|beställning|order)|mixa/.test(t))return `<p>Varje förpackning innehåller samma glas. Men du kan lägga flera sorter i samma beställning.</p><p>De kan komma i flera paket, eftersom glasen skickas direkt från glasbruken.</p>`+lnk("handla/","Se alla glas");
+  if(/(?:kommer|skickas|levereras|ligger|är).{0,24}(?:låda|kartong|(?:^|\s)ask(?![a-zåäö])|presentask|presentförpack)/.test(t)&&!/hur många/.test(t))return (ADDP.wrap===null?"":`<p>Ska glasen bli en present kan du välja presentinslagning med kort. Den kostar ${kr(ADDP.wrap)} per förpackning.</p>`)+`<p>Hur glasbrukets egen låda ser ut vet vi inte än, så det lovar jag inget om.</p>`;
+  if(/rabatt.{0,34}(?:många|flera|mycket|mängd)|(?:många|flera|mycket|mängd).{0,34}rabatt|(?:billigare|bättre pris).{0,24}(?:köper|många|flera)/.test(t))return `<p>Vi har ingen mängdrabatt. En förpackning kostar lika mycket hur många du än köper.</p>`+lnk("handla/erbjudanden/","Se erbjudanden");
   if(/(?:är|känns) .{0,24}(?:säker|säkert|seriös|äkta|riktigt företag)|bluff|lita på|vågar (?:man|jag)/.test(t)&&!/diskmaskin|kristall/.test(t))return `<p>Det här är en visningsversion. Inget säljs, ingen betalning tas och inga kortuppgifter efterfrågas. E-post och adress från kassan sparas inte.</p>`+lnk("villkor/","Läs om integritet","l-integritet");
   if(/komm(?:er|a) .{0,16}(?:hela|helt|oskadd)|(?:går|gå) sönder (?:i|på|under) (?:posten|frakten|vägen|transporten|leveransen)|hur (?:packas|packar|skyddas)|(?:väl|säkert) (?:packade?|förpackade?)/.test(t))return `<p>Kommer ett glas trasigt har du rätt att reklamera enligt lag. Ta en bild och hör av dig, så löser vi det.</p><p class="note">Krossgarantin är ett exempel i visningsversionen.</p>`+lnk("villkor/","Läs om reklamation","l-reklamation");
   return ""}
@@ -61,7 +65,7 @@ const KULOR=/(?:^|[^a-zåäö])(?:blåa?|blått|rosa|gul(?:a|t)?|turkos|lila|sva
 const VALDRYCK=[["Rött vin","Glas till rött vin"],["Vitt vin","Glas till vitt vin"],["Bubbel","Glas till bubbel"],["Whisky","Glas till whisky"],["Drinkar","Glas till cocktails"],["Öl","Glas till öl"],["Kaffe","Glas till kaffe"]];
 const valjDryck=()=>`<div class="conc-val">${VALDRYCK.map(([b,q])=>`<button type="button" class="small-btn" data-cq="${esc(q)}">${esc(b)}</button>`).join("")}</div>`;
 /* När frågan inte går att tolka: säg det, och ge en väg vidare med ett tryck */
-const forstarInte=()=>`<p>Jag är inte säker på att jag förstod. Vad ska du dricka?</p>`+valjDryck()+`<p class="note">Du kan också skriva hela önskan, till exempel: sex champagneglas till nyår för 1 500 kr. Jag svarar på frågor om glas, dryck, frakt och våra verktyg.</p>`;
+const forstarInte=()=>`<p>Jag är inte säker på att jag förstod. Vad ska du dricka?</p>`+valjDryck()+`<p class="note">Du kan också skriva hela önskan, till exempel: sex champagneglas till nyår för 1 500 kr. Jag svarar på frågor om glas, dryck, frakt och våra verktyg.</p>`;
 /* Frågor om glasen utan dryck */
 function vardagGlas(t){
   if(/behöver (?:man|jag|vi) (?:verkligen )?(?:olika|flera|många)|måste man ha olika/.test(t))return kbAnswer(t,"?",false);
@@ -78,9 +82,9 @@ function vardagGlas(t){
   return ""}
 /* Mat, fler rätter. Allmän kunskap, inga produktfakta */
 KB.push(
- {n:/tacos?(?![a-zåäö])|tacokväll/,p:["Till tacos passar en kall öl, en margarita eller bara iskallt vatten. Ett tåligt glas i handen räcker långt, och ett ölglas ger skummet plats."],d:"ol"},
- {n:/pizza|lasagne|hamburgare|burgare/,p:["Till pizza och hamburgare passar ett rött vin eller en öl. Välj glasen efter drycken, så blir vardagsmaten lite mer middag."],d:"rott"},
- {n:/grill(?:a|at|kväll|fest|ning)(?![a-zåäö])|barbecue/,p:["Till grillat väljer många ett fylligt rött vin eller en öl. Sitter ni ute är låga glas stadigare än glas på hög fot."],d:"rott"},
+ {m:1,n:/tacos?(?![a-zåäö])|tacokväll/,p:["Till tacos passar en kall öl, en margarita eller bara iskallt vatten. Ett tåligt glas i handen räcker långt, och ett ölglas ger skummet plats."],d:"ol"},
+ {m:1,n:/pizza|lasagne|hamburgare|burgare/,p:["Till pizza och hamburgare passar ett rött vin eller en öl. Välj glasen efter drycken, så blir vardagsmaten lite mer middag."],d:"rott"},
+ {m:1,n:/grill(?:a|at|kväll|fest|ning)(?![a-zåäö])|barbecue/,p:["Till grillat väljer många ett fylligt rött vin eller en öl. Sitter ni ute är låga glas stadigare än glas på hög fot."],d:"rott"},
  {n:/curry|indisk|thaimat|asiatisk|kryddstark|stark mat/,p:["Till kryddig mat passar en lätt öl eller ett friskt vitt vin med lite sötma. Kolsyran och kylan lugnar hettan."],d:"ol"},
  {n:/tapas|charkuteri|plockmat|tilltugg/,p:["Till plockmat passar bubbel, friskt vitt vin eller ett lätt rött. Ett vinglas med rundad kupa klarar alla tre."],d:"vin",g:"vinglas-till-vilka-viner"},
  {n:/kyckling|kalkon|(?:^|\s)anka(?![a-zåäö])|(?:till|äta|med) fågel/,p:["Till kyckling och kalkon passar ett fylligare vitt vin eller ett lätt rött. Till anka är ett rött vin med frisk syra vanligast."],d:"vin",g:"vinglas-till-vilka-viner"},
@@ -115,3 +119,56 @@ function verktygSvar(t){
   if(/svärför|(?:kommer|bjuder|bjudit).{0,24}(?:på )?middag|middagsbjudning/.test(t)&&!drinkKeys(t).length&&!/hur dukar|skillnad/.test(t))return P1("Två glas per person räcker långt: ett vinglas och ett vattenglas. Ett glas bubbel när gästerna kommer gör kvällen festligare.")+P1("Skriv hur många ni blir och vad ni ska äta i Dukningsstudion, så dukas bordet åt er. Eller välj ett färdigt set och ställ in antalet.")+go(["dukning/","Beskriv middagen"],["set/","Se färdiga set"]);
   return ""}
 KB.push({n:/picknick|utflykt|(?:^|\s)båten|campa|husvagn/,p:["Ta låga glas utan fot. De står stadigt på en filt och går lättare att packa. Rulla in vart och ett i en handduk och ställ dem upprätt."],d:"vatten"});
+
+/* ---------- Vanliga frågor som förr fick fel svar (version 55) ----------
+   Stunder, grepp och stadga, första hemmet, glas som paras ihop, byten och blandade paket. Går före den allmänna reserven.
+   Samma regel som annars: allmän kunskap, det som står på sajten eller det som går att räkna ut ur P. */
+const STUND=[[/kräft(?:skiva|or|fest)/,"krafta"],[/midsommar/,"midsommar"],[/julbord|julafton|julmiddag|julmat/,"julbord"],[/nyårs?(?:fest|middag|afton|kväll)/,"nyar"]];
+/* Poster i kunskapsbanken med f:1 är så tydliga att de går före allt annat */
+const kbFirst=t=>{const e=KB.filter(x=>x.f&&x.n.test(t))[0];return e?kbHtml(e,t):""};
+function vardagMer(t,named){
+  const tab=(txt,L,not)=>L.length?`<p>${txt}</p>`+stockFirst(L).slice(0,3).map(p=>prodMini(p)).join("")+(not?`<p class="note">${not}</p>`:""):"";
+  const ks=drinkKeys(t),laga=P.filter(p=>["tumbler","highball"].includes(p.shape)).sort((a,b)=>b.style.includes("vardag")-a.style.includes("vardag")||a.h-b.h);
+  /* En stund med ett färdigt bord: glasen, antalet och en knapp som öppnar just det bordet */
+  const st=STUND.find(s=>s[0].test(t)),n=guestsIn(t)||countIn(t)||+(t.match(/(?:för|till|är|blir|for|of) (\d{1,2})(?!\d|[.,]\d| ?kr)/)||[])[1]||0;
+  if(st&&SEASONS[st[1]]&&!priceIn(t)&&!/hur dukar|datum|öppet|leverans|hinner|före jul|present/.test(t)&&!(ks.length&&!/nyår/.test(t))&&(n>1||/behöv|ska (?:vi|jag|man)|vi ska|ordna|planera|tips|duka|glas till|vilka glas/.test(t))){
+    const s=SEASONS[st[1]],g=n>1?n:s[1].guests,L=[...new Set(s[1].on.map(k=>slot(ROLES.find(r=>r[0]===k)[2][0])))].filter(Boolean);
+    if(L.length)return `<p><b>${s[0]}</b> · <span>${g} personer</span></p><p>Det här brukar stå på bordet:</p>`+minis(L.slice(0,4),g)+(g>12?`<p style="margin-top:8px">${lnk("set/","Se färdiga set")}</p>`:`<p style="margin-top:8px"><a class="small-btn" href="dukning/" data-season="${st[1]}" data-gaster="${g}">Öppna bordet</a></p>`)}
+  if(/grav(?:yr|era)/.test(t)&&!/ångra|retur|lämna/.test(t))return kbAnswer("gravyr","?",false);
+  /* Glas som ska stå bredvid ett annat */
+  if(named&&/matcha|passar (?:bra )?(?:ihop|till|med|bredvid)|ihop med|tillsammans med|kombinera|bredvid/.test(t)){
+    const rest=drinkKeys(t.split(/\s+/).filter(w=>!named.name.toLowerCase().includes(w)).join(" ")).filter(k=>named.cat!==k&&!named.drinks.includes(k));
+    if(rest.length||/ihop|matcha|bredvid|kombinera|tillsammans/.test(t)){
+      const L=(rest.length?poolOf(rest.slice(0,1)).filter(p=>rest[0]==="karaff"||p.cat!=="karaff"):(PAIRS[named.cat]||[]).map(slot)).filter(p=>p&&p.id!==named.id).sort((a,b)=>(named.series&&b.series===named.series)-(named.series&&a.series===named.series));
+      const h=tab(`<span>De här passar bredvid:</span> ${esc(qn(named.name))}`,[...new Set(L)].slice(0,2));if(h)return h+`<p style="margin-top:8px">${lnk("dukning/","Se dem på ett bord")}</p>`}}
+  const f=kbFirst(t);if(f)return f;
+  if(named||/present|gåva|julklapp/.test(t))return "";
+  if(/greppa|(?:bra|bättre|säkert|dåligt|svagt) grepp|(?:lätt|lättast|lättare|svårt|enklast|skön(?:ast|t)?).{0,18}(?:hålla|greppa|fatta)|reumat|artros|darrig|svaga händer/.test(t))return tab("Välj ett lågt glas utan fot, gärna med räfflor. Då har hela handen något att hålla i.",[...laga].sort((a,b)=>/räffl/i.test((b.why||"")+(b.story||""))-/räffl/i.test((a.why||"")+(a.story||""))));
+  if(/välter|välta|(?:^|\s)o?stadig|tippar|ramlar|vingl(?!as)/.test(t))return tab("Låga glas utan fot står stadigast. Har glaset fot hjälper det att inte fylla över kupans bredaste del.",ks.length?poolOf(ks).filter(p=>p.cat!=="karaff").sort((a,b)=>a.h-b.h):laga);
+  if(/terrass|altan|balkong|uteplats|(?:^|\s)ute(?:middag|servering)?(?![a-zåäö])|utomhus|trädgård|(?:^|\s)pool/.test(t)&&!ks.length)return tab("Ute är låga glas utan fot stadigast, och höga glas rymmer gott om is.",laga);
+  if(/(?:^|\s)stuga|fritidshus|sommarställe|husvagn|husbil|(?:^|\s)båten(?![a-zåäö])/.test(t)&&!ks.length)return tab("Där räcker enkla glas som tål diskmaskin och går att stapla.",P.filter(p=>p.props.includes("stapelbart")&&dish(p)===1));
+  if(/iskaffe|iste(?![a-zåäö])/.test(t))return tab("Iskaffe och iste vill ha ett högt glas med gott om plats för is.",P.filter(p=>p.shape==="highball"));
+  if(/(?:är|blir) (?:i )?tren(?:d|digt)|vad är inne|på modet/.test(t))return `<p>Vad som är trendigt vill jag inte gissa. De senaste glasen ligger under Nyheter, och i Glas-swipe hittar du din egen stil.</p>`+lnk("handla/nyheter/","Se nyheter")+" "+lnk("upptack/","Svep fram din stil");
+  if(n>=3&&!ks.length&&!priceIn(t)&&/fest|kalas|bjud|släkt|samlas/.test(t)&&!/bröllop|gifta|kostar|bild|dela/.test(t))return `<p>För ${n} gäster är Färdiga set enklast. Välj ett set och ställ in antalet gäster, så räknas förpackningarna om.</p>`+lnk("set/","Se färdiga set");
+  if(/flytta(?:r|t|de)? (?:hemifrån|ihop|till (?:eget|egen))|första (?:egna )?(?:lägenhet|hem|bostad|boende)|nytt hem|(?:start|grund)paket|bor (?:själv|ensam)|singel(?:hushåll)?(?![a-zåäö])|till en (?:enda )?person(?![a-zåäö])|vilka glas behöver (?:man|jag) först/.test(t)&&!ks.length)return tab("Hemma räcker det långt med några få former: ett vinglas för både rött och vitt, ett glas för bubbel, en tumbler och ett vattenglas.",["vitvin","perla","bolja"].map(slot).filter(Boolean))+`<p style="margin-top:8px">${lnk("journal/hur-manga-glas/","Läs guiden")}</p>`;
+  if(/varför .{0,30}(?:dyr|kostar)|(?:är|var|tycker) .{0,24}(?:för|så|väldigt|ganska) dyr/.test(t)&&!/inte (?:för |så )?dyr|men /.test(t)&&!ks.length&&!/frakt|leverans|porto/.test(t))return `<p>Priserna är exempel i visningsversionen. Det som brukar göra ett glas dyrare är att det är munblåst, av kristall eller har en tunn kant.</p>`+tab("Lägst pris per glas i sortimentet:",P.filter(p=>p.cat!=="karaff").sort((a,b)=>per(a)-per(b)));
+  return ""}
+KB.push(
+ {f:1,n:/bourgogne.{0,18}bordeaux|bordeaux.{0,18}bourgogne/,p:["Ett bourgogneglas har en bred kupa som smalnar av upptill. Det passar lättare röda viner med mycket doft, som Pinot Noir.","Ett bordeauxglas är högre, med rakare sidor. Det passar kraftiga viner med mycket strävhet, som Cabernet Sauvignon."],g:"glas-till-rott-vin"},
+ {f:1,n:/barolo|barbaresco|nebbiolo/,p:["Barolo och Barbaresco görs på druvan Nebbiolo, som har mycket doft. En bred kupa ger vinet luft."],d:"rott",g:"glas-till-rott-vin"},
+ {f:1,n:/öl (?:ur|i) (?:ett |en )?(?:vin|champagne)glas/,p:["Ja, det går bra. Ett vinglas med rundad kupa samlar doften ungefär som ett tulpanglas, och passar till IPA och belgisk öl."],d:"ol",g:"glas-till-ol"},
+ {f:1,n:/hur (?:många cl|mycket) .{0,14}glas (?:vin|bubbel|champagne)|cl är ett glas|hur många glas .{0,30}flaska|flaska.{0,30}(?:räcker|hur många glas)|hur många flaskor/,p:["Ett glas vin är ofta 12 till 15 cl, så en flaska på 75 cl räcker till fem eller sex glas.","Bubbel hälls upp i mindre mängder, runt 10 till 12 cl. Då räcker flaskan till sex eller sju glas."],g:"hallningen"},
+ {f:1,n:/(?:servera|dricka|dricker|hälla).{0,20} först|(?:vilken )?ordning.{0,24}(?:vin(?![a-zåäö]*glas)|dryck)|(?:vin(?:er|erna)?|dryck(?:er|erna)?) .{0,20}ordning/,p:["Börja med det lätta och sluta med det kraftiga: bubbel till välkomsten, vitt vin före rött och sött vin till desserten. Vatten står framme hela tiden."],g:"duka-middagsbord"},
+ {f:1,n:/(?:höger|vänster).{0,30}(?:tallrik|kniv|gaffel|bord|kuvert)|(?:tallrik|kniv|glas).{0,30}(?:höger|vänster)|vilken sida.{0,24}(?:glas|tallrik)/,p:["Glasen står ovanför kniven till höger om tallriken, i den ordning de används. Ett vattenglas vid varje kuvert gör bordet komplett.","I Dukningsstudion kan du prova dukningen innan du köper."],g:"duka-middagsbord",l:[["dukning/","Öppna Dukningsstudion"]]},
+ {f:1,n:/lukta(?:r|t)?(?![a-zåäö]).{0,24}(?:konstig|illa|instäng|damm|skåp|unk)|(?:glas|glasen|glaset|skåp).{0,16}lukta/,p:["Glas som stått i ett skåp kan lukta instängt. Diska dem i ljummet vatten med lite diskmedel, skölj väl och låt dem torka.","Ställ dem upprätt i skåpet. Står de upp och ner stängs luften inne i kupan."],g:"skota-glas"},
+ {f:1,n:/(?:på|som) (?:en )?(?:restaurang(?:er)?|krog(?:en|ar)?)(?![a-zåäö])/,p:["Restauranger har ofta ett vinglas som fungerar till det mesta, ett glas för bubbel och en tumbler till vatten. Det räcker långt hemma också."],g:"hur-manga-glas"},
+ {f:1,s:1,n:/(?:spar|skapa|göra?|lägg|hitta|dela).{0,20}(?:^|\s)list(?:a|an|or|orna)(?![a-zåäö])/,p:["Spara ett glas i en lista under Mer med glaset på glasets sida. Listorna finns under Sparat i Mitt glasskåp och kan delas som en länk."],l:[["glasskap/","Öppna Mitt glasskåp"]]},
+ {f:1,s:1,n:/vem (?:har gjort|ligger bakom|står bakom|äger|driver)|vilka (?:ligger|står) bakom/,p:["SKÅL & CO är en butik för glas, koppar och karaffer utan eget lager. Vi väljer glasen från glasbruk och visar vilket glas som passar till vilken dryck.","Det här är en visningsversion, och inget säljs än."],l:[["om/","Läs om oss"]]},
+ {f:1,n:/baileys|likör|amaretto|limoncello|kahlua|jägermeister/,p:["Likör serveras i små mängder, 3 till 5 cl. Ta ett litet glas som smalnar av upptill, eller ett lågt glas med is."],d:"whisky"},
+ {f:1,n:/(?:^|[^a-zåäö])rep(?:a|at|or|ig|ade)(?![a-zåäö])/,p:["Repor i glas går inte att få bort hemma. Låt glasen stå en bit ifrån varandra i maskinen och i skåpet, så slipper du nya."],g:"flackar-pa-glas"},
+ {f:1,n:/läppstift/,p:["Läppstift är fett och sitter hårt på kanten. Gnugga den med lite diskmedel på fingret innan du diskar, så försvinner det."],g:"skota-glas"},
+ {f:1,s:1,n:/skicka.{0,30}direkt till|direkt till (?:någon|mottagaren|en vän|min|mina)|till en annan adress|annan leveransadress/,p:["Ja. Välj hemleverans i kassan och skriv mottagarens adress. Presentinslagning med kort väljer du på glasets sida."],n2:"Visningsversion: inget skickas än.",l:[["present/","Öppna Presentguiden"]]},
+ {f:1,s:1,n:/(?:hittar|ser|var är|var finns|visa).{0,14}(?:mitt|mina) (?:köp|kvitto|kvitton)|(?:hittar|var finns|visa).{0,14}(?:min|mina) (?:order|ordrar|beställning)/,p:["Dina köp ligger i Mitt glasskåp, under Mina köp. Har du inget konto finns de bara i webbläsaren du handlade i."],l:[["glasskap/","Öppna Mitt glasskåp"]]},
+ {f:1,s:1,n:/logga(?:r)? (?:jag )?ut(?![a-zåäö])/,p:["Du loggar ut i Mitt glasskåp, under Konto. Då töms webbläsaren, och allt finns kvar på ditt konto till nästa gång."],l:[["glasskap/","Öppna Mitt glasskåp"]]},
+ {f:1,s:1,n:/(?:funkar|fungerar).{0,14}kod(?:en)?(?![a-zåäö])|kod(?:en)?(?![a-zåäö]).{0,14}(?:funkar|fungerar)/,p:["En kod till en grupp i Glas-swipe har sex tecken. Kontrollera att alla är med, eller be om länken i stället. Rabattkoder har vi inga."],l:[["upptack/","Öppna Glas-swipe"]]}
+);

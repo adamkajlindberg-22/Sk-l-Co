@@ -619,7 +619,8 @@ let jTopic="alla";
 function renderJournal(){const t=JTOPIC.find(x=>x[0]===jTopic)||JTOPIC[0];
   $("#jTopics").innerHTML=JTOPIC.map(([k,l,L])=>`<button type="button" class="chip" data-jt="${k}" aria-pressed="${k===jTopic}">${l} <small>${L?ART.filter(a=>L.includes(a[0])).length:ART.length}</small></button>`).join("");
   $("#jRead").innerHTML=`<span>Glaset fylls när du har läst guiden.</span> <span>${ART.filter((a,i)=>S.read.includes(i)).length} av ${ART.length} lästa.</span>`;
-  $("#journalGrid").innerHTML=ART.filter(a=>!t[2]||t[2].includes(a[0])).map(artCard).join("");$("#journalHome").innerHTML=ART.slice(0,3).map(artCard).join("")}
+  $("#journalGrid").innerHTML=ART.filter(a=>!t[2]||t[2].includes(a[0])).map(artCard).join("")}
+const renderJournalHome=()=>{$("#journalHome").innerHTML=ART.slice(0,3).map(artCard).join("")};
 // Glas som hör till guidens ämne
 const artRel=x=>P.filter(p=>p.cat===x[0]||p.drinks.includes(x[0])||(x[0]==="kristall"&&p.props.includes("kristall"))||(x[0]==="middag"&&p.occ.includes("middag"))||(x[0]==="servis"&&p.occ.includes("vardag"))).slice(0,3);
 const ARTTOOL={vin:["glasguiden/","Starta Glasguiden"],champagne:["glasguiden/","Starta Glasguiden"],cocktail:["set/","Se färdiga set"],whisky:["set/","Se färdiga set"],middag:["dukning/","Öppna Dukningsstudion"],servis:["set/","Se Färdiga set"],kristall:["handla/kristallglas/","Se alla kristallglas"],skotsel:["glasskap/","Öppna Mitt glasskåp"]};
