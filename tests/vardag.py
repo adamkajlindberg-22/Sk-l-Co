@@ -37,6 +37,21 @@ def sida(b, lang):
     return pg, fel
 
 
+# Version 55: vanliga frågor som förr fick standardsvaret eller fel svar
+MINTE = ["inte säker på att jag förstod"]
+CHAT["sv"] += [(q, ska, MINTE) for q, ska in [
+    ("vi ska ha kräftskiva för 12, vad behövs?", ["Kräftskiva", "12 personer", "Humle Ölglas", "Öppna bordet"]), ("glas till midsommar, vi blir 9", ["9 personer"]),
+    ("kan ni gravera ett namn på whiskyglaset", ["Gravyr väljer du"]), ("farmor har svårt att greppa", ["utan fot", "Bölja Tumbler"]), ("glas som inte välter", ["står stadigast"]),
+    ("jag flyttar hemifrån, vad behöver jag först?", ["några få former"]), ("vad är skillnaden på bourgogne och bordeaux", ["Pinot Noir", "Cabernet"]), ("passar bourgogneglaset till barolo", ["Nebbiolo"]),
+    ("får man byta storlek", ["14 dagar"]), ("hur många glas får man ut av en flaska champagne", ["sex eller sju glas"]), ("matcha kupa bourgogne med ett vattenglas", ["Bölja Tumbler", "på ett bord"]),
+    ("kan jag köpa två olika i samma paket", ["samma beställning"]), ("glasen luktar konstigt", ["ljummet vatten"]), ("till höger eller vänster om tallriken", ["ovanför kniven"]), ("finns det rabatt om jag köper många", ["ingen mängdrabatt"]),
+    ("min man fyller 50 och älskar rom", ["Näsa Provglas"]), ("ska vinglas vara tunna", ["Kupa"]), ("hur loggar jag ut", ["under Konto"]), ("vi är 25 på fest vad gör vi", ["För 25 gäster"]), ("Är frakten inte för dyr?", ["Frakten är"])]]
+CHAT["en"] += [(q, ska, ["not sure I understood", "personer", "brukar"]) for q, ska in [
+    ("we are having a crayfish party for 12", ["12 people", "Open the table"]), ("my grandmother has a hard time gripping", ["without a stem"]), ("what should I serve first", ["Start light"]),
+    ("how many glasses in a bottle of champagne", ["six or seven glasses"]), ("what is the difference between a burgundy and a bordeaux glass", ["Pinot Noir"]), ("can I exchange for another size", ["14 days"]),
+    ("who made this site", ["warehouse"]), ("why are your glasses so expensive", ["examples in the preview"])]]
+
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     for lang in ("sv", "en"):
@@ -54,6 +69,11 @@ with sync_playwright() as p:
             pg.wait_for_timeout(100); check(pg.locator("#sugg:visible").count() == 0, "förslagen ska vila när svaret har egna knappar")
             pg.click("#msgs [data-cq]:has-text('Bubbel')"); pg.wait_for_selector("#msgs .mp"); check("Pärla" in pg.inner_text("#msgs .mp >> nth=0"), "Bubbel ska ge flöjten först")
             pg.wait_for_timeout(100); check(pg.locator("#sugg:visible").count() == 1, "förslagen ska komma tillbaka")
+        # Knappen Öppna bordet dukar för rätt stund och rätt antal
+        if lang == "sv":
+            pg.goto(B + "om/"); pg.wait_for_timeout(260); pg.evaluate("document.querySelector('#concBtn').click()"); pg.fill("#concIn", "kräftskiva för 11"); pg.keyboard.press("Enter"); pg.wait_for_selector("#msgs [data-gaster]"); pg.wait_for_timeout(200)
+            pg.click("#msgs [data-gaster]"); pg.wait_for_timeout(600); d = pg.inner_text("[data-view=dukning]")
+            check("11" in pg.inner_text(".guests") and pg.evaluate("[...document.querySelectorAll('[data-view=dukning] .chip[aria-pressed=true]')].some(x=>x.textContent==='Kräftskiva')"), "Öppna bordet ska ge kräftskiva för 11: " + d[:200])
         pg.goto(B + "om/"); pg.wait_for_timeout(300); pg.click("#searchBtn")
         for q, ska in SOK[lang]:
             pg.fill("#sIn", q); pg.wait_for_timeout(90)

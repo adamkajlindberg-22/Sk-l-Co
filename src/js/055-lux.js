@@ -40,7 +40,8 @@ function morphIn(){
   const sx=f.r.width/t.width,sy=f.r.height/t.height;
   const a=c.animate([{transform:`translate(${f.r.left-t.left}px,${f.r.top-t.top}px) scale(${sx},${sy})`,borderRadius:"18px"},{transform:"none",borderRadius:"0px"}],{duration:FINE?620:480,easing:EASE});
   box.animate([{opacity:0},{opacity:1}],{duration:420,easing:"ease-out"});
-  const done=()=>{target.style.opacity="";c.animate([{opacity:1},{opacity:0}],{duration:260}).onfinish=()=>c.remove();modal.classList.remove("morph")};
+  /* Kortets bild ligger kvar under den stora tills den har tonat in. Annars blir det en mörk glimt mellan dem */
+  const done=()=>{const st=target.parentElement;if(st&&!$(".was",st)){st.insertAdjacentHTML("afterbegin",`<div class="was" aria-hidden="true"><img src="${esc(f.src)}" alt=""></div>`);wasOut(st)}target.style.opacity="";c.animate([{opacity:1},{opacity:0}],{duration:260}).onfinish=()=>c.remove();modal.classList.remove("morph")};
   a.onfinish=done;a.oncancel=()=>{c.remove();target.style.opacity="";modal.classList.remove("morph")};
 }
 

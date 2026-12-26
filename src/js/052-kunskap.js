@@ -258,12 +258,16 @@ function kbFind(t,raw,siteOnly){
   return best;
 }
 function kbAnswer(t,raw,siteOnly){
-  const e=kbFind(t,raw,siteOnly);if(!e)return "";
+  const e=kbFind(t,raw,siteOnly);return e?kbHtml(e,t):"";
+}
+function kbHtml(e,t){
   const txt=x=>typeof x==="function"?x():x;
   let h=e.p.map(x=>`<p>${esc(txt(x))}</p>`).join("");
   if(e.x)h+=e.x();
   if(e.n2)h+=`<p class="note">${esc(e.n2)}</p>`;
-  if(e.d){const L=P.filter(p=>inStock(p)&&(p.drinks.includes(e.d)||p.cat===e.d)).sort((a,b)=>a.drinks.indexOf(e.d)-b.drinks.indexOf(e.d)).slice(0,2);
+  /* Mat med en dryck i frågan ("pizza och öl"): glaset till just den drycken */
+  const dk=e.m&&drinkKeys(t).length===1?drinkKeys(t)[0]:e.d;
+  if(dk){const L=P.filter(p=>inStock(p)&&(p.drinks.includes(dk)||p.cat===dk)).sort((a,b)=>a.drinks.indexOf(dk)-b.drinks.indexOf(dk)).slice(0,2);
     if(L.length)h+=`<p class="note" style="margin-top:10px">Hos oss passar:</p>`+L.map(p=>prodMini(p)).join("")}
   const a=e.g?artOf(e.g):null,links=(e.l||[]).map(x=>lnk(x[0],x[1],x[2]));
   if(a)links.push(lnk("journal/"+a[5]+"/","<span>Läs guiden:</span> <span>"+esc(a[2])+"</span>"));

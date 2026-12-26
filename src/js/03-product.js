@@ -26,10 +26,16 @@ const PROF={
 };
 const profOf=sh=>PROF[sh]||PROF.tumbler;
 function rAt(pts,y){for(let i=1;i<pts.length;i++){const [r0,y0]=pts[i-1],[r1,y1]=pts[i];if(y>=y0&&y<=y1)return y1===y0?r1:r0+(r1-r0)*(y-y0)/(y1-y0)}return pts[pts.length-1][0]}
-function fillY(sh,frac){ // höjd där vätskan står, givet andel av volymen. Räknas på skålens insida i silhuetten (BOWL)
-  const k=BOWL[sh]?sh:"tumbler",Q=bowlP(k),b=BOX[k],ys=Q.map(q=>q[1]),top=Math.min(...ys),bot=Math.max(...ys),N=100;
+const bowlSeg={}; // skålens volym nerifrån, räknad en gång per form
+function bowlVol(k){
+  if(bowlSeg[k])return bowlSeg[k];
+  const Q=bowlP(k),ys=Q.map(q=>q[1]),top=Math.min(...ys),bot=Math.max(...ys),N=100;
   const wide=y=>{const x=[];for(let i=1;i<Q.length;i++){const [x0,y0]=Q[i-1],[x1,y1]=Q[i];if((y0-y)*(y1-y)<=0&&y0!==y1)x.push(x0+(x1-x0)*(y-y0)/(y1-y0))}return x.length>1?Math.max(...x)-Math.min(...x):0};
   const seg=[];let tot=0;for(let i=0;i<N;i++){const w=wide(bot-(bot-top)*(i+.5)/N);tot+=w*w;seg.push(tot)}
+  return bowlSeg[k]={seg,tot,top,bot,N};
+}
+function fillY(sh,frac){ // höjd där vätskan står, givet andel av volymen. Räknas på skålens insida i silhuetten (BOWL)
+  const k=BOWL[sh]?sh:"tumbler",b=BOX[k],{seg,tot,top,bot,N}=bowlVol(k);
   const goal=Math.min(.98,frac)*tot,i=seg.findIndex(v=>v>=goal),y=bot-(bot-top)*((i<0?N:i)+1)/N;
   return (b.y+b.h-y)/b.h}
 /* Skålens insida i silhuetten (samma mått som SH), från kant till kant. Drycken ritas som den del som ligger under ytan */
@@ -50,7 +56,20 @@ const BOWL={
  highball:"M70 40 L75 270 Q100 278 125 270 L130 40"
 };
 const bowlPts={};
-function bowlP(k){if(!bowlPts[k]){const e=document.createElementNS("http://www.w3.org/2000/svg","path");e.setAttribute("d",BOWL[k]);const L=e.getTotalLength();bowlPts[k]=Array.from({length:161},(_,i)=>{const q=e.getPointAtLength(L*i/160);return[q.x,q.y]})}return bowlPts[k]}
+/* 161 punkter jämnt längs skålen. Räknas här (M, L, C och Q), eftersom webbläsarens getPointAtLength är för långsam vid start */
+function bowlP(k){
+  if(bowlPts[k])return bowlPts[k];
+  const n=BOWL[k].match(/[MLCQ]|-?[\d.]+/g),D=[];let i=0,p=null;
+  while(i<n.length){
+    const c=n[i++],m={M:1,L:1,Q:2,C:3}[c],q=[];for(let a=0;a<m;a++)q.push([+n[i++],+n[i++]]);
+    if(c==="M"){D.push(p=q[0]);continue}
+    const K=[p,...q],g=c==="L"?1:60;
+    for(let a=1;a<=g;a++){let L=K;const t=a/g;while(L.length>1)L=L.slice(1).map((e,b)=>[L[b][0]+(e[0]-L[b][0])*t,L[b][1]+(e[1]-L[b][1])*t]);D.push(L[0])}
+    p=q[m-1]}
+  const len=[0];for(let a=1;a<D.length;a++)len.push(len[a-1]+Math.hypot(D[a][0]-D[a-1][0],D[a][1]-D[a-1][1]));
+  let b=1;const tot=len[len.length-1];
+  return bowlPts[k]=Array.from({length:161},(_,a)=>{const l=tot*a/160;while(b<D.length-1&&len[b]<l)b++;const t=(l-len[b-1])/(len[b]-len[b-1]||1);return[D[b-1][0]+(D[b][0]-D[b-1][0])*t,D[b-1][1]+(D[b][1]-D[b-1][1])*t]});
+}
 function liquid(sh,h){ // h: ytans höjd som andel av glasets höjd
   const k=BOWL[sh]?sh:"tumbler",b=BOX[k];
   const y=b.y+b.h*(1-h),I=bowlP(k).filter(q=>q[1]>y);if(I.length<3)return"";
@@ -173,6 +192,12 @@ function openProduct(id){
     S.reviews=S.reviews.filter(r=>r.id!==p.id);S.reviews.push({id:p.id,stars,text:t.slice(0,600),ts:Date.now()});if(first)addPoints(50,"Recension av "+p.name);save();toast(first&&POINTS_ON?"Tack! 50 skålpoäng tillagda":first?"Tack för din recension":"Tack! Din recension är uppdaterad");openProduct(p.id)});
 }
 function renderStage(){const s=$("#mstage");if(s)refocus(s,drawStage)}
+/* Bilden som ligger under tas bort först när den nya har tonat in */
+function wasOut(st){
+  const im=$(":scope>img",st),w=$(".was",st);if(!im||!w)return;
+  const bort=()=>setTimeout(()=>w.remove(),700);
+  if(im.complete)bort();else{im.addEventListener("load",bort);im.addEventListener("error",bort)}
+}
 function drawStage(){
   const p=byId[pState.id],st=$("#mstage");if(!st)return;
   $("#pThumbs").hidden=pState.tab!=="foto";
@@ -181,7 +206,7 @@ function drawStage(){
     /* Den förra bilden ligger kvar under tills den nya är framme, så att bytet blir en mjuk toning och aldrig en svart ruta */
     const old=$(":scope>img",st),under=old&&old.naturalWidth&&old.getAttribute("src")!==src?old.getAttribute("src"):"";
     st.innerHTML=`${under?`<div class="was" aria-hidden="true"><img src="${esc(under)}" alt=""></div>`:""}<img src="${src}" alt="${esc(p.name)}">`;
-    if(under){const im=$(":scope>img",st),bort=()=>setTimeout(()=>$(".was",st)?.remove(),700);if(im.complete)bort();else{im.addEventListener("load",bort);im.addEventListener("error",bort)}}
+    if(under)wasOut(st);
   } else if(pState.tab==="form"){
     const pl=pours(p),[lab,cl]=pl[pState.pour]||pl[0];
     const frac=Math.min(1,cl/p.vol);

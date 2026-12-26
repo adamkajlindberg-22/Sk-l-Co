@@ -53,7 +53,7 @@ SV = [("Finns Pärla i lager?", ["finns i lager", "Pärla"], ["Ölglas"]), ("tå
       ("Jag söker ett glas som passar för alla sorters öl", ["Humle"], ["Ett vinglas med rundad"]),
       ("Finns det ett glas som passar till allt?", ["Ett vinglas med rundad"], []),
       ("Är frakten inte för dyr?", ["Frakten är"], ["Lägst pris"]),
-      ("Vilket glas passar till Barolo?", ["Här är 2 förslag: Kupa Bourgogne"], ["inte säker på att jag förstod"]),
+      ("Vilket glas passar till Barolo?", ["Nebbiolo", "Kupa Bourgogne"], ["inte säker på att jag förstod"]),
       ("glas till riesling", ["Här är 2 förslag: Kupa Vitvin"], ["inte säker på att jag förstod"]),
       ("vilket glas till negroni?", ["förslag: Bölja Tumbler"], ["inte säker på att jag förstod"]),
       ("har ni presentkort?", ["Presentkort har vi inte än"], ["Kupa"]),
