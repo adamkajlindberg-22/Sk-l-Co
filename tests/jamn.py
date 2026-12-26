@@ -52,7 +52,12 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
     if vill("vila"):
         for u in ("om/", "handla/", "journal/"):
-            c, pg = sida(b); pg.goto(B + u); pg.wait_for_timeout(1800); n = sum(e.get("name") in ("Commit", "Paint", "AnimationFrame", "UpdateLayoutTree") for e in spar(c, pg, None, 1500))
+            c, pg = sida(b); pg.goto(B + u); pg.wait_for_timeout(1800)
+            # En belastad dator kan fortfarande ladda sidan: en sida som arbetar jämt faller alla tre gångerna
+            for _ in range(3):
+                n = sum(e.get("name") in ("Commit", "Paint", "AnimationFrame", "UpdateLayoutTree") for e in spar(c, pg, None, 1500))
+                if n <= 30:
+                    break
             check(n <= 30, f"{u} arbetar fast den står still: {n} steg på en och en halv sekund"); check(not pg.fel, pg.fel); c.close()
         print("vila ok", flush=True)
     if vill("lager"):
@@ -109,14 +114,14 @@ with sync_playwright() as p:
           for(const k of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])g[k]=function(){}}""", device_scale_factor=2)
         pg.goto(B + "dukning/?3d"); pg.wait_for_selector(".t3-c", timeout=20000); pg.wait_for_timeout(11000)
         pg.evaluate("""()=>{const v=ms=>new Promise(r=>setTimeout(r,ms));window.dra=async(vanta,takt)=>{const c=document.querySelector('.t3-c'),r=c.getBoundingClientRect(),q=()=>c.width/c.clientWidth,e=(t,x)=>c.dispatchEvent(new PointerEvent(t,{pointerId:7,clientX:r.left+x,clientY:r.top+80,bubbles:true}));
-          e('pointerdown',200);let lag=9;for(let i=0;i<(takt>20?26:10);i++){e('pointermove',200-i*6);await v(takt);lag=Math.min(lag,q())}if(vanta)await v(vanta);const t=performance.now();e('pointerup',120);await v(1700);const L=[...new Set(__f.filter(x=>x>t))];return{bilder:L.length,sist:L.length?L[L.length-1]-t:0,lag,nu:q()}}}""")
+          const T=[];let kor=1;const f=t=>{T.push(t);kor&&requestAnimationFrame(f)};requestAnimationFrame(f);e('pointerdown',200);let lag=9;for(let i=0;i<(takt>20?26:10);i++){e('pointermove',200-i*6);await v(takt);lag=Math.min(lag,q())}if(vanta)await v(vanta);const t=performance.now();e('pointerup',120);kor=0;const sena=T.filter((x,i)=>i&&x-T[i-1]>21).length;await v(1700);const L=[...new Set(__f.filter(x=>x>t))];return{sena,bilder:L.length,sist:L.length?L[L.length-1]-t:0,lag,nu:q()}}}""")
         # Är datorn själv upptagen går det inte att skilja från en långsam telefon
         pigg = pg.evaluate("new Promise(k=>{const T=[];const f=t=>{T.push(t);T.length<60?requestAnimationFrame(f):k(T.slice(1).filter((x,i)=>x-T[i]>21).length)};requestAnimationFrame(f)})") < 4
         skarp = pigg and pg.evaluate("(c=>c.width/c.clientWidth)(document.querySelector('.t3-c'))") == 2
         if not pigg: print("datorn är upptagen, full skärpa under rörelse provas inte", flush=True)
-        r = pg.evaluate("dra(0,16)"); check(r["bilder"] > 12 and r["sist"] < 1600, f"bordet ska glida vidare och sedan stanna: {r}"); check((r["lag"] == 2 or not skarp) and r["nu"] == 2, f"full skärpa när det går jämnt: {r}")
+        r = pg.evaluate("dra(0,16)"); check(r["bilder"] > 12 and r["sist"] < 1600, f"bordet ska glida vidare och sedan stanna: {r}"); check((r["lag"] == 2 or not skarp or r["sena"] > 3) and r["nu"] == 2, f"full skärpa när det går jämnt: {r}"); skarp = skarp and r["lag"] == 2
         r = pg.evaluate("dra(400,16)"); check(r["bilder"] <= 3, f"håller man kvar ska bordet stå still: {r}")
-        r = pg.evaluate("dra(0,60)"); check(r["lag"] == 2 or not skarp, f"ett långsamt finger är inte en långsam telefon: {r}")
+        r = pg.evaluate("dra(0,60)"); check(r["lag"] == 2 or not skarp or r["sena"] > 3, f"ett långsamt finger är inte en långsam telefon: {r}")
         pg.evaluate("window.__trog=45"); r = pg.evaluate("dra(0,45)"); pg.evaluate("window.__trog=0"); pg.wait_for_timeout(500); r["nu"] = pg.evaluate("document.querySelector('.t3-c').width/document.querySelector('.t3-c').clientWidth"); check(r["lag"] < 2 and r["nu"] == 2, f"en långsam telefon får lägre skärpa bara medan bordet rör sig: {r}")
         check(not pg.fel, pg.fel); c.close(); print("bord ok", flush=True)
     b.close()

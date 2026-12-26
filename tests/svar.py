@@ -34,7 +34,11 @@ def ask(pg, q):
 
 
 # Fråga, ord som ska finnas i svaret, ord som inte får finnas
-SV = [("Finns Pärla i lager?", ["finns i lager", "Pärla"], ["Ölglas"]), ("tål nora diskmaskin", ["Nora", "handdisk"], []), ("öl med mycket humle", ["Humle Ölglas"], []),
+SV = [("hur tar jag bort mitt konto?", ["Radera all min data"], ["logga in"]), ("mitt paket har inte kommit", ["spårning"], []), ("kan jag byta glas om de inte passar?", ["14 dagar"], []), ("vad kostar ett glas ungefär?", ["per glas", "från"], ["inte säker"]),
+      ("har ni plastglas?", ["inget glas i sortimentet är av plast"], []), ("finns det glas med guldkant?", ["Inget glas i sortimentet har guldkant"], []), ("vilka glas är ni mest stolta över?", ["våra favoriter"], []), ("whisky och cola", ["Bölja Highball"], ["Näsa"]),
+      ("vilket glas till cola?", ["Bölja Highball"], []), ("glas till smoothie", ["Smoothie", "Bölja Highball"], []), ("hur raderar jag en lista?", ["fliken Sparat"], []), ("kan ni skicka till jobbet?", ["paketskåp"], []), ("glas till sekt", ["Pärla"], []),
+      ("jag vill byta glas i min dukning", ["På bordet"], []), ("kan man få rabatt om man är student", ["ingen rabattkod"], []), ("vilket glas passar till både rött och vitt?", ["klarar både rött och vitt"], []), ("hur slår man in glas", ["silkespapper"], []), ("tack så mycket hejdå", ["Skål"], []),
+      ("Finns Pärla i lager?", ["finns i lager", "Pärla"], ["Ölglas"]), ("tål nora diskmaskin", ["Nora", "handdisk"], []), ("öl med mycket humle", ["Humle Ölglas"], []),
       ("Kan jag ångra ett graverat glas?", ["omfattas normalt inte"], []), ("Jag hatar champagne", ["hoppar vi över"], ["Champagneflöjt", "Coupe"]), ("Jag dricker inte alkohol", ["Alkoholfria"], ["hoppar vi över"]),
       ("Får jag spårning på paketet?", ["egen spårning"], []), ("Hur många glas är det i en förpackning?", ["Det är olika"], []), ("Slår ni in presenter?", ["Presentinslagning"], []),
       ("Har ni färgade glas?", ["Bölja"], ["Kupa"]), ("Vilket är ert dyraste glas?", ["Högst pris"], []), ("Kan jag hämta i butik?", ["ingen fysisk butik"], []), ("Säljer ni tallrikar?", ["bara glas"], []),
@@ -111,7 +115,9 @@ SV = [("Finns Pärla i lager?", ["finns i lager", "Pärla"], ["Ölglas"]), ("tå
       ("Stavas det whisky eller whiskey?", ["Skotsk och japansk"], ["inte säker på att jag förstod"]),
       ("Kan jag köpa glasen på riktigt?", ["visningsversion"], ["inte säker på att jag förstod"]),
       ("Vinglas som tål diskmaskin", ["Kupa"], ["Formen styr"])]
-EN = [("Can I buy a single glass?", ["sold in packs"]), ("Do you ship to Germany?", ["delivery in Sweden"]), ("Can I get gift wrapping?", ["Gift wrapping"]), ("Is Pärla in stock?", ["is in stock"]),
+EN = [("how do I delete my account?", ["Delete all my data"]), ("my package has not arrived", ["own tracking"]), ("do you have plastic glasses?", ["none of our glasses are plastic"]), ("how much does a glass cost?", ["per glass"]), ("one glass for both red and white", ["handles both red and white"]),
+      ("rum and coke", ["Spirits and cola"]), ("how do I delete a list?", ["Saved tab"]), ("which glasses are you most proud of?", ["our favorites"]), ("how do I pack glasses when moving", ["tissue paper"]),
+      ("Can I buy a single glass?", ["sold in packs"]), ("Do you ship to Germany?", ["delivery in Sweden"]), ("Can I get gift wrapping?", ["Gift wrapping"]), ("Is Pärla in stock?", ["is in stock"]),
       ("Where is my order?", ["own tracking"]), ("I hate champagne", ["skip that"]), ("I don't drink alcohol", ["Alcohol free"]), ("which glass is thinnest?", ["does not say how thin"]), ("which glasses are stackable?", ["These are stackable"]), ("will it get here by friday?", ["Friday", "examples"]),
       ("how much is shipping?", ["Shipping is 39 kr", "examples"]),
       ("What is the Glass Guide?", ["one glass per drink"]),

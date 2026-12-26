@@ -152,7 +152,13 @@ with sync_playwright() as pw:
         def kolla(n):
             r=p.evaluate(SVE.replace("NAMN",NAMN))
             if r: kvar[n]=r[:4]
-        for u in sidor:p.goto(B+u,wait_until="load");p.wait_for_timeout(150);kolla(u or "start")
+        for u in sidor:
+            p.goto(B+u,wait_until="load");p.wait_for_timeout(150)
+            # På en belastad dator kan ordlistan komma senare: titta igen innan det räknas som ett fel
+            for _ in range(10):
+                if not p.evaluate(SVE.replace("NAMN",NAMN)):break
+                p.wait_for_timeout(300)
+            kolla(u or "start")
         p.goto(B+"glasskap/",wait_until="load");p.wait_for_timeout(700)
         for t in ("oversikt","glas","sparat","kop","konto"):p.click(f'#gk [data-gtab="{t}"]');p.wait_for_timeout(120);kolla("glasskap "+t)
         p.click("[data-delacc]");p.wait_for_timeout(300);kolla("radera konto");p.click("#mbody [data-mclose]");p.wait_for_timeout(300)

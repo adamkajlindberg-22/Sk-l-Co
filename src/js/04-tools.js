@@ -705,14 +705,14 @@ const GQ={
   glas(used){
     for(const [d,label] of gShuffle(FQ[0].o)){
       if(used.has(d))continue;
-      const right=gShuffle(gPool().filter(p=>p.why&&!used.has(p.id)&&tnFit(p.drinks,d)===2))[0];if(!right)continue;
+      const right=gShuffle(gPool().filter(p=>p.why&&!used.has(p.id)&&tnFit(p.drinks,d)===2&&tnMain(p.drinks,d)))[0];if(!right)continue;
       const wrong=[];gShuffle(gPool().filter(p=>tnFit(p.drinks,d)===0&&p.shape!==right.shape)).forEach(p=>{if(wrong.length<2&&!wrong.some(w=>w.shape===p.shape))wrong.push(p)});
       if(wrong.length<2)continue;
       return {key:[d,right.id],q:`Vilket glas är gjort för ${label.toLowerCase()}?`,hint:"Titta på formen. Svaret och skälet kommer när du har valt.",tag:label,d,p:right,right,opts:gShuffle([right,...wrong]),res:[right.name+".",right.why]};
     }},
   dryck(used){
     for(const p of gShuffle(gPool().filter(p=>p.why&&!used.has(p.id)))){
-      const o=FQ[0].o,fit=o.filter(([d])=>tnFit(p.drinks,d)===2&&!used.has(d)),right=fit.find(([d])=>d===p.cat)||fit[0],wrong=gShuffle(o.filter(([d])=>tnFit(p.drinks,d)===0)).slice(0,2);
+      const o=FQ[0].o,fit=o.filter(([d])=>tnFit(p.drinks,d)===2&&!used.has(d)),right=fit.find(([d])=>tnMain(p.drinks,d)),wrong=gShuffle(o.filter(([d])=>tnFit(p.drinks,d)===0)).slice(0,2);
       if(!right||wrong.length<2)continue;
       return {key:[right[0],p.id],q:"Vad är det här glaset gjort för?",hint:"Titta på formen. Svaret och skälet kommer när du har valt.",tag:right[1],d:right[0],p,show:p,right,opts:gShuffle([right,...wrong]),res:[p.name+".",p.why]};
     }},

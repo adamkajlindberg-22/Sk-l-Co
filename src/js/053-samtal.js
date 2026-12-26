@@ -119,7 +119,7 @@ function followUp(t,raw){
 function talk(raw){
   raw=tolka(raw);
   const t=svQuery(raw).trim().replace(/\s+/g," ");
-  const ks=drinkKeys(t),know=/skillnad|varför|behöver (?:man|jag|vi) (?:verkligen )?(?:olika|flera)|måste|(?:^|\s)hur(?! många)|vad är|ska man|kan man|temperatur|grader|(?:^|\s)eller(?:\s|$)|hatar|inte /.test(t);
+  const ks=drinkKeys(t),know=/skillnad|varför|behöver (?:man|jag|vi) (?:verkligen )?(?:olika|flera)|måste|(?:^|\s)hur(?! många)|vad är|ska man|kan man|samma glas|(?:ett|vilket) (?:vin)?glas .{0,20}både|temperatur|grader|(?:^|\s)eller(?:\s|$)|hatar|inte /.test(t);
   let h=followUp(t,raw);
   if(h===null&&ks.length>1&&!know&&!namedIn(t,raw).length&&/,|(?:^|\s)(?:och|samt|plus|sedan|sen)(?:\s|$)|&/.test(t))h=manyDrinks(t,ks)||null;
   if(h===null)h=answer(raw);
@@ -134,7 +134,8 @@ function talk(raw){
 function chips(){const L=CH.ids.map(i=>byId[i]).filter(Boolean),el=$("#sugg");
   /* Har svaret egna knappar behövs inga förslag under det */
   const sist=[...msgs.querySelectorAll(".msg.bot")].pop();if(sist&&sist.querySelector(".conc-val")){el.hidden=true;return}
-  if(!L.length)return renderSugg();
+  /* Handlade svaret inte om glas, till exempel om kontot eller frakten, är köpförslagen fel */
+  if(!L.length||sist&&!CH.ask&&!sist.querySelector("[data-add]")&&!L.some(p=>sist.textContent.includes(p.name)))return renderSugg();
   const one=(CH.focus&&byId[CH.focus])||(L.length===1?L[0]:null);
   const C=CH.ask?[...(L.length>1?L.slice(0,3).map(p=>[p.name,p.name,1]):[["Ja, lägg den i varukorgen"]]),["Nej tack"]]:
     [...(one?[["Lägg den i varukorgen"],["Något liknande"]]:[["Lägg den första i varukorgen"],["Vilken skulle du välja?"]]),["Något billigare"],["Visa fler"]];

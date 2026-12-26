@@ -101,7 +101,7 @@ const KB=[
  {s:1,n:/^\s*(?:hej|hejsan|hallå|tjena|god (?:kväll|morgon|dag))[\s!.]*$/,
   p:["Hej! Vad vill du dricka, eller vem ska få glasen? Berätta, så letar jag."],
   l:[["hitta/", "Till Hitta ditt glas"]]},
- {s:1,n:/^\s*(?:stort |tusen )?tack(?: så mycket| för hjälpen)?[\s!.]*$/,
+ {s:1,n:/^\s*(?:stort |tusen )?tack(?: så (?:mycket|jättemycket)| för hjälpen)?(?:,? (?:hej ?då|hejdå|ha det(?: så)? bra|vi ses))?[\s!.]*$|^\s*(?:hej ?då|vi ses)[\s!.]*$/,
   p:["Varsågod! Säg till om du undrar något mer. Skål!"]},
  {s:1,n:/nybörjare|var börjar jag|vet inte vad jag (?:ska|vill)|vad ska jag börja med|kan inget om (?:glas|vin)/,
   p:["Börja med det du dricker oftast. Ett bra glas till den drycken gör störst skillnad.", "Dricker du lite av varje räcker ett vinglas runt 45 cl, en tumbler och ett glas till bubbel långt. Glasguiden ställer sex frågor och föreslår resten."],
@@ -150,10 +150,10 @@ const KB=[
   p:["Kall sake är god i ett litet vitvinsglas, där doften får plats. Varm sake serveras i små koppar av keramik."],
   g:"glas-till-vitt-vin",
   d:"vitt"},
- {n:/julmust|(?:^|[^a-zåäö])must(?:$|[^a-zåäö])|läsk|glas till saft/,
+ {n:/julmust|(?:^|[^a-zåäö])must(?:$|[^a-zåäö])|läsk|(?:glas (?:till|för)|dricka|dricker) (?:saft|juice)|(?:^|[^a-zåäö])(?:juice|(?:coca[ -]?)?cola)(?:$|[^a-zåäö])/,
   p:["Must och läsk trivs i ett högt glas med plats för is, så håller bubblorna längre. Vill du att det ska kännas som fest häller du upp i ett vinglas."],
   g:"glas-till-alkoholfritt",
-  d:"vatten"},
+  fo:"highball",d:"vatten"},
  {n:/glas till barn(?:en)?|barnglas|(?:till|för) barn(?:en)?(?:$|[^a-zåäö])/,
   p:["Till barn passar ett lågt, stadigt glas som ligger bra i små händer och gärna tål diskmaskin. Räfflat glas är lättare att hålla i.", "Vill barnen skåla med de vuxna kan de få lite must i ett vattenglas på fot."],
   g:"glas-till-alkoholfritt",
@@ -267,7 +267,7 @@ function kbHtml(e,t){
   if(e.n2)h+=`<p class="note">${esc(e.n2)}</p>`;
   /* Mat med en dryck i frågan ("pizza och öl"): glaset till just den drycken */
   const dk=e.m&&drinkKeys(t).length===1?drinkKeys(t)[0]:e.d;
-  if(dk){const L=P.filter(p=>inStock(p)&&(p.drinks.includes(dk)||p.cat===dk)).sort((a,b)=>a.drinks.indexOf(dk)-b.drinks.indexOf(dk)).slice(0,2);
+  if(dk){const L=P.filter(p=>inStock(p)&&(p.drinks.includes(dk)||p.cat===dk)).sort((a,b)=>(b.shape===e.fo)-(a.shape===e.fo)||a.drinks.indexOf(dk)-b.drinks.indexOf(dk)).slice(0,2);
     if(L.length)h+=`<p class="note" style="margin-top:10px">Hos oss passar:</p>`+L.map(p=>prodMini(p)).join("")}
   const a=e.g?artOf(e.g):null,links=(e.l||[]).map(x=>lnk(x[0],x[1],x[2]));
   if(a)links.push(lnk("journal/"+a[5]+"/","<span>Läs guiden:</span> <span>"+esc(a[2])+"</span>"));
