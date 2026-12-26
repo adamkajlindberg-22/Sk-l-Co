@@ -45,6 +45,20 @@ with sync_playwright() as p:
         check("1 av 5" in pg.text_content(".game-top"), f"{name}: Spela igen ska börja om")
         pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
 
+        # Frågan och skälet hör ihop: ett teglas är aldrig svaret på vilket glas som är gjort för kaffe
+        if not mobile:
+            par = pg.evaluate('''async()=>{const v=()=>new Promise(r=>setTimeout(r,15)),U=[];document.querySelector("[data-view=hitta] [data-game]").click();await v();
+              for(let i=0;i<150;i++){const g=document.querySelector("#game"),n=g.querySelector("#gNext");if(!g.querySelector("[data-gpick]")){g.querySelector("[data-game]").click();await v();continue}
+                const f=g.querySelector("h2,h3").textContent;g.querySelector("[data-gpick]").click();await v();U.push([f,g.querySelector(".game-res").textContent]);g.querySelector("#gNext").click();await v()}return U}''')
+            ratt = {"kaffe": ("Glöd Kaffekopp", "Svävar Espressoglas"), "te": ("Ånga Teglas",), "vatten": ("Bölja Tumbler",), "bubbel": ("Pärla Champagneflöjt", "Sval Coupe"), "vitt vin": ("Kupa Vitvin",)}
+            sedda = set()
+            for f, r in par:
+                for d, L in ratt.items():
+                    if f == f"Vilket glas är gjort för {d}?":
+                        sedda.add(d); check(any(n in r for n in L), f"spelet: {f} fick {r[:80]}")
+            check(len(sedda) >= 4, f"spelet: för få frågor provade, {sedda}")
+            pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+
         # Recensioner: inget formulär före köp, inga poäng när poängen är gömda
         pg.goto(B + "glas/nora/", wait_until="networkidle"); pg.wait_for_timeout(800)
         txt = pg.inner_text("#modal")

@@ -10,6 +10,8 @@ let photoState=null;
 const TN_ART={rott:"glas-till-rott-vin",vitt:"glas-till-vitt-vin",champagne:"glas-till-mousserande",whisky:"whiskyglas",cocktail:"glas-till-cocktails",ol:"glas-till-ol",vatten:"glas-till-vatten",kaffe:"glas-till-kaffe",te:"glas-till-te",dessert:"glas-till-dessertvin",karaff:"karaff-och-luftning"};
 let tnDrink="";
 const tnFit=(dr,d)=>dr.includes(d)?2:(d==="rott"||d==="vitt")&&dr.includes("vin")?1:0;
+/* Drycken glaset främst är gjort för är den första i listan. En kaffekopp duger till te, men är inte svaret på "vilket glas är gjort för te" */
+const tnMain=(dr,d)=>dr.find(x=>x!=="vin")===d;
 const shapeDrinks=sh=>[...new Set(P.filter(p=>p.shape===sh&&p.cat!=="karaff").flatMap(p=>p.drinks))];
 const pourFor=(p,d)=>{const L=(d==="cocktail"?[...POUR.cocktail,...POUR.vatten.slice(1)]:POUR[d==="rott"||d==="vitt"?"vin":d]||[]).filter(x=>x[1]<=p.vol&&pourOk(p,x[0]));return d==="kaffe"?L.find(x=>x[1]===15)||L[0]:L[0]};
 const artBtn=slug=>{const a=artOf(slug);return a?`<a class="small-btn" href="journal/${a[5]}/">${esc(a[2])}</a>`:""};
@@ -30,7 +32,7 @@ function tonightSec(){
   const own=S.owned.map(o=>{const p=byId[o.id];return {o,p,dr:p?(p.cat==="karaff"?[]:p.drinks):shapeDrinks(o.shape)}});
   let out="";
   if(tnDrink){
-    const hit=own.map(x=>({...x,f:tnFit(x.dr,tnDrink)})).filter(x=>x.f).sort((a,b)=>b.f-a.f||(b.p?1:0)-(a.p?1:0)||b.o.count-a.o.count);
+    const hit=own.map(x=>({...x,f:tnFit(x.dr,tnDrink)})).filter(x=>x.f).sort((a,b)=>b.f-a.f||tnMain(b.dr,tnDrink)-tnMain(a.dr,tnDrink)||(b.p?1:0)-(a.p?1:0)||b.o.count-a.o.count);
     if(hit.length){
       const x=hit[0],p=x.p,pr=p&&pourFor(p,tnDrink),fr=pr?Math.min(1,pr[1]/p.vol):0;
       const kar=(tnDrink==="rott"||tnDrink==="vatten")&&own.some(y=>y.p&&y.p.cat==="karaff");
@@ -306,7 +308,7 @@ const lnk=(href,txt,lj)=>`<a class="small-btn" href="${href}"${lj?` data-lj="${l
 function serviceAnswer(t){
   const vk=vardagKop(t);if(vk)return vk;
   const broke=/trasig|krossa|gick sönder|gått sönder|slagit sönder|i kras(?![a-zåäö])|går sönder i|sprucke|skadat|tappa(?:t|de)|slog sönder/.test(t);
-  if(/spåra|spårning|var är (?:mitt|min|mina|vårt) ?(?:paket|order|beställning|glas|leverans)|orderstatus|status på/.test(t))return `<p>Varje paket får egen spårning, och länken kommer i mejlet när paketet skickas. Dina köp ligger i Mitt glasskåp.</p><p class="note">Visningsversion: inget skickas än.</p>`+lnk("glasskap/","Öppna Mitt glasskåp")+lnk("om/","Kontakta oss");
+  if(/spåra|spårning|var är (?:mitt|min|mina|vårt) ?(?:paket|order|beställning|glas|leverans)|orderstatus|status på|(?:paket|order|beställning|leverans|glas)(?:et|en)? (?:har |är )?(?:fortfarande )?(?:inte|aldrig|ej) (?:har )?(?:kommit|dykt upp|levererat|framme|fram(?![a-zåäö]))|försena/.test(t))return `<p>Varje paket får egen spårning, och länken kommer i mejlet när paketet skickas. Dina köp ligger i Mitt glasskåp.</p><p class="note">Visningsversion: inget skickas än.</p>`+lnk("glasskap/","Öppna Mitt glasskåp")+lnk("om/","Kontakta oss");
   if(/presentinslag|present ?papper|slå(?:r)? (?:ni )?in |inslaget|inslagna/.test(t))return ADDP.wrap===null?`<p>Presentinslagning finns inte just nu.</p>`:`<p>Ja. Presentinslagning med kort kostar ${kr(ADDP.wrap)} per förpackning. Du väljer den på glasets sida, innan du lägger glaset i varukorgen.</p><p class="note">Visningsversion: priset är ett exempel.</p>`+lnk("present/","Öppna Presentguiden");
   if(/hämta (?:upp )?(?:i|själv|hos er|på) ?(?:butik|er|lager)?/.test(t)&&/butik|själv|hos er/.test(t))return `<p>Vi har ingen fysisk butik att hämta i. Du hämtar hos ett ombud eller i ett paketskåp nära dig, eller får glasen hem.</p>`+lnk("villkor/","Läs köpvillkoren","l-kop");
   if(/(?:^|\s)vas(?:er|en)?(?![a-zåäö])|ljusstak|tallrik|bestick|servis(?![a-zåäö]*glas)|porslin(?!s?kopp)|servett|kastrull/.test(t)&&!/glas/.test(t))return `<p>Vi säljer bara glas, koppar och karaffer. Porslinet, besticken och servetterna i Dukningsstudion är till för att visa hur bordet kan se ut.</p>`+lnk("handla/","Se alla glas");
@@ -314,7 +316,7 @@ function serviceAnswer(t){
   if(/utomlands|norge|danmark|finland|tyskland|andra länder|inom eu/.test(t))return `<p>Vart vi kan skicka bestäms när avtalen med glasbruken är klara. Just nu är sajten gjord för leverans i Sverige.</p><p class="note">Visningsversion: inget skickas än.</p>`;
   if(/frakt|leveranskostnad|kostar leverans/.test(t))return `<p>Frakten är ${kr(SHIP.skap)} till paketskåp, ${kr(SHIP.ombud)} till ombud och ${kr(SHIP.hem)} för hemleverans på kvällen. Över ${kr(SHIP.free)} är paketskåp och ombud fria.</p><p class="note">Visningsversion: priserna är exempel och inget skickas än.</p>`+lnk("villkor/","Läs köpvillkoren","l-kop");
   if((!broke||/ångra|ångerrätt/.test(t))&&/retur|lämna tillbaka|skicka tillbaka|ångra|ångerrätt|öppet köp|pengarna tillbaka/.test(t))return `${/grav(?:yr|er)|namn på/.test(t)?"<p>Ett glas med gravyr görs efter din beställning. Sådana varor omfattas normalt inte av ångerrätten, så läs texten en extra gång innan du beställer.</p>":""}<p>Du har 14 dagars ångerrätt enligt lag. Du ångrar med knappen Ångra avtalet här i sidfoten, eller vid köpet i Mitt glasskåp.</p><p class="note">60 dagars öppet köp är ett exempel i visningsversionen.</p>`+lnk("villkor/","Läs om ångerrätten","l-anger");
-  if(/vad kostar (?:ett|era|de|ert|glasen) ?(?:glas)?(?:en)?(?:\?|$|\.)|samma pris|prisklass|vad ligger priset/.test(t)){const L=P.filter(p=>p.cat!=="karaff").map(per);
+  if(/vad kostar (?:ett|era|de|dom|ert|glasen) ?(?:glas)?(?:en)?(?: ungefär| på ett ungefär| hos er)?(?:\?|$|\.)|samma pris|prisklass|(?:vad|var) ligger (?:priset|priserna|ni i pris)|hur dyra är (?:glasen|era glas|de|ni)/.test(t)){const L=P.filter(p=>p.cat!=="karaff").map(per);
     return `<p>Priset är olika för varje glas, från ${kr(Math.min(...L))} till ${kr(Math.max(...L))} per glas. Det står på varje kort, bredvid förpackningens pris.</p>`+lnk("handla/","Se alla glas")}
   if(/bara ett|ett enda|enstaka|styckvis|per styck|lösa glas|lösglas|köpa ett glas/.test(t))return `<p>Glasen säljs i förpackningar. Hur många som ingår står vid priset på varje glas, tillsammans med priset per glas.</p>${broke?"<p>Har du glaset i Mitt glasskåp hittar du samma glas igen under Ett glas gick sönder.</p>":""}`+(broke?lnk("glasskap/","Öppna Mitt glasskåp"):lnk("handla/","Se alla glas"));
   if(broke)return `<p>Har du glaset i Mitt glasskåp hittar du samma glas igen under Ett glas gick sönder. Kom glaset trasigt i paketet har du rätt att reklamera enligt lag.</p><p class="note">Krossgarantin är ett exempel i visningsversionen.</p>`+lnk("glasskap/","Öppna Mitt glasskåp")+lnk("villkor/","Läs om reklamation","l-reklamation");
@@ -437,10 +439,10 @@ const TOOLS_AI=[
 ];
 async function ask(q,raw,own){
   if(busy)return;busy=true;$("#sugg").hidden=true;conc.classList.remove("fresh");$(".conc-start")?.remove();
-  meSay(q,own);const done=()=>{/* Ett långt svar läses uppifrån: frågan ligger kvar överst */const m=[...msgs.querySelectorAll(".msg.me")].pop();msgs.scrollTop=m&&msgs.scrollHeight-m.offsetTop+msgs.offsetTop>msgs.clientHeight?m.offsetTop-msgs.offsetTop-8:msgs.scrollHeight;busy=false;$("#sugg").hidden=false};
+  meSay(q,own);const done=()=>{busy=false;$("#sugg").hidden=false;if(!sample)chips();/* Förslagen under svaret tar plats, så de ritas före scrollen. Ett långt svar läses uppifrån: frågan ligger kvar överst */const m=[...msgs.querySelectorAll(".msg.me")].pop();msgs.scrollTop=m&&msgs.scrollHeight-m.offsetTop+msgs.offsetTop>msgs.clientHeight?m.offsetTop-msgs.offsetTop-8:msgs.scrollHeight};
   const sample=await getSample();track("tool_use",{tool:"glassommelieren",ai:!!sample});
   const bub=botBubble();
-  if(!sample){bub.innerHTML='<span class="spin"></span>';await new Promise(r=>setTimeout(r,reduce?0:400));bub.innerHTML=talk(raw||q);done();chips();return}
+  if(!sample){bub.innerHTML='<span class="spin"></span>';await new Promise(r=>setTimeout(r,reduce?0:400));bub.innerHTML=talk(raw||q);done();return}
   convo.push({role:"user",content:q});convo=convo.slice(-10);
   const messages=convo.map((m,i)=>i===0?{role:"user",content:SYS+(typeof lang!=="undefined"&&lang==="en"?"\n\nSidan visas på engelska. Svara på enkel engelska.":"")+"\n\nKunden skriver: "+m.content}:m);
   bub.innerHTML='<span class="spin"></span>';

@@ -131,6 +131,14 @@ with sync_playwright() as p:
         check(not errs, errs)
         c.close()
         print(lang, "ok")
+    # Mobil: hela svaret syns ovanför förslagen, knapparna har luft emellan, och köpförslag visas bara när svaret handlar om glas
+    m = b.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce"); m.goto(B + "hitta/"); m.wait_for_timeout(500); m.evaluate("document.querySelector('[data-ask]').click()"); m.wait_for_timeout(300)
+    for q, glas in (("finns det glas med guldkant?", True), ("hur tar jag bort mitt konto?", False), ("mitt paket har inte kommit", False)):
+        m.fill("#concIn", q); m.keyboard.press("Enter"); m.wait_for_timeout(700)
+        check(("Lägg den första" in m.inner_text("#sugg")) == glas, f"förslagen efter '{q}': " + m.inner_text("#sugg")[:80])
+        r = m.evaluate("(()=>{const b=[...document.querySelectorAll('#msgs .msg.bot')].pop(),g=document.querySelector('#msgs').getBoundingClientRect(),k=[...b.querySelectorAll('a.small-btn')].map(e=>e.getBoundingClientRect());return{ner:b.getBoundingClientRect().bottom-g.bottom,hog:b.offsetHeight>g.height-80,tat:k.length>1&&k[1].top>=k[0].bottom-1?k[1].top-k[0].bottom:9}})()")
+        check(r["hog"] or r["ner"] <= 1, f"svaret på '{q}' göms bakom förslagen: {r}"); check(r["tat"] >= 6, f"knapparna ligger för tätt: {r}")
+    m.close()
     # Kassan: betaltjänstlagen 7 a kap, kredit får inte ligga först eller vara förvald
     pg = b.new_page(); pg.goto(B + "glas/bourgogne/"); pg.click("#pAdd"); pg.click("#checkout"); pg.wait_for_selector('input[name="pay"]', state="attached")
     pay = pg.evaluate("[...document.querySelectorAll('input[name=pay]')].map(i=>i.value+(i.checked?'*':''))")

@@ -2726,7 +2726,7 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes):empty{min-height
 /* ---------- v56: jämnt flyt ---------- */
 /* Ljust och mörkt läge tonar över som en enda bild (05-account.js), i stället för att varje text räknas om i varje bildruta */
 ::view-transition{pointer-events:none}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:var(--ease)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.24s;animation-timing-function:var(--ease)}
 /* Medan produktrutan öppnas väntar det som ligger under Mer med glaset (.pdp.ny, tas bort efter en halv sekund), så att rutan kommer direkt */
 @media screen{.pdp.ny>.body>.pdp-more~*{content-visibility:auto;contain-intrinsic-size:auto 170px}
 /* Samma sak vid sidbyte: det som ligger nedanför skärmen väntar tills den nya sidan syns (vyNy i 02-pages.js) */
@@ -2737,3 +2737,5 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes):empty{min-height
 .mmenu .mm-sub a,.mmenu .mm-sub button{font-size:clamp(15px,4.5vw,20px);overflow-wrap:normal}
 .gridbar #count{white-space:nowrap}
 @media(min-width:1081px){.view:not([data-view="upptack"]) .page-head.hp .lead{max-width:33em}}
+/* Länkarna under ett svar i chatten: luft emellan, och en lång länk bryts som vanlig text */
+.msg a.small-btn{display:inline-block;line-height:1.35;border-radius:var(--r3);margin:8px 6px 0 0}
