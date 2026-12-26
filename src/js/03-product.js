@@ -112,7 +112,7 @@ function openProduct(id){
   const series=P.filter(x=>x.id!==id&&x.series===p.series);
   const pairs=(PAIRS[p.cat]||[]).map(slot).filter((x,i,L)=>x&&x.id!==id&&!series.some(y=>y.id===x.id)&&L.indexOf(x)===i).slice(0,2);
   pState={id,tab:"foto",pour:0,shot:0};
-  openModal(`<div class="pdp">
+  openModal(`<div class="pdp ny">
   <div class="gal"><div class="mtabs" role="tablist">${[["foto","Foto"],["form","Form och storlek"]].map(([k,l])=>`<button role="tab" data-mt="${k}" aria-selected="${k==="foto"}">${l}</button>`).join("")}</div>
     <div class="mstage" id="mstage"></div>
     <div class="thumbs" id="pThumbs">${pShots(p).map((x,i)=>`<button data-shot="${i}" aria-pressed="${i===0}" aria-label="${esc(x[1])}"><img src="${esc(x[2])}" alt=""></button>`).join("")}</div>
@@ -152,7 +152,7 @@ function openProduct(id){
   <div class="story"><h3>Frågor och svar</h3><div class="faq qa">${qa(p).map(([q,a])=>`<details><summary>${q}<i></i></summary><div class="a">${a}</div></details>`).join("")}</div><button class="small-btn" id="pQ" style="margin-top:10px">Ställ en egen fråga</button></div>
   <p class="note">Måtten är exempel i visningsversionen. I butiken kommer de från tillverkarens verifierade produktdata.</p></div></div>
   <div class="buybar"><div><b>${kr(p.price)}</b><small class="note" style="display:block;margin:0">${packTxt(p)}</small></div><button class="btn ${inStock(p)?"btn-primary":"btn-ghost"}" data-pbuy${inStock(p)?"":" disabled"}>${inStock(p)?"Lägg i varukorg":"Slut just nu"}</button></div>`,p.name,"product");
-  renderStage();
+  renderStage();setTimeout(()=>{const d=$(".pdp.ny",modal);if(d)d.classList.remove("ny")},reduce?60:620);
   const mb=$("#mbody");
   /* Raden längst ner på mobil vilar när den stora köpknappen syns, så att det bara finns en */
   const bar=$(".buybar",mb),big=$("#pAdd",mb);
@@ -264,7 +264,7 @@ function addCart(id,q=1,quiet,opt={}){
   /* Högst 24 av samma vara, som plusknappen i varukorgen */
   const had=L?L.q:0,nq=Math.min(24,had+q);if(nq===had){toast("Högst 24 av samma vara. Hör av dig om du behöver fler.");return false}
   if(L)L.q=nq;else cart.push({key,id,q:nq,grav:opt.grav||"",wrap:!!opt.wrap,items:opt.items||null});
-  saveCart();renderCart();badge.classList.remove("pop");void badge.offsetWidth;badge.classList.add("pop");
+  saveCart();renderCart();popIt(badge);
   if(had+q>24){toast("Högst 24 av samma vara. Varukorgen har nu 24.");return true}
   if(!quiet){if(byId[id]&&!drawer.classList.contains("open"))toastCart(byId[id]);else toast((id==="provlada"?"Provlådan":byId[id].name)+" ligger i varukorgen")}
 }

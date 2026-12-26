@@ -69,19 +69,24 @@ function route(){
 const TITLES={hem:"Rätt glas för varje skål",handla:"Handla glas",glasguiden:"Glasguiden",upptack:"Glas-swipe",dukning:"Dukningsstudion",provladan:"Provlådan",hitta:"Hitta ditt glas",brollop:"Bröllopslistan",artikel:"Glasjournalen",present:"Presentguiden",glasskap:"Mitt glasskåp",journal:"Glasjournalen",om:"Om oss och kontakt",varumarken:"Varumärken A till Ö",lista:"Önskelista",set:"Färdiga set",villkor:"Villkor och integritet"};
 /* Sidans titel utan öppen produkt. I butiken följer den en ensam kategori. */
 function viewTitle(){const one=curView==="handla"&&shopOne();if(curView==="artikel"&&curArt)return curArt[2]+" · SKÅL & CO";return one?one[0]+" · SKÅL & CO":"SKÅL & CO · "+(TITLES[curView]||"")}
-let curSub="";
+let curSub="",nyT=0;
+/* En ny sida visas uppifrån. Delarna nedanför skärmen ritas en halv sekund senare, så att trycket svarar direkt */
+function vyNy(v){clearTimeout(nyT);$$(".view.ny").forEach(e=>e.classList.remove("ny"));const el=$(`[data-view="${v}"]`);if(!el)return;
+  el.classList.add("ny");nyT=setTimeout(()=>el.classList.remove("ny"),reduce?60:620)}
 function showView(v,sub=""){
   shown=true;
   const changed=v!==curView||sub!==curSub||!$(`[data-view="${v}"]:not([hidden])`);curSub=sub;
   $$("[data-view]").forEach(el=>el.hidden=el.dataset.view!==v);
   curView=v;
-  document.body.classList.toggle("view-home",v==="hem");
+  document.body.dataset.vy=v;
   $$(".nav-links a,.mmenu a").forEach(a=>{if(keyOf(a.href)===(v==="artikel"?"journal":v))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const titles=TITLES;
   document.title="SKÅL & CO · "+(titles[v]||"");
   const back=popNav?scrolls[location.href]||0:0;popNav=false;
-  if(changed){window.scrollTo({top:0,behavior:"instant"});viewEnter(v)}
+  if(changed&&!back&&!luxFirst)vyNy(v);
+  /* Rita först och scrolla sedan. Tvärtom måste webbläsaren räkna ut hela sidan två gånger, och det känns som ett hack */
   if(viewHooks[v])viewHooks[v](sub);
+  if(changed){window.scrollTo({top:0,behavior:"instant"});viewEnter(v)}
   if(changed&&back)requestAnimationFrame(()=>window.scrollTo({top:back,behavior:"instant"}));
   if(changed)track("page_view",{page:v,page_location:location.href});
   closeMenu();closeMega();onScroll();luxAfterView();
@@ -429,8 +434,13 @@ function focusBack(){
   if(t)t.focus({preventScroll:true})}
 function openModal(html,label,kind){
   if(!modal.classList.contains("open")){lastFocus=document.activeElement;const o=lastFocus&&lastFocus.closest&&lastFocus.closest("[data-open]");lastKey=o?o.dataset.open:kind==="product"?opener:""}
-  $("#mbody").innerHTML=html;$(".box",modal).setAttribute("aria-label",label);modal.dataset.kind=kind||"";
-  modal.inert=false;modal.classList.add("open");modal.setAttribute("aria-hidden","false");$(".box",modal).scrollTop=0;$(".x",modal).focus();
+  const box=$(".box",modal),x=$(".x",modal);box.scrollTop=0;
+  $("#mbody").innerHTML=html;box.setAttribute("aria-label",label);modal.dataset.kind=kind||"";
+  /* Bilden från kortet: klassen ska finnas från början, annars räknas rutan ut två gånger */
+  modal.classList.toggle("morph",kind==="product"&&!modal.classList.contains("open")&&morphReady());
+  modal.inert=false;modal.classList.add("open");modal.setAttribute("aria-hidden","false");
+  /* Markören flyttas när rutan är färdigritad. Har rutan själv valt ett fält ligger markören kvar där */
+  queueMicrotask(()=>{if(modal.classList.contains("open")&&!modal.contains(document.activeElement))x.focus()});
 }
 function closeModal(fromRoute){
   if(!modal.classList.contains("open"))return;

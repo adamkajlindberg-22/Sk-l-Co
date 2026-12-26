@@ -33,11 +33,11 @@
 <script>try{if(localStorage.getItem("skal-lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("lang-wait")}}catch(e){}</script>
 <script>try{var s=localStorage.getItem("skal-skin");if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SKÅL & CO","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/","description":"Glas, koppar och karaffer från Europas glasbruk. Visningsversion."}</script>
-<link rel="stylesheet" href="assets/site.css?v=5a72e520">
+<link rel="stylesheet" href="assets/site.css?v=d984d5b5">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/"},{"@type":"ListItem","position":2,"name":"Handla","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/handla/"},{"@type":"ListItem","position":3,"name":"Nyheter","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/handla/nyheter/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Nyheter","itemListElement":[{"@type":"ListItem","position":1,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/coupe/","name":"Sval Coupe"},{"@type":"ListItem","position":2,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/nora/","name":"Nora Cocktailglas"},{"@type":"ListItem","position":3,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/vitvin/","name":"Kupa Vitvin"},{"@type":"ListItem","position":4,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/perla/","name":"Pärla Champagneflöjt"},{"@type":"ListItem","position":5,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/svala/","name":"Svala Dessertskål"},{"@type":"ListItem","position":6,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/humle/","name":"Humle Ölglas"},{"@type":"ListItem","position":7,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/anga/","name":"Ånga Teglas"},{"@type":"ListItem","position":8,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/boljahigh/","name":"Bölja Highball"},{"@type":"ListItem","position":9,"url":"https://adamkajlindberg-22.github.io/Sk-l-Co/glas/karaff/","name":"Kupa Karaff"}]}</script>
 </head>
-<body>
+<body data-vy="handla">
 <div class="splash" id="splash" aria-hidden="true" data-notr>
   <div class="splash-in">
     <svg class="splash-mark" viewBox="0 0 100 100" focusable="false">
@@ -56,7 +56,7 @@
 </div>
 <a class="skip" href="#main">Hoppa till innehållet</a>
 <div class="env" aria-hidden="true"></div>
-<canvas id="motes" aria-hidden="true"></canvas>
+<div id="motes" aria-hidden="true"></div>
 
 <nav class="nav solid" id="nav" aria-label="Huvudmeny">
   <div class="nav-in">
@@ -232,7 +232,7 @@
     <header class="page-head"><span class="mono">Glasguiden</span><h1>Hitta ditt glas. Eller ett helt glasskåp.</h1><p class="lead">Välj drycker, stil och det som är viktigt för dig. Du får ett glas för varje dryck, och skälen till varför.</p><div class="ways-w"><span id="waysA">Vem är glasen till?</span><nav class="vtoggle ways" aria-labelledby="waysA"><a href="glasguiden/" aria-current="page">Till mig</a><a href="present/">Till någon annan</a></nav></div></header>
     <div class="finder">
       <div><div class="steps-dots" id="dots"></div><div id="fq" aria-live="polite"></div></div>
-      <div><div class="g-stage" aria-hidden="true"><div id="g3" class="g3" hidden></div><svg viewBox="0 0 200 300"><defs><linearGradient id="wine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a2a3a"/><stop offset="1" stop-color="#4a0f18"/></linearGradient></defs><path id="gFill" fill="#9a2a3a" d=""/><path id="gLine" pathLength="1" d=""/></svg></div><p class="g-label" id="gLabel"></p><div class="g-side" id="gSide" aria-hidden="true"></div></div>
+      <div class="g-col"><div class="g-stage" aria-hidden="true"><div id="g3" class="g3" hidden></div><svg viewBox="0 0 200 300"><defs><linearGradient id="wine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a2a3a"/><stop offset="1" stop-color="#4a0f18"/></linearGradient></defs><path id="gFill" fill="#9a2a3a" d=""/><path id="gLine" pathLength="1" d=""/></svg></div><p class="g-label" id="gLabel"></p><div class="g-side" id="gSide" aria-hidden="true"></div></div>
     </div>
   </div>
 </div>
@@ -528,7 +528,7 @@
 </div>
 <div class="cmpbar" id="cmpbar"><span id="cmpTxt"></span><button class="btn" id="cmpGo">Jämför</button><button class="cmp-x" id="cmpClear" aria-label="Rensa jämförelsen">×</button></div>
 <!-- Glassommelieren -->
-<button class="conc-btn" id="concBtn" aria-label="Fråga glassommelieren"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Fråga glassommelieren</span></button>
+<button class="conc-btn" id="concBtn" aria-label="Fråga glassommelieren"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="cb-t">Fråga glassommelieren</span></button>
 <aside class="conc" id="conc" aria-label="Glassommelieren" aria-hidden="true" inert>
   <header><div><b>Glassommelieren</b><small id="concMode">Svarar utifrån vårt sortiment.</small></div><button class="icon-btn" id="concX" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div class="msgs" id="msgs"></div>
@@ -553,6 +553,6 @@
 </div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 
-<script src="assets/site.js?v=d39e3c75" defer></script>
+<script src="assets/site.js?v=98a16e41" defer></script>
 </body>
 </html>

@@ -20,7 +20,8 @@ markImgs(document);
 document.documentElement.classList.add("lux");
 
 /* Produktbilden glider från kortet in i produktsidan */
-let morphFrom=null;
+var morphFrom=null; // var: en delad länk öppnar glaset innan den här filen har körts
+function morphReady(){return !!morphFrom&&!reduce&&Date.now()-morphFrom.at<=900}
 document.addEventListener("click",e=>{
   const o=e.target.closest("[data-open]");if(!o||e.target.closest("button:not([data-open]),a"))return;
   const scope=o.closest(".card,.hit,.setc-l li,.line")||o;
@@ -28,9 +29,8 @@ document.addEventListener("click",e=>{
   morphFrom=im&&im.offsetWidth?{src:im.currentSrc||im.src,r:im.getBoundingClientRect(),at:Date.now()}:null;
 },true);
 function morphIn(){
-  const f=morphFrom;morphFrom=null;
-  if(!f||reduce||Date.now()-f.at>900)return;
-  const box=$("#modal .box"),target=$("#mstage>img");if(!box||!target)return;
+  const ok=morphReady(),f=morphFrom;morphFrom=null;
+  const box=$("#modal .box"),target=$("#mstage>img");if(!ok||!box||!target)return modal.classList.remove("morph");
   // Rutan visas direkt på plats, så att bildens mål går att mäta
   modal.classList.add("morph");
   const t=target.getBoundingClientRect();if(!t.width)return modal.classList.remove("morph");
@@ -182,6 +182,12 @@ dock.innerHTML=[
 ].map(([h,l,ic])=>`<a href="${h||"./"}" data-dock="${h.replace("/","")||"hem"}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${l}</span></a>`).join("");
 dock.insertAdjacentHTML("beforeend",'<button type="button" id="dockCart" aria-label="Varukorg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span>Varukorg</span><i class="dock-n" id="dockN" hidden></i></button>');
 document.body.appendChild(dock);
+/* Kroppens klasser säger vad som ligger ovanpå sidan: ov (ruta, varukorg, sök eller meny), ov-korg, ov-ruta, ov-buy, ov-cmp, ov-conc och dock-on.
+   CSS läser dem i stället för body:has(...), som fick webbläsaren att räkna om hela sidan varje gång något öppnades */
+const ovSync=()=>{const o=e=>e.classList.contains("open"),m=o(modal),d=o(drawer),c=document.body.classList;
+  c.toggle("ov",m||d||o(search)||o(mm));c.toggle("ov-korg",d);c.toggle("ov-ruta",m);c.toggle("ov-conc",o(conc));c.toggle("ov-buy",m&&!!$(".buybar",modal));c.toggle("ov-cmp",m&&modal.dataset.kind==="cmp")};
+const ovObs=new MutationObserver(ovSync);[modal,drawer,search,mm,conc].forEach(e=>ovObs.observe(e,{attributes:true,attributeFilter:["class","data-kind"]}));
+const dockAway=on=>{dock.classList.toggle("away",on);document.body.classList.toggle("dock-on",!on)};dockAway(false);ovSync();
 $("#dockCart").addEventListener("click",()=>openCart(true));
 /* Antalet i varukorgen följer märket i menyraden */
 const dockN=$("#dockN"),syncDockN=()=>{const n=+$("#badge").textContent||0;dockN.textContent=n;dockN.hidden=!n;$("#dockCart").setAttribute("aria-label",`Varukorg, ${n} varor`)};
@@ -193,12 +199,12 @@ function dockMark(){$$("a",dock).forEach(a=>{if(a.dataset.dock===curView||(a.dat
   const tick=()=>{
     const y=scrollY,d=y-lastY;lastY=y;
     // Startsidan: filmen får vara ifred. Snabbmenyn kommer med filmens sista text och knapparna
-    if(curView==="hem"&&y<hero.offsetHeight-innerHeight*.6){dock.classList.toggle("away",y<(hero.offsetHeight-innerHeight)*.78);acc=0;return}
+    if(curView==="hem"&&y<hero.offsetHeight-innerHeight*.6){dockAway(y<(hero.offsetHeight-innerHeight)*.78);acc=0;return}
     acc=(d>0)===(acc>0)?acc+d:d;
-    if(acc>40&&y>120)dock.classList.add("away");else if(acc<-30||y<60)dock.classList.remove("away");
+    if(acc>40&&y>120)dockAway(true);else if(acc<-30||y<60)dockAway(false);
   };
   addEventListener("scroll",()=>requestAnimationFrame(tick),{passive:true});
-  luxAfterView=()=>{acc=0;lastY=scrollY;dockMark();if(curView!=="hem")dock.classList.remove("away");tick()};
+  luxAfterView=()=>{acc=0;lastY=scrollY;dockMark();if(curView!=="hem")dockAway(false);tick()};
   luxAfterView();
 })();
 

@@ -85,7 +85,7 @@ function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extra
     h = replaceTag(h, /<nav class="nav" id="nav"/, '<nav class="nav solid" id="nav"');
     // Hjältens bilder behövs inte på andra sidor
     h = h.replace(/<link rel="preload" as="image"[^>]*>\n?/g, "");
-    h = h.replace('data-view="hem">', 'data-view="hem" hidden>');
+    h = h.replace('data-view="hem">', 'data-view="hem" hidden>').replace('data-vy="hem"', `data-vy="${show}"`);
     // Bilderna i den dolda startsidan väntar tills startsidan visas (en lat bild i en dold vy hämtas inte)
     const i0 = h.indexOf('data-view="hem" hidden>'), i1 = h.indexOf('<div class="view"', i0 + 10);
     if (i0 > 0 && i1 > i0) h = h.slice(0, i0) + h.slice(i0, i1).replace(/ fetchpriority="high"/g, "").replace(/<img (?![^>]*loading=)/g, '<img loading="lazy" ') + h.slice(i1);

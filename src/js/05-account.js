@@ -485,7 +485,9 @@ $("#concX").addEventListener("click",closeConc);
 
 /* ---------- Mörkt och ljust läge ---------- */
 function setSkin(s){root.dataset.skin=s;try{localStorage.setItem("skal-skin",s)}catch(e){}$("#skinBtn").setAttribute("aria-label",s==="dark"?"Byt till ljust läge":"Byt till mörkt läge");document.querySelector('meta[name="theme-color"]').content=s==="dark"?"#141110":"#f3eee6";refreshImages();cmpScale()}
-$("#skinBtn").addEventListener("click",()=>{setSkin(root.dataset.skin==="dark"?"light":"dark");if(modal.classList.contains("open")&&modal.dataset.kind==="product"&&pState.tab==="foto")renderStage()});
+$("#skinBtn").addEventListener("click",()=>{
+  const byt=()=>{setSkin(root.dataset.skin==="dark"?"light":"dark");if(modal.classList.contains("open")&&modal.dataset.kind==="product"&&pState.tab==="foto")renderStage()};
+  if(document.startViewTransition&&!reduce)document.startViewTransition(byt);else byt()});
 
 /* ---------- Meny ---------- */
 const mm=$("#mmenu");
@@ -528,10 +530,12 @@ function startStill(){
 }
 function onScroll(){
   const home=curView==="hem";
-  nav.classList.toggle("solid",!home||mm.classList.contains("open")||!mega.hidden||scrollY>hero.offsetHeight-innerHeight*.6);
-  $("#concBtn").classList.toggle("mini",scrollY>320);
+  /* Mät allt först och ändra sedan */
+  const y=scrollY,p=home&&!heroLoop?progress():0;
+  nav.classList.toggle("solid",!home||mm.classList.contains("open")||!mega.hidden||y>hero.offsetHeight-innerHeight*.6);
+  $("#concBtn").classList.toggle("mini",y>320);
   if(!home||heroLoop)return;
-  const p=progress();updateBands(p);
+  updateBands(p);
   if(!staticMode)heroMedia.style.transform="scale("+(1+p*.07).toFixed(4)+")";
 }
 addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);
@@ -558,23 +562,13 @@ function startHero(){if(heroStarted)return;heroStarted=true;
 }
 
 /* ---------- Svävande partiklar ---------- */
-const cv=$("#motes");
-if(!reduce&&cv.getContext){
-  const ctx=cv.getContext("2d"),dpr=Math.min(1.5,devicePixelRatio||1),N=innerWidth<700?16:34,m=[];let W,H;
-  const size=()=>{W=cv.width=innerWidth*dpr;H=cv.height=innerHeight*dpr;cv.style.width=innerWidth+"px";cv.style.height=innerHeight+"px"};
-  size();addEventListener("resize",size);
-  for(let i=0;i<N;i++)m.push({x:Math.random(),y:Math.random(),r:(Math.random()*1.4+.4)*dpr,v:Math.random()*.00012+.00004,a:Math.random()*.32+.08,ph:Math.random()*6.28});
-  let last=0,rgb="214,180,120";
-  const mo=new MutationObserver(()=>{rgb=getComputedStyle(root).getPropertyValue("--mote").trim()||rgb});mo.observe(root,{attributes:true,attributeFilter:["data-skin"]});
-  rgb=getComputedStyle(root).getPropertyValue("--mote").trim()||rgb;
-  const loop=t=>{requestAnimationFrame(loop);if(t-last<33||document.hidden)return;last=t;ctx.clearRect(0,0,W,H);
-    for(const p of m){p.y-=p.v;p.x+=Math.sin(t*.0003+p.ph)*.00008;if(p.y<-.02){p.y=1.02;p.x=Math.random()}
-      ctx.beginPath();ctx.arc(p.x*W,p.y*H,p.r,0,6.283);ctx.fillStyle=`rgba(${rgb},${p.a*(.6+.4*Math.sin(t*.001+p.ph))})`;ctx.fill()}};
-  requestAnimationFrame(loop);
-}
+/* Kornen rör sig med CSS (transform och opacity). Förr ritades hela skärmen om 30 gånger i sekunden, på alla sidor */
+if(!reduce){const r=(a,b)=>(Math.random()*(b-a)+a).toFixed(2);
+  $("#motes").innerHTML=Array.from({length:innerWidth<700?12:24},()=>{const t=+r(210,620),d=r(.9,3.4);return `<i style="left:${r(0,100)}%;width:${d}px;height:${d}px;--a:${r(.12,.42)};--t:${t}s;--d:-${r(0,t)}s"></i>`}).join("")}
 
 /* ---------- Start ---------- */
-viewHooks.hem=()=>{startHero();renderJournalHome();renderForDig();renderRecent()};
+/* Filmen sist: den mäter fönstret, och då ska allt annat redan vara ritat */
+viewHooks.hem=()=>{renderJournalHome();renderForDig();renderRecent();startHero()};
 viewHooks.handla=renderShop;
 viewHooks.glasguiden=()=>{const d=fa.drinks[fa.drinks.length-1]||"rott";if(!$("#gLine").getAttribute("d"))drawShape(...DRINKSHAPE[d]);if(!G3)glass3d(d)};
 viewHooks.upptack=()=>{if(swI<SWDECK.length)renderDeck()};

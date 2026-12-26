@@ -182,7 +182,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html{color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:80px}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background .6s var(--ease),color .6s var(--ease)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;}
 img{display:block;max-width:100%}
 a{color:inherit}
 button,select,input{font:inherit;color:inherit}
@@ -191,8 +191,12 @@ button{background:none;border:0;cursor:pointer}
 .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:8px 14px;z-index:200;border-radius:4px}
 .skip:focus{left:8px}
 .env{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(60% 50% at 80% 10%,var(--glow1),transparent 70%),radial-gradient(50% 40% at 10% 90%,var(--glow2),transparent 70%),var(--bg);transition:background .6s}
-.env::after{content:"";position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-#motes{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.env::after{content:"";position:absolute;inset:0;opacity:.01;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* Svävande korn: bara rörelse och genomskinlighet, så att grafikkortet sköter dem och sidan får vila */
+#motes{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+#motes i{position:absolute;bottom:-6px;border-radius:50%;background:rgb(var(--mote));animation:mote var(--t) linear var(--d) infinite,moteb 5s ease-in-out var(--d) infinite alternate}
+@keyframes mote{50%{transform:translate3d(14px,-53vh,0)}to{transform:translate3d(0,-106vh,0)}}
+@keyframes moteb{from{opacity:calc(var(--a)*.2)}to{opacity:var(--a)}}
 .mono{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
 h1,h2,h3,h4{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;line-height:1.08;text-wrap:balance}
@@ -306,7 +310,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--acce
 .card .ph{position:relative;aspect-ratio:4/5;border-radius:var(--r3);overflow:hidden;background:#221c18;cursor:pointer}
 .card .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
 .card:hover .ph img{transform:scale(1.05)}
-.tag{position:absolute;top:12px;left:12px;padding:6px 10px;border-radius:8px;background:rgba(20,17,16,.72);color:#eee5d6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.tag{position:absolute;top:12px;left:12px;padding:6px 10px;border-radius:8px;background:rgba(20,17,16,.8);color:#eee5d6;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 .card .add{position:absolute;right:12px;bottom:12px;padding:11px 15px;border-radius:999px;background:#eee5d6;color:#141110;font-weight:600;font-size:14px;transform:translateY(12px);opacity:0;transition:all .45s var(--ease)}
 .card:hover .add,.card .add:focus-visible{transform:none;opacity:1}
 .cmp{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;background:rgba(20,17,16,.72);color:#eee5d6;font-size:12px;cursor:pointer}
@@ -479,7 +483,7 @@ footer{padding:70px 0 96px;border-top:1px solid var(--line);font-size:15px;color
 .panel .btn{width:100%}
 
 .modal{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;pointer-events:none}
-.modal .box{position:relative;width:min(1080px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:var(--r3);transform:translateY(30px) scale(.98);opacity:0;transition:all .5s var(--ease)}
+.modal .box{position:relative;width:min(1080px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:var(--r3);transform:translateY(30px) scale(.98);opacity:0;transition:transform .5s var(--ease),opacity .5s var(--ease)}
 .modal.open{pointer-events:auto}
 .modal.open .shade{opacity:1}
 .modal.open .box{transform:none;opacity:1}
@@ -516,7 +520,7 @@ footer{padding:70px 0 96px;border-top:1px solid var(--line);font-size:15px;color
 
 /* Rådgivaren */
 .conc-btn{position:fixed;right:22px;bottom:22px;z-index:75;display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:999px;background:var(--vin);color:#f4ebdd;font-weight:600;box-shadow:0 12px 40px rgba(0,0,0,.35);transition:transform .4s var(--ease),opacity .4s}
-body:has(.modal.open,.drawer.open,.search.open,.mmenu.open) .conc-btn{opacity:0!important;pointer-events:none}
+body.ov.ov .conc-btn{opacity:0!important;pointer-events:none}
 .conc-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5}
 .conc-btn:hover{transform:translateY(-2px)}
 .conc{position:fixed;right:22px;bottom:22px;z-index:96;width:min(400px,calc(100% - 28px));height:min(680px,calc(100dvh - 44px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:var(--r3);box-shadow:0 30px 80px rgba(0,0,0,.4);transform:translateY(20px) scale(.97);opacity:0;pointer-events:none;transition:all .45s var(--ease)}
@@ -616,7 +620,7 @@ body:has(.modal.open,.drawer.open,.search.open,.mmenu.open) .conc-btn{opacity:0!
 .reason{display:inline-flex;gap:8px;align-items:center;padding:8px 14px;border-radius:999px;background:var(--chip);border:1px solid var(--line2);font-size:14px;color:var(--ink2);margin-bottom:22px}
 
 /* Hjärta */
-.heart{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;background:rgba(20,17,16,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;color:#eee5d6;transition:transform .3s var(--ease)}
+.heart{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;background:rgba(20,17,16,.68);display:grid;place-items:center;color:#eee5d6;transition:transform .3s var(--ease)}
 .heart svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
 .heart[aria-pressed="true"] svg{fill:#d0475a;stroke:#d0475a}
 .heart:hover{transform:scale(1.08)}
@@ -1373,10 +1377,10 @@ html.lb-on{overflow:hidden}
   .dock a:active svg{transform:scale(.9)}
   .dock.away{transform:translateY(calc(100% + 24px));opacity:0}
   .dock.away:focus-within{transform:none;opacity:1}
-  body:has(.modal.open,.drawer.open,.search.open,.mmenu.open,.conc.open) .dock{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
-  body:has(.dock:not(.away)) .conc-btn{transform:translateY(-76px)}
-  body:has(.dock:not(.away)) .toast{bottom:96px}
-  body:has(.dock:not(.away)) .cmpbar{bottom:92px}
+  body:is(.ov,.ov-conc):is(.ov,.ov-conc) .dock{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
+  body.dock-on.dock-on .conc-btn{transform:translateY(-76px)}
+  body.dock-on.dock-on .toast{bottom:96px}
+  body.dock-on.dock-on .cmpbar{bottom:92px}
   .conc-btn{transition:transform .5s var(--ease),opacity .4s}
   body>footer{padding-bottom:96px}
 }
@@ -1452,7 +1456,7 @@ html.lb-on{overflow:hidden}
 .conc-btn span{margin-left:10px;max-width:230px;overflow:hidden;white-space:nowrap;transition:max-width .6s var(--ease),opacity .35s,margin .6s var(--ease)}
 .conc-btn.mini:not(:hover):not(:focus-visible) span{max-width:0;opacity:0;margin-left:0}
 /* Meddelanden hamnar ovanför köpraden på mobil */
-@media (max-width:640px){body:has(.modal.open .buybar) .toast{bottom:96px}}
+@media (max-width:640px){body.ov-buy.ov-buy.ov-buy .toast{bottom:96px}}
 @media (prefers-reduced-motion:reduce){.conc-btn span,.pt::after{transition:none}}
 .pt[aria-pressed="false"]::after{content:"+";font-size:17px;line-height:1}
 /* Tom varukorg: en lugn hälsning och vägar vidare i stället för en tom kassa */
@@ -1482,7 +1486,7 @@ html{scrollbar-gutter:stable}
 html.lock,html.lock-m{overflow:hidden}
 /* Jämför-raden syns även när en produkt är öppen */
 .cmpbar{z-index:96}
-body:has(.modal.open[data-kind="cmp"]) .cmpbar{visibility:hidden}
+body.ov-cmp.ov-cmp.ov-cmp .cmpbar{visibility:hidden}
 .cmp-x{width:40px;height:40px}
 /* Kassan: adressen visas vid hemleverans */
 .co-addr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
@@ -1509,10 +1513,10 @@ body:has(.modal.open[data-kind="cmp"]) .cmpbar{visibility:hidden}
   [data-view="upptack"] .sbtn{width:58px;height:58px}
   .touch-hint{display:block!important}
   /* Sommelierknappen skulle ligga över hjärtat. Här vilar den, den finns på alla andra sidor */
-  body:has([data-view="upptack"]:not([hidden])) .conc-btn{opacity:0!important;pointer-events:none}
+  body[data-vy="upptack"][data-vy] .conc-btn{opacity:0!important;pointer-events:none}
   [data-view="upptack"] .sbtns{margin-top:14px;gap:14px}
-  body:has(.drawer.open) .toast{top:16px;bottom:auto}
-  body:has(.modal.open .buybar) .cmpbar{bottom:92px}
+  body.ov-korg.ov-korg .toast{top:16px;bottom:auto}
+  body.ov-buy.ov-buy.ov-buy .cmpbar{bottom:92px}
 }
 /* Större tryckytor på pekskärm */
 @media (pointer:coarse){
@@ -1908,7 +1912,7 @@ html.splash-out .splash{opacity:0;transform:scale(1.04);transition:opacity .6s e
 .card .price{margin-top:auto;padding-top:8px}
 /* Produktrutan på dator: bilden ligger fast och fyller rutans höjd medan texten scrollar */
 @media (min-width:1081px){
-  .modal .box:has(.pdp){width:min(1240px,100%)}
+  .modal[data-kind="product"] .box{width:min(1240px,100%)}
   .pdp{grid-template-columns:min(52%,calc((100dvh - 182px)*.8)) minmax(0,1fr);min-height:calc(100dvh - 42px)}
   .pdp .gal{height:calc(100dvh - 42px)}
   .pdp .mstage{flex:1;aspect-ratio:auto;min-height:0}
@@ -1964,9 +1968,9 @@ html.splash-out .splash{opacity:0;transform:scale(1.04);transition:opacity .6s e
   .ichip button::after{content:"";position:absolute;inset:-13px}
 }
 /* Notisen ligger till vänster när varukorgen är öppen, så att den inte täcker Till kassan (på mobil ligger den redan överst) */
-@media (min-width:641px){body:has(.drawer.open) .toast{left:24px;right:auto;margin:0}}
+@media (min-width:641px){body.ov-korg.ov-korg .toast{left:24px;right:auto;margin:0}}
 /* Sommelierknappen är bara en ikon utanför startsidan, så att den inte täcker pris och lager på korten */
-body:has(.view[data-view="hem"][hidden]) .conc-btn:not(:hover):not(:focus-visible) span{max-width:0;opacity:0;margin-left:0}
+body[data-vy]:not([data-vy="hem"]) .conc-btn:not(:hover):not(:focus-visible) .cb-t{max-width:0;opacity:0;margin-left:0}
 /* Ljust läge: raden med flikar och raden med småbilder i produktrutan är ljusa som resten av rutan. Själva bildytan är mörk som förut */
 [data-skin="light"] .pdp .gal{background:var(--surface)}
 [data-skin="light"] .pdp .mtabs{background:none}
@@ -2254,7 +2258,7 @@ a.gk-item:hover{border-color:var(--accent)}
   .ways-w>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
   /* Glaset står bredvid frågan och fylls medan man väljer */
   .finder{position:relative;gap:0}
-  .finder:not(:has(.fres))>div:last-child{position:absolute;right:12px;top:48px;width:108px}
+  .finder:not(:has(.fres))>.g-col{position:absolute;right:12px;top:48px;width:108px}
   .finder .g-stage,.finder .g-stage.g3-on{max-width:108px;aspect-ratio:3/4}
   .finder .g-label{display:none}
   .fq>.mono,.fq>.fq-h,.fq>.fq-h+.note{margin-right:112px!important}
@@ -2407,7 +2411,7 @@ a.gk-item:hover{border-color:var(--accent)}
 .lv-mark div+div{margin-top:10px}
 .lv-mark b{font-family:var(--serif);font-weight:400;font-size:20px}
 .rc-gava{max-width:560px;margin:26px auto 0}
-@media (max-width:640px){body:has(.dock:not(.away)) .notis{bottom:92px}}
+@media (max-width:640px){body.dock-on.dock-on .notis{bottom:92px}}
 /* Utskrift: kvitton, villkor, guider och inköpslistor i svart på vitt, utan menyer */
 @media print{
   :root,[data-skin]{--bg:#fff;--surface:#fff;--card:#fff;--ink:#000;--ink2:#222;--muted:#444;--accent:#000;--line:#bbb;--line2:#999;--chip:#fff}
@@ -2418,7 +2422,7 @@ a.gk-item:hover{border-color:var(--accent)}
   .modal:not(.open){display:none!important}
   .modal.open{position:static!important;display:block!important;overflow:visible!important;background:none!important;padding:0!important}
   .modal.open .box{position:static!important;max-height:none!important;height:auto!important;width:auto!important;max-width:none!important;overflow:visible!important;border:0!important;transform:none!important;background:#fff!important}
-  body:has(.modal.open) .view{display:none!important}
+  body.ov-ruta .view{display:none!important}
   .page-head{padding-top:0!important}
   h1,h2,h3{break-after:avoid}
   .co-row,.ord,.card,.lv-item,.setc{break-inside:avoid}
@@ -2718,3 +2722,18 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes):empty{min-height
 .mera{margin-top:clamp(36px,4vw,56px);padding-top:clamp(24px,2.6vw,34px);border-top:1px solid var(--line)}
 .mera h2{font-size:clamp(20px,2vw,24px);margin:0 0 20px}
 .mera[hidden]{display:none}
+
+/* ---------- v56: jämnt flyt ---------- */
+/* Ljust och mörkt läge tonar över som en enda bild (05-account.js), i stället för att varje text räknas om i varje bildruta */
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:var(--ease)}
+/* Medan produktrutan öppnas väntar det som ligger under Mer med glaset (.pdp.ny, tas bort efter en halv sekund), så att rutan kommer direkt */
+@media screen{.pdp.ny>.body>.pdp-more~*{content-visibility:auto;contain-intrinsic-size:auto 170px}
+/* Samma sak vid sidbyte: det som ligger nedanför skärmen väntar tills den nya sidan syns (vyNy i 02-pages.js) */
+.view.ny>section:nth-of-type(n+3),.view.ny .shop-coll{content-visibility:auto;contain-intrinsic-size:auto 800px}
+.view.ny #products>.card:nth-child(n+9),.view.ny .mera,.view.ny #setList>.setc:nth-child(n+3){content-visibility:auto;contain-intrinsic-size:auto 440px}
+.view.ny #journalGrid>.art:nth-child(n+8){content-visibility:auto;contain-intrinsic-size:auto 150px}}
+/* Ord i verktygslistan bryts aldrig mitt i, antalet glas står på en rad och ingressen håller sig till vänster om bilden */
+.mmenu .mm-sub a,.mmenu .mm-sub button{font-size:clamp(15px,4.5vw,20px);overflow-wrap:normal}
+.gridbar #count{white-space:nowrap}
+@media(min-width:1081px){.view:not([data-view="upptack"]) .page-head.hp .lead{max-width:33em}}

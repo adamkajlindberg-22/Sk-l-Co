@@ -11,7 +11,7 @@ function glasP(p,opt){const pl=pours(p).filter(x=>x[0]!=="Halvfullt")[0];return 
 
 /* Vägen till fri frakt: glaset fylls från förra summan till den nya */
 let shipWas=0;
-function shipGlass(part){const el=$("#ship .gf");if(!el)return;const to=gfY("vitt",part*.8);if(shipWas!==part)void el.offsetWidth;el.style.setProperty("--y",to);shipWas=part}
+function shipGlass(part){const el=$("#ship .gf");if(!el)return;const to=gfY("vitt",part*.8);/* Glaset ritas först med förra summan och fylls i nästa bildruta */if(shipWas!==part)requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.setProperty("--y",to)));else el.style.setProperty("--y",to);shipWas=part}
 
 /* Kvittot: två av glasen man köpte skålar */
 function skalSvg(ids){

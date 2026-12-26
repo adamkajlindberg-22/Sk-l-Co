@@ -165,22 +165,29 @@ function stage(el, { reduced, alpha, fov }) {
   r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false;
   const c = r.domElement; c.className = "t3-c"; el.append(c);
   const cam = new PerspectiveCamera(fov, 1, 1, 1600), S = { r, c, cam, scene: new Scene(), until: 0, dirty: true, seen: true, dead: false, step: () => {} };
-  let ratio = Math.min(devicePixelRatio || 1, 2), raf = 0, last = 0, slow = 0, count = 0;
+  /* Skärpan: full när bilden står still. Medan den rör sig sänks den stegvis bara om skärmen inte hinner med */
+  const full = Math.min(devicePixelRatio || 1, 2), born = performance.now();
+  let ratio = full, move = full, raf = 0, last = 0, slow = 0, count = 0, n = 0, sena = 0, sharp = 0, foljd = false;
+  const skarp = v => { if (v !== ratio) { ratio = v; r.setPixelRatio(v); /* Ytan töms när den byter storlek */ S.dirty = true } };
   let lw = 0, lh = 0;
   const size = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; r.setPixelRatio(ratio); r.setSize(w, h, false); if (w !== lw || h !== lh) { lw = w; lh = h; cam.aspect = w / h; cam.updateProjectionMatrix(); S.resize && S.resize() } S.wake() };
   const loop = t => {
-    raf = 0; if (S.dead || !S.seen) return;
-    const dt = Math.min(100, last ? t - last : 16); last = t;
-    const busy = t < S.until; S.step(t, dt, busy); if (busy || S.dirty) { S.dirty = false; r.render(S.scene, cam) }
-    /* En långsam mobil får lägre upplösning i stället för hack */
-    if (busy) { slow += dt; if (++count === 24) { if (slow / 24 > 42 && ratio > 1) { ratio = 1; size() } else if (slow / 24 > 80) { /* Går det för trögt hoppar vi till slutläget i stället för att stanna halvvägs */ S.until = 0; S.rush && S.rush(t); S.dirty = true } slow = count = 0 } }
+    const cont = foljd; raf = 0; foljd = false; if (S.dead || !S.seen) return;
+    const gap = t - last, dt = last ? Math.min(100, gap) : 16; last = t;
+    const busy = t < S.until, turn = busy || S.held; if (turn) skarp(move);
+    S.step(t, dt, busy); if (busy || S.dirty) { S.dirty = false; r.render(S.scene, cam) }
+    /* Är minst hälften av tio bilder sena hinner telefonen inte med. Enstaka hack, som när glasen byggs, räknas inte */
+    if (turn && cont && t - born > 600) { if (gap > 21) sena++; if (++n === 10) { if (sena > 4 && move > 1) move = Math.max(1, move * .8); n = sena = 0 } }
+    if (full > move || ratio < full) { clearTimeout(sharp); sharp = setTimeout(() => { if (S.dead || S.held || performance.now() < S.until || ratio === full) return; skarp(full); S.wake() }, 160) }
+    if (busy) { slow += dt; if (++count === 24) { if (slow / 24 > 80) { /* Går det för trögt hoppar vi till slutläget i stället för att stanna halvvägs */ S.until = 0; S.rush && S.rush(t); S.dirty = true } slow = count = 0 } }
     /* S.step kan redan ha bett om nästa bild. Två varv åt gången fördubblas annars för varje bild */
-    if (raf) return; if (t < S.until || S.dirty) raf = requestAnimationFrame(loop); else last = 0;
+    /* Så länge fingret ligger kvar går klockan vidare, så att ett långsamt finger inte tas för en långsam telefon */
+    if (t < S.until || S.dirty || S.held) { foljd = true; if (!raf) raf = requestAnimationFrame(loop) } else if (!raf) last = 0;
   };
   S.wake = ms => { S.dirty = true; if (ms && !reduced) S.until = Math.max(S.until, performance.now() + ms); if (!raf && !S.dead && S.seen) raf = requestAnimationFrame(loop) };
   const ro = new ResizeObserver(size); ro.observe(el);
   const io = new IntersectionObserver(es => { S.seen = es[es.length - 1].isIntersecting; if (S.seen) S.wake() }, { rootMargin: "200px" }); io.observe(el);
-  S.dispose = () => { S.dead = true; ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); r.dispose(); r.forceContextLoss(); c.remove() };
+  S.dispose = () => { S.dead = true; clearTimeout(sharp); ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); r.dispose(); r.forceContextLoss(); c.remove() };
   c.addEventListener("webglcontextlost", e => { e.preventDefault(); if (!S.dead) { S.dead = true; S.lost && S.lost() } });
   size(); return S;
 }
@@ -277,10 +284,12 @@ export function createTable(el, opt) {
   }
   function shadow(k) { k.castShadow = true; k.shadow.mapSize.set(1024, 1024); k.shadow.radius = 5; k.shadow.bias = -.0004; k.shadow.normalBias = .35; k.shadow.camera.near = 40; k.shadow.camera.far = 500 }
 
-  let drift = reduced ? 0 : performance.now() + 9000, placing = false;
+  let drift = reduced ? 0 : performance.now() + 9000, placing = false, glid = 0, fart = 0, fartT = 0;
   S.step = (t, dt) => {
     if (goal) { const k = clamp((t - t0) / 1000, 0, 1), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; for (const q in goal) view[q] = from[q] + (goal[q] - from[q]) * e; if (k === 1) goal = null }
     else if (t < drift && mode === "side") view.az += dt * .000055;
+    /* Bordet glider vidare en kort stund när man släpper, i stället för att tvärstanna */
+    else if (glid) { view.az += glid * dt; glid *= Math.exp(-dt / 240); if (Math.abs(glid) < .00006) glid = 0; else S.wake(60) }
     if (placing) { placing = place(t); r.shadowMap.needsUpdate = true; if (placing) S.wake(120) }
     flames.forEach(([f, s, i]) => { const q = reduced ? 1 : 1 + Math.sin(t * .011 + i * 2.1) * .06 + Math.sin(t * .023 + i) * .04; f.scale.y = 2.2 * q; s.material.opacity = .92 * q });
     setCam();
@@ -289,14 +298,15 @@ export function createTable(el, opt) {
   S.resize = () => { if (state) { Object.assign(view, preset(mode)); goal = null; setCam() } };
 
   /* Vrid med finger eller mus. Sidan går fortfarande att scrolla uppåt och nedåt på mobil */
-  const P = new Map(); let moved = 0, pinch = 0; const stop = () => { drift = 0; goal = null };
-  c.addEventListener("pointerdown", e => { P.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; pinch = 0; try { c.setPointerCapture(e.pointerId) } catch (x) {} });
+  const P = new Map(); let moved = 0, pinch = 0; const stop = () => { drift = 0; goal = null; glid = 0 };
+  c.addEventListener("pointerdown", e => { P.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; pinch = 0; fart = 0; if (glid) stop(); S.held = true; try { c.setPointerCapture(e.pointerId) } catch (x) {} });
   c.addEventListener("pointermove", e => {
     const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; P.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy); if (moved < 5) return; stop();
     if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / d); pinch = d; return }
+    const nu = e.timeStamp, d = Math.max(4, nu - fartT); fartT = nu; fart = d > 90 ? 0 : fart * .7 - dx * .0062 / d * .3;
     view.az -= dx * .0062; view.pol = clamp(view.pol - dy * .0045, .012, 1.42); S.wake();
   });
-  const up = e => { const had = P.delete(e.pointerId); pinch = 0; if (had && e.type === "pointerup" && moved < 5) pick(e) }; c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+  const up = e => { const had = P.delete(e.pointerId); pinch = 0; if (!P.size) { S.held = false; if (had && moved >= 5 && !reduced && e.type === "pointerup" && e.timeStamp - fartT < 60 && Math.abs(fart) > .0002) glid = clamp(fart, -.005, .005); S.wake(glid ? 60 : 0) } if (had && e.type === "pointerup" && moved < 5) pick(e) }; c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
   c.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); stop(); zoom(1 + e.deltaY * .004) }, { passive: false });
   const zoom = f => { view.dist = clamp(view.dist * f, 46, 420); S.wake() };
   const ray = new Raycaster();
