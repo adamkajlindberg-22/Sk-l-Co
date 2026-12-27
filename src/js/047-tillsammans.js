@@ -54,7 +54,7 @@ async function gOpen(code,isNew){
   setSwMode("group");
   if(!gOn()){renderLobby();return}
   if(!AUTH.user||!AUTH.rt){gPending=code;try{sessionStorage.setItem("skal-rum",code)}catch(e){}
-    if(AUTH.ready&&AUTH.api&&!AUTH.user)openLogin("in",{h:"Du är inbjuden att swipea glas tillsammans.",p:"Logga in med Google eller e-post så är du med direkt. Ni ser vilka glas ni alla gillar."});
+    if(AUTH.ready&&AUTH.api&&!AUTH.user)openLogin("",{h:"Du är inbjuden att swipea glas tillsammans.",p:"Med ett gratis konto är du med direkt. Ni ser vilka glas ni alla gillar."});
     return}
   gPending=null;try{sessionStorage.removeItem("skal-rum")}catch(e){}
   if(G&&G.code===code){setSwMode("group");return}
@@ -140,4 +140,4 @@ document.addEventListener("submit",e=>{
 let gAsked=false;
 onState(()=>{if(gPending&&AUTH.user&&AUTH.rt){const c=gPending;gPending=null;
   /* Den som gick vidare utan att logga in får frågan, i stället för att hamna i gruppen senare */
-  if(curView==="upptack"&&swMode==="group")gOpen(c);else{try{sessionStorage.removeItem("skal-rum")}catch(e){}if(!(S.rooms||[]).some(r=>r.code===c))showNotis({code:c,k:"inv",v:1,t:"Du är inbjuden till en grupp som väljer glas ihop.",b:"Gå med"})}}else if(gPending&&AUTH.ready&&AUTH.api&&!AUTH.user&&!gAsked&&curView==="upptack"){gAsked=true;openLogin("in",{h:"Du är inbjuden att swipea glas tillsammans.",p:"Logga in med Google eller e-post så är du med direkt. Ni ser vilka glas ni alla gillar."})}else if(swMode==="group"&&!G&&curView==="upptack")renderLobby()});
+  if(curView==="upptack"&&swMode==="group")gOpen(c);else{try{sessionStorage.removeItem("skal-rum")}catch(e){}if(!(S.rooms||[]).some(r=>r.code===c))showNotis({code:c,k:"inv",v:1,t:"Du är inbjuden till en grupp som väljer glas ihop.",b:"Gå med"})}}else if(gPending&&AUTH.ready&&AUTH.api&&!AUTH.user&&!gAsked&&curView==="upptack"){gAsked=true;openLogin("",{h:"Du är inbjuden att swipea glas tillsammans.",p:"Med ett gratis konto är du med direkt. Ni ser vilka glas ni alla gillar."})}else if(swMode==="group"&&!G&&curView==="upptack")renderLobby()});

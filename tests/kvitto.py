@@ -60,7 +60,7 @@ with sync_playwright() as p:
         check(not miss, miss); pg.context.close()
         # Glas som har utgått: kvittot har kvar namn och pris, och favoriterna räknas rätt
         pg, fel = sida(b, lang, state=KOP); pg.goto(B + "glasskap/"); pg.wait_for_selector("[data-gtab=kop]")
-        check(pg.inner_text(".gkd-stats dd >> nth=0") == "1", "ett utgånget glas ska inte räknas som favorit")
+        check(pg.inner_text(".gkd-stats b >> nth=0") == "1", "ett utgånget glas ska inte räknas som favorit")
         check(pg.inner_text("#favBadge").strip() == "1", "siffran på Glasskåp ska vara 1"); pg.click("[data-gtab=kop]")
         o = pg.locator(".ord").all_inner_texts(); check("Gammalt glas" in o[0] and "998" in o[0].replace("\u00a0", " "), o[0]); check(t["utg"] in o[1], o[1])
         check(t["ombud"].lower() in o[0].lower() and "2026" in o[0], o[0])

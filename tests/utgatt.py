@@ -41,7 +41,7 @@ with sync_playwright() as p:
         # Alla flikar i Mitt glasskåp, och varukorgen
         pg.goto(B + "glasskap/", wait_until="load")
         pg.wait_for_timeout(500)
-        for tab in pg.locator("[data-gtab]:visible").all():
+        for tab in pg.locator(".gkd-tabs [data-gtab]:visible").all():
             tab.click()
             pg.wait_for_timeout(250)
             if "undefined" in pg.inner_text("body"):

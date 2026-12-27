@@ -240,6 +240,11 @@ async function connectCloud(){
 /* Datum räknas i besökarens egen tid. isoDay() ger i dag som 2026-12-23, daysTo() hela dagar dit */
 const isoDay=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,"0")).join("-");
 const daysTo=d=>Math.round((new Date(d+"T00:00")-new Date().setHours(0,0,0,0))/864e5);
+/* Födelsedagar, årsdagar och jul kommer varje år. Då räknas nästa gång, annars står dagen som passerad */
+const YEARLY=["fodelsedag","arsdag","jul"];
+function nextDay(d){if(!YEARLY.includes(d.occ)||!/^\d{4}-\d\d-\d\d$/.test(d.date)||daysTo(d.date)>=0)return d.date;
+  const now=new Date(),y=now.getFullYear(),[,m,day]=d.date.split("-").map(Number),iso=Y=>{const x=new Date(Y,m-1,day);return [Y,String(x.getMonth()+1).padStart(2,"0"),String(x.getDate()).padStart(2,"0")].join("-")};
+  return daysTo(iso(y))>=0?iso(y):iso(y+1)}
 /* "2027-06-12" blir "12 juni 2027" */
 const dateTxt=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");return m?+m[3]+" "+["januari","februari","mars","april","maj","juni","juli","augusti","september","oktober","november","december"][m[2]-1]+" "+m[1]:String(iso||"")};
 const dayTxt=(n,past)=>n<0?past:n===0?"I dag":n===1?"I morgon":"Om "+n+" dagar";
@@ -247,13 +252,20 @@ function addPoints(n,why){if(!POINTS_ON)return;S.points=(S.points||0)+n;S.points
 function isFav(id){return S.favs.includes(id)}
 /* Favoriter som fortfarande finns i sortimentet */
 const favP=()=>S.favs.map(id=>byId[id]).filter(Boolean);
-function toggleFav(id){const i=S.favs.indexOf(id);if(i>=0)S.favs.splice(i,1);else{S.favs.unshift(id);toast(byId[id].name+" sparad i favoriter");track("add_to_wishlist",{items:[itemOf(byId[id])]});nudgeLogin("fav")}save()}
+function toggleFav(id){const i=S.favs.indexOf(id);if(i>=0){const was=[...S.favs];S.favs.splice(i,1);/* I glasskåpet försvinner raden */if(curView==="glasskap"&&!modal.classList.contains("open"))toastUndo("Borttagen från favoriter",()=>{S.favs=was;save()})}else{S.favs.unshift(id);toast(byId[id].name+" sparad i favoriter");track("add_to_wishlist",{items:[itemOf(byId[id])]});nudgeLogin("fav")}save()}
 function pushRecent(id){S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,12);save(true);renderRecent()}
 
 /* ---------- Toast ---------- */
 /* Märker ett eget namn (lista, varumärke, serie) med osynliga tecken, så att meningen runt det kan översättas */
 const qn=x=>"\u2060"+x+"\u2060";
 let tt;function toast(m){const el=$("#toast");el.textContent=m;el.classList.remove("rich");el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),2800)}
+/* Något togs bort: beskedet har knappen Ångra i sex sekunder */
+let undoFn=null;
+function toastUndo(m,fn){toast(m);const el=$("#toast"),t=el.textContent;undoFn=fn;
+  el.innerHTML=`<span>${esc(t)}</span><button type="button" data-undo>Ångra</button>`;el.classList.add("rich");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),6000)}
+document.addEventListener("click",e=>{if(!e.target.closest("[data-undo]"))return;const f=undoFn;undoFn=null;if(f){f();toast("Tillbaka igen")}});
+/* Tar bort ur en del av glasskåpet och minns hur den såg ut */
+function takeAway(key,m,fn){const was=JSON.stringify(S[key]);fn();save();toastUndo(m,()=>{S[key]=JSON.parse(was);save()})}
 
 /* ---------- Produktkort ---------- */
 const heartSvg=`<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;

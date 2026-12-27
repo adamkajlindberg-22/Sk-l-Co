@@ -491,6 +491,9 @@ const VOCAB=[
 /* På engelska blir de vanligaste orden svenska sökord, så att sök och sommelier förstår båda språken */
 const isEn=()=>{try{return lang==="en"}catch(e){return false}};
 const EN2SV=[
+ [/\bpasswords?\b/g,"lösenord"],[/\bwish ?-?lists?\b/g,"önskelista"],[/\bfavou?rites?\b(?=.*på mobilen|.*\bphone|.*\bmobile)/g,"favoriter"],[/\b(change|edit|wrong) (?:my |the )?name\b(?! on)/g,"ändra namn"],[/\bconfirmation e-?mail\b/g,"bekräftelsemejl"],
+ [/\bgoogle (?:sign[- ]?in|log[- ]?in) (?:does not|doesn't|is not|isn't|not) work(?:ing)?\b/g,"google fungerar inte"],[/\b(?:accidentally|by mistake) (?:removed|deleted)\b|\b(?:removed|deleted)\b(?=.*by (?:mistake|accident))/g,"råkade ta bort"],
+ [/\b(?:do i need|must i have|do i have to have) an account\b/g,"behöver jag konto"],[/\breminders?\b/g,"påminnelse"],[/\bbirthdays?\b/g,"födelsedag"],[/\bon (?:my )?(?:phone|mobile)(?: too| as well)?\b/g,"på mobilen"],
  /* Samtalet med glassommelieren: följdfrågor och köp */
  [/\bwhich (one )?(would|do|should) (you|i) (choose|pick|recommend|take|go for|suggest)\b|\bwhat (would|do) you recommend\b/g,"vilken skulle du välja"],
  [/\b(the )?first( one)?\b/g,"den första"],[/\bthe second( one)?\b/g,"den andra"],[/\bthe third( one)?\b/g,"den tredje"],[/\bthe last( one)?\b/g,"den sista"],[/\bthe cheapest one\b/g,"den billigaste"],[/\bboth( of them)?\b/g,"båda"],[/\b(all of them|everything)\b(?= (to|in))/g,"alla"],
