@@ -359,6 +359,8 @@ const STY={skandinavisk:["Skandinavisk","#e9e1d4","#d9cdb9","#b48a5a","#2b2622",
 const ROLES=[["vatten","Vattenglas",["bolja","boljahigh"]],["vin","Vinglas",["bourgogne","vitvin"]],["bubbel","Bubbel",["perla","coupe","vitvin"]],["drink","Drink",["nora","coupe","boljahigh"]],["ol","Öl",["humle"]],["avec","Avec",["whisky"]],["dessert","Dessert",["svala"]],["karaff","Karaff",["karaff"]],["kaffe","Kaffe",["svavar","kaffe","anga"]]];
 const TABLES={stil:["Stilens bord",null],ek:["Ek","#6b4a2f"],marmor:["Marmor","#e6e1d8"],linne:["Linneduk","#d8d0bf"],kol:["Kolsvart","#161311"]};
 const SEASONS={middag:["Middag",{style:"lyx",guests:6,on:["vatten","vin","bubbel","karaff"]}],julbord:["Julbord",{style:"lyx",guests:12,on:["vatten","vin","bubbel","karaff","avec"]}],nyar:["Nyår",{style:"vintage",guests:8,on:["vatten","bubbel","drink"]}],midsommar:["Midsommar",{style:"fargstark",guests:10,on:["vatten","bubbel","avec"]}],krafta:["Kräftskiva",{style:"naturlig",guests:10,on:["vatten","ol","avec"]}],brollop:["Bröllop",{style:"klassisk",guests:12,on:["vatten","vin","bubbel","karaff","dessert","kaffe"]}]};
+/* Så många gäster räknar vi på. Bordet visar högst 12 platser, glasen räknas för alla */
+const GMAX=40,GBORD=12,gCl=n=>Math.min(GMAX,Math.max(2,+n||6));
 const T={season:"middag",style:"lyx",guests:6,on:new Set(SEASONS.middag[1].on),pick:{},view:"side",why:"",table:"stil",per:1};
 /* Rollens val: först glasen ovan, sedan alla andra glas som är gjorda för samma sak. En roll utan glas försvinner */
 ROLES.forEach(r=>{const own=[...P].filter(p=>ROLEOF[p.cat]===r[0]).sort((a,b)=>(b.pop||0)-(a.pop||0)).map(p=>p.id);r[2]=[...new Set([...r[2].map(id=>(slot(id)||{}).id).filter(Boolean),...own])]});
@@ -378,8 +380,11 @@ $("#tSeason").addEventListener("click",e=>{const b=e.target.closest("[data-tse]"
 $("#tStyle").addEventListener("click",e=>{const b=e.target.closest("[data-ts]");if(b){T.style=b.dataset.ts;renderTable()}});
 $("#tRoles").addEventListener("change",e=>{const c=e.target.closest("[data-tr]");if(c){c.checked?T.on.add(c.dataset.tr):T.on.delete(c.dataset.tr);renderTable()}const s=e.target.closest("[data-tp]");if(s){T.pick[s.dataset.tp]=s.value;T.on.add(s.dataset.tp);renderTable()}});
 $("#tView").addEventListener("click",e=>{const b=e.target.closest("[data-tv]");if(b){T.view=b.dataset.tv;if(T3){$$("[data-tv]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));T3.view(T.view)}else renderTable()}});
-$("#gMinus").addEventListener("click",()=>{T.guests=Math.max(2,T.guests-1);renderTable()});
-$("#gPlus").addEventListener("click",()=>{T.guests=Math.min(12,T.guests+1);renderTable()});
+/* Håll in knappen så går antalet fortare */
+[["#gMinus",-1],["#gPlus",1]].forEach(([q,d])=>{const b=$(q);let w=0,held=false;const ga=()=>{const n=gCl(T.guests+d);if(n!==T.guests){T.guests=n;renderTable()}},slut=()=>{clearTimeout(w);w=0;setTimeout(()=>held=false,60)};
+  b.addEventListener("click",()=>{if(held){held=false;return}ga()});
+  b.addEventListener("pointerdown",e=>{if(e.button)return;clearTimeout(w);held=false;const igen=()=>{held=true;ga();w=b.disabled?0:setTimeout(igen,130)};w=setTimeout(igen,480)});
+  ["pointerup","pointerleave","pointercancel"].forEach(x=>b.addEventListener(x,slut));b.addEventListener("contextmenu",e=>e.preventDefault())});
 function tableOrder(){return ROLES.filter(r=>T.on.has(r[0])).map(r=>{const p=byId[T.pick[r[0]]];const need=r[0]==="karaff"?Math.ceil(T.guests/6):T.guests;return {role:r,p,packs:Math.ceil(need/p.pack),need}})}
 /* Det som faktiskt ska köpas: samma glas i två roller räknas ihop */
 function tableBuy(){const m=new Map();tableOrder().forEach(x=>{const o=m.get(x.p.id);if(o)o.need+=x.need;else m.set(x.p.id,{p:x.p,need:x.need})});return [...m.values()].map(x=>{const have=haveN(x.p.id);return {...x,have,packs:Math.ceil(Math.max(0,x.need-(useHave?have:0))/x.p.pack)}})}
@@ -391,7 +396,8 @@ function renderTable(){
   $$("[data-tr]").forEach(c=>c.checked=T.on.has(c.dataset.tr));
   $$("[data-tp]").forEach(s=>s.value=T.pick[s.dataset.tp]);
   $$("[data-tv]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tv===T.view)));
-  $("#gNum").textContent=T.guests;
+  $("#gNum").textContent=T.guests;$("#gMinus").disabled=T.guests<=2;$("#gPlus").disabled=T.guests>=GMAX;
+  $("#gNote").hidden=T.guests<=GBORD;$("#gNote").textContent=`Bordet visar ${GBORD} platser. Glasen räknas för alla ${T.guests}.`;
   const s=[...STY[T.style]];if(TABLES[T.table][1])s[3]=TABLES[T.table][1];const items=tableOrder();
   $("#scene").style.background=`linear-gradient(180deg,${s[1]},${s[2]})`;
   /* Bordet i 3D (042-3d.js). Tills den är hämtad, eller om den inte går att visa, ritas teckningen */
@@ -426,7 +432,7 @@ function sideSvg(s,items){
   return svg;
 }
 function topSvg(s,items){
-  const n=T.guests,perSide=Math.ceil(n/2),tx=110,tw=780,ty=110,th=340;
+  const n=Math.min(GBORD,T.guests),perSide=Math.ceil(n/2),tx=110,tw=780,ty=110,th=340;
   const LIQ={vin:"#7a1f2b",champagne:"#d9b86a",whisky:"#b0702a",cocktail:"#d8d0b0",vatten:"#9fb7bd",kaffe:"#3a2416",te:"#a8742c",ol:"#c98a2a",dessert:"#e9dcc4"};
   let svg=`<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="26" fill="${s[3]}" stroke="${s[4]}" stroke-opacity=".25"/>`;
   const glasses=items.filter(x=>!["karaff"].includes(x.role[0]));
@@ -439,11 +445,11 @@ function topSvg(s,items){
     glasses.forEach((x,j)=>{const c=two?j>>1:j,row=two?j%2:0,r=Math.max(5,Math.min(x.p.d*1.3,sp/2-1)),gx=cx-dir*((c-(cols-1)/2)*sp+(cols<3?16:0)),gy=cy+dir*(50+row*Math.min(22,sp));
       svg+=`<circle cx="${gx}" cy="${gy}" r="${r}" fill="${LIQ[x.p.drinks[0]]||"#9fb7bd"}" fill-opacity=".55" stroke="${s[4]}" stroke-opacity=".7" stroke-width="1.2"/>`});
   }
-  items.filter(x=>x.role[0]==="karaff").forEach(x=>{for(let k=0;k<x.need;k++){const cx=tx+tw*(k+.5)/x.need;svg+=`<circle cx="${cx}" cy="${ty+th/2}" r="22" fill="#7a1f2b" fill-opacity=".5" stroke="${s[4]}" stroke-opacity=".8"/>`}});
+  items.filter(x=>x.role[0]==="karaff").forEach(x=>{const m=Math.min(3,x.need);for(let k=0;k<m;k++){const cx=tx+tw*(k+.5)/m;svg+=`<circle cx="${cx}" cy="${ty+th/2}" r="22" fill="#7a1f2b" fill-opacity=".5" stroke="${s[4]}" stroke-opacity=".8"/>`}});
   svg+=`<text x="500" y="${ty+th+70}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" letter-spacing="2" fill="${s[4]}" opacity=".7">${n} KUVERT OVANIFRÅN</text>`;
   return svg;
 }
-$("#tAdd").addEventListener("click",()=>{track("tool_add_all",{tool:"dukning",guests:T.guests});const L=tableBuy(),out=L.filter(x=>!inStock(x.p)&&x.packs);L.filter(x=>inStock(x.p)&&x.packs).forEach(x=>addCart(x.p.id,x.packs,true));toast(out.length?`Dukningen ligger i varukorgen, utom ${qn(out.map(x=>x.p.name).join(" och "))} som är slut just nu`:"Hela dukningen ligger i varukorgen")});
+$("#tAdd").addEventListener("click",()=>{track("tool_add_all",{tool:"dukning",guests:T.guests});const L=tableBuy(),out=L.filter(x=>!inStock(x.p)&&x.packs);const max=L.filter(x=>inStock(x.p)&&x.packs>24);L.filter(x=>inStock(x.p)&&x.packs).forEach(x=>addCart(x.p.id,Math.min(24,x.packs),true));toast(max.length?"Högst 24 förpackningar av samma glas per köp. Så många ligger i varukorgen nu.":out.length?`Dukningen ligger i varukorgen, utom ${qn(out.map(x=>x.p.name).join(" och "))} som är slut just nu`:"Hela dukningen ligger i varukorgen")});
 $("#tSave").addEventListener("click",()=>{if(!T.on.size)return;saveOnce({type:"dukning",title:`${SEASONS[T.season][0]} för ${T.guests}, ${STY[T.style][0].toLowerCase()}`,data:{season:T.season,style:T.style,guests:T.guests,on:[...T.on],pick:{...T.pick},table:T.table}},"Dukningen är sparad i Mitt glasskåp")});
 $("#tCopy").addEventListener("click",()=>{const all=tableBuy(),it=all.filter(x=>x.packs);if(!all.length)return;const txt=`Dukning från SKÅL & CO\n${SEASONS[T.season][0]} för ${T.guests}\n`+it.map(x=>`${x.packs} × ${x.p.name} (${packTxt(x.p)}) ${kr(x.packs*x.p.price)}`).join("\n")+`\nTotalt ${kr(it.reduce((a,x)=>a+x.packs*x.p.price,0))}`+(tableDrinks().length?"\n"+tableDrinks().map(([n,a,e])=>`${n}: ${a} ${e}`).join("\n"):""),url=tableUrl();
   const pts=POINTS_ON&&!S.pointsLog.some(l=>l.why==="Delad dukning"&&Date.now()-l.ts<864e5);if(pts){addPoints(25,"Delad dukning");save(true)}
@@ -451,7 +457,7 @@ $("#tCopy").addEventListener("click",()=>{const all=tableBuy(),it=all.filter(x=>
 $("#tHave").addEventListener("change",e=>{useHave=e.target.checked;renderTable()});
 $("#menuEx").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("#menuIn").value=b.textContent.trim();$("#menuGo").click()});
 /* Sparade och delade dukningar kan vara gamla: okända val hoppas över */
-function loadDukning(d){d=d||{};T.season=SEASONS[d.season]?d.season:"middag";T.style=STY[d.style]?d.style:"lyx";T.guests=Math.min(12,Math.max(2,+d.guests||6));T.on=new Set((Array.isArray(d.on)?d.on:Object.values(d.on||{})).filter(k=>ROLES.some(r=>r[0]===k)));Object.entries(d.pick||{}).forEach(([k,id])=>{if(byId[id])T.pick[k]=id});T.table=TABLES[d.table]?d.table:"stil";T.why="";renderTable()}
+function loadDukning(d){d=d||{};T.season=SEASONS[d.season]?d.season:"middag";T.style=STY[d.style]?d.style:"lyx";T.guests=gCl(Math.round(+d.guests||6));T.on=new Set((Array.isArray(d.on)?d.on:Object.values(d.on||{})).filter(k=>ROLES.some(r=>r[0]===k)));Object.entries(d.pick||{}).forEach(([k,id])=>{if(byId[id])T.pick[k]=id});T.table=TABLES[d.table]?d.table:"stil";T.why="";renderTable()}
 $("#menuGo").addEventListener("click",async()=>{
   const q=$("#menuIn").value.trim();if(q.length<6){toast("Beskriv middagen med några ord");return}
   const note=$("#menuNote"),btn=$("#menuGo");btn.disabled=true;note.innerHTML='<i class="spin"></i>Tänker';
@@ -459,7 +465,7 @@ $("#menuGo").addEventListener("click",async()=>{
   const sample=await getSample();
   if(sample){try{
     const out=await sample.json(`Du hjälper en kund att duka i en svensk glasbutik. Kundens beskrivning: """${q.slice(0,500)}""". Välj roller bland ${JSON.stringify(ROLES.map(r=>r[0]))} (vatten=vattenglas, vin=vinglas, bubbel=champagne, drink=cocktail, ol=öl, avec=whisky eller avec, dessert=dessertskål, karaff=karaff, kaffe=kaffe efter maten). Välj stil bland ${JSON.stringify(Object.keys(STY))}. Svara bara med JSON: {"guests":heltal 2 till 12,"roles":[...],"style":"...","why":"en kort mening på svenska utan tankstreck"}.`,{modelTier:"quick"});
-    if(out&&Array.isArray(out.roles))plan={guests:Math.min(12,Math.max(2,parseInt(out.guests)||6)),roles:out.roles.filter(r=>ROLES.some(x=>x[0]===r)),style:STY[out.style]?out.style:T.style,why:String(out.why||"").slice(0,200),ai:true};
+    if(out&&Array.isArray(out.roles))plan={guests:gCl(parseInt(out.guests)),roles:out.roles.filter(r=>ROLES.some(x=>x[0]===r)),style:STY[out.style]?out.style:T.style,why:String(out.why||"").slice(0,200),ai:true};
   }catch(e){if(e&&e.code==="not_granted")aiOff=true}}
   if(!plan)plan=menuRules(q);track("tool_use",{tool:"beskriv-middagen",ai:!!plan.ai});
   T.guests=plan.guests;T.on=new Set(plan.roles.length?plan.roles:["vatten"]);T.style=plan.style;T.why=plan.why;if(plan.season)T.season=plan.season;
@@ -477,9 +483,13 @@ function menuRules(q){
   /* Alla sällskap räknas ihop: "2 vuxna och 3 barn" är fem */
   let g=0;for(const m of t.matchAll(new RegExp("(?:^|[^a-zåäöé\\d])(\\d{1,3}|"+N+")\\s*(?:st\\s)?(?:gäst|person|kuvert|vuxna|barn(?![a-zåäö])|vänner|kompisar|pers(?![a-zåäö]))","g")))g+=num(m[1]);
   if(!g){const m=t.match(new RegExp("(?:för|blir|är|vi|for)\\s+(\\d{1,3}|"+N+")(?![\\da-zåäö]|\\s*(?:rätt|sort|olika|kr|cl))"))||t.match(new RegExp("(?:^|[^a-zåäö])("+N+")(?![a-zåäö]|\\s+(?:rätt|sort|olika))"));if(m)g=num(m[1])}
+  /* "7 st", "jag och min sambo", "på tu man hand", eller bara en siffra */
+  if(!g){const m=t.match(/(?:^|[^\d])(\d{1,2})\s*st(?![a-zåäö])/);if(m)g=+m[1]}
+  if(!g&&/(?:jag|mig) och (?:min |mitt )?(?:sambo|man|fru|make|maka|partner|pojkvän|flickvän|kille|tjej|vän|kompis|mamma|pappa)(?![a-zåäö])|(?:sambo|man|fru|make|maka|partner|pojkvän|flickvän|kille|tjej)(?:n|en)? och (?:jag|mig)(?![a-zåäö])|tu man hand|romantisk|(?:^|[^a-zåäö])dejt|alla hjärtans|bröllopsdag|årsdag/.test(t))g=2;
+  if(!g){const m=t.match(/(?:^|[^\d,.:])(\d{1,2})(?![\d:%]|[.,]\d|\s*(?:rätt|sort|olika|kr|cl|år|-?tal|flask|timm|minut|grad|dec|jan|jun|jul|aug))/);if(m&&+m[1]>1)g=+m[1]}
   const roles=["vatten"];const why=[];
-  if(!dry&&has("(?:röd|vit|rosé)?vin(?:et|er|glas)?|(?:rött|vitt|rosé)(?! (?:vin|bord|porslin|glas))|vinprovning"+W+"|sake|lamm"+W+"|kött"+W+"|oxfilé"+W+"|vilt"+W+"|ost(?:ar|bricka)?|pasta|fisk"+W+"|skaldjur")){roles.push("vin");why.push("vinglas till maten")}
-  if(!dry&&has("bubbel|skumpa"+W+"|mousserande|champagne"+W+"|crémant|cava|prosecco|skål(?:a|en)?|nyår"+W+"|new year"+W+"|fördrink"+W)){roles.push("bubbel");why.push("bubbel till skålen")}
+  if(!dry&&has("(?:röd|vit|rosé)?vin(?:et|er|glas)?|(?:rött|vitt|rosé)(?! (?:vin|bord|porslin|glas))|vinprovning"+W+"|sake|lamm"+W+"|kött"+W+"|oxfilé"+W+"|vilt"+W+"|ost(?:ar|bricka)?|pasta|romantisk"+W+"|fisk"+W+"|skaldjur")){roles.push("vin");why.push("vinglas till maten")}
+  if(!dry&&has("bubbel|mimosa"+W+"|skumpa"+W+"|mousserande|champagne"+W+"|crémant|cava|prosecco|skål(?:a|en)?|nyår"+W+"|new year"+W+"|fördrink"+W)){roles.push("bubbel");why.push("bubbel till skålen")}
   if(!dry&&has("drink"+W+"|cocktail"+W+"|martini|gin|spritz|negroni"))roles.push("drink");
   if(!dry&&has("whisk"+W+"|avec|cognac|konjak|snaps"+W+"|schnapps|nubbe"+W+"|akvavit|julbord"+W+"|kräft"+W+"|crayfish")){roles.push("avec");why.push("avecglas")}
   if(has("kaffe|kaffet|espresso|te|tea|teet|glögg"+W)){roles.push("kaffe");why.push(has("glögg"+W)&&!has("kaffe"+W)?"glas till glöggen":has("te|tea|teet")&&!has("kaffe"+W+"|espresso")?"glas till teet":"kaffe efter maten")}
@@ -489,8 +499,8 @@ function menuRules(q){
   if(season&&!known&&!dry)SEASONS[season][1].on.forEach(r=>{if(!roles.includes(r)&&ROLES.some(x=>x[0]===r))roles.push(r)});
   if(roles.includes("vin")&&(+g||6)>=4&&!roles.includes("karaff"))roles.push("karaff");
   const style=has("jul"+W+"|christmas|elegant"+W+"|fin|fint|fina|lyx"+W)?"lyx":has("sommar"+W+"|midsommar"+W+"|färg"+W)?"fargstark":has("vintage|20-tal")?"vintage":has("enkel|enkelt|simple|vardag"+W)?"skandinavisk":season?SEASONS[season][1].style:T.style;
-  const txt=[why.length?"Vi lade till "+why.join(", ")+".":"",+g>12?"Studion visar högst 12 kuvert.":""].filter(Boolean).join(" ");
-  return {guests:Math.min(12,Math.max(2,+g||(season?SEASONS[season][1].guests:6))),roles,style,season:season||"middag",why:txt,none:!known&&!season&&!dry};
+  const txt=[why.length?"Vi lade till "+why.join(", ")+".":"",g>GMAX?`Studion räknar på högst ${GMAX} gäster.`:""].filter(Boolean).join(" ");
+  return {guests:gCl(g||(season?SEASONS[season][1].guests:6)),roles,style,season:season||"middag",why:txt,none:!known&&!season&&!dry};
 }
 
 /* Barstudion ligger nu i Färdiga set. Sparade barkit öppnar setet som motsvarar kitet */
@@ -533,9 +543,11 @@ const GOCC={
   foretag:["företagsgåva",{occ:["present"],props:["diskmaskin"]}],
   tack:["tack",{occ:["present"]}]
 };
+/* Glaset som främst är gjort för drycken går före ett som också fungerar */
+const GMAIN={vin:["rott","vitt"],bubbel:["champagne"],whisky:["whisky"],cocktail:["cocktail"],kaffe:["kaffe","te"]};
 function giftScore(p,a){
   const int=GINT[a.who][1](p),o=GOCC[a.occ][1],why=[];
-  let sc=int?6:0;if(int&&a.who!=="allt")why.push("Till "+GINT[a.who][0]);
+  let sc=int?6:0;const mitt=GMAIN[a.who];if(int&&mitt&&mitt.some(d=>tnMain(p.drinks,d)))sc+=p.drinks.length<2?2.8:2;if(int&&a.who!=="allt")why.push("Till "+GINT[a.who][0]);
   const occHit=(o.occ||[]).filter(x=>p.occ.includes(x)).length+(o.drinks||[]).filter(x=>p.drinks.includes(x)).length;
   sc+=occHit*1.5;if(occHit)why.push("Passar till "+GOCC[a.occ][0]);
   (o.props||[]).forEach(x=>{if(p.props.includes(x)){sc+=1.2;why.push(x==="kristall"&&p.cat!=="karaff"&&ADDP.grav!==null?"Kristall, kan graveras":PROPS[x])}});
@@ -543,6 +555,7 @@ function giftScore(p,a){
   if(a.style&&p.style.includes(a.style)){sc+=3;why.push(STYLEN[a.style])}
   if(a.for==="par"&&p.pack>=2){sc+=1;why.push(p.pack+" st i förpackningen")}
   if(a.for==="en"&&p.pack<=2)sc+=.5;
+  if(!why.length)why.push("Passar till: "+drinkList(p).slice(0,3).join(", "));
   return {p,sc:sc+p.pop*.05,int,why:[...new Set(why)].slice(0,3)};
 }
 // Ett set: bästa glaset plus glas som kompletterar det, inom budget. Samma serie först.
@@ -631,7 +644,7 @@ function renderJournal(){const t=JTOPIC.find(x=>x[0]===jTopic)||JTOPIC[0];
 const renderJournalHome=()=>{$("#journalHome").innerHTML=ART.slice(0,3).map(artCard).join("")};
 // Glas som hör till guidens ämne
 const artRel=x=>P.filter(p=>p.cat===x[0]||p.drinks.includes(x[0])||(x[0]==="kristall"&&p.props.includes("kristall"))||(x[0]==="middag"&&p.occ.includes("middag"))||(x[0]==="servis"&&p.occ.includes("vardag"))).slice(0,3);
-const ARTTOOL={vin:["glasguiden/","Starta Glasguiden"],champagne:["glasguiden/","Starta Glasguiden"],cocktail:["set/","Se färdiga set"],whisky:["set/","Se färdiga set"],middag:["dukning/","Öppna Dukningsstudion"],servis:["set/","Se Färdiga set"],kristall:["handla/kristallglas/","Se alla kristallglas"],skotsel:["glasskap/","Öppna Mitt glasskåp"]};
+const ARTTOOL={vin:["glasguiden/","Starta Glasguiden"],champagne:["glasguiden/","Starta Glasguiden"],cocktail:["drinkar/","Öppna Drinkboken"],whisky:["set/","Se färdiga set"],middag:["dukning/","Öppna Dukningsstudion"],servis:["set/","Se Färdiga set"],kristall:["handla/kristallglas/","Se alla kristallglas"],skotsel:["glasskap/","Öppna Mitt glasskåp"]};
 function renderArticle(slug){
   const x=artOf(slug||curSub);if(!x)return;curArt=x;const i=ART.indexOf(x);
   if(!S.read.includes(i)){S.read.push(i);save(true)}
@@ -675,25 +688,25 @@ function setCard(x,big,open){
   return `<article class="setc${big?" big":""}" data-set="${x.k}"><div class="setc-img"><img ${setSrc(x)} alt="" loading="lazy"><span class="mono">${esc(x.when)}</span></div>
   <div class="setc-b"><h3>${esc(x.name)}</h3><p>${esc(x.lead)}</p>
   <details class="setc-d"${open?" open":""}><summary><span>Vad ingår</span><span class="setc-th" aria-hidden="true">${L.map(l=>`<img src="${img(l.p,true)}" alt="">`).join("")}</span></summary><ul class="setc-l">${L.map(l=>`<li><button type="button" data-open="${l.p.id}"><img src="${img(l.p,true)}" alt=""><span><b>${esc(l.p.name)}</b><small>${l.p.pack>1?`${l.packs} × ${esc(packTxt(l.p))}, ${l.packs*l.p.pack} glas${l.packs*l.p.pack>l.need?`, ${l.need} behövs`:""}`:`${l.need} st`}</small></span></button><span class="setc-p">${kr(l.sum)}</span></li>`).join("")}</ul></details>
-  <div class="setc-g" role="group" aria-label="Antal gäster för ${esc(x.name)}"><span>Antal gäster</span><button type="button" data-sg="${x.k}~-1" aria-label="Färre gäster"${g<=2?" disabled":""}>−</button><output aria-live="polite">${g}</output><button type="button" data-sg="${x.k}~1" aria-label="Fler gäster"${g>=24?" disabled":""}>+</button></div>
+  <div class="setc-g" role="group" aria-label="Antal gäster för ${esc(x.name)}"><span>Antal gäster</span><button type="button" data-sg="${x.k}~-1" aria-label="Färre gäster"${g<=2?" disabled":""}>−</button><output aria-live="polite">${g}</output><button type="button" data-sg="${x.k}~1" aria-label="Fler gäster"${g>=GMAX?" disabled":""}>+</button></div>
   <div class="setc-sum"><div><b>${kr(sum)}</b><small>${kr(Math.round(sum/g))} per gäst</small></div>
   <div class="setc-a"><button type="button" class="btn btn-primary" data-setbuy="${x.k}">Lägg hela setet i varukorgen</button>${x.season?`<button type="button" class="small-btn" data-settable="${x.k}">Öppna i dukningen</button>`:""}<button type="button" class="small-btn" data-setsave="${x.k}">Spara som lista</button></div></div></div></article>`;
 }
 function renderSets(){$("#setList").innerHTML=SETS.map(x=>setCard(x)).join("")||`<p class="lead">Nya set är på väg. Duka själv så länge i Dukningsstudion.</p>`}
 document.addEventListener("click",e=>{
   const sg=e.target.closest("[data-sg]");
-  if(sg){const [k,d]=sg.dataset.sg.split("~");setG[k]=Math.max(2,Math.min(24,setG[k]+ +d));
+  if(sg){const [k,d]=sg.dataset.sg.split("~");setG[k]=gCl(setG[k]+ +d);
     const host=sg.closest("[data-set]").parentNode;
     $$(`[data-set="${k}"]`).forEach(c=>{const d=c.querySelector(".setc-d");c.outerHTML=setCard(SETS.find(x=>x.k===k),c.classList.contains("big"),d?d.open:null)});
     const card=host.querySelector(`[data-set="${k}"]`),f=card&&(card.querySelector(`[data-sg="${sg.dataset.sg}"]:not([disabled])`)||card.querySelector("[data-sg]:not([disabled])"));if(f)f.focus();return}
   const b=e.target.closest("[data-setbuy]");
-  if(b){const x=SETS.find(s=>s.k===b.dataset.setbuy),L=setLines(x,setG[x.k]),out=L.filter(l=>!inStock(l.p));L.filter(l=>inStock(l.p)).forEach(l=>addCart(l.p.id,l.packs,true));track("tool_add_all",{tool:"set",set:x.k});
+  if(b){const x=SETS.find(s=>s.k===b.dataset.setbuy),L=setLines(x,setG[x.k]),out=L.filter(l=>!inStock(l.p));L.filter(l=>inStock(l.p)).forEach(l=>addCart(l.p.id,Math.min(24,l.packs),true));track("tool_add_all",{tool:"set",set:x.k});
     toast(out.length?`${qn(x.name)} ligger i varukorgen, utom ${qn(out.map(l=>l.p.name).join(" och "))} som är slut just nu`:`${x.name} för ${setG[x.k]} ligger i varukorgen`);return}
   const t=e.target.closest("[data-settable]");
-  if(t){const x=SETS.find(s=>s.k===t.dataset.settable);applySeason(x.season);T.guests=Math.min(12,Math.max(2,setG[x.k]));T.on=new Set();const out=[];
+  if(t){const x=SETS.find(s=>s.k===t.dataset.settable);applySeason(x.season);T.guests=gCl(setG[x.k]);T.on=new Set();const out=[];
     /* Varje glas får en egen plats: är första rollen upptagen tas nästa som glaset passar i */
     x.it.forEach(([id])=>{const r=(ROLES.find(r=>r[2].includes(id)&&!T.on.has(r[0]))||[])[0];if(r){T.pick[r]=id;T.on.add(r)}else if(byId[id])out.push(byId[id].name)});
-    T.why=[setG[x.k]>12?`Studion visar högst 12 kuvert. Setet för ${setG[x.k]} gäster ligger kvar på sidan Färdiga set.`:"",out.length?out.join(", ")+" fick inte plats i studion.":""].filter(Boolean).join(" ");
+    T.why=[out.length?out.join(", ")+" fick inte plats i studion.":""].filter(Boolean).join(" ");
     pendingSeason=null;goto("dukning");renderTable();return}
   const v=e.target.closest("[data-setsave]");
   if(v){const x=SETS.find(s=>s.k===v.dataset.setsave),items=x.it.map(i=>i[0]).filter(i=>byId[i]),name=x.name.slice(0,40);

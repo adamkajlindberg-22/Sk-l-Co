@@ -27,7 +27,7 @@ function useCard(p){
     ${pl.length?`<div><dt class="mono">Häll upp</dt><dd>${pl.map(([l,c])=>`<span>${pourTxt(p,l,c)}</span>`).join("")}</dd></div>`:""}
     <div><dt class="mono">Diskmaskin</dt><dd>${dishTxt(p)}</dd></div>
     ${p.why?`<div><dt class="mono">Formen</dt><dd>${esc(p.why)}</dd></div>`:""}
-  </dl><div class="pdp-actions use-a">${artBtn(slug)}${artBtn("skota-glas")}</div></div>`}
+  </dl><div class="pdp-actions use-a">${drLank(p.id,p.shape,p.vol)}${artBtn(slug)}${artBtn("skota-glas")}</div></div>`}
 /* Svaret när man har valt dryck, och vilka av de egna glasen som fylls i skåpet (050-skap.js) */
 function tonightOut(){
   const own=S.owned.map(o=>{const p=byId[o.id];return {o,p,dr:p?(p.cat==="karaff"?[]:p.drinks):shapeDrinks(o.shape)}});
@@ -334,7 +334,7 @@ const VOCAB_ART={...TN_ART,vin:"vinglas-till-vilka-viner"};
 function answer(raw){
   const t=svQuery(raw);
   const names=namedIn(t,raw),named=names[0];
-  const vt=verktygSvar(t)||vardagMer(t,named);if(vt)return vt;
+  const vt=drinkSvar(t)||verktygSvar(t)||vardagMer(t,named);if(vt)return vt;
   /* Det man inte tycker om ska inte föreslås */
   const no=/alkohol/.test(t)?null:t.match(/(?:hatar|gillar (?:verkligen )?inte|tycker inte om|dricker (?:aldrig|inte)|vill inte ha)\s+([a-zåäöé]+(?:\s[a-zåäöé]+)?)/);
   if(no){const bad=VOCAB.filter(([k,,r])=>k==="drink"&&r.test(no[1])).map(x=>x[1]),rest=t.replace(no[0]," ");
@@ -574,7 +574,7 @@ viewHooks.handla=renderShop;
 viewHooks.glasguiden=()=>{const d=fa.drinks[fa.drinks.length-1]||"rott";if(!$("#gLine").getAttribute("d"))drawShape(...DRINKSHAPE[d]);if(!G3)glass3d(d)};
 viewHooks.upptack=()=>{if(swI<SWDECK.length)renderDeck()};
 
-viewHooks.dukning=()=>{if(pendingSeason){applySeason(pendingSeason);if(pendingGuests){T.guests=Math.min(12,Math.max(2,pendingGuests));renderTable()}pendingSeason=null;pendingGuests=0}else renderTable()};
+viewHooks.dukning=()=>{if(pendingSeason){applySeason(pendingSeason);if(pendingGuests){T.guests=gCl(pendingGuests);renderTable()}pendingSeason=null;pendingGuests=0}else renderTable()};
 viewHooks.provladan=renderTrial;
 viewHooks.set=renderSets;
 viewHooks.present=renderGift;

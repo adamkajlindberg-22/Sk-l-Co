@@ -17,7 +17,7 @@ NYA = {
     "ett": "P.splice(P.findIndex(p=>p.id==='coupe'),1);",
 }
 SIDOR = ["", "handla/", "handla/vinglas/", "hitta/", "glasguiden/", "upptack/", "dukning/", "set/", "present/", "brollop/",
-         "journal/", "journal/glas-till-gin-och-tonic/", "varumarken/", "glasskap/", "om/", "villkor/", "glas/bourgogne/"]
+         "journal/", "journal/glas-till-gin-och-tonic/", "varumarken/", "glasskap/", "om/", "villkor/", "drinkar/", "drinkar/negroni/", "drinkar/spritz/", "glas/bourgogne/"]
 DUK = {"season": "middag", "style": "lyx", "guests": 6, "on": ["vatten", "vin", "bubbel", "gammalt"],
        "pick": {"vatten": "bolja", "vin": "bourgogne", "bubbel": "coupe"}, "table": "stil"}
 STATE = {"ts": 1, "favs": ["bourgogne", "coupe"], "lists": [{"id": "l1", "name": "Önskelista", "type": "onske", "items": ["coupe"]}],

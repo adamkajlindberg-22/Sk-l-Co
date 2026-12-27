@@ -90,7 +90,7 @@ function followUp(t,raw){
   if(!short||/frakt|retur|konto|gravyr|inslag|betal|ångra|reklam|krossa|sönder/.test(t)||(/leverans|leverera/.test(t)))return null;
   const named=namedIn(t,raw).length>0;
   /* En egenskap hos glasen vi just pratade om */
-  if(!named&&!ks.length){const f=factOf(t),r=f&&(refOf(t,raw)||(words<=4&&!/glas(?![a-zåäöé])/.test(t)?{L:CH.focus&&byId[CH.focus]?[byId[CH.focus]]:shown}:null));
+  if(!named&&!ks.length){const f=/duk(?:a|ar|ning)/.test(t)?null:factOf(t),r=f&&(refOf(t,raw)||(words<=4&&!/glas(?![a-zåäöé])/.test(t)?{L:CH.focus&&byId[CH.focus]?[byId[CH.focus]]:shown}:null));
     if(r&&!/skillnad|varför|(?:^|\s)man(?:\s|$)/.test(t)){if(r.L.length===1)CH.focus=r.L[0].id;return r.L.slice(0,4).map(p=>`<p><b>${esc(p.name)}</b><br><span>${esc(f(p))}</span></p>`).join("")+(f(r.L[0])===careTxt(r.L[0])||/lager|Slut/.test(f(r.L[0]))?"":`<p class="note">Uppgifterna är exempel i visningsversionen.</p>`)}}
   /* Vilket av dem är billigast, störst, bäst? */
   if(!named&&!ks.length&&shown.length>1&&/vilke(?:n|t|a)|vad (?:skulle|rekommenderar)|vem/.test(t)&&!TW("ni|er|ert|era|butiken|sortimentet|hos er|vilket glas|vilka glas").test(t)){
@@ -115,7 +115,7 @@ function followUp(t,raw){
       return `<p>Det var alla glas jag har till det. Vill du se hela sortimentet?</p>`+lnk("handla/","Se alla glas")}}
   /* Nytt antal, ny budget eller ett krav: samma dryck som nyss */
   const b=priceIn(t),n=guestsIn(t)||countIn(b?t.replace(b[0]," "):t)||(!b&&words<=3?buyCount(" ta "+t).glas:0),ex=/diskmaskin/.test(t)?"som tål diskmaskin":/färg/.test(t)?"färgade":/munblås|tunna(?![a-zåäö])/.test(t)?"munblåsta":"";
-  if(!named&&!ks.length&&CH.keys.length&&(b||n||ex)&&!/varför|hur |vad är|skillnad|glas till|vilke[tn]a? glas|^(?:har ni|finns det|säljer ni|visa|jag (?:söker|letar))/.test(t)){const bud=b?+b[1].replace(/\s/g,""):CH.b,c=n||CH.cnt;return CH.keys.length>1?manyDrinks((c?c+" gäster ":"")+(bud?"under "+bud+" kr":""),CH.keys):answer(compose(CH.keys,{cnt:c,b:bud,gift:CH.gift,extra:ex}))}
+  if(!named&&!ks.length&&CH.keys.length&&(b||n||ex)&&!/varför|hur |vad är|skillnad|glas till|vilke[tn]a? glas|present|gåva|julklapp|(?:^|\s)kan (?:man|jag)|kristall|^(?:har ni|finns det|säljer ni|visa|jag (?:söker|letar))/.test(t)){const bud=b?+b[1].replace(/\s/g,""):CH.b,c=n||CH.cnt;return CH.keys.length>1?manyDrinks((c?c+" gäster ":"")+(bud?"under "+bud+" kr":""),CH.keys):answer(compose(CH.keys,{cnt:c,b:bud,gift:CH.gift,extra:ex}))}
   return null}
 function talk(raw){
   raw=tolka(raw);
@@ -124,6 +124,8 @@ function talk(raw){
   let h=followUp(t,raw);
   if(h===null&&ks.length>1&&!know&&!namedIn(t,raw).length&&/,|(?:^|\s)(?:och|samt|plus|sedan|sen)(?:\s|$)|&/.test(t))h=manyDrinks(t,ks)||null;
   if(h===null)h=answer(raw);
+  /* Glas till en drink vi har receptet på: länken till receptet följer med */
+  const dn=drNamnd(t);if(dn&&h.includes("data-add=")&&!h.includes('href="drinkar/'))h+=lnk(`drinkar/${dn.id}/`,"Se receptet i Drinkboken");
   /* Minnet: glasen som visades, drycken, antalet och budgeten */
   const ids=[...new Set([...h.matchAll(/data-add="([^"]+)"/g)].map(m=>m[1]))].filter(i=>byId[i]),N=namedIn(t,raw),b=priceIn(t),n=guestsIn(t)||countIn(b?t.replace(b[0]," "):t);
   if(ks.length&&ks.join()!==CH.keys.join()){CH.seen=[];CH.gift=false;if(!CH.cnt||n)CH.b=0}
@@ -149,6 +151,7 @@ const SITEIX=[
  ["Glasguiden","Ett glas för varje dryck, med skälen","glasguiden/",/glasguid|vilket glas|guide|välja glas/],
  ["Glas-swipe","Hitta din stil på en minut","upptack/",/swipe|svep|min stil/],
  ["Dukningsstudion","Duka bordet i 3D","dukning/",/duka|dukning|(?:^|\s)bord|(?:^|\s)3d(?![a-z])/],
+ ["Drinkboken","Recept och rätt glas, steg för steg","drinkar/",/drink|(?:c|m)ocktail|recept/],
  ["Färdiga set","Glas som hör ihop, räknade efter antal gäster","set/",/(?:^|\s)set(?![a-zåäö]{3})|färdig|gäster|^\d+ glas$/],
  ["Bröllopslistan","Önska glas och dela länken","brollop/",/bröllop|gifta|önskelist/],
  ["Presentguiden","En present efter mottagare och budget","present/",/present|gåva|julklapp|ge bort/],
@@ -171,14 +174,17 @@ function siteHits(q,glas){
   const ask=serviceAnswer(t),pre=w=>w.toLowerCase().startsWith(t),
     /* Den som skriver namnet på en sida ("bröllopslista") får sidan överst, före glasen */
     namn=t.length>5?SITEIX.find(x=>pre(x[0])):null,
+    /* En drink vid namn, eller alla drinkar med samma sprit */
+    dn=drNamnd(t),bas=DRBAS.find(x=>x[0]!=="alla"&&x[0]!=="utan"&&(t===x[0]||new RegExp("^"+x[0]+"drink").test(t))),
+    drk=dn?[dn]:bas?DRINKAR.filter(d=>d.bas.includes(bas[0])).slice(0,3):t.length>3?DRINKAR.filter(d=>pre(d.n)).slice(0,3):[],
     pages=SITEIX.filter(x=>x!==namn&&(x[3].test(t)||(t.length>3&&pre(x[0])))).slice(0,3),
     sets=SETS.filter(s=>s.it.every(i=>slot(i[0]))&&t.length>3&&(s.name.toLowerCase().includes(t)||t.includes(s.name.toLowerCase().replace(/(?:en|et)$/,"")))).slice(0,2),
     W=t.split(/[^a-zåäöé]+/).filter(w=>w.length>3&&!GSTOP.test(w)&&!/glas(?:en|et)?$/.test(w)),
     arts=W.length?ART.map(a=>{const ti=a[2].toLowerCase(),ing=a[3].toLowerCase(),br=a[4].join(" ").toLowerCase();return [a,W.reduce((n,w)=>{const s=w.length>5?w.slice(0,-1):w;return n+(ti.includes(s)?4:ing.includes(s)?2:br.includes(s)?.5:0)},0)/W.length]}).filter(x=>x[1]>=(glas?2:1)).sort((a,b)=>b[1]-a[1]).slice(0,glas?2:3).map(x=>x[0]):[];
   /* Hittar vi varken glas eller hjälp svarar glassommelierens kunskapsbank */
-  const kb=!ask&&!namn&&(!glas&&!pages.length||/^(?:hur|varför|vad är|ska man|kan man|när ska)(?![a-zåäö])|presentkort|gåvokort/.test(t))?kbAnswer(t,q+"?",false):"";
-  const rows=pages.map(x=>siteRow(x[2],x[0],x[1],x[4])).concat(sets.map(s=>siteRow("set/",s.name,"Färdigt set"))).concat(arts.map(a=>siteRow("journal/"+a[5]+"/",esc(a[2]),"Guide i Glasjournalen")));
-  if(!ask&&!kb&&!namn&&!rows.length)return {};
+  const kb=!ask&&!namn&&!dn&&(!glas&&!pages.length||/^(?:hur|varför|vad är|ska man|kan man|när ska)(?![a-zåäö])|presentkort|gåvokort/.test(t))?kbAnswer(t,q+"?",false):"";
+  const rows=(dn?[]:drk).map(d=>siteRow("drinkar/"+d.id+"/",esc(d.n),"Recept i Drinkboken")).concat(pages.map(x=>siteRow(x[2],x[0],x[1],x[4]))).concat(sets.map(s=>siteRow("set/",s.name,"Färdigt set"))).concat(arts.map(a=>siteRow("journal/"+a[5]+"/",esc(a[2]),"Guide i Glasjournalen")));
+  if(!ask&&!kb&&!namn&&!dn&&!rows.length)return {};
   /* Ett svar på en fråga står överst, före glasen */
-  return {any:true,first:(namn?`<div style="margin-bottom:14px">${siteRow(namn[2],namn[0],namn[1],namn[4])}</div>`:"")+(ask||kb?`<div class="s-ans msg bot">${ask||kb}</div>`:""),rest:rows.length?`<span class="mono s-h">${glas?"Mer om det du söker":"Hjälp och guider"}</span><div>${rows.join("")}</div>`:""};
+  return {any:true,first:(dn?`<div style="margin-bottom:14px">${siteRow("drinkar/"+dn.id+"/",esc(dn.n),"Recept i Drinkboken")}</div>`:"")+(namn?`<div style="margin-bottom:14px">${siteRow(namn[2],namn[0],namn[1],namn[4])}</div>`:"")+(ask||kb?`<div class="s-ans msg bot">${ask||kb}</div>`:""),rest:rows.length?`<span class="mono s-h">${glas?"Mer om det du söker":"Hjälp och guider"}</span><div>${rows.join("")}</div>`:""};
 }

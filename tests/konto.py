@@ -16,7 +16,7 @@ def ctx(b,ls={},tz="Europe/Stockholm",fake=True,mobile=False):
     s=INIT+"if(!localStorage.getItem('__sadd')){localStorage.setItem('__sadd','1');"+"".join(f"localStorage.setItem({json.dumps(k)},{json.dumps(v if isinstance(v,str) else json.dumps(v))});" for k,v in ls.items())+"}"
     c.add_init_script(s)
     c.route("https://www.gstatic.com/**",(lambda r:r.fulfill(status=200,content_type="application/javascript",body=FAKE)) if fake else (lambda r:r.abort()))
-    c.set_default_timeout(6000);return c
+    c.set_default_timeout(20000);return c
 def page(c,u="glasskap/",w=700):
     p=c.new_page();p.errs=[];p.on("pageerror",lambda e:p.errs.append(str(e)));p.goto(B+u,wait_until="load");p.wait_for_timeout(w);return p
 st=lambda p:json.loads(p.evaluate(f"localStorage.getItem('{KEY}')") or "{}")

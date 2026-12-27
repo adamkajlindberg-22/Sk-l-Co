@@ -29,7 +29,8 @@ function keyOf(u){
   const m=rel.match(/^glas\/([a-z]+)$/);if(m)return byId[m[1]]?"p-"+m[1]:"";
   const c=rel.match(/^handla\/([a-z]+)$/);if(c)return CATPAGE[c[1]]?"handla/"+c[1]:"";
   const j=rel.match(/^journal\/([a-z0-9-]+)$/);if(j)return artOf(j[1])?"journal/"+j[1]:"";
-  return VIEWS.includes(rel)&&rel!=="lista"&&rel!=="artikel"?rel:"";
+  const dr=rel.match(/^drinkar\/([a-z0-9-]+)$/);if(dr)return drOf(dr[1])?"drinkar/"+dr[1]:"";
+  return VIEWS.includes(rel)&&!["lista","artikel","drink"].includes(rel)?rel:"";
 }
 let linked=false;
 function route(){
@@ -59,6 +60,7 @@ function route(){
   }
   if(modal.classList.contains("open")&&modal.dataset.kind==="product")closeModal(true);
   if(k&&k.startsWith("journal/")){showView("artikel",k.slice(8));return}
+  if(k&&k.startsWith("drinkar/")){showView("drink",k.slice(8));return}
   if(k&&k.startsWith("handla/")){const [t,f]=CATPAGE[k.slice(7)];FACETS.forEach(x=>F[x[0]].clear());F[t].add(f);showView("handla");return}
   if(!k){
     history.replaceState(null,"",BASE);showView("hem");
@@ -66,9 +68,9 @@ function route(){
   }
   showView(k);
 }
-const TITLES={hem:"Rätt glas för varje skål",handla:"Handla glas",glasguiden:"Glasguiden",upptack:"Glas-swipe",dukning:"Dukningsstudion",provladan:"Provlådan",hitta:"Hitta ditt glas",brollop:"Bröllopslistan",artikel:"Glasjournalen",present:"Presentguiden",glasskap:"Mitt glasskåp",journal:"Glasjournalen",om:"Om oss och kontakt",varumarken:"Varumärken A till Ö",lista:"Önskelista",set:"Färdiga set",villkor:"Villkor och integritet"};
+const TITLES={hem:"Rätt glas för varje skål",handla:"Handla glas",glasguiden:"Glasguiden",upptack:"Glas-swipe",dukning:"Dukningsstudion",provladan:"Provlådan",hitta:"Hitta ditt glas",brollop:"Bröllopslistan",artikel:"Glasjournalen",drinkar:"Drinkboken",drink:"Drinkboken",present:"Presentguiden",glasskap:"Mitt glasskåp",journal:"Glasjournalen",om:"Om oss och kontakt",varumarken:"Varumärken A till Ö",lista:"Önskelista",set:"Färdiga set",villkor:"Villkor och integritet"};
 /* Sidans titel utan öppen produkt. I butiken följer den en ensam kategori. */
-function viewTitle(){const one=curView==="handla"&&shopOne();if(curView==="artikel"&&curArt)return curArt[2]+" · SKÅL & CO";return one?one[0]+" · SKÅL & CO":"SKÅL & CO · "+(TITLES[curView]||"")}
+function viewTitle(){const one=curView==="handla"&&shopOne();if(curView==="artikel"&&curArt)return curArt[2]+" · SKÅL & CO";if(curView==="drink"&&drD)return drD.n+" · Drinkboken · SKÅL & CO";return one?one[0]+" · SKÅL & CO":"SKÅL & CO · "+(TITLES[curView]||"")}
 let curSub="",nyT=0;
 /* En ny sida visas uppifrån. Delarna nedanför skärmen ritas en halv sekund senare, så att trycket svarar direkt */
 function vyNy(v){clearTimeout(nyT);$$(".view.ny").forEach(e=>e.classList.remove("ny"));const el=$(`[data-view="${v}"]`);if(!el)return;
@@ -79,7 +81,8 @@ function showView(v,sub=""){
   $$("[data-view]").forEach(el=>el.hidden=el.dataset.view!==v);
   curView=v;
   document.body.dataset.vy=v;
-  $$(".nav-links a,.mmenu a").forEach(a=>{if(keyOf(a.href)===(v==="artikel"?"journal":v))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(v!=="drink"){drTand(false);drStopp()}
+  $$(".nav-links a,.mmenu a").forEach(a=>{if(keyOf(a.href)===({artikel:"journal",drink:"drinkar"}[v]||v))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const titles=TITLES;
   document.title="SKÅL & CO · "+(titles[v]||"");
   const back=popNav?scrolls[location.href]||0:0;popNav=false;
@@ -532,9 +535,12 @@ const EN2SV=[
  [/\btwo\b/g,"två"],[/\bthree\b/g,"tre"],[/\bfour\b/g,"fyra"],[/\bfive\b/g,"fem"],[/\bsix\b/g,"sex"],[/\bseven\b/g,"sju"],[/\beight\b/g,"åtta"],[/\bten\b/g,"tio"],[/\btwelve\b/g,"tolv"],
  [/\b(shipping|postage)( (cost|fee|charge)s?)?\b/g,"frakt"],[/\bdelivery (cost|fee|charge)s?\b/g,"frakt"],[/\b(delivery time|how fast|how soon|how long does (delivery|shipping) take)\b/g,"leveranstid"],[/\b(delivery|deliver(ed)?)\b/g,"leverans"],[/\b(returns?|send (it |them )?back|refunds?|money back)\b/g,"retur"],[/\b(cancel|withdraw(al)?)\b/g,"ångra"],[/\b(cheapest|lowest price)\b/g,"billigast"],[/\b(cheap|affordable|inexpensive)\b/g,"billig"],[/\bdifference\b/g,"skillnad"],[/\b(broken|broke|cracked|smashed|shattered)\b/g,"gick sönder"],[/\b(pay|payment|paying)\b/g,"betal"],[/\bguests?\b/g,"gäster"],[/\bpeople\b/g,"personer"],[/\b(durable|sturdy|tough)\b/g,"tålig"],[/\bat home\b/g,"hemma"],[/\bhow many\b/g,"hur många"],[/\bwhy\b/g,"varför"],[/\bwhat is\b/g,"vad är"],
  [/\blead\b/g,"bly"],[/\b(origin|made in|which country)\b/g,"ursprung"],[/\b(weigh[st]?|weight)\b/g,"vikt"],[/\b(care|wash|clean)\b/g,"sköt"],[/\bmy (set|style)\b/g,"mitt set"],[/\b(i have|i own|my glas)\b/g,"mina glas"],[/\b(how (tall|high|big)|size|height|holds?|volume)\b/g,"mått"],[/\b(price|cost|costs)\b/g,"pris"],[/\bhow\b/g,"hur"],[/\bflutes?\b/g,"flöjt"],[/\bbetween\b/g,"mellan"],[/\band\b/g,"och"],[/\bor\b/g,"eller"]];
-function svQuery(q){let t=String(q).toLowerCase();if(isEn()){EN2SV.forEach(([r,v])=>{t=t.replace(r,v)});t=t.replace(/\btable\b/g,"dukning")}return t}
+/* Den som skriver engelska på den svenska sajten ska också bli förstådd */
+const ENGT=/\b(?:with|the|what|which|how|glasses|dinner|does|wine|people)\b/;
+function svQuery(q){let t=String(q).toLowerCase();if(isEn()||ENGT.test(t)){EN2SV.forEach(([r,v])=>{t=t.replace(r,v)});t=t.replace(/\btable\b/g,"dukning")}return t}
 /* Fler vardagsord på engelska. Hela uttryck först, före de enskilda orden */
-EN2SV.unshift([/\b(which|what) glass(es)?\b/g,"vilket glas"],[/\bdo (i|we|you) (really )?need different glasses\b/g,"behöver man olika glas"],[/\btallest glass(es)?\b/g,"högsta glas"],[/\bvilket glas is (the )?tallest\b/g,"vilket glas är högst"],[/\b(arrive|come|get here) (safely|intact|unbroken|whole|in one piece)\b/g,"kommer hela"],[/\b(something hot|hot (drinks?|water|liquids?))\b/g,"varm dryck"],[/\bwhat should (i|we) (choose|pick|get|take)(?=[?!. ]*$)/g,"vad ska jag välja"],[/\b(talk|speak|chat) (to|with) (a |an |some ?)?(human|person|one|body|agent)\b/g,"prata med en människa"],[/\bmy (girlfriend|boyfriend|wife|husband|partner|mum|mom|mother|dad|father|sister|brother|friend|boss)\b/g,"till min vän"],[/\b(is turning|turns|turning)(?= \d)/g,"fyller"]);
+EN2SV.unshift([/\bhow (?:do|can|should|would) (?:i|you|we|one) (?:make|mix|stir|shake|build)\b|\bhow (?:is|to) (?:make|mix|made)\b/g,"hur gör man"],[/\brecipes?\b/g,"recept"],[/\bwhat(?:'s| is) in an?\b/g,"vad är det i en"],[/\bmake with\b/g,"göra med"],[/\bwelcome drinks?\b/g,"välkomstdrink"],[/\bhow much\b(?! (?:does|do|is|are|should|would|can)\b)/g,"hur mycket"],[/\bpeople\b/g,"personer"],[/\bhow much ice\b/g,"hur mycket is"],[/\bboss\b/g,"chef"],[/\bdrinks? book\b/g,"drinkboken"],[/\b(?:put|wash|clean) crystal\b.{0,12}\bdishwasher\b|\bcrystal\b.{0,24}\bdishwasher\b/g,"kristall i diskmaskin"],[/\bdrink idea(s)?\b/g,"drinktips"],
+ [/\b(which|what) glass(es)?\b/g,"vilket glas"],[/\bdo (i|we|you) (really )?need different glasses\b/g,"behöver man olika glas"],[/\btallest glass(es)?\b/g,"högsta glas"],[/\bvilket glas is (the )?tallest\b/g,"vilket glas är högst"],[/\b(arrive|come|get here) (safely|intact|unbroken|whole|in one piece)\b/g,"kommer hela"],[/\b(something hot|hot (drinks?|water|liquids?))\b/g,"varm dryck"],[/\bwhat should (i|we) (choose|pick|get|take)(?=[?!. ]*$)/g,"vad ska jag välja"],[/\b(talk|speak|chat) (to|with) (a |an |some ?)?(human|person|one|body|agent)\b/g,"prata med en människa"],[/\bmy (girlfriend|boyfriend|wife|husband|partner|mum|mom|mother|dad|father|sister|brother|friend|boss)\b/g,"till min vän"],[/\b(is turning|turns|turning)(?= \d)/g,"fyller"]);
 /* Frågor om verktygen */
 EN2SV.unshift([/\b(shelf|shelves|cupboard)\b/g,"hylla"],[/\b(fit|fits|room for)\b(?=.*\bhylla\b)/g,"får plats"],[/\b(send|share)\b(?=.*\b(table setting|table|setting|suggestions|results?)\b)/g,"skicka"],[/\btable setting\b/g,"dukning"],[/\b(challenge|compete with)\b/g,"utmana"],[/\b(match )?percent(age)?s?\b/g,"matchprocent"],[/\b(picture|image|photo) of my style\b/g,"bild av min stil"],[/\b(already have|already own)\b/g,"har redan"],[/\b(impress|date night|romantic)\b/g,"imponera"],[/\bpicnics?\b/g,"picknick"]);
 EN2SV.push([/\b(large|big)\b/g,"stora"],[/\bsmall\b/g,"små"],[/\btall(est)?\b/g,"höga"],[/\b(handmade|hand.?crafted)\b/g,"handgjorda"],[/\bmugs?\b/g,"muggar"],[/\bblue\b/g,"blå"],[/\b(yellow|gold)\b/g,"gula"],[/\bblack\b/g,"svarta"],[/\bpink\b/g,"rosa"],[/\bribbed\b/g,"räfflade"],[/\b(wrong|incorrect) (glas|item|order)\b/g,"fel glas"],[/\b(change|edit|modify) (my |the )?order\b/g,"ändra beställning"],[/\bmy (last )?orders?\b/g,"min order"],[/\breceipt\b/g,"kvitto"],[/\bstudent erbjudande\b|\b(discount|promo) code\b/g,"rabattkod"],[/\b(human|real person)\b/g,"människa"],[/\bhelp( me)?(?=[?!. ]*$)/g,"hjälp mig"],[/\b(spicy( food)?|curry)\b/g,"curry"],[/\b(bbq|barbecue|grill(ed|ing)?)\b/g,"grillat"],[/\bchicken\b/g,"kyckling"],[/\bwithout (a )?(fot|stem)\b|\bstemless\b/g,"utan fot"],[/\b(nicest|prettiest|most beautiful)\b/g,"snyggast"],[/\b(climate|environment(al(ly)?)?)\b/g,"klimat"],[/\b(scam|trustworthy|legit)\b/g,"bluff"],[/\b(small (kitchen|flat|apartment)|små (kitchen|flat|apartment))\b/g,"liten lägenhet"]);

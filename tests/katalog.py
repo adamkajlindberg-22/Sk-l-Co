@@ -121,7 +121,7 @@ def run(b, name, vp):
     check("2 st" in gk and "· serie" not in gk and pg.locator("#gk .sk-g.miss").count() == 0 and "undefined" not in gk, f"{name}: Mina glas för ett glas utan serie: {gk[:300]}")
 
     # Jämför fyra glas, Glasguiden, Glas-swipe, set, sommelieren och I kväll ska klara de nya glasen
-    for url, sel in [("glasguiden/", "[data-fa]"), ("upptack/", ".scard, .deck"), ("set/", "#setList [data-set]"), ("hitta/", "a, button"), ("varumarken/", "#brandList")]:
+    for url, sel in [("glasguiden/", "[data-fa]"), ("upptack/", ".scard, .deck"), ("set/", "#setList [data-set]"), ("drinkar/", ".dr-card"), ("drinkar/negroni/", "#drNext"), ("hitta/", "a, button"), ("varumarken/", "#brandList")]:
         pg.goto(B + url, wait_until="load")
         pg.wait_for_timeout(500)
         check(pg.locator(sel).count() > 0, f"{name}: {url} ska ritas med många glas")

@@ -40,17 +40,17 @@ def run(p, name, opts, lang="sv"):
         assert hits and all("Dessert" not in h for h in hits), hits
         ctx.close(); b.close(); return
 
-    # Färdiga set till dukningen: alla glas följer med och antalet stannar vid studions tak
+    # Färdiga set till dukningen: alla glas och alla gäster följer med, även när bordet bara visar tolv platser
     go("set/")
     js("(()=>{const c=document.querySelector('#setList [data-settable]').closest('[data-set]');window.__k=c.dataset.set})()")
     for _ in range(16):
         js("document.querySelector(`#setList [data-set=\"${__k}\"] [data-sg$='~1']`).click()")
     names = js("[...document.querySelectorAll(`#setList [data-set=\"${__k}\"] .setc-l b`)].map(x=>x.textContent)")
     js("document.querySelector(`#setList [data-set=\"${__k}\"] [data-settable]`).click()"); wait(700)
-    assert pg.url.endswith("/dukning/") and pg.inner_text("#gNum") == "12", (pg.url, pg.inner_text("#gNum"))
+    assert pg.url.endswith("/dukning/") and pg.inner_text("#gNum") == "22", (pg.url, pg.inner_text("#gNum"))
     det = pg.inner_text("#tDetail")
     assert all(n in det for n in names), (names, det)
-    assert "12" in pg.inner_text("#tWhy")
+    assert "12" in pg.inner_text("#gNote") and "22" in pg.inner_text("#gNote"), pg.inner_text("#gNote")
     # Ovanifrån: alla glas står på bordet
     js("document.querySelector('[data-tv=\"top\"]').click()"); wait(300)
     off = js("[...document.querySelectorAll('#tableSvg circle')].filter(c=>+c.getAttribute('r')<16).filter(c=>{const x=+c.getAttribute('cx'),y=+c.getAttribute('cy'),r=+c.getAttribute('r');return x-r<110||x+r>890||y-r<110||y+r>450}).length")

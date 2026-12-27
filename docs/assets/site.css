@@ -2865,3 +2865,124 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes):empty{min-height
 .t-dryck .seg{display:flex;gap:4px}
 .t-dryck .seg button{min-width:44px;height:44px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
 .t-dryck .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* ---------- Version 63: Drinkboken ---------- */
+.dr-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 20px}
+.dr-top .small-btn{flex:none}
+.dr-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.dr-card{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:22px 14px 18px;border:1px solid var(--line);border-radius:var(--r3);color:inherit;text-align:center;text-decoration:none;transition:border-color .3s,transform .5s var(--ease)}
+.dr-bild{display:flex;align-items:flex-end;justify-content:center;height:166px;margin-bottom:14px}
+.dr-card .gf{height:calc(var(--h)*.58px)}
+.dr-card b{font-family:var(--serif);font-weight:400;font-size:20px;line-height:1.2}
+.dr-card small{color:var(--muted);font-size:14px}
+.dr-card em{font-style:normal;color:var(--accent);font-size:13px}
+@media (hover:hover){.dr-card:hover{border-color:var(--accent);transform:translateY(-3px)}.dr-card:hover .gf-l{animation:gffill 1s var(--ease) both}}
+.dr-tom{padding:30px 0 60px}
+.dr-not{margin-top:22px}
+/* Isen faller ner, garneringen landar */
+.dr-is rect{fill:color-mix(in srgb,var(--ink) 16%,transparent);stroke:color-mix(in srgb,var(--ink) 46%,transparent);stroke-width:1;vector-effect:non-scaling-stroke;opacity:0;transform:translateY(-46px);transition:opacity .25s calc(var(--i)*60ms),transform .6s calc(var(--i)*60ms) cubic-bezier(.3,1.35,.5,1)}
+.dr-is.on rect{opacity:1;transform:none}
+.dr-dek{opacity:0;transform:translateY(-18px);transition:opacity .4s,transform .7s var(--ease)}
+.dr-dek.on{opacity:1;transform:none}
+.dr-kant{opacity:0;transition:opacity .4s}
+.dr-kant.on{opacity:1}
+.dr-salt{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-dasharray:.5 4.5;vector-effect:none}
+.dr-g .gf-l path{transition:fill .9s}
+/* En drink */
+.dr{display:grid;gap:26px 56px;padding-top:clamp(104px,10vw,130px)}
+.dr-h h1{font-size:clamp(34px,4.6vw,60px);margin:6px 0 10px}
+.dr-h .lead{margin:0}
+.dr-scen{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:clamp(20px,5vw,64px);height:clamp(270px,52vh,500px);padding:46px 20px 30px;border:1px solid var(--line);border-radius:var(--r3);background:radial-gradient(110% 90% at 50% 8%,color-mix(in srgb,var(--accent) 20%,var(--surface)),var(--surface) 72%);overflow:hidden}
+.dr-scen::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:color-mix(in srgb,var(--bg) 55%,transparent);border-top:1px solid var(--line)}
+.dr-scen .gf{z-index:1;height:min(calc(var(--h)*1.7px),100%);transition:opacity .5s,transform .8s var(--ease)}
+.dr-scen .dr-shaker{opacity:0;transform:translateX(30%) rotate(24deg);position:absolute;left:12%;bottom:30px;height:min(calc(var(--h)*1.3px),66%)}
+.dr-s.skak .dr-shaker{opacity:1;transform:none}
+.dr-s.skak .dr-g:not(.dr-shaker){opacity:.4;transform:translateX(56%) scale(.8);transform-origin:50% 100%}
+@keyframes drskak{0%,100%{transform:none}12%,38%,62%,86%{transform:translate(-5px,-16px) rotate(-7deg)}25%,50%,75%{transform:translate(5px,4px) rotate(7deg)}}
+@keyframes drror{0%,100%{transform:none}20%,60%{transform:skewY(5deg)}40%,80%{transform:skewY(-5deg)}}
+.skak-nu .dr-shaker{animation:drskak .72s ease-in-out}
+.ror-nu .dr-shaker .gf-l{animation:drror .72s ease-in-out}
+.dr-cl{min-height:26px;margin:14px 0 12px;text-align:center;color:var(--ink2);font-size:16px}
+.dr-cl b{font-family:var(--serif);font-weight:400;font-size:22px;color:var(--ink)}
+/* Knappen ligger still på samma plats genom alla steg */
+.dr-k{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.dr-k .btn{grid-column:2;min-width:300px;justify-content:center;gap:6px}
+.dr-k .small-btn{grid-column:1;grid-row:1;justify-self:end}
+.dr-ant{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--line2)}
+.dr-ant .guests{margin:0}
+.dr-l{list-style:none;margin:0;padding:0}
+.dr-l li{border-bottom:1px solid var(--line)}
+.dr-l button,.dr-forst .dr-l li{display:grid;grid-template-columns:18px 76px minmax(0,1fr);align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.dr-forst .dr-l li{display:flex;cursor:auto}
+.dr-l i{width:14px;height:14px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.dr-l i.x,.dr-l i.g{background:none}
+.dr-l i.g{border-style:dashed}
+.dr-l b{font-weight:500;font-variant-numeric:tabular-nums}
+.dr-l .hel{grid-column:2/-1;color:var(--ink2)}
+.dr-l .on{color:var(--muted)}
+.dr-l .on i{background:var(--accent)!important;border-color:var(--accent)}
+.dr-l .on .hel{color:inherit}
+.dr-l .nu button{color:var(--ink)}
+.dr-l .nu i{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 34%,transparent)}
+.dr-tips{margin:16px 0;color:var(--ink2)}
+.dr-glas h2,.dr-mer h2{font-size:26px;margin:0 0 14px}
+.dr-p{display:flex;gap:18px;align-items:flex-start}
+.dr-p img{border-radius:var(--r1);object-fit:cover}
+.dr-p b{font-weight:500}
+.dr-p p{margin:6px 0;color:var(--ink2);font-size:15px}
+.dr-p .note{color:var(--muted)}
+.dr-p .btn{margin-top:6px}
+.dr-mer{margin:clamp(40px,6vw,70px) 0 20px}
+/* I chatten och i skåpet */
+.dr-re{list-style:none;margin:8px 0;padding:0}
+.dr-re li{padding:5px 0;border-bottom:1px solid var(--line)}
+.dr-rad{display:grid;gap:6px;margin:8px 0 10px}
+.dr-rad a{display:block;padding:10px 14px;border:1px solid var(--line2);border-radius:var(--r1);color:inherit;text-decoration:none}
+.dr-rad b{font-weight:500}
+.dr-rad small{display:block;color:var(--muted);font-size:14px}
+.hitta-row{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (min-width:900px){
+  .dr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;align-items:start}
+  .dr-h{grid-column:2}
+  .dr-s{grid-column:1;grid-row:1/4;position:sticky;top:96px}
+  .dr-r,.dr-glas{grid-column:2}
+}
+@media (max-width:1080px){.dr-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.dr-mer .dr-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hitta-row{grid-template-columns:repeat(2,minmax(0,1fr))}.hitta-row>:first-child{grid-column:1/-1}}
+@media (max-width:820px){.dr-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){
+  .hitta-row{grid-template-columns:1fr}
+  .dr-top{flex-direction:column;gap:0}
+  .dr-top .jtopics{width:calc(100% + 36px)}
+  .dr-top .small-btn{margin-bottom:16px}
+  .dr-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .dr-mer .dr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dr-mer .dr-card:nth-child(n+5){display:none}
+  .dr-card{padding:18px 10px 16px}
+  .dr-bild{height:150px}
+  .dr-card .gf{height:calc(var(--h)*.52px)}
+  .dr-card b{font-size:18px}
+  .dr{padding-top:84px;gap:18px}
+  .dr-h h1{font-size:30px;margin:2px 0 6px}
+  .dr-h .lead{font-size:16px}
+  .dr-scen{height:clamp(230px,36vh,320px);padding:34px 14px 24px}
+  .dr-k{grid-template-columns:auto minmax(0,1fr)}
+  .dr-k .btn{min-width:0;width:100%;padding-left:14px;padding-right:14px}
+  .dr-k .small-btn[hidden]+.btn,.dr-k .btn:first-child:has(+[hidden]){grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){.dr-is rect,.dr-dek,.dr-kant,.dr-scen .gf,.dr-g .gf-l path{transition:none}.dr-card:hover .gf-l{animation:none}}
+/* Hålls en knapp för antal intryckt ska telefonen inte markera text */
+.guests .round{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media print{.dr-scen,.dr-k,.dr-cl,.dr-mer,.dr-top,.dr-ant .round{display:none!important}.dr{display:block;padding-top:0}}
+/* Liggande mobil: glaset till vänster och receptet till höger, så att båda syns */
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px){
+  .dr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;align-items:start;gap:12px 28px;padding-top:76px}
+  .dr-h,.dr-r,.dr-glas{grid-column:2}
+  .dr-s{grid-column:1;grid-row:1/4;position:sticky;top:68px}
+  .dr-h h1{font-size:26px;margin:0 0 4px}
+  .dr-scen{height:max(150px,calc(100dvh - 182px));padding:18px 14px 14px}
+  .dr-scen::after{height:26px}
+  .dr-cl{margin:6px 0}
+  .dr-k{grid-template-columns:auto minmax(0,1fr)}
+  .dr-k .btn{min-width:0;width:100%}
+  .dr-k .btn:first-child:has(+[hidden]){grid-column:1/-1}
+}

@@ -49,7 +49,7 @@ with sync_playwright() as p:
     pg.click("#gk .gkd-tabs [data-gtab='glas']"); ren("Mina glas")
     pg.click(".sk-g:not(.miss)"); pg.wait_for_timeout(400); ren("glaset i skåpet")
     check("series" in pg.inner_text("#gk").lower() and "serie " not in pg.inner_text("#gk").lower(), "serien i Mina glas ska vara på engelska")
-    for u in ("glasguiden/?dryck=rott.cocktail&nar=middag&pris=0&antal=6", "present/", "set/", "brollop/", "dukning/", "hitta/?spel"):
+    for u in ("glasguiden/?dryck=rott.cocktail&nar=middag&pris=0&antal=6", "present/", "set/", "brollop/", "dukning/", "drinkar/", "drinkar/spritz/", "hitta/?spel"):
         pg.goto(B + u); pg.wait_for_timeout(600); ren(u)
     check(not fel, str(fel)); b.close()
 print("engelska med riktiga glas ok")

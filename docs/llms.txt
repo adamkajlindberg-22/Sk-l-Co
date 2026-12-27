@@ -11,6 +11,7 @@
 - [Dukningsstudion](https://adamkajlindberg-22.github.io/Sk-l-Co/dukning/)
 - [Presentguiden](https://adamkajlindberg-22.github.io/Sk-l-Co/present/)
 - [Färdiga set](https://adamkajlindberg-22.github.io/Sk-l-Co/set/)
+- [Drinkboken](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/)
 - [Bröllopslistan](https://adamkajlindberg-22.github.io/Sk-l-Co/brollop/)
 - [Glasjournalen](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/)
 - [Om oss och kontakt](https://adamkajlindberg-22.github.io/Sk-l-Co/om/)
@@ -61,6 +62,33 @@
 - [Vilket glas till glögg?](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/glas-till-glogg/): Små glas som tål värme, och gärna med öra.
 - [Karaff: när ska vinet luftas?](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/karaff-och-luftning/): Unga och strama viner vinner mest. Gamla viner hälls varsamt.
 - [Så får du bort fläckar och beläggning på glas](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/flackar-pa-glas/): Kalk går att få bort. Repor och etsning gör det inte.
+
+## Drinkboken
+
+- [Negroni](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/negroni/): Bitter, söt och stark i lika delar.
+- [Gin och tonic](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/gin-och-tonic/): Frisk och lätt bitter, med mycket is.
+- [Dry Martini](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/dry-martini/): Kall, ren och stark.
+- [Old Fashioned](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/old-fashioned/): Whiskey, lite socker och tid.
+- [Whiskey Sour](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/whiskey-sour/): Syrlig och rund.
+- [Manhattan](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/manhattan/): Mörk, len och kryddig.
+- [Daiquiri](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/daiquiri/): Rom, lime och socker. Inget mer.
+- [Mojito](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/mojito/): Mynta, lime och bubblor.
+- [Espresso Martini](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/espresso-martini/): Kaffe och skum, efter middagen.
+- [Moscow Mule](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/moscow-mule/): Ingefära som värmer och lime som friskar upp.
+- [Cosmopolitan](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/cosmopolitan/): Rosa, frisk och lagom syrlig.
+- [Margarita](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/margarita/): Syrlig, med salt på halva kanten.
+- [Paloma](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/paloma/): Grapefrukt, lime och en nypa salt.
+- [Spritz](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/spritz/): Lätt bitter och bubblig, före maten.
+- [French 75](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/french-75/): Gin och citron med champagne på toppen.
+- [Kir Royale](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/kir-royale/): Svarta vinbär och champagne.
+- [Irish Coffee](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/irish-coffee/): Varmt kaffe under kall grädde.
+- [Fläder och lime](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/flader-och-lime/): Blommig och frisk, utan alkohol.
+- [Mojito utan alkohol](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/mojito-utan-alkohol/): Samma mynta och lime, utan rom.
+- [Ingefära och gurka](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/ingefara-och-gurka/): Stark ingefära mot sval gurka, utan alkohol.
+- [Tranbärsbubbel](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/tranbarsbubbel/): Rött bubbel till skålen, utan alkohol.
+- [Iste med citron](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/iste-med-citron/): Kallt te med syra och lite sötma, utan alkohol.
+- [Espresso Tonic](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/espresso-tonic/): Kall tonic under en espresso, utan alkohol.
+- [Varm äppelmust](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/varm-appelmust/): Kanel och äpple när det är kallt ute, utan alkohol.
 
 ## Glas (exempel)
 

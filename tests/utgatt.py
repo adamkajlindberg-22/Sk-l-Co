@@ -31,7 +31,7 @@ with sync_playwright() as p:
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         pg.on("console", lambda m: m.type == "error" and "Failed to load resource" not in m.text and "gstatic" not in m.text and errs.append(m.text[:200]))
-        pages = ["", "handla/", "glasskap/", "brollop/", "hitta/", "set/", "dukning/", "upptack/", "glasguiden/"]
+        pages = ["", "handla/", "glasskap/", "brollop/", "hitta/", "set/", "dukning/", "upptack/", "glasguiden/", "drinkar/", "drinkar/negroni/"]
         for u in pages:
             pg.goto(B + u, wait_until="load")
             pg.wait_for_timeout(500)

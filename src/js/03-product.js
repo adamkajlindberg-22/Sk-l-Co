@@ -131,7 +131,7 @@ function openProduct(id){
   <div class="pdp-tools" role="group" aria-label="Mer med glaset">
     ${TRIAL_ON?'<button type="button" class="pt" id="pTrial">Lägg i provlådan</button>':""}
     <button type="button" class="pt" id="pTable">Se i en dukning</button>
-    <button type="button" class="pt" id="pAsk">Fråga sommelieren</button>
+    <button type="button" class="pt" id="pAsk">Fråga sommelieren</button>${drLank(p.id,p.shape,p.vol,"pt")}
     <button type="button" class="pt" id="pOwn" aria-pressed="${owned}">${owned?"Finns i mitt glasskåp":"Jag har detta glas"}</button>
     ${p.series?`<button type="button" class="pt" id="pWatch" aria-pressed="${watching}">Bevaka serien ${esc(p.series)}</button>`:""}
   </div>

@@ -1,7 +1,7 @@
 import asyncio,json,collections
 from playwright.async_api import async_playwright
 AXE=open("node_modules/axe-core/axe.min.js").read()
-VIEWS=["hem","handla","glasguiden","upptack","dukning","provladan","hitta","brollop","present","glasskap","journal","om","varumarken","villkor"]
+VIEWS=["hem","handla","glasguiden","upptack","dukning","provladan","hitta","brollop","present","glasskap","journal","om","varumarken","villkor","drinkar"]
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=["--no-sandbox"])
@@ -12,7 +12,7 @@ async def main():
             await pg.evaluate(f"localStorage.setItem('skal-skin','{skin}');localStorage.setItem('skal-consent','no')")
             await pg.reload(wait_until="networkidle")
             await pg.add_script_tag(content=AXE)
-            targets=[(v,f"location.hash='{v}'") for v in VIEWS]+[("pdp","location.hash='p-bourgogne'"),("search","location.hash='handla';document.querySelector('#searchBtn').click()"),("cart","document.querySelector('[data-sclose]')?.click();document.querySelector('#cartBtn').click()"),("mega","document.querySelector('[data-close]').click();location.hash='journal';document.querySelector('#megaBtn').click()")]
+            targets=[(v,f"location.hash='{v}'") for v in VIEWS]+[("drink","document.querySelector('.dr-card').click()"),("pdp","location.hash='p-bourgogne'"),("search","location.hash='handla';document.querySelector('#searchBtn').click()"),("cart","document.querySelector('[data-sclose]')?.click();document.querySelector('#cartBtn').click()"),("mega","document.querySelector('[data-close]').click();location.hash='journal';document.querySelector('#megaBtn').click()")]
             for name,js in targets:
                 await pg.evaluate(js);await pg.wait_for_timeout(700)
                 if name=="hem": await pg.evaluate("window.scrollTo(0,document.body.scrollHeight)");await pg.wait_for_timeout(1500);

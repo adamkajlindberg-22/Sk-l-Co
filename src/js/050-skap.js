@@ -38,7 +38,7 @@ function skInfo(tnOut){
   if(i>=0){const o=S.owned[i],p=byId[o.id],sh=skShape(o),dr=[...new Set((shapeDrinks(sh)||[]).filter(d=>d!=="vin"))];
     const step=`<div class="guests sk-antal"><button type="button" class="round" data-ocount="${i}~-1" aria-label="En färre">−</button><output>${o.count}</output><button type="button" class="round" data-ocount="${i}~1" aria-label="En till">+</button><span class="note">hemma</span></div>`;
     return `<div class="sk-kort"><span class="mono">${p&&p.series?`Serie ${esc(p.series)}`:p?esc(p.mat):skAnon(o)?"Eget glas":esc(SHNAME[sh])}</span><h3 class="gk-h">${skName(o)}</h3>${step}
-      ${p?useCard(p):`${dr.length?`<p>Formen passar till ${esc(drinkList({drinks:dr}).join(", "))}.</p>`:""}<p class="note">Måtten på egna glas känner vi inte till.</p>
+      ${p?useCard(p):`${dr.length?`<p>Formen passar till ${esc(drinkList({drinks:dr}).join(", "))}.</p>`:""}<p class="note">Måtten på egna glas känner vi inte till.</p>${(l=>l?`<div class="pdp-actions">${l}</div>`:"")(drLank("form:"+sh,sh))}
       <form class="inline-form" id="ownRen"><input id="ownNamn" value="${skAnon(o)?"":esc(o.name)}" placeholder="Ge glaset ett namn, till exempel Mormors" aria-label="Glasets namn" maxlength="50"><button class="small-btn">Spara namn</button></form>`}
       <div class="pdp-actions sk-slut"><button type="button" class="small-btn" data-broke="${i}">Ett gick sönder</button>${p?`<button type="button" class="small-btn" data-open="${p.id}">Se glaset</button>`:""}</div></div>`}
   return tnOut||(tnDrink?"":skBjud())}
