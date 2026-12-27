@@ -33,7 +33,7 @@
 <script>try{if(localStorage.getItem("skal-lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("lang-wait")}}catch(e){}</script>
 <script>try{var s=localStorage.getItem("skal-skin");if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SKÅL & CO","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/","description":"Glas, koppar och karaffer från Europas glasbruk. Visningsversion."}</script>
-<link rel="stylesheet" href="assets/site.css?v=c4b2cb9c">
+<link rel="stylesheet" href="assets/site.css?v=8b6f942c">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Vilket glas till kaffe och latte?","description":"Värme, tyngd och att se lagren. Välj efter hur du dricker.","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/journal/glas-till-kaffe/","inLanguage":"sv","publisher":{"@type":"Organization","name":"SKÅL & CO"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/"},{"@type":"ListItem","position":2,"name":"Glasjournalen","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/journal/"},{"@type":"ListItem","position":3,"name":"Vilket glas till kaffe och latte?","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/journal/glas-till-kaffe/"}]}</script>
 </head>
@@ -81,7 +81,7 @@
 <div class="mmenu" id="mmenu" aria-hidden="true" inert>
   <div class="mm-tools"><button type="button" data-mm="search">Sök</button><a href="glasskap/" data-gtab="sparat">Favoriter</a><button type="button" data-mm="skin">Ljust eller mörkt</button><button type="button" data-install hidden>Hämta appen</button><button type="button" data-lang data-long data-notr lang="en">In English</button></div>
   <a href="handla/">Handla</a><a href="hitta/">Hitta ditt glas</a><a href="set/">Färdiga set</a><a href="brollop/">Bröllopslistan</a><a href="journal/">Glasjournalen</a>
-  <span class="mono mm-h" aria-hidden="true">Verktyg</span><div class="mm-sub" role="group" aria-label="Verktyg"><a href="glasguiden/">Glasguiden</a><a href="upptack/">Glas-swipe</a><a href="dukning/">Dukningsstudion</a><button type="button" data-ask>Glassommelieren</button></div><div class="sep"></div><a href="glasskap/">Mitt glasskåp</a><a href="om/">Om oss och kontakt</a><a href="villkor/">Villkor och integritet</a>
+  <span class="mono mm-h" aria-hidden="true">Verktyg</span><div class="mm-sub" role="group" aria-label="Verktyg"><a href="glasguiden/">Glasguiden</a><a href="upptack/">Glas-swipe</a><a href="dukning/">Dukningsstudion</a><a href="drinkar/">Drinkboken</a><button type="button" data-ask>Glassommelieren</button><button type="button" data-game>Gissa glaset</button></div><div class="sep"></div><a href="glasskap/">Mitt glasskåp</a><a href="om/">Om oss och kontakt</a><a href="villkor/">Villkor och integritet</a>
 </div>
 
 <main id="main">
@@ -270,7 +270,7 @@
         </div>
         <h2 class="ctrl-h">Tillfälle</h2><div class="seasons" id="tSeason"></div>
         <h2 class="ctrl-h">Antal gäster</h2>
-        <div class="guests"><button class="round" id="gMinus" aria-label="Färre gäster">−</button><output id="gNum">6</output><button class="round" id="gPlus" aria-label="Fler gäster">+</button></div>
+        <div class="guests"><button class="round" id="gMinus" aria-label="Färre gäster">−</button><output id="gNum">6</output><button class="round" id="gPlus" aria-label="Fler gäster">+</button></div><p class="note" id="gNote" hidden></p>
         <h2 class="ctrl-h">Stil</h2><div class="chips" id="tStyle"></div>
         <h2 class="ctrl-h">Bordsskiva</h2><div class="chips" id="tTable"></div>
         <h2 class="ctrl-h">På bordet</h2><div id="tRoles"></div>
@@ -303,6 +303,7 @@
     </div>
     <section class="hitta-more" aria-labelledby="hittaMore"><h2 id="hittaMore">Eller börja här.</h2>
       <div class="hitta-row">
+        <a class="hitta-card" href="drinkar/"><b>Blanda en drink</b><span>Drinkboken visar rätt glas och fyller det medan du häller i.</span></a>
         <a class="hitta-card" href="upptack/"><b>Swipea fram din stil</b><span>Dra åt höger på det du gillar. Gör det ensam eller med vänner.</span></a>
         <button type="button" class="hitta-card" data-ask><b>Fråga glassommelieren</b><span>Skriv vad du ska dricka och vad du vill lägga.</span></button>
         <button type="button" class="hitta-card" data-game><b>Gissa glaset</b><span>Fem frågor på en minut. Utmana någon när du är klar.</span></button>
@@ -310,6 +311,20 @@
       </div>
     </section>
   </div>
+</div>
+
+<!-- ================= DRINKBOKEN ================= -->
+<div class="view" data-view="drinkar" hidden>
+  <div class="wrap">
+    <header class="page-head"><span class="mono">Drinkboken</span><h1>Rätt drink i rätt glas.</h1><p class="lead">Välj en drink och häll i steg för steg, så fylls glaset i rätt skala. Måtten räknas om efter hur många ni är.</p></header>
+    <div id="drL"></div>
+    <p class="note dr-not">Klassikerna följer recepten från bartenderförbundet IBA, utom gin och tonic. Drinkarna utan alkohol är våra egna förslag. Drinkar med alkohol är för vuxna. Vi säljer glas, inte alkohol.</p>
+  </div>
+</div>
+
+<!-- ================= EN DRINK ================= -->
+<div class="view" data-view="drink" hidden>
+  <div class="wrap" id="drV"></div>
 </div>
 
 <!-- ================= BRÖLLOPSLISTAN ================= -->
@@ -491,7 +506,7 @@
     <div class="foot">
       <div><a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M20 94 V44 A30 30 0 0 1 80 44 V94 Z" fill="none" stroke="currentColor" stroke-width="6"/><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M35 36 C34 60 42 67 50 67 C58 67 66 60 65 36"/><path d="M50 67 V83"/><path d="M41 86 H59"/></g><path d="M35.4 49 H64.6 C63.5 60 57 65.5 50 65.5 C43 65.5 36.5 60 35.4 49 Z" fill="var(--accent)"/></svg><span class="logo-txt">SKÅL <span>&amp;</span> CO</span></a><p style="margin-top:12px;max-width:34ch">Glas, koppar och karaffer för varje skål. Valda från Europas glasbruk och förklarade på riktigt.</p><div class="pay"><span>Swish</span><span data-notr>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>Klarna</span></div></div>
       <div><h2 class="foot-h">Handla</h2><ul><li><a href="set/">Färdiga set</a></li><li><a href="handla/vinglas/" data-go="dryck:vin">Vinglas</a></li><li><a href="handla/champagneglas/" data-go="dryck:champagne">Champagneglas</a></li><li><a href="handla/whiskyglas/" data-go="dryck:whisky">Whiskyglas</a></li><li><a href="handla/cocktailglas/" data-go="dryck:cocktail">Cocktailglas</a></li><li><a href="handla/kaffeglas/" data-go="dryck:kaffe">Kaffe och te</a></li><li><a href="present/">Presenter</a></li><li><a href="brollop/">Bröllopslistan</a></li></ul></div>
-      <div><h2 class="foot-h">Hitta ditt glas</h2><ul><li><a href="hitta/">Var ska jag börja?</a></li><li><a href="glasguiden/">Glasguiden</a></li><li><a href="upptack/">Glas-swipe</a></li><li><a href="dukning/">Dukningsstudion</a></li></ul></div>
+      <div><h2 class="foot-h">Hitta ditt glas</h2><ul><li><a href="hitta/">Var ska jag börja?</a></li><li><a href="glasguiden/">Glasguiden</a></li><li><a href="upptack/">Glas-swipe</a></li><li><a href="dukning/">Dukningsstudion</a></li><li><a href="drinkar/">Drinkboken</a></li></ul></div>
       <div><h2 class="foot-h">Hjälp</h2><ul><li><a href="glasskap/">Mitt glasskåp</a></li><li><a href="villkor/" data-lj="l-kop">Krossgaranti</a></li><li><a href="villkor/" data-lj="l-anger">Frakt och retur</a></li><li><a href="om/">Kontakt</a></li><li><a href="journal/">Glasjournalen</a></li><li><a href="varumarken/">Varumärken</a></li><li><button type="button" class="foot-app" data-install hidden>Hämta appen</button></li></ul></div>
     </div>
     <form class="news-form foot-news" data-news><label for="footMail">Nyhetsbrevet: ett glas i veckan</label><div class="news-row"><input id="footMail" type="email" autocomplete="email" placeholder="namn@exempel.se"><button class="btn btn-ghost">Prenumerera</button></div></form>
@@ -547,6 +562,6 @@
 </div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 
-<script src="assets/site.js?v=501dcf78" defer></script>
+<script src="assets/site.js?v=89cacb4a" defer></script>
 </body>
 </html>

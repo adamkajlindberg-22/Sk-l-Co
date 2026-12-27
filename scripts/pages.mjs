@@ -26,13 +26,15 @@ const CATINTRO = literal(pagesJs, "CATINTRO", "\n};");
 // Glasjournalens guider läses ur 04-tools.js: [ämne, lästid (räknas ut), rubrik, ingress, stycken, adress]
 const ART = literal(readFileSync(new URL("../src/js/04-tools.js", import.meta.url), "utf8"), "ART", "\n];");
 ART.forEach(a => { a[1] = Math.max(1, Math.ceil([a[3], ...a[4]].join(" ").split(/\s+/).length / 200)) + " min"; });
+// Drinkbokens recept läses ur 043-drinkar.js
+const DRINKAR = literal(readFileSync(new URL("../src/js/043-drinkar.js", import.meta.url), "utf8"), "DRINKAR", "\n];");
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...o }).replace(/</g, "\\u003c")}</script>`;
 const crumbs = list => ld({ "@type": "BreadcrumbList", itemListElement: list.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
 const inCat = (p, [t, f]) => t === "dryck" ? [...p.drinks, p.cat].includes(f) : t === "aktuellt" ? (f === "nytt" ? p.isNew : !!p.was) : p.props.includes(f);
 
 const VIEWS = {
   handla: "Handla glas", hitta: "Hitta ditt glas", glasguiden: "Glasguiden", upptack: "Glas-swipe",
-  dukning: "Dukningsstudion", provladan: "Provlådan", present: "Presentguiden", set: "Färdiga set", brollop: "Bröllopslistan",
+  dukning: "Dukningsstudion", provladan: "Provlådan", present: "Presentguiden", set: "Färdiga set", drinkar: "Drinkboken", brollop: "Bröllopslistan",
   glasskap: "Mitt glasskåp", journal: "Glasjournalen", om: "Om oss och kontakt",
   varumarken: "Varumärken A till Ö", villkor: "Villkor och integritet",
 };
@@ -203,6 +205,26 @@ for (const [, time, title, intro, paras, slug] of ART) {
   urls.push(url);
 }
 
+/* En sida per drink i Drinkboken. Receptet står i HTML, med strukturerad data för recept. Måtten är per drink */
+{
+  const komma = n => String(n).replace(".", ","), matt = x => x[0] === "x" ? `${x[2]}${x[3] ? " " + x[3].split("|")[0] : ""} ${x[1].split("|")[0]}` : `${komma(x[1])} cl ${x[0]}`;
+  const steg = (d, x) => Array.isArray(x) ? `${x[0] === "x" ? "Lägg i" : "Häll i"} ${matt(x)}` : { is: "Lägg is i glaset", salt: "Doppa halva kanten i salt", skaka: "Skaka med is och sila", ror: "Rör med is och sila", mix: "Rör om" }[x] || x.split(":")[1];
+  for (const d of DRINKAR) {
+    const url = SITE + "drinkar/" + d.id + "/", I = d.s.filter(Array.isArray).map(matt), S = [...d.s.map(x => steg(d, x)), ...(d.dek ? ["Lägg på " + d.dek[1]] : [])];
+    const bild = existsSync(new URL(`../docs/assets/dela/drink-${d.id}.jpg`, import.meta.url)) ? SITE + "assets/dela/drink-" + d.id + ".jpg" : "";
+    const desc = `${d.n}: ${I.join(", ")}. ${d.t} Se rätt glas och blanda steg för steg.`;
+    let h = page({ depth: 2, title: `${d.n}: recept och rätt glas · SKÅL & CO`, desc: desc.length > 158 ? `${d.n}. ${d.t} Se receptet, rätt glas och blanda steg för steg.` : desc, url, show: "drink",
+      ...(bild ? { image: bild, imageSize: [1200, 630], imageAlt: `${d.n}, tecknad i sitt glas` } : {}),
+      extraHead: ld({ "@type": "Recipe", name: d.n, description: d.t, url, inLanguage: "sv", recipeCategory: "Dryck", recipeYield: "1 drink", ...(bild ? { image: [bild] } : {}), author: { "@type": "Organization", name: "SKÅL & CO" },
+        recipeIngredient: I, recipeInstructions: S.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text: text + "." })) }) + "\n" +
+        crumbs([["Start", SITE], ["Drinkboken", SITE + "drinkar/"], [d.n, url]]) });
+    const body = `<div class="dr dr-forst"><header class="dr-h"><nav class="crumbs" aria-label="Brödsmulor"><a href="drinkar/">Drinkboken</a></nav><h1>${esc(d.n)}</h1><p class="lead">${esc(d.t)}</p></header><div class="dr-s"></div><div class="dr-r"><ol class="dr-l">${S.map(t => `<li><span>${esc(t)}</span></li>`).join("")}</ol><p class="dr-tips">${esc(d.r)}</p></div></div>`;
+    h = replaceTag(h, /<div class="wrap" id="drV"><\/div>/, `<div class="wrap" id="drV">${body}</div>`);
+    write(`drinkar/${d.id}/index.html`, h);
+    urls.push(url);
+  }
+}
+
 const catOf = p => Object.entries(CATPAGE).find(([, f]) => f[0] === "dryck" && f[1] === p.cat);
 
 for (const p of P) {
@@ -251,9 +273,11 @@ writeFileSync(new URL("llms.txt", docs), [
   ...Object.entries(CATPAGE).map(([slug, f]) => `- [${CATINTRO[f[1]][0]}](${SITE}handla/${slug}/): ${CATINTRO[f[1]][1]}`), "",
   "## Glasjournalen", "",
   ...ART.map(a => `- [${a[2]}](${SITE}journal/${a[5]}/): ${a[3]}`), "",
+  "## Drinkboken", "",
+  ...DRINKAR.map(d => `- [${d.n}](${SITE}drinkar/${d.id}/): ${d.t}`), "",
   "## Glas (exempel)", "",
   ...P.map(p => `- [${p.name}](${SITE}glas/${p.id}/): ${p.mat}, ${p.vol} cl.${p.why ? " " + p.why : ""}`), "",
 ].join("\n"));
 writeFileSync(new URL("robots.txt", docs), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 
-console.log(`${Object.keys(VIEWS).length} sidor, ${ART.length} guider, ${Object.keys(CATPAGE).length} kategorier, ${P.length} produkter, sitemap med ${urls.length} adresser (${SITE})`);
+console.log(`${Object.keys(VIEWS).length} sidor, ${ART.length} guider, ${DRINKAR.length} drinkar, ${Object.keys(CATPAGE).length} kategorier, ${P.length} produkter, sitemap med ${urls.length} adresser (${SITE})`);

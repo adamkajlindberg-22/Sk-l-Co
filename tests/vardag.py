@@ -83,7 +83,7 @@ with sync_playwright() as p:
         for q, ska in SOK[lang]:
             pg.fill("#sIn", q); pg.wait_for_timeout(90)
             if ska is None: check(pg.locator("#sRes a.hit").count() == 0, f"{lang} '{q}' ska inte ge träffar"); continue
-            t = pg.locator("#sRes a.hit").first
+            t = pg.locator("#sRes a.hit:not([href^='drinkar/'])").first  # receptet på en drink får ligga över glasen
             check(t.count() and ska in t.inner_text(), f"{lang} sök '{q}': väntade {ska}, fick {pg.inner_text('#sRes')[:160]}")
         check(not pg.evaluate("[...(window.__i18nMiss||[])].filter(x=>/förstod|dryck|glasen|Störst|Lägst|Högst/.test(x))"), pg.evaluate("[...(window.__i18nMiss||[])]"))
         check(not fel, fel); print(lang, "ok")
