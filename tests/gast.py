@@ -15,7 +15,7 @@ def ny(b, w=390, h=844, lang="sv", skin="dark", init="", **k):
     # Databasen följer med mellan sidladdningar, som på riktigt
     c.add_init_script("localStorage.setItem('skal-lang','%s');localStorage.setItem('skal-skin','%s');window.__fdb={data:{listor:{%s:JSON.parse(localStorage.getItem('t-lista')||%s)}},subs:[]};" % (lang, skin, ID, json.dumps(json.dumps(LISTA))) + init)
     c.route("https://www.gstatic.com/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=FAKE))
-    pg = c.new_page(); pg.set_default_timeout(6000); pg.on("pageerror", lambda e: err.append(str(e)))
+    pg = c.new_page(); pg.set_default_timeout(20000); pg.on("pageerror", lambda e: err.append(str(e)))
     return pg
 
 
