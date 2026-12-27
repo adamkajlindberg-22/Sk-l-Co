@@ -2739,3 +2739,7 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes):empty{min-height
 @media(min-width:1081px){.view:not([data-view="upptack"]) .page-head.hp .lead{max-width:33em}}
 /* Länkarna under ett svar i chatten: luft emellan, och en lång länk bryts som vanlig text */
 .msg a.small-btn{display:inline-block;line-height:1.35;border-radius:var(--r3);margin:8px 6px 0 0}
+/* Direkt till ett glas: rutan ligger i sidan från början och ska inte glida in eller tona om */
+.modal.forst .box,.modal.forst .shade{transition:none}
+.modal.forst .mstage>img{opacity:1!important;transition:none!important}
+.pdp-forst{min-height:100vh}
