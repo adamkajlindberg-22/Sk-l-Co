@@ -2769,3 +2769,4 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes):empty{min-height
 .gk-steg .ok a{border-color:var(--line);color:var(--ink2)}
 .gk-vidare{margin-top:12px;justify-self:start}
 .photo-drop{margin-top:14px}
+.legal-table th{padding-right:14px}

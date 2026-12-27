@@ -196,7 +196,7 @@ const KB=[
  {n:/cocktailglas|glas till (?:en )?(?:drink|cocktail)|martiniglas|highball/,k:/cocktail|drink/,
   p:["Drinkar utan is serveras i en coupe eller ett cocktailglas med fot, så att handen inte värmer drinken. Drinkar med mycket is och tonic passar i ett högt highballglas.","Kortare drinkar med is, som en Old Fashioned, passar i en tumbler."],
   g:"glas-till-cocktails",d:"cocktail"},
- {n:/dubbelvägg|latteglas|glas till (?:kaffe|te|latte)|kaffeglas|teglas/,k:/kaffe|latte|cappuccino|(?:^|[^a-zåäö])te(?:et)?(?:$|[^a-zåäö])/,
+ {n:/dubbelvägg|latteglas|glas till (?:kaffe|te|latte)(?![a-zåäö])|kaffeglas|teglas/,k:/kaffe|latte|cappuccino|(?:^|[^a-zåäö])te(?:et)?(?:$|[^a-zåäö])/,
   p:["Ett dubbelväggat glas håller kaffet eller teet varmt och känns svalt utanpå. Latte serveras ofta i ett högt glas, så att lagren syns."],
   g:"glas-till-kaffe",d:"kaffe"},
  {n:/glögg/,
@@ -307,12 +307,16 @@ function smartAnswer(t,raw){
     const v=stockFirst(P.filter(p=>p.cat==="vin")).sort((a,b)=>b.drinks.length-a.drinks.length)[0],w=stockFirst(P.filter(p=>p.cat==="vatten"))[0];
     return `<p>Ett vinglas med rundad kupa som smalnar av upptill klarar rött, vitt och bubbel. Det är det närmaste man kommer ett glas till allt.</p>`+(v?prodMini(v):"")+(w?`<p style="margin-top:8px">Vill du lägga till ett enda glas till, ta ett lågt glas till vatten och drinkar:</p>`+prodMini(w):"")}
   const dag=t.match(/(söndag|måndag|tisdag|onsdag|torsdag|fredag|lördag|helgen|i ?morgon)/);
+  /* "Kommer glasen före nyår?": samma räkning mot nyårsafton, julafton eller midsommarafton */
+  const hogtid=!dag&&/hinn|levere|leverans|framme|fram till|hemma innan|kommer (?:de|den|det|glasen|paketet|beställningen)|få (?:glasen|dem|det|hem)/.test(t)&&t.match(/(?:före|innan|till|i tid till)\s+(nyår|jul|midsommar)/);
   const dryck=VOCAB.some(([k,,r])=>k==="drink"&&r.test(t));
   /* Redan beställt, ångrat, öppettider och erbjudanden är andra frågor, även när en veckodag nämns */
   const annat=/i (?:sön|mån|tis|ons|tors|fre|lör)dags|beställde|ångra|retur|lämna tillbaka|öppet|öppettid|förbi|besök|erbjudand|(?:^|\s)rea(?![a-zåäö])/.test(t);
-  if(dag&&!annat&&(/hinn|levere|leverans|skicka|fram till/.test(t)||(!dryck&&/(?:till|innan|före|senast)\s+(?:på\s+)?(?:söndag|måndag|tisdag|onsdag|torsdag|fredag|lördag|helgen|i ?morgon)|få (?:glas|dem|det|hem|paket)|kommer (?:de|den|det|glasen|paketet) (?:på|till|i)/.test(t)))){
+  if(!annat&&(hogtid||dag&&(/hinn|levere|leverans|skicka|fram till/.test(t)||(!dryck&&/(?:till|innan|före|senast)\s+(?:på\s+)?(?:söndag|måndag|tisdag|onsdag|torsdag|fredag|lördag|helgen|i ?morgon)|få (?:glas|dem|det|hem|paket)|kommer (?:de|den|det|glasen|paketet) (?:på|till|i)/.test(t))))){
     const goal=new Date();goal.setHours(0,0,0,0);
-    if(/morgon/.test(dag[1]))goal.setDate(goal.getDate()+1);else{const w=dag[1]==="helgen"?6:VDAG.indexOf(dag[1]);do goal.setDate(goal.getDate()+1);while(goal.getDay()!==w);if(/nästa vecka/.test(t)&&(goal-new Date())/864e5<(8-(new Date().getDay()||7)))goal.setDate(goal.getDate()+7)}
+    if(hogtid){const h=hogtid[1],sa=y=>{if(h==="nyår")return new Date(y,11,31);if(h==="jul")return new Date(y,11,24);const d=new Date(y,5,19);while(d.getDay()!==5)d.setDate(d.getDate()+1);return d};
+      const i=+goal;goal.setTime(+sa(goal.getFullYear()));if(+goal<=i)goal.setTime(+sa(goal.getFullYear()+1))}
+    else if(/morgon/.test(dag[1]))goal.setDate(goal.getDate()+1);else{const w=dag[1]==="helgen"?6:VDAG.indexOf(dag[1]);do goal.setDate(goal.getDate()+1);while(goal.getDay()!==w);if(/nästa vecka/.test(t)&&(goal-new Date())/864e5<(8-(new Date().getDay()||7)))goal.setDate(goal.getDate()+7)}
     /* Räknar med den längre leveranstiden, så att svaret håller. En vardag är inte en röd dag */
     let n=0;const d=new Date();d.setHours(0,0,0,0);while(d<goal){d.setDate(d.getDate()+1);if(workday(d))n++}
     const m=stockFirst(P.filter(p=>cup(p)&&inStock(p)&&SUP[p.sup][1]<=n)).sort((a,b)=>b.pop-a.pop),nar=goal.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"});
