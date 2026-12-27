@@ -48,7 +48,7 @@ function factOf(t){
   if(/hur många .*(?:förpackningen|paketet|ingår)|i förpackningen/.test(t))return p=>`${packTxt(p)}, ${kr(p.price)}`;
   if(/hur (?:hög|höga|högt|stor|stora|stort|bred|breda|brett)|mått|rymmer|volym|hur mycket (?:går|får) .*(?:i|plats)/.test(t))return p=>`${cl(p.vol)}, ${cm(p.h)} hög, ${cm(p.d)} bred`;
   if(/kosta|pris/.test(t))return p=>`${packTxt(p)}, ${kr(p.price)}`;
-  if(/material|gjord(?:a|t)? av|kristall|munblås/.test(t))return p=>p.mat;
+  if(/material|gjord(?:a|t)? av|kristall|munblås/.test(t)&&!/farlig|giftig|skadlig|(?:^|\s)bly/.test(t))return p=>p.mat;
   if(/passar (?:den|det|de) till|vad (?:kan|ska) (?:man|jag) .*(?:dricka|ha)|till vad|använd/.test(t))return p=>"Passar till: "+drinkList(p).join(", ")+".";
   return null}
 /* En dryck i taget, ett glas till varje: "rött, öl och whisky för sex personer" */
@@ -152,6 +152,7 @@ const SITEIX=[
  ["Bröllopslistan","Önska glas och dela länken","brollop/",/bröllop|gifta|önskelist/],
  ["Presentguiden","En present efter mottagare och budget","present/",/present|gåva|julklapp|ge bort/],
  ["Mitt glasskåp","Dina glas, listor och köp","glasskap/",/logga|konto|glasskåp|min(?:a|)? (?:köp|glas|ordrar|order|beställning)|mitt köp|kvitto|(?:^|\s)order(?![a-zåäö])|(?:^|\s)beställning(?![a-zåäö])|orderhist|favorit|lösenord/],
+ ["Glassommelieren","Fråga om glas, dryck och köp","hitta/",/sommelier|(?:^|\s)chatt|rådgiv/],
  ["Varumärken","Glasbruken från A till Ö","varumarken/",/varumärk|märken|glasbruk/],
  ["Skötsel av glas","Disk, torkning och förvaring","journal/skota-glas/",/sköt|diska|tvätta|polera|torka|rengör|förvara|fläck/],
  ["Glasjournalen","Guider om glas, dryck och skötsel","journal/",/journal|guider|artik/],
@@ -167,14 +168,16 @@ const siteRow=(href,b,s,lj)=>`<a class="hit hit-s" href="${href}"${lj?` data-lj=
 function siteHits(q,glas){
   const t=svQuery(q).toLowerCase().trim();if(t.length<3&&t!=="3d")return {};
   const ask=serviceAnswer(t),pre=w=>w.toLowerCase().startsWith(t),
-    pages=SITEIX.filter(x=>x[3].test(t)||(t.length>3&&pre(x[0]))).slice(0,3),
+    /* Den som skriver namnet på en sida ("bröllopslista") får sidan överst, före glasen */
+    namn=t.length>5?SITEIX.find(x=>pre(x[0])):null,
+    pages=SITEIX.filter(x=>x!==namn&&(x[3].test(t)||(t.length>3&&pre(x[0])))).slice(0,3),
     sets=SETS.filter(s=>s.it.every(i=>slot(i[0]))&&t.length>3&&(s.name.toLowerCase().includes(t)||t.includes(s.name.toLowerCase().replace(/(?:en|et)$/,"")))).slice(0,2),
     W=t.split(/[^a-zåäöé]+/).filter(w=>w.length>3&&!GSTOP.test(w)&&!/glas(?:en|et)?$/.test(w)),
     arts=W.length?ART.map(a=>{const ti=a[2].toLowerCase(),ing=a[3].toLowerCase(),br=a[4].join(" ").toLowerCase();return [a,W.reduce((n,w)=>{const s=w.length>5?w.slice(0,-1):w;return n+(ti.includes(s)?4:ing.includes(s)?2:br.includes(s)?.5:0)},0)/W.length]}).filter(x=>x[1]>=(glas?2:1)).sort((a,b)=>b[1]-a[1]).slice(0,glas?2:3).map(x=>x[0]):[];
   /* Hittar vi varken glas eller hjälp svarar glassommelierens kunskapsbank */
-  const kb=!ask&&(!glas&&!pages.length||/^(?:hur|varför|vad är|ska man|kan man|när ska)(?![a-zåäö])|presentkort|gåvokort/.test(t))?kbAnswer(t,q+"?",false):"";
+  const kb=!ask&&!namn&&(!glas&&!pages.length||/^(?:hur|varför|vad är|ska man|kan man|när ska)(?![a-zåäö])|presentkort|gåvokort/.test(t))?kbAnswer(t,q+"?",false):"";
   const rows=pages.map(x=>siteRow(x[2],x[0],x[1],x[4])).concat(sets.map(s=>siteRow("set/",s.name,"Färdigt set"))).concat(arts.map(a=>siteRow("journal/"+a[5]+"/",esc(a[2]),"Guide i Glasjournalen")));
-  if(!ask&&!kb&&!rows.length)return {};
+  if(!ask&&!kb&&!namn&&!rows.length)return {};
   /* Ett svar på en fråga står överst, före glasen */
-  return {any:true,first:ask||kb?`<div class="s-ans msg bot">${ask||kb}</div>`:"",rest:rows.length?`<span class="mono s-h">${glas?"Mer om det du söker":"Hjälp och guider"}</span><div>${rows.join("")}</div>`:""};
+  return {any:true,first:(namn?`<div style="margin-bottom:14px">${siteRow(namn[2],namn[0],namn[1],namn[4])}</div>`:"")+(ask||kb?`<div class="s-ans msg bot">${ask||kb}</div>`:""),rest:rows.length?`<span class="mono s-h">${glas?"Mer om det du söker":"Hjälp och guider"}</span><div>${rows.join("")}</div>`:""};
 }

@@ -56,11 +56,11 @@ function renderUserBtn(){
   b.classList.toggle("signed",!!u);
   $(".u-init",b).textContent=u?((u.displayName||u.email||"?").trim()[0]||"?").toUpperCase():"";
 }
-const AUTHERR={"auth/invalid-credential":"Fel e-post eller lösenord.","auth/wrong-password":"Fel e-post eller lösenord.","auth/user-not-found":"Det finns inget konto med den e-posten.","auth/email-already-in-use":"Det finns redan ett konto med den e-posten. Logga in i stället.","auth/weak-password":"Lösenordet behöver minst 6 tecken.","auth/invalid-email":"E-postadressen ser inte rätt ut.","auth/popup-blocked":"Webbläsaren stoppade Googles ruta. Tillåt popup-fönster för sidan, eller använd e-post.","auth/popup-closed-by-user":"Inloggningen avbröts.","auth/too-many-requests":"För många försök. Vänta en stund och prova igen.","auth/network-request-failed":"Ingen kontakt. Kontrollera uppkopplingen.","auth/requires-recent-login":"Logga in igen först, sedan kan du radera kontot."};
+const AUTHERR={"auth/invalid-credential":"Fel e-post eller lösenord.","auth/wrong-password":"Fel e-post eller lösenord.","auth/user-not-found":"Det finns inget konto med den e-posten.","auth/email-already-in-use":"Det finns redan ett konto med den e-posten. Logga in i stället.","auth/weak-password":"Lösenordet behöver minst 6 tecken.","auth/invalid-email":"E-postadressen ser inte rätt ut.","auth/popup-blocked":"Webbläsaren stoppade Googles ruta. Tillåt popup-fönster för sidan, eller använd e-post.","auth/popup-closed-by-user":"Inloggningen avbröts.","auth/too-many-requests":"För många försök. Vänta en stund och prova igen.","auth/network-request-failed":"Ingen kontakt. Kontrollera uppkopplingen.","auth/account-exists-with-different-credential":"Det finns redan ett konto med den e-posten. Logga in med e-post och lösenord.","auth/user-disabled":"Kontot är avstängt. Skriv till hej@skalochco.se, så hjälper vi dig.","auth/operation-not-allowed":"Det här sättet att logga in är inte påslaget än. Prova det andra.","auth/unauthorized-domain":"Google går inte att använda på den här adressen. Logga in med e-post i stället.","auth/internal-error":"Något gick fel hos inloggningen. Prova igen om en stund.","auth/requires-recent-login":"Logga in igen först, sedan kan du radera kontot."};
 /* Mejlen från Firebase (bekräfta e-post, nytt lösenord) kommer på det språk sidan visas på */
 const mailLang=()=>{AUTH.api.au.languageCode=typeof lang!=="undefined"&&lang==="en"?"en":"sv"};
 /* Länkar öppnas ofta inne i en annan app. Där släpper Google inte in någon, så bara e-post erbjuds */
-const INAPP=/FBAN|FBAV|FB_IAB|Instagram|Messenger|Snapchat|musical_ly|BytedanceWebview|TikTok|; wv\)/i.test(navigator.userAgent);
+const INAPP=/FBAN|FBAV|FB_IAB|Instagram|Messenger|Snapchat|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Pinterest|Twitter|Line\/|; wv\)/i.test(navigator.userAgent);
 /* Har någon loggat in här förut börjar rutan på Logga in, annars på Skapa konto */
 const knownHere=()=>{try{return localStorage.getItem("skal-har-konto")==="1"}catch(e){return false}};
 const authMsg=e=>AUTHERR[e&&e.code]||"Något gick fel. Prova igen.";
@@ -153,7 +153,7 @@ async function deleteAccount(){
       else await auth.reauthenticateWithPopup(u,new auth.GoogleAuthProvider());
       try{await unshareAll()}catch(x){console.warn("Något delat kunde inte tas bort",x)}
       clearTimeout(cloud.t);cloud.on=false;cloud.doc=null;
-      await store.del(u.uid);await auth.deleteUser(u);wipeLocal();tell();closeModal();toast("Kontot är raderat.")
+      await store.del(u.uid);await auth.deleteUser(u);wipeLocal();try{localStorage.removeItem("skal-har-konto")}catch(x){}tell();closeModal();toast("Kontot är raderat.")
     }catch(x){b.disabled=false;err(authMsg(x))}
   });
 }

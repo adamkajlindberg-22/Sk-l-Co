@@ -83,6 +83,7 @@ with sync_playwright() as pw:
     ok("lösenord" in p.inner_text("#dErr") and "u1" in db(p)["glasskap"],"fel lösenord raderar ingenting")
     p.fill("#dPass","hemligt");p.click("#dYes");p.wait_for_timeout(900)
     ok("u1" not in (db(p).get("glasskap") or {}) and st(p)["favs"]==[] and p.locator("#gk [data-login=in]").count()>0,"rätt lösenord raderar kontot och glasskåpet")
+    ok(p.evaluate("localStorage.getItem('skal-har-konto')")is None,"webbläsaren glömmer att någon har haft ett konto")
     ok(not p.errs,"inga skriptfel "+str(p.errs));c.close()
     # 8. utan nät till inloggningen
     c=ctx(b,fake=False);p=page(c,"#lista-ABCDEFGHJK",900);ok("kunde inte hämtas" in p.inner_text("#listaV"),"listan säger till när den inte går att hämta");c.close()
