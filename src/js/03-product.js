@@ -93,7 +93,7 @@ const ROLEOF={vin:"vin",champagne:"bubbel",cocktail:"drink",whisky:"avec",vatten
 function qa(p){return [
  ["Tål glaset diskmaskin?",dish(p)===1?"Ja, enligt tillverkaren. Ställ glasen så att de inte slår i varandra.":dish(p)===0?"Tillverkaren rekommenderar handdisk.":"Det vet vi inte än. Uppgiften visas när tillverkaren har bekräftat den."],
  ["Hur många glas ingår?",p.pack===1?"En karaff.":`${p.pack} glas i förpackningen. Det blir ${kr(per(p))} per glas.`],
- ["Kan jag köpa ett enstaka glas?",p.pack===1?"Ja, den säljs styckvis.":`Glasen säljs i förpackningar om ${p.pack}. Har du glaset i Mitt glasskåp hittar du samma glas igen under Ett glas gick sönder.`],
+ ["Kan jag köpa ett enstaka glas?",p.pack===1?"Ja, den säljs styckvis.":`Glasen säljs i förpackningar om ${p.pack}. Har du glaset i Mitt glasskåp trycker du på det och väljer Ett gick sönder.`],
  ["Är glaset blyfritt?","Den uppgiften visar vi först när den är verifierad i tillverkarens produktblad. Vi gissar aldrig."],
  ["Vad händer om det kommer trasigt?","Då har du rätt att reklamera enligt lag. Hör av dig med en bild på skadan. Krossgarantin, som gäller glas som går sönder hemma, är ett exempel i visningsversionen."]]}
 let pState={};

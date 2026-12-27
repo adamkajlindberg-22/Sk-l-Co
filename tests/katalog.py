@@ -118,7 +118,7 @@ def run(b, name, vp):
     pg.evaluate("(()=>{const k='skal-glasskap-v1',s=JSON.parse(localStorage.getItem(k)||'{}');s.owned=[{id:'zzaa',name:'Orrefors',shape:'rott',count:2}];s.ts=9;localStorage.setItem(k,JSON.stringify(s))})()")
     pg.goto(B + "glasskap/", wait_until="load"); pg.wait_for_timeout(600); pg.click("#gk .gkd-tabs [data-gtab='glas']"); pg.wait_for_timeout(200)
     gk = pg.inner_text("#gk")
-    check("2 st" in gk and "· serie" not in gk and not pg.evaluate("[...document.querySelectorAll('#gk .mono')].some(e=>/Saknas i serien/.test(e.textContent))") and "undefined" not in gk, f"{name}: Mina glas för ett glas utan serie: {gk[:300]}")
+    check("2 st" in gk and "· serie" not in gk and pg.locator("#gk .sk-g.miss").count() == 0 and "undefined" not in gk, f"{name}: Mina glas för ett glas utan serie: {gk[:300]}")
 
     # Jämför fyra glas, Glasguiden, Glas-swipe, set, sommelieren och I kväll ska klara de nya glasen
     for url, sel in [("glasguiden/", "[data-fa]"), ("upptack/", ".scard, .deck"), ("set/", "#setList [data-set]"), ("hitta/", "a, button"), ("varumarken/", "#brandList")]:

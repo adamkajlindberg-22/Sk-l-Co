@@ -101,7 +101,7 @@ SV = [("hur tar jag bort mitt konto?", ["Radera all min data"], ["logga in"]), (
       ("tumbler", ["Tumbler", "Bölja Tumbler"], ["inte säker på att jag förstod", "Highball"]),
       ("coupe", ["Champagneskål", "Sval Coupe"], ["inte säker på att jag förstod"]),
       ("Rekommendera något snyggt", ["våra favoriter"], ["inte säker på att jag förstod"]),
-      ("Jag har tappat ett glas, kan jag köpa bara ett?", ["förpackningar", "Ett glas gick sönder"], ["inte säker på att jag förstod"]),
+      ("Jag har tappat ett glas, kan jag köpa bara ett?", ["förpackningar", "Ett gick sönder"], ["inte säker på att jag förstod"]),
       ("julklapp till en whiskyvän", ["Näsa Provglas"], ["inte säker på att jag förstod"]),
       # Version 32: kunskapsbanken, om glas, dryck och sajten
       ("Vad är Glasguiden?", ["ett glas per dryck", "Starta Glasguiden"], ["inte säker på att jag förstod"]),
@@ -189,14 +189,16 @@ with sync_playwright() as p:
     g = c3.new_page(); g.on("pageerror", lambda e: errs.append("sönder: " + str(e)))
     g.goto(B + "glasskap/", wait_until="networkidle"); g.wait_for_timeout(600)
     g.evaluate("document.querySelector('[data-gtab=\"glas\"]').click()"); g.wait_for_timeout(400)
-    g.evaluate("document.querySelector('[data-broke=\"0\"]').click()"); g.wait_for_timeout(400)
+    g.evaluate("document.querySelectorAll('.sk-g:not(.miss)')[0].click()"); g.wait_for_timeout(200)
+    g.evaluate("document.querySelector('[data-broke]').click()"); g.wait_for_timeout(400)
     t = g.inner_text("#modal")
     check("krossgarantin är ett exempel" in t and "dygn" not in t, "köpt glas: garantin ska stå som exempel: " + t[:200])
     g.click("#brClaim"); g.wait_for_timeout(300)
     t = g.inner_text("#modal")
     check("inget skickas" in t and "dygn" not in t, "ersättningen ska inte lova tid: " + t[:200])
     g.keyboard.press("Escape"); g.wait_for_timeout(300)
-    g.evaluate("document.querySelector('[data-broke=\"1\"]').click()"); g.wait_for_timeout(400)
+    g.evaluate("document.querySelectorAll('.sk-g:not(.miss)')[1].click()"); g.wait_for_timeout(200)
+    g.evaluate("document.querySelector('[data-broke]').click()"); g.wait_for_timeout(400)
     t = g.inner_text("#modal")
     check("2-pack" in t and "undefined" not in t and "enstaka" not in t, "annat glas: förpackningen ska stå: " + t[:200])
     g.click("#brBuy"); g.wait_for_timeout(500)

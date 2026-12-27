@@ -36,7 +36,7 @@ with sync_playwright() as p:
         # I kväll på översikten: rött vin ger det egna rödvinsglaset, hällningen och karaffen
         pg.goto(B + "glasskap/", wait_until="networkidle"); pg.wait_for_timeout(600)
         check(pg.locator("#gkTn").count() == 1, name + ": I kväll saknas på översikten")
-        check(tn().strip() == "", name + ": I kväll ska vara tomt innan man valt dryck")
+        check("SÅ MÅNGA KAN DU BJUDA" in tn().upper() and "TA FRAM" not in tn().upper(), name + ": innan man valt dryck ska antalet gäster stå")
         pg.click("[data-tn='rott']"); pg.wait_for_timeout(300)
         t = tn()
         check("Kupa Bourgogne" in t and "fyller ungefär 24 % av glaset" in t and "Du har 4 st hemma" in t, name + ": rött vin gav " + t)
@@ -57,22 +57,22 @@ with sync_playwright() as p:
         pg.keyboard.press("Escape"); pg.wait_for_timeout(500)
         # Samma val igen stänger svaret
         pg.click("[data-tn='ol']"); pg.wait_for_timeout(300)
-        check(tn().strip() == "", name + ": valet gick inte att ta bort")
+        check("SÅ MÅNGA KAN DU BJUDA" in tn().upper() and "Humle" not in tn(), name + ": valet gick inte att ta bort")
 
-        # Mina glas: ett kort per glas ur sortimentet, inget för egna glas
+        # Mina glas: glasen står på hyllorna, och ett tryck visar hur glaset används
         pg.click(".gkd-tabs [data-gtab='glas']"); pg.wait_for_timeout(400)
-        check(pg.locator("#gkTn").count() == 1 and pg.locator(".gk-own").count() == 4, name + ": Mina glas saknar I kväll eller glas")
-        check(pg.locator(".gk-own .use-d").count() == 3, name + ": kortet ska bara finnas för glas ur sortimentet")
-        pg.click(".gk-own .use-d summary >> nth=0"); pg.wait_for_timeout(200)
-        card = pg.inner_text(".gk-own .use-d >> nth=0")
-        for word in ["PASSAR TILL", "Rött vin", "HÄLL UP", "Vin, 15 cl fyller ungefär 24 % av glaset", "Ja, enligt tillverkaren", "En bred kupa ger vinet luft"]:
+        check(pg.locator("#gkTn").count() == 1 and pg.locator(".sk-g:not(.miss)").count() == 4, name + ": Mina glas saknar skåpet eller glas")
+        pg.click("[data-sk='bourgogne']"); pg.wait_for_timeout(300)
+        card = pg.inner_text(".sk-kort")
+        for word in ["PASSAR TILL", "Rött vin", "HÄLL UPP", "Vin, 15 cl fyller ungefär 24 % av glaset", "Ja, enligt tillverkaren", "En bred kupa ger vinet luft"]:
             check(word.lower() in card.lower(), name + ": kortet saknar " + word + ": " + card)
-        pg.click(".gk-own .use-d summary >> nth=2"); pg.wait_for_timeout(200)
-        check("handdisk" in pg.inner_text(".gk-own .use-d >> nth=2").lower(), name + ": karaffen ska diskas för hand")
+        pg.click("[data-sk='karaff']"); pg.wait_for_timeout(300)
+        check("handdisk" in pg.inner_text(".sk-kort").lower(), name + ": karaffen ska diskas för hand")
+        # Ett eget glas har inget påhittat kort
+        pg.click("[data-sk^='eget:Mormors']"); pg.wait_for_timeout(300)
+        t = pg.inner_text(".sk-kort")
+        check("Måtten på egna glas känner vi inte till." in t and "Häll upp".upper() not in t.upper() and "%" not in t, name + ": eget glas: " + t)
         check(not pg.evaluate("document.documentElement.scrollWidth>innerWidth+1"), name + ": Mitt glasskåp rullar i sidled")
-        if name == "mobil":
-            r = pg.evaluate("(()=>{const b=document.querySelector('.gk-own .gk-item b').getBoundingClientRect();return b.width})()")
-            check(r > 120, "mobil: glasets namn är hopklämt (%s px)" % r)
 
         # Sparat barkit öppnar setet som motsvarar det
         pg.click(".gkd-tabs [data-gtab='sparat']"); pg.wait_for_timeout(400)

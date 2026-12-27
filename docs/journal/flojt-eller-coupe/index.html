@@ -33,7 +33,7 @@
 <script>try{if(localStorage.getItem("skal-lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("lang-wait")}}catch(e){}</script>
 <script>try{var s=localStorage.getItem("skal-skin");if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SKÅL & CO","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/","description":"Glas, koppar och karaffer från Europas glasbruk. Visningsversion."}</script>
-<link rel="stylesheet" href="assets/site.css?v=9c34a91a">
+<link rel="stylesheet" href="assets/site.css?v=c4b2cb9c">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Glas mot glas: flöjt eller coupe?","description":"Två klassiker, olika styrkor. Så väljer du till din fest.","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/journal/flojt-eller-coupe/","inLanguage":"sv","publisher":{"@type":"Organization","name":"SKÅL & CO"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/"},{"@type":"ListItem","position":2,"name":"Glasjournalen","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/journal/"},{"@type":"ListItem","position":3,"name":"Glas mot glas: flöjt eller coupe?","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/journal/flojt-eller-coupe/"}]}</script>
 </head>
@@ -283,6 +283,7 @@
           <p class="t3-hint" id="t3Hint" hidden>Dra för att gå runt bordet. Tryck på ett glas.</p>
           <div class="t3-card" id="t3Card" aria-live="polite" hidden></div></div>
         <div class="scene-sum"><div><b id="tTotal"></b><small id="tDetail"></small><label class="note" id="tHaveL" hidden><input type="checkbox" id="tHave" checked> Räkna bort glasen jag redan har</label></div><button class="btn btn-primary" id="tAdd">Lägg hela dukningen i varukorgen</button></div>
+        <div class="t-dryck" id="tDryck" hidden><p aria-live="polite"><b id="tDryckT"></b><small id="tDryckN"></small></p><div class="seg" role="group" aria-label="Glas per gäst"><button type="button" data-tg="1">1</button><button type="button" data-tg="2">2</button><button type="button" data-tg="3">3</button></div></div>
         <div class="pdp-actions stage-acts"><button class="small-btn" id="tShare">Dela och få röster</button><button class="small-btn" id="tSave">Spara dukning</button><button class="small-btn" id="tCopy">Skicka lista och länk</button><button class="small-btn" id="tPhoto" data-3d hidden>Skicka bild av bordet</button></div>
         <p class="note t3-note" data-3d hidden>Glasen i 3D är ritade efter form och mått. Fotot på produktsidan visar hur de ser ut.</p>
         <p class="note" id="tWhy"></p>
@@ -300,11 +301,12 @@
       <article class="path pic"><div class="path-img"><img src="assets/h-middag-800.webp" srcset="assets/h-middag-800.webp 800w, assets/h-middag.webp 1600w" sizes="(max-width:900px) 100vw, 33vw" alt="Vänner skålar med olika glas över ett dukat bord" width="800" height="450" loading="lazy"></div><span class="mono">02</span><h2>Vi ska ha middag eller fest.</h2><p>Duka bordet i 3D, gå runt det och byt glas. Eller börja med ett färdigt set.</p><div class="pdp-actions"><a class="btn btn-primary" href="dukning/">Duka bordet</a><a class="small-btn" href="set/">Färdiga set</a></div></article>
       <article class="path pic"><div class="path-img"><img src="assets/h-present-800.webp" srcset="assets/h-present-800.webp 800w, assets/h-present.webp 1344w" sizes="(max-width:900px) 100vw, 33vw" alt="En ask med två glas räcks över ett bord" width="800" height="450" loading="lazy"></div><span class="mono">03</span><h2>Jag ska ge bort glas.</h2><p>Berätta om mottagaren och budgeten. Ska ni gifta er, samla önskningarna i en lista som gästerna kan bocka av.</p><div class="pdp-actions"><a class="btn btn-primary" href="present/">Hitta en present</a><a class="small-btn" href="brollop/">Bröllopslistan</a></div></article>
     </div>
-    <section class="hitta-more" aria-labelledby="hittaMore"><h2 id="hittaMore">Vet du inte alls?</h2>
+    <section class="hitta-more" aria-labelledby="hittaMore"><h2 id="hittaMore">Eller börja här.</h2>
       <div class="hitta-row">
         <a class="hitta-card" href="upptack/"><b>Swipea fram din stil</b><span>Dra åt höger på det du gillar. Gör det ensam eller med vänner.</span></a>
         <button type="button" class="hitta-card" data-ask><b>Fråga glassommelieren</b><span>Skriv vad du ska dricka och vad du vill lägga.</span></button>
         <button type="button" class="hitta-card" data-game><b>Gissa glaset</b><span>Fem frågor på en minut. Utmana någon när du är klar.</span></button>
+        <button type="button" class="hitta-card" data-skstart><b>Fyll ditt glasskåp</b><span>Tryck in glasen du har hemma. Se vilket du tar fram i kväll.</span></button>
       </div>
     </section>
   </div>
@@ -545,6 +547,6 @@
 </div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 
-<script src="assets/site.js?v=d53b408c" defer></script>
+<script src="assets/site.js?v=501dcf78" defer></script>
 </body>
 </html>

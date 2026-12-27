@@ -91,6 +91,19 @@ def prova(namn, w, h):
         klick(d, "#coForm .btn-primary", .5); check(js(d, "document.querySelectorAll('#coForm [aria-invalid=true]').length") == 2, namn + ": två fel ska visas")
         d.find_element(By.ID, "coName").send_keys("Test Testsson"); d.find_element(By.ID, "coMail").send_keys("test@exempel.se")
         klick(d, "#coForm .btn-primary", 1.4); vanta(d, "document.querySelector('#mbody').innerText.includes('Tack')", namn + ": kvittot visas inte")
+        # Skåpet: lägg in glas, välj dryck, glaset fylls och bilden ritas
+        go(d, "hitta/", .8); klick(d, "[data-skstart]", .8)
+        d.execute_script("sessionStorage.setItem('skal-nudge','1')")
+        if js(d, "!document.querySelector('.sk-form')"):  # köpet ovan har redan lagt glas i skåpet
+            klick(d, "[data-skopen]", .4)
+        klick(d, "[data-skadd='rott']", .2); klick(d, "[data-skadd='rott']", .2); klick(d, "[data-skdone]", .5); klick(d, "[data-tn='rott']", 1.6)
+        r = js(d, "(()=>{const g=document.querySelector('.sk-g.fyll'),l=[...g.querySelectorAll('.gf-l')].at(-1),b=g.getBoundingClientRect(),s=document.querySelector('.sk-skap').getBoundingClientRect();return {clip:getComputedStyle(l).clipPath,h:l.getBoundingClientRect().height,inne:b.left>=s.left&&b.right<=s.right,bred:document.documentElement.scrollWidth-innerWidth}})()")
+        check(r["inne"] and r["h"] > 80 and r["bred"] <= 1 and "inset" in r["clip"] and "100%" not in r["clip"], f"{namn}: skåpet: {r}")
+        d.execute_script("window.__share=navigator.canShare;navigator.canShare=undefined;HTMLAnchorElement.prototype.click=function(){window.__bild=this.href}")
+        klick(d, "[data-skpic]", .5); vanta(d, "!!window.__bild", namn + ": bilden av skåpet görs inte")
+        d.execute_script("const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);const p=g.getImageData(0,0,i.width,i.height).data;let vin=0,ljus=0;for(let k=0;k<p.length;k+=4){if(p[k]>120&&p[k+1]<60&&p[k+2]<75)vin++;if(p[k]>215&&p[k+1]>205)ljus++}window.__matt=[i.width,i.height,vin,ljus]};i.src=window.__bild")
+        vanta(d, "!!window.__matt", namn + ": bilden går inte att läsa"); m = js(d, "window.__matt")
+        check(m[:2] == [1080, 1350] and m[2] > 1500 and m[3] > 1500, f"{namn}: bilden av skåpet är tom: {m}")
         # Svep ett kort med pekaren
         go(d, "upptack/", 1.2); f = js(d, "document.querySelector('.deck').innerText"); k = d.find_elements(By.CSS_SELECTOR, ".scard")[-1]
         ActionChains(d).move_to_element(k).click_and_hold().move_by_offset(60, 0).move_by_offset(110, 4).release().perform(); time.sleep(.9)
