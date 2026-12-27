@@ -52,14 +52,18 @@ listKop(); // rensar det som är för gammalt
 // Ett köp är klart: vilka glas kom från listan?
 function giftBought(lines){const r=listKop();if(!r)return null;const n=r.ids.filter(id=>lines.some(l=>l.id===id));if(!n.length)return null;
   r.ids=r.ids.filter(id=>!n.includes(id));r.done=[...new Set([...r.done,...n])];return listKop(r)}
+const listFel=()=>`<div class="lv-empty"><span class="mono">Önskelista</span><h1>Listan kunde inte hämtas.</h1><p class="lead">Kontrollera nätet och ladda om sidan.</p><button type="button" class="btn btn-ghost" onclick="location.reload()">Ladda om</button></div>`;
 function openList(id){
   const el=$("#listaV");if(!el)return;
   if(LV&&LV.id===id){if(LV.meta)renderListView();return}
   if(LV&&LV.off)try{LV.off()}catch(e){}LV=null;
   if(!authOn()){el.innerHTML=`<div class="lv-empty"><h1>Listan kan inte visas här.</h1><p class="lead">Öppna länken på den publicerade sajten.</p></div>`;return}
-  if(!AUTH.rt&&AUTH.failed){listPending=null;el.innerHTML=`<div class="lv-empty"><span class="mono">Önskelista</span><h1>Listan kunde inte hämtas.</h1><p class="lead">Kontrollera nätet och ladda om sidan.</p><button type="button" class="btn btn-ghost" onclick="location.reload()">Ladda om</button></div>`;return}
+  if(!AUTH.rt&&AUTH.failed){listPending=null;el.innerHTML=listFel();return}
   if(!AUTH.rt){listPending=id;el.innerHTML=`<p class="ai-note" style="padding:40px 0"><i class="spin"></i>Hämtar listan</p>`;return}
   listPending=null;LV={id,meta:null,kopt:{}};
+  if(!el.innerHTML)el.innerHTML=`<p class="ai-note" style="padding:40px 0"><i class="spin"></i>Hämtar listan</p>`;
+  /* Firebase försöker för alltid utan att säga till. Efter åtta sekunder får gästen veta det. Kommer listan sedan ritas den ändå */
+  setTimeout(()=>{if(LV&&LV.id===id&&!LV.meta&&el.querySelector(".spin"))el.innerHTML=listFel()},8000);
   LV.off=AUTH.rt.onValue(AUTH.rt.ref("listor/"+id),s=>{if(!LV||LV.id!==id)return;const v=s.val();if(!v||!v.meta||v.meta.borta){LV.meta=null;listGone();return}
     LV.meta=v.meta;LV.kopt=v.kopt||{};if(curView==="lista")renderListView()},e=>{el.innerHTML=`<div class="lv-empty"><h1>Listan kunde inte hämtas.</h1><p class="lead">Prova att ladda om sidan.</p></div>`;console.warn(e)});
 }
@@ -211,7 +215,7 @@ document.addEventListener("submit",e=>{if(e.target.id!=="wedNew")return;e.preven
   const n=$("#wedNames").value.trim(),d=$("#wedDate").value;
   if(!n){toast("Skriv era namn");$("#wedNames").focus();return}
   if(d&&d<isoDay()){toast("Välj ett datum som inte har varit");$("#wedDate").focus();return}
-  S.lists.push({id:"l"+Date.now(),name:("Bröllop "+n).slice(0,40),type:"brollop",date:d||"",items:[]});save();nudgeLogin("list");
+  S.lists.push({id:"l"+Date.now(),name:("Bröllop "+n).slice(0,40),type:"brollop",date:d||"",items:[]});save();
   track("tool_use",{tool:"brollopslistan"});toast("Bröllopslistan är skapad");
   requestAnimationFrame(()=>{const h=$("#wed h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}})});
 document.addEventListener("click",e=>{

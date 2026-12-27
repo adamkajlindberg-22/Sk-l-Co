@@ -19,7 +19,7 @@ Kräver Node 18 eller senare, Python 3 och ffmpeg (bara för `npm run hero`).
 **Arbetssätt:** ändra i `src/js/`, `docs/index.html` och `docs/assets/site.css`. Kör `npm run test:all` innan du pushar. Allt som pushas till `main` publiceras på GitHub Pages inom någon minut. Bygget sätter själv `?v=` på `site.css` och `site.js` efter innehållet. Byt `?v=` för hand på andra filer i `docs/assets` (bilder, film) som byts ut med samma namn, annars visar webbläsare gamla kopior.
 
 **Externa tjänster (ingen nyckel ligger i repot utom Firebase-konfigurationen, som är offentlig):**
-- **Firebase**, projekt `skal-co`: inloggning (Google, e-post) och Realtime Database. Reglerna finns längre ner och ska klistras in under Realtime Database, Rules när de ändras. Lägg till nya domäner under Authentication, Settings, Authorized domains.
+- **Firebase**, projekt `skal-co`: inloggning (Google, e-post) och Realtime Database. Reglerna finns längre ner och ska klistras in under Realtime Database, Rules när de ändras. Lägg till nya domäner under Authentication, Settings, Authorized domains. Under Authentication, Sign-in method ska både Google och Email/Password vara påslagna. Den 27 december 2026 var e-post avstängt (`PASSWORD_LOGIN_DISABLED`), så att ingen kunde skapa konto med e-post.
 - **Higgsfield**: alla bilder och filmen. Original för hjältefilmen ligger i `media/` (se `media/README.md`).
 - **GitHub Pages**: Settings, Pages, Deploy from branch `main`, mappen `/docs`.
 - **Shopify** (förberett): fyll i `SHOPIFY` i `01-core.js`, se `shopify/README.md`. Bara den publika Storefront-token får ligga i repot.
@@ -198,6 +198,9 @@ tests/                Playwright och axe. Skärmbilder hamnar i tests/out/ (igno
   - **Id** får bara ha små bokstäver a till z, 2 till 20 stycken, och bara finnas en gång. Id:t är adressen och nyckeln i delade listor. Bygget stannar annars.
   - **Appens förlista** har korten för de 24 populäraste glasen, inte hela sortimentet. Resten sparas när de har visats.
   - **Engelska för nya glas:** glasnamn byts ut före siffror ("Riedel Vinova 11" är ett namn), och serier översätts med `{q0}` ("Serie {q0}"), så att nya glas inte behöver egna rader. Vanliga material finns i ordlistan. Ett nytt material läggs till i `i18n/en.json`. `tests/engelska_glas.py` vaktar det.
+  - **Inloggningsrutan** (`nudgeLogin`) kommer bara när något är klart och sparat. Den kommer inte när en bröllopslista skapas eller ovanpå stilen i Glas-swipe. Dela frågar själv efter konto.
+  - **Delad lista på segt nät:** svarar databasen inte på åtta sekunder får gästen ett besked och knappen Ladda om (`listFel`).
+  - **Riktiga Firebase** går att prova från molnmiljön sedan `www.gstatic.com` och databasen är tillåtna. Läs bara, och skapa inga konton i den riktiga databasen.
   - **Glassommelieren** svarar också om dimmiga glas, frys, mikro, borosilikat, bål, is, hur mycket bubbel som går åt, pengar tillbaka, Gotland och Åland, prover och sådant vi inte säljer. En text i `KB` kan vara en funktion av frågan (`t=>...`).
 - **Svar, sök och villkor (version 60):**
   - **Glassommelieren** svarar på fler vardagsfrågor (`KB.push` i 054-vardag.js): kommer glasen före nyår, jul eller midsommar (räknat med helgdagar), sprickor, cider, tequila, vinprovning, rött vin i vitvinsglas, är kristall farligt, önskelista, skicka en lista och nyinflyttad. Ett svar om innehållet i glasen säger alltid att uppgiften inte är verifierad.

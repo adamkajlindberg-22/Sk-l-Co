@@ -185,12 +185,13 @@ document.addEventListener("click",e=>{
   if(m){closeMenu();/* Sök öppnas direkt i trycket, annars visar iPhone inget tangentbord */if(m.dataset.mm==="search"){openSearch(true);lastFocus=$("#menuBtn")}else $("#skinBtn").click()}
 });
 /* Mjuk påminnelse om inloggning när något sparas utan konto. Visas en gång per besök. */
-const NUDGE={stil:["Din stil är klar.","Med ett gratis konto följer den med dig, och sidan anpassas efter dig på alla dina enheter."],fav:["Spara dina favoriter.","Med ett gratis konto finns de kvar i Mitt glasskåp på alla dina enheter."],sparat:["Sparat i webbläsaren.","Med ett gratis konto följer det med dig till alla dina enheter."]};
+const NUDGE={fav:["Spara dina favoriter.","Med ett gratis konto finns de kvar i Mitt glasskåp på alla dina enheter."],sparat:["Sparat i webbläsaren.","Med ett gratis konto följer det med dig till alla dina enheter."]};
+/* Bara när något är klart och sparat. Aldrig mitt i ett steg (en ny bröllopslista) eller ovanpå ett resultat (stilen i Glas-swipe) */
 function nudgeLogin(kind){
   if(!authOn()||AUTH.user||!AUTH.api)return;
   try{if(sessionStorage.getItem("skal-nudge"))return;sessionStorage.setItem("skal-nudge","1")}catch(e){}
   const [h,p]=NUDGE[kind]||NUDGE.sparat;
-  setTimeout(()=>{if(!modal.classList.contains("open"))openLogin("",{h,p})},kind==="stil"?900:300);
+  setTimeout(()=>{if(!modal.classList.contains("open"))openLogin("",{h,p})},300);
 }
 onState(()=>{if(curView==="glasskap")keepForm($("#gk"),renderGlasskap)});
 /* Ett tryck till krävs för det som inte går att ångra */

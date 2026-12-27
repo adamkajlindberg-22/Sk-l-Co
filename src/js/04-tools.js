@@ -315,7 +315,7 @@ function finishSwipe(){
   $("#deck").classList.add("fin");$("#swWrap").classList.add("done");$("#swNow").hidden=true;
   $("#deck").innerHTML=`<div class="scard" style="cursor:default;display:grid;place-items:center;text-align:center;padding:30px"><div class="t" style="position:relative;inset:auto"><b>Klart!</b><span>${!hasStyle(swW)?"Vi hittade ingen tydlig stil.":authOn()&&!AUTH.user?"Logga in för att spara din stil på kontot.":"Din stil är sparad i Mitt glasskåp."}</span></div></div>`;
   if(!hasStyle(swW)){track("tool_complete",{tool:"glas-swipe",style:"ingen"});renderProfile(true);if(mine){const h=$("#profile .pc-h");h.tabIndex=-1;h.focus({preventScroll:true})}return}
-  S.profile=buildProfile(swW);track("tool_complete",{tool:"glas-swipe",style:buildProfile(swW).name});S.saved=S.saved.filter(x=>x.type!=="swipe");S.saved.unshift({type:"swipe",title:"Glas-swipe: "+S.profile.name,data:{log:swLog.slice(-20)},ts:Date.now()});save();nudgeLogin("stil");
+  S.profile=buildProfile(swW);track("tool_complete",{tool:"glas-swipe",style:buildProfile(swW).name});S.saved=S.saved.filter(x=>x.type!=="swipe");S.saved.unshift({type:"swipe",title:"Glas-swipe: "+S.profile.name,data:{log:swLog.slice(-20)},ts:Date.now()});save();
   renderProfile(true);if(mine)$("#profile .pc-h").focus({preventScroll:true});
 }
 /* Webbläsare inne i andra appar (Instagram, Facebook) stoppar ofta clipboard. Då kopieras texten på det gamla sättet,

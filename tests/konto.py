@@ -87,6 +87,8 @@ with sync_playwright() as pw:
     ok(not p.errs,"inga skriptfel "+str(p.errs));c.close()
     # 8. utan nät till inloggningen
     c=ctx(b,fake=False);p=page(c,"#lista-ABCDEFGHJK",900);ok("kunde inte hämtas" in p.inner_text("#listaV"),"listan säger till när den inte går att hämta");c.close()
+    c=ctx(b);c.add_init_script("window.__fslow=1");p=page(c,"#lista-ABCDEFGHJK",900);ok("Hämtar listan" in p.inner_text("#listaV"),"först visas att listan hämtas")
+    p.wait_for_timeout(7600);ok("kunde inte hämtas" in p.inner_text("#listaV") and p.locator("#listaV button").count()==1,"svarar databasen aldrig får gästen veta det");c.close()
     # 9. det man skriver ligger kvar när något annat ändras
     c=ctx(b,{"__fuser":USER("u1","Adam L"),KEY:FULL});p=page(c);p.click('#gk [data-gtab="sparat"]');p.fill("#listName","Julklappar till")
     p.evaluate("""()=>{const k='skal-glasskap-v1',s=JSON.parse(localStorage.getItem(k));s.favs.push('humle');s.ts++;const n=JSON.stringify(s);localStorage.setItem(k,n);dispatchEvent(new StorageEvent('storage',{key:k}))}""");p.wait_for_timeout(200)
