@@ -1804,7 +1804,6 @@ html.splash-out .splash{opacity:0;transform:scale(1.04);transition:opacity .6s e
 @media (max-width:640px){.match-scale .shelf input[type=range]{width:130px}}
 #cmpMore{color:var(--accent)}
 /* Version 24: I kväll och glaskorten i Mitt glasskåp och på kvittot */
-.gk-tn .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .tn-out:empty{display:none}
 .tn-res{display:grid;grid-template-columns:170px 1fr;gap:26px;align-items:center;margin-top:18px;padding:22px;border-radius:var(--r3);background:var(--chip);border:1px solid var(--line2)}
 .tn-res.none{grid-template-columns:1fr}
@@ -2509,8 +2508,9 @@ a.gk-item:hover{border-color:var(--accent)}
 .game-a{margin:18px 0 0}
 @media (max-width:640px){.game-out{min-height:150px}}
 @media (prefers-reduced-motion:reduce){.side-l,.fill .use-sil path:first-child:not(:last-child){animation:none}}
-.hitta-row{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:900px){.hitta-row{grid-template-columns:1fr}}
+.hitta-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1080px){.hitta-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.hitta-row{grid-template-columns:1fr}}
 /* I kväll: hur långt glasen räcker */
 .tn-cov{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px;font-size:15px}
 .tn-bar{flex:0 1 180px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;min-width:90px}
@@ -2772,3 +2772,96 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes):empty{min-height
 .legal-table th{padding-right:14px}
 .inline-form #ownCnt{flex:0 0 72px;min-width:0}
 @media (max-width:600px){.inline-form #ownSel,.inline-form #ownName{flex:1 1 100%}}
+
+/* ---------- Version 62: skåpet i Mitt glasskåp (050-skap.js) ---------- */
+#gkTn{scroll-margin-top:136px}
+.sk-top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px 24px;flex-wrap:wrap;margin-bottom:16px}
+.sk-top .gk-h{margin-bottom:6px}
+.sk-yta{display:grid;grid-template-columns:minmax(0,1fr);gap:20px 28px;margin-top:20px;align-items:start}
+.sk-val .tn-cov{margin-bottom:12px}
+.sk .chips{display:flex;flex-wrap:wrap;gap:8px}
+.sk-info:empty{display:none}
+.sk-skap{--cm:6.6px;--valv:92px;--lab:66px;--bord:color-mix(in srgb,var(--accent) 62%,var(--surface));position:relative;padding:54px 26px 6px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:50% 50% var(--r2) var(--r2)/var(--valv) var(--valv) var(--r2) var(--r2);background:radial-gradient(90% 70% at 50% 0,color-mix(in srgb,var(--accent) 26%,transparent),transparent 72%),var(--surface)}
+.sk-hylla{--H:calc(var(--sh)*var(--cm) + 20px)}
+.sk-hl{display:block;text-align:center;color:var(--muted);font-size:11px}
+.sk-rad{display:flex;flex-wrap:wrap;justify-content:center;column-gap:10px;background:repeating-linear-gradient(180deg,transparent 0 var(--H),var(--bord) var(--H) calc(var(--H) + 4px),transparent calc(var(--H) + 4px) calc(var(--H) + var(--lab)))}
+.sk-g{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:92px;max-width:180px;height:calc(var(--H) + var(--lab));padding:0 6px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;position:relative}
+.sk-gl{position:relative;flex:none;display:block;height:var(--H);width:calc((var(--w) + (var(--n) - 1)*var(--w)*.34)*var(--cm))}
+.sk-gl i{position:absolute;bottom:1px;left:calc(var(--i)*var(--w)*.34*var(--cm))}
+.sk-gl i:not(:last-child){opacity:.36}
+.sk-gl .gf{height:calc(var(--h)*var(--cm));width:calc(var(--w)*var(--cm));transition:transform .4s var(--ease);transform-origin:50% 100%}
+.sk-l{display:block;width:100%;padding-top:10px;text-align:center;line-height:1.25}
+.sk-l b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:500;font-size:13px;overflow-wrap:anywhere}
+.sk-l small{display:none;font-size:12px;color:var(--muted)}
+.sk-l b+small{display:block}
+.sk-g[aria-pressed="true"] .sk-l b{color:var(--accent)}
+.sk-g::before{content:"";position:absolute;left:50%;bottom:var(--lab);width:120px;height:120px;margin-left:-60px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 46%,transparent),transparent);opacity:0;transition:opacity .4s;pointer-events:none}
+.sk-g.fyll::before,.sk-g[aria-pressed="true"]::before{opacity:1}
+.sk-skap.val .sk-g:not(.fyll) .sk-gl{opacity:.42}
+.sk-g.miss .gf-o path{stroke-dasharray:4 5;stroke:var(--accent)}
+.sk-g.miss .sk-l small{color:var(--accent)}
+@media (hover:hover){.sk-g:hover .gf{transform:translateY(-3px)}}
+.sk-sum{text-align:center;color:var(--muted);margin:2px 0 14px}
+/* Bredvid skåpet: svaret eller glaset man tryckt på */
+.sk-info .tn-res{margin-top:0}
+.sk-kort{padding:22px;border-radius:var(--r3);background:var(--chip);border:1px solid var(--line2)}
+.sk-kort>p{color:var(--ink2)}
+.sk-kort .use-c{padding:18px 0 0}
+.sk-antal{margin:4px 0 10px}
+.sk-slut{margin-top:16px;padding-top:16px;border-top:1px solid var(--line2)}
+.sk-pris{margin:14px 0}.sk-pris b{font-family:var(--serif);font-weight:400;font-size:24px}.sk-pris small{color:var(--muted)}
+.sk-bjud{list-style:none;margin:10px 0 14px;padding:0}
+.sk-bjud li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--line2);color:var(--ink2);font-size:15px}
+.sk-bjud b{font-family:var(--serif);font-weight:400;font-size:20px;color:var(--ink)}
+.sk-bjud .noll,.sk-bjud .noll b{color:var(--muted)}
+.sk-bjud .noll b{font-family:var(--sans);font-size:13px}
+/* Vad har du hemma */
+.sk-former{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.sk-form{position:relative}
+.sk-form>button{width:100%;height:100%;min-height:124px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:16px 8px 12px;border-radius:var(--r2);border:1px solid var(--line2);background:var(--chip);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .25s}
+.sk-form>button:hover,.sk-form.on>button{border-color:var(--accent)}
+.sk-form b{font-weight:500;font-size:13px;line-height:1.25;text-align:center}
+.sk-form .gf{height:62px}
+.sk-n{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.sk-n button{pointer-events:auto;width:44px;height:44px;border:0;background:none;color:var(--ink2);font-size:26px;line-height:1;cursor:pointer}
+.sk-n output{margin:8px 8px 0 0;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;display:grid;place-items:center}
+.sk .sk-h3{font-family:var(--serif);font-weight:400;font-size:20px;margin:26px 0 0}
+.sk-lagg .inline-form{max-width:560px}
+@media (min-width:1000px){
+  .sk-yta.med{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto 1fr}
+  .sk-yta.med .sk-skap{grid-row:1/3;grid-column:1}
+  .sk-val,.sk-info{grid-column:2}
+  .sk-former{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .sk-info .tn-res{grid-template-columns:1fr;gap:12px}
+  .sk-info .use-c{grid-template-columns:1fr}
+  .sk-info .use-art{display:none}
+  .sk-info .use-dl>div{grid-template-columns:92px 1fr}
+}
+@media (max-width:640px){
+  .sk-skap{--cm:4.4px;--valv:60px;padding:40px 6px 4px}
+  .sk-g{min-width:70px;max-width:104px;padding:0 2px}
+  .sk-l b{font-size:12px}
+  .sk-rad{column-gap:0}
+  .sk-former{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .sk-form>button{padding:16px 2px 12px}
+  .sk-form b{font-size:12px;overflow-wrap:normal}
+  .sk-kort{padding:18px}
+  /* Skåpet kommer direkt efter dryckerna, knapparna under */
+  .sk{display:flex;flex-direction:column}
+  .sk-top{display:contents}
+  .sk-top .pdp-actions{order:3;margin-top:16px}
+  .sk-add .sk-yta{order:4}
+  .sk-lagg{margin-top:14px}
+  .sk-val .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -26px;padding:0 26px}
+  .sk-val .chips::-webkit-scrollbar{display:none}
+  .sk-val .chip{flex:none}
+}
+/* Så mycket dryck går åt till bordet */
+.t-dryck{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px;padding:14px 18px;border:1px solid var(--line2);border-radius:var(--r2)}
+.t-dryck[hidden]{display:none}
+.t-dryck p{flex:1 1 240px;margin:0;color:var(--ink2);font-size:15px}
+.t-dryck b{font-weight:500;color:var(--ink)}
+.t-dryck small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.t-dryck .seg{display:flex;gap:4px}
+.t-dryck .seg button{min-width:44px;height:44px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.t-dryck .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}

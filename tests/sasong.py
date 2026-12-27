@@ -64,9 +64,9 @@ with sync_playwright() as pw:
     ok(len(ty) == 4 and len(set(ty)) == 1, "Verktygen i mobilmenyn har samma typsnitt")
     p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('skal-glasskap-v1')||'{}');s.owned=[{id:'nicknora',name:'Nora Cocktailglas',count:4,shape:'nicknora'}];localStorage.setItem('skal-glasskap-v1',JSON.stringify(s))}""")
     p.goto(BASE + "glasskap/")
-    p.wait_for_selector("[data-broke]", state="attached")
-    h = p.evaluate("(()=>{const e=document.querySelector('[data-broke]').closest('.gk-item').querySelector('b');return e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight)})()")
-    ok(h < 1.5, f"Glasnamnet bryts inte i glasskåpet ({h:.1f} rader)")
+    p.wait_for_selector(".sk-g b", state="attached")
+    h = p.evaluate("(()=>{const e=document.querySelector('.sk-g b');return e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight)})()")
+    ok(h < 2.2, f"Glasnamnet får plats på hyllan ({h:.1f} rader)")
     c.close()
     b.close()
 

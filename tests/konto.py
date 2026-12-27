@@ -46,7 +46,7 @@ with sync_playwright() as pw:
     p.click('#gk [data-gtab="sparat"]');p.click('#gk [data-fav="coupe"]');p.wait_for_timeout(1300);p.reload();p.wait_for_timeout(800)
     ok(st(p)["favs"]==["nora"] and moln(p)["favs"]==["nora"],"en borttagen favorit förblir borta")
     # utloggning utan nät
-    p.evaluate("window.__ffail=true");p.click('#gk [data-gtab="glas"]');p.click('[data-ocount="0~1"]');logout(p)
+    p.evaluate("window.__ffail=true");p.click('#gk [data-gtab="glas"]');p.click('.sk-g:not(.miss)');p.click('[data-ocount="0~1"]');logout(p)
     ok(p.is_visible("#loForce") and st(p)["owned"][0]["count"]==7,"utloggning utan nät varnar och behåller allt")
     p.evaluate("window.__ffail=false");p.click("#mbody [data-mclose]");p.wait_for_timeout(300);logout(p)
     ok(moln(p)["owned"][0]["count"]==7 and st(p)["owned"]==[],"med nät igen sparas ändringen innan utloggning")
@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     ok(set(moln(p)["favs"])=={"humle","nora","coupe"},"allt ligger på kontot");c.close()
     # 5. två enheter
     c1=ctx(b,{"__fdb":KONTO(FULL),"__fuser":USER("u1","Adam L")});c2=ctx(b,{"__fdb":KONTO(FULL),"__fuser":USER("u1","Adam L")});p1=page(c1);p2=page(c2)
-    p1.click('#gk [data-gtab="glas"]');p1.click('[data-ocount="0~1"]');p1.wait_for_timeout(1300)
+    p1.click('#gk [data-gtab="glas"]');p1.click('.sk-g:not(.miss)');p1.click('[data-ocount="0~1"]');p1.wait_for_timeout(1300)
     p2.evaluate("d=>window.__fload(d)",db(p1))
     p2.click('#gk [data-gtab="sparat"]');p2.click('#gk [data-fav="coupe"]');p2.wait_for_timeout(1400)
     m=moln(p2);ok(m["owned"][0]["count"]==7 and st(p2)["owned"][0]["count"]==7,"två enheter skriver inte över varandra");c1.close();c2.close()

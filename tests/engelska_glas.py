@@ -47,7 +47,8 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('.pdp-more summary').click();document.querySelector('[data-pbuy]').click()"); ren("produkt och varukorg")
     pg.goto(B + "glasskap/"); pg.wait_for_timeout(700); ren("glasskåpet")
     pg.click("#gk .gkd-tabs [data-gtab='glas']"); ren("Mina glas")
-    check("series" in pg.inner_text("#gk") and "serie " not in pg.inner_text("#gk"), "serien i Mina glas ska vara på engelska")
+    pg.click(".sk-g:not(.miss)"); pg.wait_for_timeout(400); ren("glaset i skåpet")
+    check("series" in pg.inner_text("#gk").lower() and "serie " not in pg.inner_text("#gk").lower(), "serien i Mina glas ska vara på engelska")
     for u in ("glasguiden/?dryck=rott.cocktail&nar=middag&pris=0&antal=6", "present/", "set/", "brollop/", "dukning/", "hitta/?spel"):
         pg.goto(B + u); pg.wait_for_timeout(600); ren(u)
     check(not fel, str(fel)); b.close()
