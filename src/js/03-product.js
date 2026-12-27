@@ -112,14 +112,14 @@ function openProduct(id){
   const series=P.filter(x=>x.id!==id&&x.series===p.series);
   const pairs=(PAIRS[p.cat]||[]).map(slot).filter((x,i,L)=>x&&x.id!==id&&!series.some(y=>y.id===x.id)&&L.indexOf(x)===i).slice(0,2);
   pState={id,tab:"foto",pour:0,shot:0};
+  /* Direkt till ett glas: bild, namn och pris ligger redan i sidan (prodShell i pages.mjs). Bilden behålls, så att inget blinkar */
+  const forst=modal.classList.contains("forst")?$("#mstage>img"):null;
   openModal(`<div class="pdp ny">
-  <div class="gal"><div class="mtabs" role="tablist">${[["foto","Foto"],["form","Form och storlek"]].map(([k,l])=>`<button role="tab" data-mt="${k}" aria-selected="${k==="foto"}">${l}</button>`).join("")}</div>
+  <div class="gal">${pdpTabs()}
     <div class="mstage" id="mstage"></div>
     <div class="thumbs" id="pThumbs">${pShots(p).map((x,i)=>`<button data-shot="${i}" aria-pressed="${i===0}" aria-label="${esc(x[1])}"><img src="${esc(x[2])}" alt=""></button>`).join("")}</div>
   </div>
-  <div class="body"><span class="brand">${p.brand?esc(p.brand)+" · ":""}${esc(p.mat)}${p.series?" · Serie "+esc(p.series):""}</span><h2>${esc(p.name)}</h2>${p.rating?`<div class="stars">${starRow(p.rating)}<span>${esc(p.rating)} av 5 · ${+p.reviews||0} omdömen</span></div>`:""}
-  <div class="price" style="margin-top:14px"><b style="font-size:26px" id="pPrice">${kr(p.price)}</b>${p.pack>1?`<span>${kr(per(p))} per glas · ${p.pack} i förpackningen</span>`:""}</div>${p.was?`<p class="note was-note">Kampanj. Lägsta pris de 30 dagarna före sänkningen: ${kr(p.was)}.</p>`:""}
-  <p class="pdp-facts"><span>${cl(p.vol)}</span><span>${cm(p.h)} hög</span>${dish(p)===1?"<span>tål diskmaskin</span>":dish(p)===0?"<span>diskas för hand</span>":""}</p>
+  <div class="body">${pdpTop(p)}
   <div class="opts"${inStock(p)?"":" hidden"}>
     ${canEngrave&&ADDP.grav!==null?`<label class="opt"><input type="checkbox" id="oGrav"> Gravyr på ${engraveOn}, +${kr(ADDP.grav)}</label><label class="opt" id="oGravRow" hidden><input type="text" id="oGravTxt" maxlength="20" placeholder="Max 20 tecken, till exempel E &amp; J 2026" aria-label="Text för gravyr"></label><p class="note" id="oGravNote" style="margin:0 0 8px" hidden>Ett glas med gravyr görs efter din beställning och omfattas normalt inte av ångerrätten.</p>`:""}
     ${ADDP.wrap!==null?`<label class="opt"><input type="checkbox" id="oWrap"> Presentinslagning med kort, +${kr(ADDP.wrap)}</label>`:""}
@@ -152,7 +152,9 @@ function openProduct(id){
   <div class="story"><h3>Frågor och svar</h3><div class="faq qa">${qa(p).map(([q,a])=>`<details><summary>${q}<i></i></summary><div class="a">${a}</div></details>`).join("")}</div><button class="small-btn" id="pQ" style="margin-top:10px">Ställ en egen fråga</button></div>
   <p class="note">Måtten är exempel i visningsversionen. I butiken kommer de från tillverkarens verifierade produktdata.</p></div></div>
   <div class="buybar"><div><b>${kr(p.price)}</b><small class="note" style="display:block;margin:0">${packTxt(p)}</small></div><button class="btn ${inStock(p)?"btn-primary":"btn-ghost"}" data-pbuy${inStock(p)?"":" disabled"}>${inStock(p)?"Lägg i varukorg":"Slut just nu"}</button></div>`,p.name,"product");
-  renderStage();setTimeout(()=>{const d=$(".pdp.ny",modal);if(d)d.classList.remove("ny")},reduce?60:620);
+  renderStage();
+  if(forst){const n=$("#mstage>img");if(n&&n.getAttribute("src")===forst.getAttribute("src")){forst.classList.add("ok");n.replaceWith(forst)}setTimeout(()=>modal.classList.remove("forst"),900)}
+  setTimeout(()=>{const d=$(".pdp.ny",modal);if(d)d.classList.remove("ny")},reduce?60:620);
   const mb=$("#mbody");
   /* Raden längst ner på mobil vilar när den stora köpknappen syns, så att det bara finns en */
   const bar=$(".buybar",mb),big=$("#pAdd",mb);

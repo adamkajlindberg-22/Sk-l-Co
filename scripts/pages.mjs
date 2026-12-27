@@ -61,7 +61,7 @@ function replaceTag(html, re, tag) {
   return html.replace(re, tag);
 }
 
-function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extraHead = "", noindex = false, base, shop, images = [], cards, chip }) {
+function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extraHead = "", noindex = false, base, shop, images = [], cards, chip, prod }) {
   let h = tpl;
   const b = base || "../".repeat(depth);
   // <base> görs absolut direkt, så att den inte räknas om när adressen byts med pushState
@@ -99,6 +99,9 @@ function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extra
   }
   if (extraHead) h = h.replace("</head>", extraHead + "\n</head>");
   if (cards) h = shopCards(h, cards, chip);
+  if (prod) h = prodShell(h, prod);
+  // Första bilden på Hitta ditt glas syns direkt och ska inte vänta
+  if (show === "hitta") h = h.replace(/(<img src="assets\/h-dryck-800\.webp"[^>]*) loading="lazy"/, '$1 fetchpriority="high"');
   return early(h, images);
 }
 
@@ -116,10 +119,21 @@ const coreLine = n => {
   const m = core.match(new RegExp(`^const ${n}=.*$`, "m")); if (!m) throw new Error(n + " saknas i 01-core.js"); return m[0];
 };
 const shopFilled = /const SHOPIFY=\{[^}]*domain:"[^"]/.test(core);
-const card = new Function(`const light=()=>false,isFav=()=>false,shopOn=()=>${shopFilled};
-${["hasDay", "img", "esc", "cl", "kr", "per", "packTxt", "plink", "inStock", "STOCK", "stockTxt", "heartSvg", "starRow", "cmpSet"].map(coreLine).join("\n")}
-${core.slice(core.indexOf("function card("), core.indexOf("\n}", core.indexOf("function card(")) + 2)}
-return card`)();
+const { card, pdpTop, pdpTabs } = new Function(`const light=()=>false,isFav=()=>false,shopOn=()=>${shopFilled};
+${["hasDay", "img", "esc", "cl", "kr", "per", "packTxt", "plink", "inStock", "STOCK", "stockTxt", "heartSvg", "starRow", "cmpSet", "cm", "dish"].map(coreLine).join("\n")}
+${["card", "pdpTabs", "pdpTop"].map(n => core.slice(core.indexOf(`function ${n}(`), core.indexOf("\n}", core.indexOf(`function ${n}(`)) + 2)).join("\n")}
+return {card,pdpTop,pdpTabs}`)();
+/* Produktens sida: rutan är öppen från början, med bild, namn, pris och mått. Skriptet fyller i resten (openProduct).
+   Bilden skrivs av ett litet skript, så att ljust läge får dagsljusbilden och bara en av dem hämtas */
+function prodShell(h, p) {
+  const alt = attr(p.name), one = p.day === false;
+  const pic = `<script>(function(s){var l=${one ? "false" : 'document.documentElement.dataset.skin==="light"'};s.parentNode.innerHTML='<img src="assets/'+(l?"d-":"p-")+'${p.img}-1200.webp" alt="'+s.dataset.alt+'" fetchpriority="high">'})(document.currentScript)</script>`
+    .replace("<script>", `<script data-alt="${alt}">`);
+  const body = `<div class="pdp"><div class="gal">${pdpTabs()}<div class="mstage" id="mstage">${pic}<noscript><img src="assets/p-${p.img}-1200.webp" alt="${alt}"></noscript></div><div class="thumbs"><button tabindex="-1" aria-hidden="true"></button></div></div><div class="body pdp-forst">${pdpTop(p)}</div></div>`;
+  h = replaceTag(h, /<div class="modal" id="modal" aria-hidden="true" inert>/, '<div class="modal open forst" id="modal" data-kind="product" aria-hidden="false">');
+  h = replaceTag(h, /<div id="mbody"><\/div>/, () => `<div id="mbody">${body}</div>`);
+  return replaceTag(h, /<body /, '<body class="ov ov-ruta" ');
+}
 // Filtrets namn så som det står i butiken (FACETS i 02-pages.js)
 const facets = pagesJs.slice(pagesJs.indexOf("const FACETS=["));
 const facetName = (v, name) => (facets.match(new RegExp(`\\["${v}","([^"]+)"\\]`)) || [, name])[1].split(",")[0];
@@ -208,7 +222,7 @@ for (const p of P) {
     image: share ? SITE + "assets/dela/" + p.id + ".jpg" : image, imageSize: share ? [1200, 630] : [1200, 1500],
     imageAlt: `${p.name}, ${p.mat.toLowerCase()}`,
     // Produktbilden är det första man ser, så den hämtas före allt annat
-    images: [[p.img, p.day === false ? 0 : 1]], extraHead: ld(product) + "\n" + crumbs([["Start", SITE], ["Handla", SITE + "handla/"],
+    prod: p, images: [[p.img, p.day === false ? 0 : 1]], extraHead: ld(product) + "\n" + crumbs([["Start", SITE], ["Handla", SITE + "handla/"],
       ...(catOf(p) ? [[CATINTRO[p.cat][0], SITE + "handla/" + catOf(p)[0] + "/"]] : []), [p.name, url]]),
   }));
   urls.push(url);
