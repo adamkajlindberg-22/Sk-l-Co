@@ -2770,3 +2770,5 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes):empty{min-height
 .gk-vidare{margin-top:12px;justify-self:start}
 .photo-drop{margin-top:14px}
 .legal-table th{padding-right:14px}
+.inline-form #ownCnt{flex:0 0 72px;min-width:0}
+@media (max-width:600px){.inline-form #ownSel,.inline-form #ownName{flex:1 1 100%}}

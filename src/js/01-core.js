@@ -102,6 +102,8 @@ const POINTS_ON=false;
 const STOCK=shopOn()?{}:{nora:"Få kvar",svala:"Få kvar"};
 const stockTxt=p=>p.avail===false?"Slut just nu":STOCK[p.id]||"I lager hos glasbruket";
 const inStock=p=>p.avail!==false;
+/* Samma serie: båda har en serie och samma märke. Två glas utan serie hör inte ihop, och "Classic" finns hos flera märken */
+const sameSer=(a,b)=>!!(a&&b&&a.series&&a.series===b.series&&(a.brand||"")===(b.brand||""));
 /* Slutsålda glas sist, i övrigt samma ordning */
 const stockFirst=L=>[...L.filter(inStock),...L.filter(p=>!inStock(p))];
 /* Svenska helgdagar och aftnar då inget levereras: nyår, trettondagen, påsk, första maj, Kristi himmelfärd, nationaldagen, midsommarafton, jul och nyårsafton */

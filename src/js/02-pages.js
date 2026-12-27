@@ -283,7 +283,7 @@ function renderShop(){
   $("#products").innerHTML=list.length?list.map((p,i)=>card(p,"",i<2)).join(""):`<div class="empty-grid">Inget glas matchar alla filter. Ta bort ett filter, eller fråga glassommelieren.</div>`;
   /* Få träffar är ingen återvändsgränd: visa våra par till dem och glas ur samma serier, eller favoriterna när inget matchar */
   const par=list.length&&list.length<4?[...new Set(list.flatMap(p=>PAIRS[p.cat]||[]).map(slot).filter(Boolean))]:[],
-    near=(list.length?[...new Set([...par,...(par.length?P.filter(p=>p.series&&[...list,...par].some(x=>x.series===p.series)):[])])]:[...P].sort((a,b)=>b.pop-a.pop)).filter(p=>inStock(p)&&!list.includes(p)).slice(0,4);
+    near=(list.length?[...new Set([...par,...(par.length?P.filter(p=>[...list,...par].some(x=>sameSer(x,p))):[])])]:[...P].sort((a,b)=>b.pop-a.pop)).filter(p=>inStock(p)&&!list.includes(p)).slice(0,4);
   $("#mera").hidden=!near.length;$("#meraH").textContent=list.length?"Passar ihop med det här":"Våra favoriter";$("#meraP").innerHTML=near.map(p=>card(p)).join("");
 }
 function facetsShow(on){facetsOpen=on;$("#facets").classList.toggle("open",on);$("#fToggle").setAttribute("aria-expanded",String(on));
@@ -374,7 +374,7 @@ function cmpNotes(L){
   const common=Object.keys(DRINKN).filter(d=>L.every(p=>p.drinks.includes(d)));
   if(common.length)out.push(`Alla passar till ${listJoin(common.map(d=>DRINKN[d].toLowerCase()))}.`);
   else out.push(L.map(p=>`${nm(p)} är gjort för ${listJoin(drinkList(p))}`).join(". ")+".");
-  const series=[...new Set(L.map(p=>p.series))];if(series.length===1&&L.length>1)out.push(`Alla hör till serien ${qn(series[0])} och passar ihop på bordet.`);
+  if(L.length>1&&L.every(p=>p===L[0]||sameSer(p,L[0])))out.push(`Alla hör till serien ${qn(L[0].series)} och passar ihop på bordet.`);
   return out;
 }
 function openMatch(){
@@ -491,6 +491,7 @@ const VOCAB=[
 /* På engelska blir de vanligaste orden svenska sökord, så att sök och sommelier förstår båda språken */
 const isEn=()=>{try{return lang==="en"}catch(e){return false}};
 const EN2SV=[
+ [/\bhousewarming\b/g,"inflyttningspresent"],[/\bwhere are you (?:located|based)\b/g,"var ligger ni"],[/\bi (?:don'?t|do not) (?:have|own) any glasses\b/g,"jag har inga glas"],[/\b(?:are|is) (?:these|the|your|they|this) (?:glasses |products? )?real(?: products?| glasses)?\b/g,"riktiga glas"],[/\bwhen (?:do|will|can) i get my (?:money|refund)\b/g,"när får jag pengar"],[/\b(?:cloudy|hazy|foggy)\b/g,"dimmiga"],[/\bfreezer\b/g,"frysen"],[/\bmicrowaved?\b/g,"micra"],[/\bborosilicate\b/g,"borosilikat"],[/\b(?:straws?|coasters?|corkscrews?|bottle openers?)\b/g,"sugrör"],[/\bpunch\b/g,"bål"],
  [/\bcan (?:i|you|they|these|those|it) (?:put |wash |go )?(?:them |these |it )?(?:go )?in (?:the |a )?dishwasher\b|\bare (?:they|these|those) dishwasher.?(?:safe|proof)\b/g,"tål de diskmaskin"],
  [/\b(?:share|send) (?:my |the |our )?(?:wish ?|wedding ?)?list\b/g,"dela listan"],[/\b(?:make|create|start) (?:a |my )?wish ?-?list\b/g,"skapa önskelista"],[/\bbefore new year(?:'?s)?(?: eve)?\b/g,"före nyår"],[/\bbefore christmas\b/g,"före jul"],[/\bboiling\b/g,"kokande"],[/\b(?:dangerous|toxic|harmful)\b/g,"farligt"],[/\b(?:how many cl|how big|how large) is an? wine glass\b/g,"hur många cl är ett vinglas"],[/\bcrack(?:s|ed)?\b/g,"spricka"],[/\bwine tasting\b/g,"vinprovning"],[/\bhow are you\b/g,"hur mår du"],[/\bwhat'?s new\b|\bwhat is new\b/g,"vad är nytt"],
  [/\bpasswords?\b/g,"lösenord"],[/\bwish ?-?lists?\b/g,"önskelista"],[/\bfavou?rites?\b(?=.*på mobilen|.*\bphone|.*\bmobile)/g,"favoriter"],[/\b(change|edit|wrong) (?:my |the )?name\b(?! on)/g,"ändra namn"],[/\bconfirmation e-?mail\b/g,"bekräftelsemejl"],
@@ -563,7 +564,7 @@ function applyFilters(fl){
     return {p,ok,miss};
   });
 }
-function textHits(q){const t=q.toLowerCase().trim();if(t.length<2)return[];const txt=p=>(p.name+" "+p.mat+" "+p.series+" "+SHNAME[p.shape]).toLowerCase(),re=V(t.replace(/[^a-zåäöé0-9 ]/g,"")),start=p=>re.test(txt(p));
+function textHits(q){const t=q.toLowerCase().trim();if(t.length<2)return[];const txt=p=>(p.name+" "+p.mat+" "+(p.series||"")+" "+SHNAME[p.shape]).toLowerCase(),re=V(t.replace(/[^a-zåäöé0-9 ]/g,"")),start=p=>re.test(txt(p));
   return P.filter(p=>txt(p).includes(t)&&(t.length>3||start(p))).sort((a,b)=>start(b)-start(a))}
 function renderSearch(note){
   let q=sIn.value.trim();const box=$("#sRes");let fixed=null;

@@ -107,7 +107,7 @@ const KB=[
   p:["Börja med det du dricker oftast. Ett bra glas till den drycken gör störst skillnad.", "Dricker du lite av varje räcker ett vinglas runt 45 cl, en tumbler och ett glas till bubbel långt. Glasguiden ställer sex frågor och föreslår resten."],
   g:"fem-glas-hemma",
   l:[["glasguiden/", "Starta Glasguiden"]]},
- {s:1,n:/till (?:min|mitt|mina|en) (?:mamma|pappa|mormor|farmor|morfar|farfar|fru|man|sambo|flickvän|pojkvän|syster|bror|vän|kompis|chef|kollega)|fyller \d+|gåbortpresent|gå bort-present|värdinnepresent/,
+ {s:1,n:/till (?:min|mitt|mina|en) (?:mamma|pappa|mormor|farmor|morfar|farfar|fru|man|sambo|flickvän|pojkvän|syster|bror|vän|kompis|chef|kollega)|fyller \d+|som har allt|inflyttning|gåbortpresent|gå bort-present|värdinnepresent/,
   p:["Glas är en present som används. De här brukar passa att ge bort:"],
   x:()=>P.filter(p=>p.occ.includes("present")&&p.cat!=="karaff").sort((a,b)=>b.pop-a.pop).slice(0,3).map(p=>prodMini(p)).join(""),
   n2:"Berätta vad mottagaren gillar att dricka, så blir förslaget mer träffsäkert.",
@@ -117,8 +117,8 @@ const KB=[
   l:[["present/", "Öppna Presentguiden"]]},
  {s:1,n:/instagram|facebook|tiktok|sociala medier|pinterest/,
   p:["Sajten länkar inte till några sociala medier än. Nyheter får du i nyhetsbrevet längst ner på sidan."]},
- {s:1,n:/fysisk butik|besöka er|komma förbi|har ni öppet|öppettid|när öppnar|var ligger ni|har ni (?:en )?butik i/,
-  p:["Vi finns bara här på nätet. I Jämför ser du glasen i skala mot en hand, en flaska eller en mobil, så att du får en känsla för storleken."],
+ {s:1,n:/fysisk butik|besöka er|komma förbi|har ni öppet|öppettid|när öppnar|var ligger ni|(?:har|finns) ni (?:en )?(?:butik )?i (?!lager|butik)[a-zåäö]+[?!. ]*$/,
+  p:["Vi finns bara här på nätet, dygnet runt. I Jämför ser du glasen i skala mot en hand, en flaska eller en mobil, så att du får en känsla för storleken."],
   l:[["handla/", "Till butiken"]]},
  {s:1,n:/gravyr|gravera|graverat|inskription/,
   p:["Gravyr väljer du på glasets sida, för de glas där det går. Priset står bredvid valet.", "Ett graverat glas görs bara till dig, så kontrollera texten noga innan du beställer."],
@@ -127,10 +127,10 @@ const KB=[
  {s:1,n:/störst(?:a)?(?: glas(?:et|en)?)?|rymmer mest/,
   p:["De här rymmer mest i sortimentet:"],
   x:()=>P.filter(p=>p.cat!=="karaff").sort((a,b)=>b.vol-a.vol).slice(0,3).map(p=>prodMini(p)).join("")},
- {s:1,n:/minsta glas(?:et|en)?|glas(?:en|et)? är minst/,
+ {s:1,n:/^(?:riktigt |väldigt )?små glas[?!. ]*$|minsta glas(?:et|en)?|glas(?:en|et)? är minst/,
   p:["De här är minst i sortimentet:"],
   x:()=>[...P].sort((a,b)=>a.vol-b.vol).slice(0,3).map(p=>prodMini(p)).join("")},
- {n:/(?:^|[^a-zåäö])ugn(?:en)?(?:$|[^a-zåäö])|mikro(?:n|vågsugn(?:en)?)?(?:$|[^a-zåäö])|frysen/,
+ {n:/(?:^|[^a-zåäö])ugn(?:en)?(?:$|[^a-zåäö])|mikro(?:n|vågsugn(?:en)?)?(?:$|[^a-zåäö])/,
   p:["Vanliga dricksglas är inte gjorda för ugn eller mikro. Stora och snabba skillnader i värme kan få glas att spricka.", "Vad ett visst glas tål bestämmer tillverkaren. Saknas uppgiften på glasets sida vet vi inte, och då säger vi det."]},
  {n:/återvinn|sopsorter|slänga (?:ett |mitt )?(?:trasigt )?glas/,
   p:["Dricksglas och kristall ska inte i glasåtervinningen, som bara är till för flaskor och burkar. De har en annan sammansättning och smälter vid en annan temperatur.", "Slå in skärvorna i papper och lägg dem i restavfallet, eller lämna glaset på återvinningscentralen."]},
@@ -261,7 +261,7 @@ function kbAnswer(t,raw,siteOnly){
   const e=kbFind(t,raw,siteOnly);return e?kbHtml(e,t):"";
 }
 function kbHtml(e,t){
-  const txt=x=>typeof x==="function"?x():x;
+  const txt=x=>typeof x==="function"?x(t):x;
   let h=e.p.map(x=>`<p>${esc(txt(x))}</p>`).join("");
   if(e.x)h+=e.x();
   if(e.n2)h+=`<p class="note">${esc(e.n2)}</p>`;

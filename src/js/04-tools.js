@@ -291,7 +291,7 @@ function renderProfile(done){
   const prof=done?buildProfile(w):null;
   const liked=done?swLiked():[],neg=done?Object.keys(STYLEN).filter(st=>(w["s:"+st]||0)<0).sort((a,b)=>w["s:"+a]-w["s:"+b])[0]:null,other=swRoundK==="duell"?["stil","Svep en runda"]:["duell","Prova Det här eller det där"];
   /* Tre glas av olika slag, med glasets eget skäl i stället för samma mening tre gånger */
-  const rec=[];if(done)recommend(P.length).forEach(r=>{if(rec.length<3&&r.p.cat!=="karaff"&&inStock(r.p)&&!rec.some(x=>x.p.cat===r.p.cat||x.p.series&&x.p.series===r.p.series))rec.push(r)});
+  const rec=[];if(done)recommend(P.length).forEach(r=>{if(rec.length<3&&r.p.cat!=="karaff"&&inStock(r.p)&&!rec.some(x=>x.p.cat===r.p.cat||sameSer(x.p,r.p)))rec.push(r)});
   $("#profile").innerHTML=done?`<div class="pr-a"><span class="mono">Din stil</span><h2 class="pc-h" tabindex="-1">${esc(prof.name)}</h2><p class="lead" style="font-size:17px">Du gillar ${esc(prof.summary)}.</p><div class="bars">${keys.map(k=>`<div>${esc(label(k))}<i style="--w:${Math.round(w[k]/max*100)}%"></i></div>`).join("")}</div>${neg?`<p class="note sw-neg">Minst lockar: ${esc(PROFNAME[neg][1])}.</p>`:""}
     <div class="pdp-actions"><button class="btn btn-ink btn-sm" id="swPic">Gör en bild av min stil</button><button class="small-btn" id="swShare">${canShare()?"Dela min stil":"Kopiera min stil"}</button></div>
     <p class="note"><span>${authOn()&&!AUTH.user?"Stilen är sparad i den här webbläsaren. Logga in så följer den med till dina andra enheter.":"Din stil är sparad i Mitt glasskåp."}</span> <span>Glasguiden och förslagen på sajten använder den.</span></p>
@@ -542,7 +542,7 @@ function giftSet(start,ranked,bud){
   const set=[start.p];let sum=start.p.price;
   // Kompletterar med glas för samma dryck, eller som används vid samma tillfälle (till exempel hemmabar)
   const fits=r=>r.int||r.p.occ.some(o=>o!=="present"&&o!=="vardag"&&start.p.occ.includes(o));
-  const rest=ranked.filter(r=>r.p!==start.p&&fits(r)).sort((x,y)=>(y.int-x.int)||(y.p.series===start.p.series)-(x.p.series===start.p.series)||y.sc-x.sc);
+  const rest=ranked.filter(r=>r.p!==start.p&&fits(r)).sort((x,y)=>(y.int-x.int)||sameSer(y.p,start.p)-sameSer(x.p,start.p)||y.sc-x.sc);
   let other=0;
   for(const r of rest){if(set.length>=3)break;if(set.some(q=>q.shape===r.p.shape||q.cat===r.p.cat&&q.drinks.join()===r.p.drinks.join()))continue;if(sum+r.p.price>bud)continue;if(!r.int&&other)continue;if(!r.int)other++;set.push(r.p);sum+=r.p.price}
   return set.length>1?{set,sum}:null;
