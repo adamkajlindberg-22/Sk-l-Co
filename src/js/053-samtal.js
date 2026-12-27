@@ -66,6 +66,7 @@ const compose=(ks,o={})=>["glas till "+ks.map(k=>DWORD[k]).join(" och "),o.cnt?"
 const MOREPK=()=>new RegExp("^(?:\\d{1,2}|"+Object.keys(NUMSV).join("|")+") (?:förpackningar|förpackning|paket) (?:till|av)(?![a-zåäö])");
 function followUp(t,raw){
   const words=t.split(/\s+/).length,short=words<=9,ks=drinkKeys(t),has=CH.ids.length>0,shown=CH.ids.map(i=>byId[i]).filter(Boolean);
+  if(/exempel(?:glas|produkt)|riktiga glas/.test(t))return null;
   if(/^(?:hej ?då|hejdå|adjö|vi ses|ha det|bye|goodbye)/.test(t))return `<p>Hej då! Skål och välkommen tillbaka.</p>`;
   if(!ks.length&&/klockan|väder|(?:^|\s)dikt|(?:^|\s)vers|vits(?:ar)?(?![a-zåäö])|skämt|politik|fotboll|läxa|horoskop/.test(t))return `<p>Det kan jag inte svara på. Jag kan glas, dryck, dukning och butiken.</p>`;
   if(/du är (?:dum|dålig|värdelös|korkad)|(?:fel|dåligt|konstigt) svar|du förstår inte|det var inte det jag/.test(t))return `<p>Förlåt, det blev inte bra. Skriv drycken, antalet glas och ungefär vad det får kosta, så försöker jag igen.</p>`;
@@ -107,7 +108,7 @@ function followUp(t,raw){
     if(!of&&/lyxigare|finare|dyrare|exklusivare|festligare|snyggare/.test(t)){const lim=Math.max(...shown.map(per)),L=pool.filter(p=>!CH.ids.includes(p.id)&&(per(p)>lim||p.style.includes("lyx"))).sort((a,b)=>b.style.includes("lyx")-a.style.includes("lyx")||per(b)-per(a)).slice(0,3);
       if(L.length)return `<p>De här är ett steg upp:</p>`+minis(L,CH.cnt);
       const hi=[...shown].sort((a,b)=>b.style.includes("lyx")-a.style.includes("lyx")||per(b)-per(a))[0];return `<p>Finare än så har jag inte för det du dricker.</p>`+minis([hi],CH.cnt)}
-    if(!ks.length&&/liknande|samma (?:stil|form|serie)|påminner om/.test(t)){const p=CH.focus&&byId[CH.focus]||shown[0],sc=x=>(x.shape===p.shape?3:0)+(FAMILY[x.shape]===FAMILY[p.shape]?2:0)+(x.series&&x.series===p.series?2:0)+x.style.filter(s=>p.style.includes(s)).length+x.drinks.filter(d=>p.drinks.includes(d)).length,L=P.filter(x=>x!==p&&x.cat!=="karaff"&&inStock(x)&&sc(x)>1).sort((a,b)=>sc(b)-sc(a)).slice(0,3);
+    if(!ks.length&&/liknande|samma (?:stil|form|serie)|påminner om/.test(t)){const p=CH.focus&&byId[CH.focus]||shown[0],sc=x=>(x.shape===p.shape?3:0)+(FAMILY[x.shape]===FAMILY[p.shape]?2:0)+(sameSer(x,p)?2:0)+x.style.filter(s=>p.style.includes(s)).length+x.drinks.filter(d=>p.drinks.includes(d)).length,L=P.filter(x=>x!==p&&x.cat!=="karaff"&&inStock(x)&&sc(x)>1).sort((a,b)=>sc(b)-sc(a)).slice(0,3);
       if(L.length)return `<p>Mest likt ${esc(p.name)} är:</p>`+minis(L)}
     if(!ks.length&&/(?:fler|mer) (?:förslag|alternativ|glas|val)|visa (?:fler|mer|andra|några andra)|(?:något|nåt|några) an(?:nat|dra)|andra (?:förslag|alternativ|glas)|in(?:get|gen|ga) av dem|gillar inte (?:de|dem|den)|^fler[.!? ]*$|vad mer/.test(t)){const L=pool.filter(p=>!CH.seen.includes(p.id)).slice(0,3);
       if(L.length)return `<p>Här är fler:</p>`+minis(L,CH.cnt);

@@ -119,5 +119,10 @@ with sync_playwright() as pw:
     p.click("#bordVote .btn-ghost"); p.wait_for_timeout(300); p.fill("#lMail", "olle@x.se"); p.fill("#lPass", "hemligt"); p.click("#loginForm .btn-primary"); p.wait_for_timeout(1300)
     p.click('[data-bvv="1"]'); p.click("#bvForm .btn-primary"); p.wait_for_timeout(500)
     ok('"v":1' in (p.evaluate("localStorage.getItem('__fdb')") or ""), "och kan rösta direkt efteråt"); ok(not p.errs, "inga skriptfel " + str(p.errs)); c.close()
+    # 10. Inloggningsrutan avbryter inte den som precis börjar på en bröllopslista. Dela frågar efter konto
+    c, p = ny(b); p.goto(B + "brollop/"); p.wait_for_timeout(700); p.fill("#wedNames", "Anna och Kim"); p.click("#wedNew button"); p.wait_for_timeout(800)
+    ok(not p.locator("#modal.open").count(), "ingen ruta mitt i en ny bröllopslista")
+    p.click("[data-wedset='0']"); p.wait_for_timeout(500); ok(not p.locator("#modal.open").count(), "och inte när ett set läggs till")
+    p.click("#wed [data-lpub]"); p.wait_for_timeout(500); ok(p.locator("#modal.open #lMail").count() == 1, "Dela med gästerna frågar efter konto"); ok(not p.errs, "inga skriptfel " + str(p.errs)); c.close()
     b.close()
 print("FEL: " + str(fel) if fel else "Allt ok"); sys.exit(1 if fel else 0)

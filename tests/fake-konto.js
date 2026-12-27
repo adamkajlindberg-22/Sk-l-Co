@@ -29,7 +29,7 @@ export async function get(r){await wait();return snap(r.path)}
 export async function set(r,v){await wait();chk();sp(r.path,v)}
 export async function update(r,o){await wait();chk();for(const k in o)sp(r.path+'/'+k,o[k])}
 export async function remove(r){await wait();chk();sp(r.path,null)}
-export function onValue(r,cb){const s={path:r.path,cb};db.subs.push(s);setTimeout(()=>cb(snap(r.path)),0);return ()=>{db.subs=db.subs.filter(x=>x!==s)}}
+export function onValue(r,cb){const s={path:r.path,cb};db.subs.push(s);setTimeout(()=>{if(!W.__fslow)cb(snap(r.path))},0);return ()=>{db.subs=db.subs.filter(x=>x!==s)}}
 export const EmailAuthProvider={credential:(e,p)=>({e,p})};
 export async function reauthenticateWithCredential(u,c){await wait();if(c.p!=='hemligt')throw {code:'auth/wrong-password'}}
 export async function reauthenticateWithPopup(){await wait();if(W.__fnopop)throw {code:'auth/popup-closed-by-user'}}

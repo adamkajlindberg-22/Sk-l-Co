@@ -14,7 +14,10 @@ const I18N_ATTR=["placeholder","aria-label","title","alt"];
 const tOrig=new WeakMap(),tDone=new WeakMap(),aOrig=new WeakMap();
 const NAMES_RE=new RegExp(P.map(p=>p.name).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g");
 const NUM_RE=/\d+(?:[  ]\d{3})*(?:,\d+)?/g;
-const QNUM_RE=new RegExp("\\{q\\d+\\}|"+NUM_RE.source,"g");
+const QNUM_RE=new RegExp("\\{[pq]\\d+\\}|"+NUM_RE.source,"g");
+// Seriens namn efter ordet serie, så att en ny serie inte behöver egna rader i ordlistan
+const SER=[...new Set(P.map(p=>p.series).filter(Boolean))].sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+const SER_RE=SER.length?new RegExp("(serien?) ("+SER.join("|")+")(?![A-Za-zÅÄÖåäö0-9])","gi"):null;
 const DAYS={måndag:"Monday",tisdag:"Tuesday",onsdag:"Wednesday",torsdag:"Thursday",fredag:"Friday",lördag:"Saturday",söndag:"Sunday"};
 const MONTHS={januari:"January",februari:"February",mars:"March",april:"April",maj:"May",juni:"June",juli:"July",augusti:"August",september:"September",oktober:"October",november:"November",december:"December"};
 const DAY_RE=new RegExp("\\b("+Object.keys(DAYS).join("|")+")\\b"),MONTH_RE=new RegExp("\\b("+Object.keys(MONTHS).join("|")+")\\b");
@@ -25,15 +28,17 @@ function tKey(s){
   const v={n:[],p:[],q:[],d:null,m:null};
   // Egna namn först, så att siffror och glasnamn i dem får vara som de är
   let k=s.replace(/\u2060([^\u2060]*)\u2060/g,(_,x)=>"{q"+(v.q.push(x)-1)+"}");
+  // Glasnamn före siffror: "Riedel Vinova 11" är ett namn, inte ett antal
+  k=k.replace(NAMES_RE,x=>"{p"+(v.p.push(x)-1)+"}");
   k=k.replace(QNUM_RE,x=>x[0]==="{"?x:"{n"+(v.n.push(x)-1)+"}");
   k=k.replace(DAY_RE,x=>{v.d=x;return "{d0}"}).replace(MONTH_RE,x=>{v.m=x;return "{m0}"});
-  k=k.replace(NAMES_RE,x=>"{p"+(v.p.push(x)-1)+"}");
   return [k,v];
 }
 const tFill=(t,v)=>t.replace(/\{([npqdm])(\d+)\}/g,(_,c,i)=>c==="n"?enNum(v.n[+i]||""):c==="p"?(v.p[+i]||""):c==="q"?(v.q[+i]||""):c==="d"?(DAYS[v.d]||v.d||""):(MONTHS[v.m]||v.m||"")).replace(/(^|\s)1 pcs\b/g,"$11 pc");
 function tOne(s){
   const [k,v]=tKey(s);
-  const hit=I18N.full[k]||I18N.parts[k];
+  let hit=I18N.full[k]||I18N.parts[k];
+  if(!hit&&SER_RE&&/serie/i.test(k)){const k2=k.replace(SER_RE,(_,a,x)=>a+" {q"+(v.q.push(x)-1)+"}");hit=I18N.full[k2]||I18N.parts[k2]}
   if(hit)return tFill(hit,v);
   if(!/[A-Za-zÅÄÖåäö]/.test(k.replace(/\{[npqdm]\d+\}|\b(kr|cl|cm|ml|min|pack|D)\b/g,"")))return tFill(k,v);
   if(/\.$/.test(k)){const h=I18N.full[k.slice(0,-1)]||I18N.parts[k.slice(0,-1)];if(h)return tFill(h,v)+"."}

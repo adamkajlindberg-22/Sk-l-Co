@@ -9,6 +9,15 @@ let out = parts.map(p => readFileSync(new URL(`../src/js/${p}`, import.meta.url)
   const dub = Object.keys(n).filter(k => n[k] > 1);
   if (dub.length) { console.error("Samma funktionsnamn två gånger: " + dub.join(", ")); process.exit(1); }
 }
+// Glasen i P. Id:t blir adressen glas/{id}/ och nyckeln i delade listor, och databasreglerna släpper bara in små bokstäver a till z.
+// Ett id som "vinova-11" hade gett trasiga länkar utan besked, så då stannar bygget.
+let glas = [];
+{
+  const c = readFileSync(new URL("../src/js/01-core.js", import.meta.url), "utf8"), i = c.indexOf("const P=[");
+  glas = new Function(c.slice(i, c.indexOf("\n];", i) + 3) + ";return P")();
+  const fel = glas.filter(p => !/^[a-z]{2,20}$/.test(p.id)).map(p => `${p.id} (${p.name})`), ids = glas.map(p => p.id), lika = ids.filter((x, n) => ids.indexOf(x) !== n);
+  if (fel.length || lika.length) { console.error((fel.length ? "Id får bara ha små bokstäver a till z, 2 till 20 stycken: " + fel.join(", ") + "\n" : "") + (lika.length ? "Samma id två gånger: " + lika.join(", ") : "")); process.exit(1); }
+}
 // Ordlistan får en ny adress varje gång den ändras, så att webbläsare inte visar en gammal kopia.
 const dict = new URL("../docs/assets/i18n-en.json", import.meta.url);
 if (existsSync(dict)) out = out.replace("i18n-en.json?v=1", "i18n-en.json?v=" + createHash("md5").update(readFileSync(dict)).digest("hex").slice(0, 8));
@@ -33,13 +42,13 @@ console.log(`docs/assets/site.js byggd (${(min.length / 1024).toFixed(0)} kB)`);
 
 // Appen: docs/sw.js med version och förlista (kärnfilerna och korten), så att sajten fungerar utan nät.
 {
-  const { readdirSync } = await import("node:fs");
   const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
   const css = readFileSync(new URL("../docs/assets/site.css", import.meta.url));
   const pick = re => (html.match(re) || [, null])[1];
   const pre = ["./", "site.webmanifest", pick(/href="(assets\/site\.css[^"]*)"/), pick(/src="(assets\/site\.js[^"]*)"/),
     pick(/href="(assets\/favicon\.svg[^"]*)"/), "assets/icon-192.png",
-    ...readdirSync(new URL("../docs/assets/", import.meta.url)).filter(n => /^p-.*-640\.webp$/.test(n)).map(n => "assets/" + n)].filter(Boolean);
+    // Korten som visas först. Resten sparas när de har visats, annars hämtar första besöket hela sortimentet
+    ...[...glas].sort((a, b) => b.pop - a.pop).slice(0, 24).map(p => `p-${p.img}-640.webp`).filter((n, i, L) => L.indexOf(n) === i && existsSync(new URL("../docs/assets/" + n, import.meta.url))).map(n => "assets/" + n)].filter(Boolean);
   const ver = createHash("md5").update(out).update(css).update(html).digest("hex").slice(0, 10);
   const sw = readFileSync(new URL("../src/sw.js", import.meta.url), "utf8").replace("__VERSION__", ver).replace("__PRELIST__", JSON.stringify(pre));
   writeFileSync(new URL("../docs/sw.js", import.meta.url), sw);
