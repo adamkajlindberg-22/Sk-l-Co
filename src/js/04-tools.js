@@ -569,9 +569,9 @@ function renderGift(){
 }
 $("#gSend").addEventListener("click",()=>{const L=$$("#gRes .g .plink,#gRes .g-set>p").map(x=>x.textContent);if(L.length)shareOut("Presenttips från SKÅL & CO","Presenttips från SKÅL & CO:\n"+L.join("\n"),giftUrl(),"Kopierat. Länken öppnar samma förslag.")});
 ["gWho","gFor","gOcc","gBud","gStyle","gSet"].forEach(id=>$("#"+id).addEventListener("change",()=>{renderGift();track("tool_use",{tool:"presentguiden",who:$("#gWho").value,occasion:$("#gOcc").value,set:$("#gSet").value})}));
-$("#dDate").min=isoDay();
+const dMin=()=>{$("#dDate").min=YEARLY.includes($("#gOcc").value)?"":isoDay()};dMin();$("#gOcc").addEventListener("change",dMin);
 $("#dateForm").addEventListener("submit",e=>{e.preventDefault();const n=$("#dName").value.trim(),d=$("#dDate").value;if(!n||!d){toast("Fyll i namn och datum");$(n?"#dDate":"#dName").focus();return}
-  if(d<isoDay()){toast("Välj ett datum som inte har varit");$("#dDate").focus();return}
+  if(d<isoDay()&&!YEARLY.includes($("#gOcc").value)){toast("Välj ett datum som inte har varit");$("#dDate").focus();return}
   S.dates.push({name:n.slice(0,40),date:d,budget:+$("#gBud").value,who:$("#gWho").value,occ:$("#gOcc").value});save();$("#dName").value="";$("#dDate").value="";nudgeLogin("sparat");toast("Datumet är sparat i Mitt glasskåp")});
 
 /* ---------- Glasjournalen ----------

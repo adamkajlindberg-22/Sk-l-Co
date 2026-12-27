@@ -14,12 +14,12 @@ function shareReady(h,title,text,url){
   openModal(`<div class="co"><span class="mono">Klart att dela</span><h2 style="margin:8px 0 12px">${esc(h)}</h2><p class="lead" style="font-size:17px">Skicka länken i sms, WhatsApp eller mejl.</p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-primary" id="shGo">Dela länken</button><button class="btn btn-ghost" data-mclose>Stäng</button></div></div>`,"Dela","dela");
   $("#shGo").addEventListener("click",()=>shareOut(title,text,url));
 }
-function needLogin(h,p,next){if(next&&!(AUTH.user&&AUTH.rt))afterLogin={fn:next,ts:Date.now()};if(!authOn()){toast("Det här fungerar på den publicerade sajten med inloggning.");return true}if(!AUTH.user||!AUTH.rt){openLogin("in",{h,p});return true}return false}
+function needLogin(h,p,next){if(next&&!(AUTH.user&&AUTH.rt))afterLogin={fn:next,ts:Date.now()};if(!authOn()){toast("Det här fungerar på den publicerade sajten med inloggning.");return true}if(!AUTH.user||!AUTH.rt){openLogin("",{h,p});return true}return false}
 
 /* ===== 1. Delade listor ===== */
 const listSynced={};
 async function pubList(L,late){
-  if(needLogin("Logga in för att dela listan.","Då kan gästerna öppna listan, köpa glas och se vad som redan är köpt.",()=>{const x=S.lists.find(l=>l.id===L.id);if(x)pubList(x,true)}))return;
+  if(needLogin("Dela listan.","Med ett gratis konto kan gästerna öppna listan, köpa glas och se vad som redan är köpt.",()=>{const x=S.lists.find(l=>l.id===L.id);if(x)pubList(x,true)}))return;
   const rt=AUTH.rt;if(!L.pub){L.pub=id10();save()}
   try{await rt.set(rt.ref("listor/"+L.pub+"/meta"),{owner:AUTH.user.uid,ownerName:firstName(),name:L.name,type:L.type||"egen",items:L.items,ts:Date.now()});listSynced[L.pub]=JSON.stringify([L.name,L.items]);
     track("share",{method:"lank",content_type:"lista"});
@@ -90,14 +90,16 @@ function markBought(pid){
 /* ===== 2. Rösta på en dukning ===== */
 let BV=null,bordPending=null;
 let bordBusy=false;
+/* Länken bär med sig bordet, så att vännen ser det innan hen loggar in. Rösten kräver ett konto */
+const bordLink=(id,d)=>(d?tableUrl(d):BASE)+"#bord-"+id;
 async function shareBord(late){
-  if(needLogin("Logga in för att dela dukningen.","Då kan familj och vänner rösta och kommentera, och du ser svaren i Mitt glasskåp.",()=>shareBord(true))||bordBusy)return;bordBusy=true;
+  if(needLogin("Dela dukningen.","Med ett gratis konto kan familj och vänner rösta och kommentera, och du ser svaren i Mitt glasskåp.",()=>shareBord(true))||bordBusy)return;bordBusy=true;
   const id=id10(),title=`${SEASONS[T.season][0]} för ${T.guests}, ${STY[T.style][0].toLowerCase()}`,data={season:T.season,style:T.style,guests:T.guests,on:[...T.on],pick:{...T.pick},table:T.table};
   try{await AUTH.rt.set(AUTH.rt.ref("bord/"+id+"/meta"),{owner:AUTH.user.uid,ownerName:firstName(),title,data,ts:Date.now()});
     S.saved.unshift({type:"dukning",title,data,bord:id,ts:Date.now()});save();
     track("share",{method:"lank",content_type:"dukning"});
     history.replaceState(null,"",urlFor("bord-"+id));openBord(id);
-    const h="Vad tycker du om dukningen?",txt=`Vad tycker du om dukningen till ${title.toLowerCase()}? Rösta och kommentera hos SKÅL & CO.`,url=shareLink("bord-"+id);
+    const h="Vad tycker du om dukningen?",txt=`Vad tycker du om dukningen till ${title.toLowerCase()}? Rösta och kommentera hos SKÅL & CO.`,url=bordLink(id,data);
     if(late)shareReady("Dukningen går att dela nu.",h,txt,url);else shareOut(h,txt,url);
   }catch(e){gErr(e)}finally{bordBusy=false}
 }
@@ -106,8 +108,8 @@ function openBord(id){
   if(BV&&BV.id===id)return;
   if(BV&&BV.off)try{BV.off()}catch(e){}BV=null;
   if(!authOn()){el.innerHTML=`<p class="lead">Röstning fungerar på den publicerade sajten.</p>`;return}
-  if(!AUTH.user||!AUTH.rt){bordPending=id;el.innerHTML=`<div class="bv"><div><span class="mono">Rösta på dukningen</span><h2>Någon vill veta vad du tycker.</h2><p class="lead" style="font-size:17px">Logga in med Google eller e-post så ser du bordet och kan rösta.</p></div><div class="pdp-actions"><button class="btn btn-google" data-login="google">${GSVG} Fortsätt med Google</button><button class="btn btn-ghost" data-login="in">E-post</button></div></div>`;
-    if(AUTH.ready&&AUTH.api&&!AUTH.user&&!bordAsked){bordAsked=true;openLogin("in",{h:"Vad tycker du om dukningen?",p:"Logga in så ser du bordet och kan rösta och kommentera."})}return}
+  if(!AUTH.user||!AUTH.rt){bordPending=id;el.innerHTML=`<div class="bv"><div><span class="mono">Rösta på dukningen</span><h2>Någon vill veta vad du tycker.</h2><p class="lead" style="font-size:17px">${tableLinked?"Bordet ser du här nedanför. Med ett gratis konto kan du rösta och kommentera.":"Med ett gratis konto ser du bordet och kan rösta och kommentera."}</p></div><div class="pdp-actions"><button class="btn btn-google" data-login="google">${GSVG} Fortsätt med Google</button><button class="btn btn-ghost" data-login>E-post</button></div></div>`;
+    if(AUTH.ready&&AUTH.api&&!AUTH.user&&!bordAsked&&!tableLinked){bordAsked=true;openLogin("",{h:"Vad tycker du om dukningen?",p:"Med ett gratis konto ser du bordet och kan rösta och kommentera."})}return}
   bordPending=null;bvPick=null;BV={id,meta:null,rost:{},loaded:false};
   BV.off=AUTH.rt.onValue(AUTH.rt.ref("bord/"+id),s=>{if(!BV||BV.id!==id)return;const v=s.val();
     if(!v||!v.meta||v.meta.borta){el.innerHTML=`<div class="bv"><div><h2>Vi hittar inte dukningen.</h2><p class="lead" style="font-size:17px">Länken kan vara fel, eller så har dukningen tagits bort.</p></div><button class="small-btn" data-bvclose>Stäng</button></div>`;return}
@@ -132,7 +134,7 @@ let bvPick=null;
 document.addEventListener("click",e=>{
   if(e.target.closest("#tShare")){shareBord();return}
   const v=e.target.closest("[data-bvv]");if(v){bvPick=+v.dataset.bvv;$$("[data-bvv]").forEach(b=>b.setAttribute("aria-pressed",String(b===v)));return}
-  if(e.target.closest("[data-bvshare]")&&BV){shareOut("Vad tycker du om dukningen?",`Vad tycker du om dukningen till ${BV.meta.title.toLowerCase()}? Rösta hos SKÅL & CO.`,shareLink("bord-"+BV.id));return}
+  if(e.target.closest("[data-bvshare]")&&BV){shareOut("Vad tycker du om dukningen?",`Vad tycker du om dukningen till ${BV.meta.title.toLowerCase()}? Rösta hos SKÅL & CO.`,bordLink(BV.id,BV.meta.data));return}
   if(e.target.closest("[data-bvclose]")){if(BV&&BV.off)try{BV.off()}catch(x){}BV=null;$("#bordVote").hidden=true;$("#bordVote").innerHTML="";history.replaceState(null,"",urlFor("dukning"));return}
   if(e.target.closest("[data-lvshare]")&&LV){const L=S.lists.find(l=>l.pub===LV.id);if(L)pubList(L);else shareOut(LV.meta.name,LV.meta.name+" hos SKÅL & CO",shareLink("lista-"+LV.id));return}
   const la=e.target.closest("#listaV [data-add]");if(la&&LV&&LV.meta&&!(AUTH.user&&AUTH.user.uid===LV.meta.owner)){const r=listKop(),o=r&&r.id===LV.id?r:{id:LV.id,ids:[],done:[]};o.name=String(LV.meta.name||"").slice(0,60);o.ts=Date.now();o.ids=[...new Set([...o.ids,la.dataset.add])];listKop(o)}

@@ -97,7 +97,7 @@ function renderGlasskap(){
   const ownedIds=new Set(owned.map(o=>o.id).filter(Boolean));
   const missing=[...new Set(owned.map(o=>byId[o.id]?.series).filter(Boolean))].flatMap(s=>P.filter(p=>p.series===s&&!ownedIds.has(p.id)));
   const recs=recommend(3,[...ownedIds]);
-  const upcoming=S.dates.map(d=>({...d,days:daysTo(d.date)})).sort((a,b)=>(a.days<0)-(b.days<0)||a.days-b.days);
+  const upcoming=S.dates.map((d,i)=>({...d,i,next:nextDay(d)})).map(d=>({...d,days:daysTo(d.next)})).sort((a,b)=>(a.days<0)-(b.days<0)||a.days-b.days);
   const readNext=ART.map((a,i)=>({a,i})).filter(x=>!S.read.includes(x.i)).sort((x,y)=>score(y.a)-score(x.a)).slice(0,3);
   function score(a){let s=0;if(S.finder&&a[0]===S.finder.drink)s+=2;if(owned.some(o=>byId[o.id]&&(byId[o.id].cat===a[0]||byId[o.id].drinks.includes(a[0]))))s+=1.5;if(a[0]==="skotsel"&&owned.length)s+=1;return s}
   const u=AUTH.user;
@@ -107,14 +107,17 @@ function renderGlasskap(){
   const head=`<header class="gkd-head">
     <div class="gkd-id"><span class="gkd-av" aria-hidden="true">${name?esc(name[0].toUpperCase()):`<svg viewBox="0 0 24 24"><path d="M5.5 21V10.5a6.5 6.5 0 0 1 13 0V21"/><path d="M3.5 21h17"/><path d="M9.8 9.5h4.4c0 2.4-1 3.6-2.2 3.6s-2.2-1.2-2.2-3.6z"/><path d="M12 13.1v3.6M10.4 16.7h3.2"/></svg>`}</span>
       <div><span class="mono">Mitt glasskåp</span><h1>${name?"Hej "+esc(qn(name))+".":"Välkommen."}</h1><p class="gkd-sub ${cloud.on?"on":""}"><i></i>${status}</p></div></div>
-    <dl class="gkd-stats"><div><dt>Favoriter</dt><dd>${favP().length}</dd></div><div><dt>Glas hemma</dt><dd>${nGlas}</dd></div>${POINTS_ON?`<div><dt>Skålpoäng</dt><dd>${S.points||0}</dd></div>`:`<div><dt>Listor</dt><dd>${S.lists.length}</dd></div>`}</dl>
+    <div class="gkd-stats">${[["Favoriter",favP().length,"sparat"],["Glas hemma",nGlas,"glas"],POINTS_ON?["Skålpoäng",S.points||0,"oversikt"]:["Listor",S.lists.length,"sparat"]].map(([t,n,k])=>`<button type="button" data-gkto="${k}"><span>${t}</span><b>${n}</b></button>`).join("")}</div>
   </header>`;
   const guestBar=authOn()&&!u&&(AUTH.ready||!accGet())?`<div class="gkd-guest"><p><b>Du använder glasskåpet utan konto.</b> Logga in så sparas din stil och allt du sparat på kontot.</p><div class="pdp-actions"><button class="btn btn-google btn-sm" data-login="google">${GSVG} Fortsätt med Google</button><button class="small-btn" data-login="in">E-post</button></div></div>`:"";
   const tabs=`<div class="gkd-tabs" role="group" aria-label="Delar av Mitt glasskåp">${GKTABS.map(([k,v])=>`<button type="button" data-gtab="${k}" aria-pressed="${gkTab===k}">${v}</button>`).join("")}</div>`;
+  /* Nytt glasskåp: tre steg i stället för tomma rutor. Glaset fylls för varje steg, och kortet byts mot stilen när den finns */
+  const nytt=!prof&&!S.finder,steg=[[favP().length>0||S.lists.some(l=>l.items.length),"Spara ett glas du gillar","Tryck på hjärtat i butiken.",`href="handla/"`],[false,"Hitta din stil","Svep glas eller svara på Glasguiden. Sedan anpassas förslagen efter dig.",`href="upptack/"`],[owned.length>0,"Lägg in glasen du har","Då ser du vilket du tar fram i kväll och vad som saknas i serien.",`href="glasskap/" data-gtab="glas"`]],klara=steg.filter(x=>x[0]).length;
   const T={};
-  T.oversikt=`<section class="gk ${POINTS_ON?"span8":"wide"} gk-feature"><span class="mono">Din stil</span>${prof?`<h2 class="gk-h">${esc(prof.name)}</h2><p style="color:var(--ink2)">Du gillar ${esc(prof.summary)}.</p>`:`<h2 class="gk-h">Vi känner dig inte än.</h2><p style="color:var(--ink2)">Svep några glas i Glas-swipe eller svara på Glasguiden. Sedan anpassas förslagen på hela sidan efter dig.</p>`}
+  T.oversikt=`<section class="gk ${POINTS_ON?"span8":"wide"} gk-feature">${nytt?`<div class="gk-start">${glasF("rott",[.05,.22,.42][klara],"#8a2435",{cls:"gf-in"})}<div><span class="mono">Kom igång</span><h2 class="gk-h">${klara?"Bra början.":"Fyll ditt glasskåp."}</h2><p style="color:var(--ink2)"><span>${klara} av 3 steg klara.</span></p></div></div>
+    <ol class="gk-steg">${steg.map(([ok,h,p,a])=>`<li class="${ok?"ok":""}"><a ${a}><i aria-hidden="true">${ok?`<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`:""}</i><span><b>${h}</b>${ok?`<span class="sr-only">, klart</span>`:`<small>${p}</small>`}</span></a></li>`).join("")}</ol>`:`<span class="mono">Din stil</span>${prof?`<h2 class="gk-h">${esc(prof.name)}</h2><p style="color:var(--ink2)">Du gillar ${esc(prof.summary)}.</p>`:`<h2 class="gk-h">Dina svar i Glasguiden.</h2><p style="color:var(--ink2)">Svep några glas också, så ser du vilken stil du har.</p>`}
     ${S.finder?`<p class="note">Glasguiden: ${esc(finderSummary(S.finder))}. <a href="glasguiden/">Se förslagen</a></p>`:""}
-    <div class="pdp-actions"><a class="small-btn" href="upptack/">${prof?"Swipea igen":"Starta Glas-swipe"}</a><a class="small-btn" href="glasguiden/">Glasguiden</a></div>
+    <div class="pdp-actions"><a class="small-btn" href="upptack/">${prof?"Swipea igen":"Starta Glas-swipe"}</a><a class="small-btn" href="glasguiden/">Glasguiden</a></div>`}
     ${recs.length&&(prof||S.finder||owned.length)?`<div class="gk-list">${recs.map(r=>`<a class="gk-item" href="glas/${r.p.id}/" data-open="${r.p.id}"><img src="${img(r.p,true)}" data-pimg="${r.p.id}" alt=""><div><b>${esc(r.p.name)}</b><small>${esc(r.why||r.p.why)}</small></div><span>${kr(r.p.price)}</span></a>`).join("")}</div>`:""}
   </section>
   ${owned.length?tonightSec():""}
@@ -123,16 +126,16 @@ function renderGlasskap(){
     <p class="note">Poängvärdet är ett exempel i visningsversionen.</p>
   </section>`:""}
   <section class="gk wide g-gk"><div><span class="mono">Swipea tillsammans</span><h2 class="gk-h">${(S.rooms||[]).length?"Dina grupper":"Välj glas ihop med andra."}</h2>${(S.rooms||[]).length?`<div class="g-mine">${S.rooms.slice(0,4).map(r=>`<a class="g-room" href="#rum-${esc(r.code)}"><span><b>${esc(r.name)}</b><small>Kod ${esc(qn(r.code))}</small></span><span aria-hidden="true">→</span></a>`).join("")}</div>`:`<p style="color:var(--ink2)">Bjud in familj eller vänner, swipea samma glas och se vilka ni alla gillar. Perfekt inför bröllop, flytt eller julbord.</p>`}</div><a class="btn btn-ghost" href="#tillsammans">${(S.rooms||[]).length?"Ny grupp":"Starta en grupp"}</a></section>
-  <section class="gk"><span class="mono">Ett glas gick sönder?</span><h2 class="gk-h">${owned.length?"Ersätt det på två klick.":"Lägg in glasen du har."}</h2>
+  ${nytt&&!owned.length?"":`<section class="gk"><span class="mono">Ett glas gick sönder?</span><h2 class="gk-h">${owned.length?"Ersätt det på två klick.":"Lägg in glasen du har."}</h2>
     ${owned.length?`<div class="gk-list">${owned.slice(0,4).map(o=>`<div class="gk-item">${byId[o.id]?`<img src="${img(byId[o.id],true)}" data-pimg="${o.id}" alt="">`:silBox(o.shape)}<div><b>${esc(o.name)}</b><small>${o.count} st hemma</small></div><button class="small-btn" data-broke="${S.owned.indexOf(o)}">Ett gick sönder<span class="sr-only">, ${esc(byId[o.id]?o.name:qn(o.name))}</span></button></div>`).join("")}</div>${owned.length>4?`<a class="small-btn" href="glasskap/" data-gtab="glas">Alla ${owned.length} glas</a>`:""}`
     :`<p style="color:var(--ink2)">Då ser du vad som saknas i serien, och går något sönder hittar du samma glas direkt.</p><a class="small-btn" href="glasskap/" data-gtab="glas">Lägg till glas</a>`}
-  </section>
+  </section>`}
   ${missing.length?`<section class="gk"><span class="mono">Komplettera din serie</span><h2 class="gk-h">Hör ihop med det du har.</h2><div class="gk-list">${missing.slice(0,3).map(p=>`<div class="gk-item"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" data-open="${p.id}" style="cursor:pointer"><div><b>${plink(p)}</b><small>Serie ${esc(p.series)} · ${kr(p.price)}</small></div><button class="small-btn" data-add="${p.id}">Köp<span class="sr-only"> ${esc(p.name)}</span></button></div>`).join("")}</div></section>`:""}
   <section class="gk"><span class="mono">Kalender</span><h2 class="gk-h">Kommande presenter</h2>
-    <div class="gk-list">${upcoming.map(d=>`<div class="gk-date"><span>${esc(d.name)}<small style="display:block;color:var(--muted)">${dayTxt(d.days,"Har passerat")} · ${esc(dateTxt(d.date))}</small></span><span style="display:flex;gap:6px"><a class="small-btn" href="present/">Hitta present</a><button class="small-btn" data-ddel="${S.dates.indexOf(S.dates.find(x=>x.name===d.name&&x.date===d.date))}" aria-label="Ta bort">×</button></span></div>`).join("")||'<p class="gk-empty">Spara födelsedagar och bröllop i Presentguiden.</p>'}</div>
+    <div class="gk-list">${upcoming.map(d=>`<div class="gk-date"><span>${esc(d.name)}<small style="display:block;color:var(--muted)">${dayTxt(d.days,"Har passerat")} · ${esc(dateTxt(d.next))}</small></span><span style="display:flex;gap:6px"><a class="small-btn" href="present/" data-gpres="${d.i}">Hitta present</a><button class="small-btn" data-ddel="${d.i}" aria-label="Ta bort">×</button></span></div>`).join("")||'<p class="gk-empty">Spara födelsedagar och bröllop i Presentguiden.</p><a class="small-btn gk-vidare" href="present/">Öppna Presentguiden</a>'}</div>
     <p class="note">Påminnelser skickas inte i visningsversionen. Datumen står här.</p>
   </section>
-  <section class="gk"><span class="mono">Läsning för dig</span><h2 class="gk-h">Utvalt utifrån dina glas</h2>
+  <section class="gk"><span class="mono">Läsning för dig</span><h2 class="gk-h">${owned.length||S.finder?"Utvalt utifrån dina glas":"Bra att börja med"}</h2>
     <div class="gk-list">${readNext.map(x=>`<button class="small-btn" data-art="${x.i}" style="justify-content:flex-start;text-align:left">${esc(x.a[2])}</button>`).join("")||'<p class="gk-empty">Du har läst allt. Snyggt.</p>'}</div>
   </section>`;
   T.glas=tonightSec()+`<section class="gk span7"><span class="mono">Mina glas</span><h2 class="gk-h">Det du redan har.</h2><p style="color:var(--ink2)">Lägg till glasen du har hemma. Då ser du vad som saknas i serien, och om något går sönder ersätter du det på två klick.</p>
@@ -145,8 +148,8 @@ function renderGlasskap(){
     <div class="photo-drop" id="photoDrop" tabindex="0" role="button">${photoState?.url?`<img src="${photoState.url}" alt="Ditt foto">`:`<span>Klicka för att välja eller ta en bild</span>`}</div>
     <div id="photoOut"></div>
   </section>`;
-  T.sparat=`<section class="gk"><span class="mono">Favoriter</span><h2 class="gk-h">${favP().length?favP().length+" sparade":"Inga favoriter än"}</h2>
-    <div class="gk-list">${favP().map(p=>`<div class="gk-item"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" data-open="${p.id}" style="cursor:pointer"><div><b>${plink(p)}</b><small>${kr(p.price)}</small></div><div class="acts"><button class="small-btn" data-add="${p.id}">Köp</button><button class="small-btn" data-fav="${p.id}" aria-pressed="true" aria-label="Ta bort favorit">${heartSvg}</button></div></div>`).join("")||'<p class="gk-empty">Tryck på hjärtat på ett glas, eller swipea uppåt i Glas-swipe.</p>'}</div>
+  T.sparat=`<section class="gk"><span class="mono">Favoriter</span><h2 class="gk-h">${favP().length?(favP().length===1?"1 sparad":favP().length+" sparade"):"Inga favoriter än"}</h2>
+    <div class="gk-list">${favP().map(p=>`<div class="gk-item"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" data-open="${p.id}" style="cursor:pointer"><div><b>${plink(p)}</b><small>${kr(p.price)}</small></div><div class="acts"><button class="small-btn" data-add="${p.id}">Köp</button><button class="small-btn" data-fav="${p.id}" aria-pressed="true" aria-label="Ta bort ${esc(p.name)} från favoriter">${heartSvg}</button></div></div>`).join("")||'<p class="gk-empty">Tryck på hjärtat på ett glas, eller swipea uppåt i Glas-swipe.</p><div class="pdp-actions gk-vidare"><a class="small-btn" href="handla/">Se alla glas</a><a class="small-btn" href="upptack/">Starta Glas-swipe</a></div>'}</div>
   </section>
   <section class="gk"><span class="mono">Listor</span><h2 class="gk-h">Önskelistor och bröllopslistor.</h2>
     ${S.lists.map(l=>`<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(l.name)}</b><span class="acts" style="display:flex;gap:6px;flex-wrap:wrap">${l.pub?`<a class="small-btn" href="#lista-${esc(l.pub)}">${(n=>n==null?"Öppna":n+" av "+l.items.length+" köpta")(listBought(l.pub))}</a>`:""}<button class="small-btn" data-lpub="${esc(l.id)}">${l.pub?"Dela igen":"Dela länk"}</button>${l.id!=="onske"?`<button class="small-btn" data-ldel="${esc(l.id)}">Ta bort</button>`:""}</span></div><div class="gk-list">${l.items.map(id=>byId[id]).filter(Boolean).map(p=>`<div class="gk-item"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><div><b>${esc(p.name)}</b><small>${kr(p.price)}</small></div><button class="small-btn" data-lrm="${esc(l.id)}~${p.id}">Ta bort</button></div>`).join("")||'<p class="gk-empty">Tom. Spara glas hit från produktsidan.</p>'}</div></div>`).join("")}
@@ -154,16 +157,16 @@ function renderGlasskap(){
     <p class="note">Dela länken, så kan gästerna köpa glas och markera dem. Alla ser vad som redan är köpt.</p>
   </section>
   <section class="gk"><span class="mono">Sparade val</span><h2 class="gk-h">Dukningar och förslag.</h2>
-    <div class="gk-list">${((row,n)=>S.saved.slice(0,n).map(row).join("")+(S.saved.length>n?`<details class="gk-rest"><summary>Visa ${S.saved.length-n} till</summary><div class="gk-list">${S.saved.slice(n).map((s,i)=>row(s,i+n)).join("")}</div></details>`:""))((s,i)=>`<div class="gk-item"><span class="sil">${sil(s.type==="dukning"?"rott":s.type==="kit"?"whisky":s.type==="swipe"?"coupe":"vitt","currentColor",6)}</span><div><b>${esc(s.title)}</b><small>${fmtDate(s.ts)}</small></div><div class="acts">${s.bord?`<a class="small-btn" href="#bord-${esc(s.bord)}">Röster</a>`:""}<button class="small-btn" data-sopen="${i}">Öppna</button><button class="small-btn" data-sdel="${i}" aria-label="Ta bort">×</button></div></div>`,8)||'<p class="gk-empty">Spara en dukning, ett barkit eller dina förslag från Glasguiden.</p>'}</div>
+    <div class="gk-list">${((row,n)=>S.saved.slice(0,n).map(row).join("")+(S.saved.length>n?`<details class="gk-rest"><summary>Visa ${S.saved.length-n} till</summary><div class="gk-list">${S.saved.slice(n).map((s,i)=>row(s,i+n)).join("")}</div></details>`:""))((s,i)=>`<div class="gk-item"><span class="sil">${sil(s.type==="dukning"?"rott":s.type==="kit"?"whisky":s.type==="swipe"?"coupe":"vitt","currentColor",6)}</span><div><b>${esc(s.title)}</b><small>${fmtDate(s.ts)}</small></div><div class="acts">${s.bord?`<a class="small-btn" href="#bord-${esc(s.bord)}">Röster</a>`:""}<button class="small-btn" data-sopen="${i}">Öppna</button><button class="small-btn" data-sdel="${i}" aria-label="Ta bort">×</button></div></div>`,8)||'<p class="gk-empty">Spara en dukning eller dina förslag från Glasguiden.</p><div class="pdp-actions gk-vidare"><a class="small-btn" href="dukning/">Öppna Dukningsstudion</a><a class="small-btn" href="glasguiden/">Glasguiden</a></div>'}</div>
   </section>
   <section class="gk"><span class="mono">Bevakningar</span><h2 class="gk-h">Serier du följer</h2>
     <div class="gk-list">${S.watches.map((w,i)=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${esc(w.series)}<small style="display:block;color:var(--muted)">Nyheter och prisändringar</small></span><button class="small-btn" data-wdel="${i}">Sluta</button></div>`).join("")||'<p class="gk-empty">Bevaka en serie från produktsidan.</p>'}</div>
     <p class="note">Notiser skickas inte i visningsversionen. Bevakningarna sparas här.</p>
   </section>`;
   T.kop=`<section class="gk wide"><span class="mono">Kvitton</span><h2 class="gk-h">${S.orders.length?"Dina köp":"Inga köp än"}</h2>
-    ${S.orders.map(o=>orderCard(o)).join("")||'<p class="gk-empty">Dina kvitton samlas här, med knappen för att ångra ett köp.</p>'}
+    ${S.orders.map(o=>orderCard(o)).join("")||'<p class="gk-empty">Dina kvitton samlas här, med knappen för att ångra ett köp.</p><a class="small-btn gk-vidare" href="handla/">Se alla glas</a>'}
   </section>`;
-  const acct=authOn()?(u?`<section class="gk wide acct"><div><span class="mono">Ditt konto</span><h2 class="gk-h">${esc(u.displayName||"Inloggad")}</h2><p style="color:var(--ink2)">${esc(u.email||"")}${u.email&&!u.emailVerified&&u.providerData[0]?.providerId==="password"?" · bekräfta e-posten via länken vi skickade":""}</p></div><div class="pdp-actions"><button class="small-btn" data-logout>Logga ut</button><button class="small-btn" data-delacc>Radera konto</button></div></section>`
+  const acct=authOn()?(u?`<section class="gk wide acct"><div><span class="mono">Ditt konto</span><h2 class="gk-h">${esc(u.displayName||"Inloggad")}</h2><p style="color:var(--ink2)">${esc(u.email||"")}${u.email&&!u.emailVerified&&u.providerData[0]?.providerId==="password"?" · bekräfta e-posten via länken vi skickade":""}</p></div><div class="pdp-actions"><button class="small-btn" data-accname>Ändra namn</button>${u.providerData[0]?.providerId==="password"?`<button class="small-btn" data-accmail="pass">Byt lösenord</button>${u.emailVerified?"":`<button class="small-btn" data-accmail="mail">Skicka länken igen</button>`}`:""}<button class="small-btn" data-logout>Logga ut</button><button class="small-btn" data-delacc>Radera konto</button></div></section>`
     :`<section class="gk wide acct acct-out"><div><span class="mono">Konto</span><h2 class="gk-h">Spara ditt glasskåp på alla enheter.</h2><p style="color:var(--ink2)">Logga in med Google eller e-post. Det du redan sparat här följer med in på kontot.</p></div><div class="pdp-actions"><button class="btn btn-google" data-login="google">${GSVG} Fortsätt med Google</button><button class="btn btn-ghost" data-login="in">Logga in med e-post</button></div></section>`)
     :`<section class="gk wide acct"><div><span class="mono">Ditt konto</span><h2 class="gk-h">${window.claude?"Inloggad via Claude":"Inloggning kommer snart"}</h2><p style="color:var(--ink2)">${window.claude?"Glasskåpet sparas på ditt Claude-konto.":"Tills dess sparas allt i den här webbläsaren."}</p></div></section>`;
   T.konto=acct+`<section class="gk wide" style="display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap"><div><span class="mono">Din data</span><p style="color:var(--ink2);margin-top:6px">${cloud.on?"Sparas privat på ditt konto. Bara du kan se den.":"Sparas bara i den här webbläsaren. Logga in för att spara på ditt konto."}</p></div><button class="small-btn" id="gkWipe">Radera all min data</button></section>`;
@@ -174,6 +177,7 @@ function renderGlasskap(){
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-gtab]");
   if(g){const inGk=!!g.closest("#gk");setGkTab(g.dataset.gtab);if(curView==="glasskap"&&!gkGate()){renderGlasskap();const t=$(`#gk [data-gtab="${gkTab}"]`);if(t&&inGk)t.focus({preventScroll:true})}}
+  const gt=e.target.closest("[data-gkto]");if(gt){setGkTab(gt.dataset.gkto);renderGlasskap();const t=$(`.gkd-tabs [data-gtab="${gkTab}"]`);if(t)t.focus({preventScroll:true})}
   /* Från kvittot: visa köpet direkt, även för den som handlat som gäst */
   const kg=e.target.closest("[data-gkgo]");if(kg){setGkTab(kg.dataset.gkgo);if(gkGate()){gkGuest=true;try{sessionStorage.setItem("skal-gk-guest","1")}catch(x){}}}
   if(e.target.closest("[data-guest]")){gkGuest=true;try{sessionStorage.setItem("skal-gk-guest","1")}catch(x){}renderGlasskap();scrollTo({top:0,behavior:"smooth"})}
@@ -181,12 +185,12 @@ document.addEventListener("click",e=>{
   if(m){closeMenu();/* Sök öppnas direkt i trycket, annars visar iPhone inget tangentbord */if(m.dataset.mm==="search"){openSearch(true);lastFocus=$("#menuBtn")}else $("#skinBtn").click()}
 });
 /* Mjuk påminnelse om inloggning när något sparas utan konto. Visas en gång per besök. */
-const NUDGE={stil:["Din stil är klar.","Logga in så sparas den på ditt konto och följer med dig. Då anpassas sidan efter dig på alla enheter."],fav:["Spara dina favoriter.","Logga in så finns favoriterna kvar i Mitt glasskåp, på alla dina enheter."],sparat:["Sparat i webbläsaren.","Logga in så följer det med dig till Mitt glasskåp på alla dina enheter."]};
+const NUDGE={stil:["Din stil är klar.","Med ett gratis konto följer den med dig, och sidan anpassas efter dig på alla dina enheter."],fav:["Spara dina favoriter.","Med ett gratis konto finns de kvar i Mitt glasskåp på alla dina enheter."],sparat:["Sparat i webbläsaren.","Med ett gratis konto följer det med dig till alla dina enheter."]};
 function nudgeLogin(kind){
   if(!authOn()||AUTH.user||!AUTH.api)return;
   try{if(sessionStorage.getItem("skal-nudge"))return;sessionStorage.setItem("skal-nudge","1")}catch(e){}
   const [h,p]=NUDGE[kind]||NUDGE.sparat;
-  setTimeout(()=>{if(!modal.classList.contains("open"))openLogin("in",{h,p})},kind==="stil"?900:300);
+  setTimeout(()=>{if(!modal.classList.contains("open"))openLogin("",{h,p})},kind==="stil"?900:300);
 }
 onState(()=>{if(curView==="glasskap")keepForm($("#gk"),renderGlasskap)});
 /* Ett tryck till krävs för det som inte går att ångra */
@@ -203,7 +207,7 @@ $("#gk").addEventListener("click",e=>{
     if(L&&L.items.length&&!ld.dataset.sure){sure(ld,L.pub?"Länken slutar fungera. Ta bort?":"Tryck igen för att ta bort");return}
     if(L&&L.pub)unshareList(L.pub).catch(e=>console.warn("Den delade listan",e));
     S.lists=S.lists.filter(l=>l.id!==ld.dataset.ldel);save();toast("Listan är borttagen");return}
-  const lr=t.closest("[data-lrm]");if(lr){const [lid,pid]=lr.dataset.lrm.split("~");const L=S.lists.find(l=>l.id===lid);L.items=L.items.filter(x=>x!==pid);save();return}
+  const lr=t.closest("[data-lrm]");if(lr){const [lid,pid]=lr.dataset.lrm.split("~");const L=S.lists.find(l=>l.id===lid);takeAway("lists","Borttaget ur listan",()=>{L.items=L.items.filter(x=>x!==pid)});return}
   const so=t.closest("[data-sopen]");if(so){const s=S.saved[+so.dataset.sopen];
     if(s.type==="dukning"){goto("dukning");setTimeout(()=>loadDukning(s.data),0)}
     else if(s.type==="kit"){const k=KITSET[s.data.kit];if(k){goto("set");const c=$(`#setList [data-set="${k}"]`);if(c)c.scrollIntoView({block:"start"})}else goto("set")}
@@ -211,10 +215,15 @@ $("#gk").addEventListener("click",e=>{
     else if(s.type==="grupp"&&s.data&&s.data.code)goto("rum-"+s.data.code);
     else goto("upptack");
     return}
-  const sd=t.closest("[data-sdel]");if(sd){const [x]=S.saved.splice(+sd.dataset.sdel,1);if(x&&x.bord)unshareBord(x.bord).catch(e=>console.warn("Den delade dukningen",e));save();return}
-  const wd=t.closest("[data-wdel]");if(wd){S.watches.splice(+wd.dataset.wdel,1);save();return}
-  const dd=t.closest("[data-ddel]");if(dd){S.dates.splice(+dd.dataset.ddel,1);save();return}
+  const sd=t.closest("[data-sdel]");if(sd){const n=+sd.dataset.sdel,x=S.saved[n];
+    /* En delad dukning: länken slutar fungera, så det krävs ett tryck till. Annars går det att ångra */
+    if(x&&x.bord){if(!sd.dataset.sure){sure(sd,"Länken slutar fungera. Ta bort?");return}S.saved.splice(n,1);unshareBord(x.bord).catch(e=>console.warn("Den delade dukningen",e));save();return}
+    takeAway("saved","Borttaget ur Sparade val",()=>S.saved.splice(n,1));return}
+  const wd=t.closest("[data-wdel]");if(wd){takeAway("watches","Du följer inte serien längre",()=>S.watches.splice(+wd.dataset.wdel,1));return}
+  const dd=t.closest("[data-ddel]");if(dd){takeAway("dates","Datumet är borttaget",()=>S.dates.splice(+dd.dataset.ddel,1));return}
   if(t.closest("#photoDrop")){$("#photoIn").click();return}
+  /* Presentguiden öppnas med mottagaren, tillfället och budgeten som sparades med dagen */
+  const gp=t.closest("[data-gpres]");if(gp){const d=S.dates[+gp.dataset.gpres];if(d){[["gWho",d.who],["gOcc",d.occ],["gBud",d.budget]].forEach(([id,v])=>{const s=$("#"+id);if([...s.options].some(o=>o.value===String(v)))s.value=String(v)});renderGift()}return}
   const pa=t.closest("[data-photoadd]");if(pa){S.owned.push({name:photoState.name||SHNAME[pa.dataset.photoadd],shape:pa.dataset.photoadd,count:1});save();toast("Glaset finns nu i ditt glasskåp");return}
   const ps=t.closest("[data-pshape]");if(ps){photoState.shape=ps.dataset.pshape;renderPhotoOut();return}
   if(t.closest("#gkWipe")){openModal(`<div class="co"><span class="mono">Radera data</span><h2 style="margin:8px 0 12px">Radera allt i Mitt glasskåp?</h2><p class="lead">Favoriter, listor, glas, sparade val${POINTS_ON?", poäng":""} och kvitton tas bort${cloud.on?" från ditt konto och den här webbläsaren":" från den här webbläsaren"}. Det går inte att ångra.</p><div class="pdp-actions" style="margin-top:20px"><button class="btn btn-primary" id="wipeYes">Ja, radera allt</button><button class="btn btn-ghost" data-mclose>Avbryt</button></div></div>`,"Radera data","wipe");
