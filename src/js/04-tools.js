@@ -418,7 +418,7 @@ function renderTable(){
   $("#tWhy").textContent=T.why;
   const dr=tableDrinks();$("#tDryck").hidden=!dr.length;
   $("#tDryckT").innerHTML=dr.map(([n,a,e])=>`<span>${n}: ${a} ${e}</span>`).join(" · ");
-  $("#tDryckN").textContent=`Så mycket går åt med ${T.per} glas per gäst.`;
+  $("#tDryckN").textContent=T.per===1?"Så mycket går åt med ett glas per gäst.":`Så mycket går åt med ${T.per} glas per gäst.`;
   $$("[data-tg]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.tg===T.per)));
   if(koReady)koRita(); /* 0445-kort.js läses in senare */
 }

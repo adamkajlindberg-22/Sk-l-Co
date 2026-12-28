@@ -28,7 +28,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     # Sidan ligger still även när skriptet kommer sent. Under 0,1 räknas som bra
     for w, h in ((390, 844), (1366, 768)):
-        for u in ("", "handla/", "handla/karaffer/", "journal/", "set/", "varumarken/", "glasskap/", "brollop/", "present/", "glasguiden/", "drinkar/", "drinkar/negroni/"):
+        for u in ("", "handla/", "handla/karaffer/", "journal/", "set/", "varumarken/", "glasskap/", "brollop/", "present/", "glasguiden/", "dukning/", "skal/", "drinkar/", "drinkar/negroni/"):
             c, pg, fel = sida(b, w, h, init=HOPP)
             pg.route("**/site.js*", lambda r: (time.sleep(.4), r.continue_()))
             pg.goto(B + u); pg.wait_for_timeout(700)

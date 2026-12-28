@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     p = c.new_page()
     p.goto(BASE)
     ty = p.evaluate("[...document.querySelectorAll('.mmenu .mm-sub>*')].map(e=>getComputedStyle(e).fontFamily+getComputedStyle(e).fontSize)")
-    ok(len(ty) == 6 and len(set(ty)) == 1, "Verktygen i mobilmenyn har samma typsnitt")
+    ok(len(ty) == 7 and len(set(ty)) == 1, "Verktygen i mobilmenyn har samma typsnitt")
     p.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('skal-glasskap-v1')||'{}');s.owned=[{id:'nicknora',name:'Nora Cocktailglas',count:4,shape:'nicknora'}];localStorage.setItem('skal-glasskap-v1',JSON.stringify(s))}""")
     p.goto(BASE + "glasskap/")
     p.wait_for_selector(".sk-g b", state="attached")

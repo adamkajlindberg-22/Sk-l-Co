@@ -36,15 +36,15 @@ with sync_playwright() as pw:
     ok(p.get_attribute('[data-lm="up"]', "aria-pressed") == "true" and p.is_visible("#lName"), "den som är ny hamnar på Skapa konto")
     ok(not p.evaluate("document.querySelector('#toast').classList.contains('on')"), "beskedet täcker inte rutan")
     ok("Logga in så" not in txt(p, ".login"), "texten ber inte en ny besökare att logga in"); foto(p, "skapa")
-    p.click("#loginForm .btn-primary"); p.wait_for_timeout(150)
+    p.click("#loginForm .btn-ink"); p.wait_for_timeout(150)
     ok(p.is_visible("#lMailErr") and p.is_visible("#lPassErr") and p.evaluate("document.activeElement.id") == "lMail", "fel står vid varje fält"); foto(p, "fel")
-    p.fill("#lMail", "karin"); p.fill("#lPass", "hemligt"); p.click("#loginForm .btn-primary"); p.wait_for_timeout(150)
+    p.fill("#lMail", "karin"); p.fill("#lPass", "hemligt"); p.click("#loginForm .btn-ink"); p.wait_for_timeout(150)
     ok("inte rätt" in txt(p, "#lMailErr") and not p.locator("#lPassErr").count(), "en felskriven e-post sägs vid fältet")
-    p.fill("#lMail", "finns@x.se"); p.click("#loginForm .btn-primary"); p.wait_for_timeout(300)
+    p.fill("#lMail", "finns@x.se"); p.click("#loginForm .btn-ink"); p.wait_for_timeout(300)
     ok("redan" in txt(p, "#lMailErr"), "e-post som redan har konto sägs vid fältet")
     p.click("#lShow"); ok(p.get_attribute("#lPass", "type") == "text" and txt(p, "#lShow") == "Dölj", "lösenordet går att visa"); p.click("#lShow")
     ok(p.get_attribute("#lPass", "type") == "password" and p.input_value("#lPass") == "hemligt", "och att dölja igen")
-    p.fill("#lName", "Karin"); p.fill("#lMail", "karin@x.se"); p.click("#loginForm .btn-primary"); p.wait_for_timeout(700)
+    p.fill("#lName", "Karin"); p.fill("#lMail", "karin@x.se"); p.click("#loginForm .btn-ink"); p.wait_for_timeout(700)
     ok(not p.locator("#modal.open").count() and p.evaluate("window.__mejl") == ["bekrafta sv"], "kontot skapas och mejlet går på svenska")
     # 2. Nytt glasskåp: tre steg
     p.goto(B + "glasskap/"); p.wait_for_timeout(800); t = txt(p, "#gk")
@@ -77,7 +77,7 @@ with sync_playwright() as pw:
     ok(p.get_attribute('[data-lm="in"]', "aria-pressed") == "true", "den som har ett konto hamnar på Logga in"); foto(p, "en-in")
     p.fill("#lMail", "karin@x.se"); p.click("#lReset"); p.wait_for_timeout(300)
     ok(p.evaluate("window.__mejl") == ["losen en karin@x.se"], "mejlen går på engelska när sidan är på engelska")
-    p.click('[data-lm="up"]'); p.wait_for_timeout(150); p.click("#loginForm .btn-primary"); p.wait_for_timeout(150); p.fill("#lName", "Karin"); p.fill("#lMail", "karin@x.se"); p.fill("#lPass", "hemligt"); p.click("#loginForm .btn-primary"); p.wait_for_timeout(600)
+    p.click('[data-lm="up"]'); p.wait_for_timeout(150); p.click("#loginForm .btn-ink"); p.wait_for_timeout(150); p.fill("#lName", "Karin"); p.fill("#lMail", "karin@x.se"); p.fill("#lPass", "hemligt"); p.click("#loginForm .btn-ink"); p.wait_for_timeout(600)
     p.goto(B + "glasskap/"); p.wait_for_timeout(1000)
     for f in ("oversikt", "glas", "sparat", "kop", "konto"):
         p.click(f'.gkd-tabs [data-gtab="{f}"]'); p.wait_for_timeout(200); foto(p, "en-" + f, True)
@@ -105,7 +105,7 @@ with sync_playwright() as pw:
     c, p = ny(b); p.goto(B + "glas/bourgogne/"); p.wait_for_timeout(700); p.click("[data-pbuy]"); p.wait_for_timeout(500); p.click("#checkout"); p.wait_for_timeout(400)
     p.fill("#coName", "Karin Ek"); p.fill("#coMail", "karin@x.se"); p.click("#modal form .btn-primary"); p.wait_for_timeout(900)
     ok(p.is_visible(".rc-konto [data-login]"), "kvittot erbjuder ett konto"); foto(p, "kvitto")
-    p.click(".rc-konto [data-login]"); p.wait_for_timeout(400); p.fill("#lMail", "karin@x.se"); p.fill("#lPass", "hemligt"); p.click("#loginForm .btn-primary"); p.wait_for_timeout(1500)
+    p.click(".rc-konto [data-login]"); p.wait_for_timeout(400); p.fill("#lMail", "karin@x.se"); p.fill("#lPass", "hemligt"); p.click("#loginForm .btn-ink"); p.wait_for_timeout(1500)
     moln = p.evaluate("localStorage.getItem('__fdb')") or ""
     ok(len(st(p)["orders"]) == 1 and "Karin" not in json.dumps(st(p)["orders"]) and "bourgogne" in moln, "köpet följer med in på kontot"); c.close()
     # 9. En vän utan konto får en länk för att rösta: bordet syns direkt, kontot behövs först för rösten
@@ -116,8 +116,8 @@ with sync_playwright() as pw:
     c, p = ny(b, ls={"__fdb": moln}); p.goto(lank); p.wait_for_timeout(1300)
     ok(not p.locator("#modal.open").count() and "här nedanför" in txt(p, "#bordVote"), "vännen ser bordet utan konto")
     ok("Champagneflöjt" in txt(p, "[data-view=dukning]"), "rätt glas står på bordet"); foto(p, "rosta")
-    p.click("#bordVote .btn-ghost"); p.wait_for_timeout(300); p.fill("#lMail", "olle@x.se"); p.fill("#lPass", "hemligt"); p.click("#loginForm .btn-primary"); p.wait_for_timeout(1300)
-    p.click('[data-bvv="1"]'); p.click("#bvForm .btn-primary"); p.wait_for_timeout(500)
+    p.click("#bordVote .btn-ghost"); p.wait_for_timeout(300); p.fill("#lMail", "olle@x.se"); p.fill("#lPass", "hemligt"); p.click("#loginForm .btn-ink"); p.wait_for_timeout(1300)
+    p.click('[data-bvv="1"]'); p.click("#bvForm .btn-ink"); p.wait_for_timeout(500)
     ok('"v":1' in (p.evaluate("localStorage.getItem('__fdb')") or ""), "och kan rösta direkt efteråt"); ok(not p.errs, "inga skriptfel " + str(p.errs)); c.close()
     # 10. Inloggningsrutan avbryter inte den som precis börjar på en bröllopslista. Dela frågar efter konto
     c, p = ny(b); p.goto(B + "brollop/"); p.wait_for_timeout(700); p.fill("#wedNames", "Anna och Kim"); p.click("#wedNew button"); p.wait_for_timeout(800)

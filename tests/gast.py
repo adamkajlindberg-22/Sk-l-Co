@@ -45,9 +45,9 @@ with sync_playwright() as p:
     g.reload(); g.wait_for_selector(".lv-mark")       # påminnelsen ligger kvar efter omladdning
     g.screenshot(path="tests/out/gast-lista.png")
     g.click(".lv-mark [data-lvbuy]"); g.wait_for_selector("#lvForm")
-    g.fill("#lvName", ""); g.click("#lvForm .btn-primary")
+    g.fill("#lvName", ""); g.click("#lvForm .btn-ink")
     assert g.inner_text("#lvNameErr") == "Skriv ditt namn."
-    g.fill("#lvName", "Ola"); g.click("#lvForm .btn-primary"); g.wait_for_timeout(500)
+    g.fill("#lvName", "Ola"); g.click("#lvForm .btn-ink"); g.wait_for_timeout(500)
     assert g.locator(".lv-mark").count() == 0 and g.evaluate("localStorage.getItem('skal-lista-kop')") is None
     assert "2 av 4" in g.inner_text(".lv-prog").replace("\n", " ")
     klar("gästens köp från en lista")

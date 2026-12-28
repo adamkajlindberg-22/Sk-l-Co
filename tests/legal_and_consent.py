@@ -28,7 +28,7 @@ async def main():
             if await pg.query_selector("#gk [data-guest]"):await pg.click("#gk [data-guest]");await pg.wait_for_timeout(200)
             await pg.click('#gk [data-gtab="kop"]');await pg.wait_for_timeout(200)
             await pg.click("#gk [data-anger]");await pg.wait_for_timeout(300)
-            await pg.fill("#aName","Adam Test");await pg.click("[name=aForm][value=fil]");await pg.click("#angerForm .btn-primary");await pg.wait_for_timeout(200)
+            await pg.fill("#aName","Adam Test");await pg.click("[name=aForm][value=fil]");await pg.click("#angerForm .btn-ink");await pg.wait_for_timeout(200)
             await pg.screenshot(path=O+name+"-anger-confirm.png")
             await pg.click("#aYes");await pg.wait_for_timeout(200);await pg.screenshot(path=O+name+"-anger-kvitto.png")
             await pg.keyboard.press("Escape")

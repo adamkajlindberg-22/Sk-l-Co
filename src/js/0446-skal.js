@@ -78,7 +78,7 @@ function hsAndrat(){
   $("#hsSw").innerHTML=hsScen(HS);$("#hsO").innerHTML=hsOrd(HS);
   $$("[data-hsd]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.hsd===HS.d)));
   const F=hsFor();$$("[data-hsf]").forEach(b=>b.setAttribute("aria-pressed",String(hsTx(F[+b.dataset.hsf][1])===HS.t)))}
-function hsSprak(){if(curView!=="skal"||HS.inn||HS.egen||!$("#hsT"))return;HS.t=hsTx(hsFor()[0][1]);$("#hsT").value=HS.t;hsAndrat()}
+function hsSprak(){if(curView!=="skal"||HS.inn||HS.egen||!$("#hsT"))return;HS.t=hsTx(hsFor()[0][1]);$("#hsT").defaultValue=$("#hsT").value=HS.t;hsAndrat()}
 viewHooks.skal=()=>{
   const m=location.hash.match(/^#s-(.*)$/);HS.inn=m?hsLas(m[1]):null;HS.klar=false;
   if(m&&!HS.inn){history.replaceState(null,"",urlFor("skal"));toast("Länken är inte hel. Be om den en gång till.")}

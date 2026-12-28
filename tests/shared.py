@@ -13,7 +13,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
     pg=ctx(b,U).new_page();errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto('http://localhost:8765/#tillsammans');pg.wait_for_timeout(1000)
-    pg.fill('#gName','Bröllopet');pg.click('[data-gtheme="middag"]');pg.click('#gNew .btn-primary');pg.wait_for_timeout(1000)
+    pg.fill('#gName','Bröllopet');pg.click('[data-gtheme="middag"]');pg.click('#gNew .btn-ink');pg.wait_for_timeout(1000)
     code=pg.evaluate("location.hash")[5:]
     pg.evaluate(f"window.__fset('rum/{code}/folk/u2',{{name:'Sara Berg',ts:1,votes:{{bourgogne:1,vitvin:2}}}})")
     for k in ["yes","save","no"]: pg.click(f'[data-sw="{k}"]');pg.wait_for_timeout(330)
@@ -41,7 +41,7 @@ with sync_playwright() as p:
     seed={"listor":{L['pub']:pg.evaluate(f"window.__fdb.data.listor['{L['pub']}']")}}
     g=ctx(b,"window.__fdb={data:"+json.dumps(seed)+",subs:[]};",390,844).new_page();e2=[];g.on("pageerror",lambda e:e2.append(str(e)))
     g.goto(f"http://localhost:8765/#lista-{L['pub']}");g.wait_for_timeout(900)
-    g.click('[data-lvbuy]');g.fill('#lvName','Kusin Ola');g.click('#lvForm .btn-primary');g.wait_for_timeout(500)
+    g.click('[data-lvbuy]');g.fill('#lvName','Kusin Ola');g.click('#lvForm .btn-ink');g.wait_for_timeout(500)
     g.screenshot(path='tests/out/shared-gast.png',full_page=True);print("gäst",e2,g.evaluate(f"JSON.stringify(window.__fdb.data.listor['{L['pub']}'].kopt)"))
     # notis: alla klara
     room={"meta":{"host":"u2","hostName":"Sara","name":"Julbordet","theme":"bar","deck":["whisky","nora"],"ts":1},"folk":{"u1":{"name":"Adam","votes":{"whisky":1,"nora":1}},"u2":{"name":"Sara","votes":{"whisky":1,"nora":-1}}}}

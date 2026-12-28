@@ -163,7 +163,7 @@ function openProduct(id){
   $$("[data-mt]",mb).forEach(b=>b.addEventListener("click",()=>{pState.tab=b.dataset.mt;$$("[data-mt]",mb).forEach(x=>x.setAttribute("aria-selected",String(x===b)));renderStage()}));
   $$("[data-shot]",mb).forEach(b=>b.addEventListener("click",()=>{pState.shot=+b.dataset.shot;pState.tab="foto";$$("[data-mt]",mb).forEach(x=>x.setAttribute("aria-selected",String(x.dataset.mt==="foto")));$$("[data-shot]",mb).forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderStage()}));
   let qty=1;const upd=()=>{const g=$("#oGrav",mb)?.checked,w=$("#oWrap",mb)?.checked;if($("#oGravRow",mb))$("#oGravRow",mb).hidden=$("#oGravNote",mb).hidden=!g;const ett=p.price+(g?ADDP.grav:0)+(w?ADDP.wrap:0);$("#pPrice",mb).textContent=kr(ett);const bb=$(".buybar b",mb);if(bb)bb.textContent=kr(ett*qty);
-    const q=$("#qSum",mb);q.hidden=qty<2;q.innerHTML=qty<2?"":`<span>${qty*p.pack} glas</span><b>${kr(ett*qty)}</b>`};
+    const q=$("#qSum",mb);q.hidden=qty<2;q.innerHTML=qty<2?"":`<span>${qty*p.pack} ${p.pack>1?"glas":"st"}</span><b>${kr(ett*qty)}</b>`};
   $("#oGrav",mb)?.addEventListener("change",upd);$("#oWrap",mb)?.addEventListener("change",upd);
   const setQ=n=>{qty=Math.max(1,Math.min(24,n));$("#qN",mb).textContent=qty;upd()};
   $("#qMinus",mb).addEventListener("click",()=>setQ(qty-1));$("#qPlus",mb).addEventListener("click",()=>setQ(qty+1));

@@ -53,7 +53,7 @@ with sync_playwright() as p:
         pg.evaluate("sessionStorage.clear()"); pg.goto(B + "glasskap/"); pg.wait_for_selector("[data-gtab=kop]"); pg.click("[data-gtab=kop]")
         o = pg.inner_text(".ord"); r = "".join(c for c in o if c not in " ,\u00a0\u202f"); check("2×" in r and "KupaBourgogne" in r and "1398" in r and "89" in r and "1487" in r, "kvittot ska ha glas, pris, frakt och summa: " + o)
         # Ångern: samma fel vid fältet
-        pg.click(".ord [data-anger]"); pg.wait_for_selector("#angerForm"); pg.select_option("#aOrder", ""); till("#angerForm .btn-primary"); pg.wait_for_timeout(100)
+        pg.click(".ord [data-anger]"); pg.wait_for_selector("#angerForm"); pg.select_option("#aOrder", ""); till("#angerForm .btn-ink"); pg.wait_for_timeout(100)
         check(t["order"] in pg.inner_text("#aOrderTxtErr") and t["namn"] in pg.inner_text("#aNameErr") and t["mejl"] in pg.inner_text("#aMailErr"), "ångern ska visa fel vid fälten")
         check(not fel, fel)
         miss = [x for x in pg.evaluate("[...(window.__i18nMiss||[])]") if any(k in x for k in ("Skriv", "utgått", "Order", "ombud"))]
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     # Laptop: pris, svepknappar och första valet syns utan att scrolla
     pg, fel = sida(b)
     ner = lambda s: pg.evaluate("s=>[...document.querySelectorAll(s)].filter(e=>e.offsetParent)[0].getBoundingClientRect().bottom", s)
-    for u, s in (("handla/", "#products .card .price"), ("upptack/", "#sbtns"), ("hitta/", "[data-view=hitta] .btn-primary"), ("glasguiden/", "[data-view=glasguiden] .chip"), ("glas/bourgogne/", "#pAdd")):
+    for u, s in (("handla/", "#products .card .price"), ("upptack/", "#sbtns"), ("hitta/", "[data-view=hitta] .btn-ink"), ("glasguiden/", "[data-view=glasguiden] [data-fa]"), ("glas/bourgogne/", "#pAdd")):
         pg.goto(B + u); pg.wait_for_timeout(500); y = ner(s); check(y <= 650, f"{u} {s} ska synas på en laptop, låg på {round(y)}")
     check(not fel, fel); b.close()
 print("kvitto, kassa och laptop: ok")

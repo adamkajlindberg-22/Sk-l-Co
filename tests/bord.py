@@ -38,7 +38,7 @@ with sync_playwright() as p:
     pg.goto(B + "dukning/?3d", wait_until="load")
     pg.wait_for_function("window.__t3test", timeout=40000); pg.wait_for_timeout(400)
     info = lambda: pg.evaluate("__t3test.info()")
-    val = pg.evaluate("[...document.querySelectorAll('[data-view=dukning] .ctrl input[type=checkbox]')].filter(x=>x.checked).length")
+    val = pg.evaluate("[...document.querySelectorAll('[data-tr]')].filter(x=>x.checked).length")
     i = info()
     check(len(i["items"]) == val and all(n == 6 for r, _, n in i["items"] if r != "karaff"), i)
     check(pg.is_visible("#t3 canvas") and not pg.is_visible("#tableSvg"), "3D-bordet syns inte")

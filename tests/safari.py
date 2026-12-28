@@ -74,7 +74,7 @@ def prova(namn, w, h):
     d = start(w, h)
     try:
         go(d, "om/"); d.execute_script("localStorage.setItem('skal-lang','sv');localStorage.setItem('skal-skin','dark')")
-        for u in ("", "handla/", "glas/bourgogne/", "hitta/", "glasguiden/", "set/", "journal/", "glasskap/", "present/", "drinkar/", "drinkar/mojito/", "villkor/"):
+        for u in ("", "handla/", "glas/bourgogne/", "hitta/", "glasguiden/", "set/", "journal/", "glasskap/", "present/", "dukning/", "skal/", "drinkar/", "drinkar/mojito/", "villkor/"):
             go(d, u, .7)
             check(js(d, "document.documentElement.classList.contains('lux')&&document.documentElement.classList.contains('motion')"), f"{namn} {u}: skriptet stannade")
             check(js(d, "document.documentElement.scrollWidth-innerWidth") <= 1, f"{namn} {u}: sidan är för bred")
