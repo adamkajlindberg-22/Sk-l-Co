@@ -127,7 +127,7 @@ const lathe = (pts, n) => new LatheGeometry(pts, n || 64);
 function glassParts(g, prof, night, hi) {
   const N = hi ? 128 : 44, max = Math.max(...prof.pts.map(p => p[0])), R = g.d / 2 / max, stem = prof.b >= 3, H = g.h, parts = [];
   const pts = prof.pts.map(([r, y]) => V2(Math.max(r * R, stem ? .4 : 0), Math.max(.09, y * H)));
-  const smooth = new CatmullRomCurve3(pts.map(p => new Vector3(p.x, p.y, 0)), false, "centripetal").getPoints(Math.round((stem ? 84 : g.shape === "karaff" ? 70 : 26) * (hi ? 1 : .6))).map(v => V2(Math.max(.03, v.x), clamp(v.y, 0, H)));
+  const smooth = new CatmullRomCurve3(pts.map(p => new Vector3(p.x, p.y, 0)), false, "centripetal").getPoints(Math.round((stem ? 84 : g.shape === "karaff" ? 70 : 26) * (hi ? 1 : .6))).map(v => V2(Math.max(stem ? .3 : .03, v.x), clamp(v.y, 0, H))); /* kurvan går annars nästan ihop i stjälken */
   const rAt = y => { for (let i = 1; i < smooth.length; i++) { const a = smooth[i - 1], b = smooth[i]; if (y >= a.y && y <= b.y) return b.y === a.y ? b.x : a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y) } return smooth[smooth.length - 1].x };
   const body = g.ceramic ? new MeshPhysicalMaterial({ color: "#40342b", roughness: .5, clearcoat: .5, clearcoatRoughness: .4, side: DoubleSide }) : glassMat(g.tint, night);
   /* Stjälken är massivt glas och syns mer än kupan */
@@ -260,6 +260,13 @@ export function createTable(el, opt) {
       else { const [dx, f] = pos[g.role]; spots = seatSpots(dx, f, g.shape === "kaffe" || g.shape === "te" ? .1 : 0, g.role === "kaffe" ? .5 : 0).map((s, i) => ({ ...s, o: i + gi })) }
       put(glassParts(g, prof(g.shape), night, false), spots, g.role + g.id, g);
     });
+    /* Placeringskort på servetten: ett vikt kort med namnet på båda sidor */
+    (state.names || []).slice(0, seats.length).forEach((n, i) => {
+      const s = seats[i], tex = canvasTex(512, 264, (g, w, h) => { g.fillStyle = "#f7f0e2"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c49a5e"; g.lineWidth = 3; g.strokeRect(16, 16, w - 32, h - 32); let q = 104; do { g.font = `${q}px Fraunces, Georgia, serif`; q -= 4 } while (g.measureText(n).width > w - 84 && q > 30); g.fillStyle = "#2a211b"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, w / 2, h / 2 + 6) });
+      const mat = new MeshStandardMaterial({ map: tex, roughness: .9, side: DoubleSide, envMapIntensity: .6 }), kort = new Group();
+      [0, Math.PI].forEach(a => { const g = new PlaneGeometry(9.2, 4.74); g.rotateX(-.4); g.translate(0, 2.18, .92); g.rotateY(a); const m = new Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; kort.add(m) });
+      kort.position.set(s.x, 2.2, s.z); kort.rotation.y = s.dir > 0 ? 0 : Math.PI; rootG.add(kort);
+    });
     /* Ljus, och kvistar när tillfället eller stilen är grön */
     const taken = state.items.some(x => x.role === "karaff") ? mid.slice(0, state.items.find(x => x.role === "karaff").need) : [], clear = x => taken.every(t => Math.abs(t - x) > 14), rand = rng(5), waxC = pal.candle, wax = new MeshPhysicalMaterial({ color: waxC, roughness: .55, emissive: night ? "#ff8a30" : "#000", emissiveIntensity: .12 });
     const cand = []; for (let i = 0; i < per; i++) { const x0 = (i - (per - 1) / 2) * 62; [[-6, -2, 17], [1.5, 2.2, 12], [8, -1.4, 21]].forEach(([dx, z, h]) => { if (clear(x0 + dx)) cand.push([x0 + dx, z, h]) }) }
@@ -325,7 +332,7 @@ export function createTable(el, opt) {
     mark: role => { const m = role && insts.find(x => x.userData.hit && x.userData.item.role === role); mark(m ? m.userData.spots[0] : null, m && m.userData.item) },
     /* En bild i fast storlek av det man ser, för att spara eller skicka */
     async photo(w, h) { const a = cam.aspect, sz = r.getSize(new Vector2()), pr = r.getPixelRatio(); mark(null); r.setPixelRatio(1); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); setCam(); r.render(scene, cam); const o = document.createElement("canvas"); o.width = w; o.height = h; o.getContext("2d").drawImage(c, 0, 0); r.setPixelRatio(pr); r.setSize(sz.x, sz.y, false); cam.aspect = a; cam.updateProjectionMatrix(); S.wake(); return o },
-    info: () => ({ az: view.az, pol: view.pol, dist: view.dist, mode, calls: r.info.render.calls, tris: r.info.render.triangles, items: insts.filter(m => m.userData.hit).map(m => [m.userData.item.role, m.userData.item.id, m.count]) }),
+    info: () => ({ az: view.az, pol: view.pol, dist: view.dist, mode, names: (state && state.names || []).slice(0, seats.length), calls: r.info.render.calls, tris: r.info.render.triangles, items: insts.filter(m => m.userData.hit).map(m => [m.userData.item.role, m.userData.item.id, m.count]) }),
     dispose: () => { free(rootG); S.dispose() }
   };
 }

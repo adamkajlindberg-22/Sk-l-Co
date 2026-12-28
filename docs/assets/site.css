@@ -2986,3 +2986,119 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes):empty{min-height
   .dr-k .btn{min-width:0;width:100%}
   .dr-k .btn:first-child:has(+[hidden]){grid-column:1/-1}
 }
+/* Version 64: Se glaset hemma. Knappen uppe till höger på bilden, och rutan med QR-koden */
+.hemma-k{position:absolute;right:14px;top:14px;z-index:2;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 12px;border-radius:999px;background:rgba(20,17,16,.72);color:#eee5d6;font-size:13px;font-weight:600;border:1px solid rgba(196,154,94,.55);transition:background .25s var(--ease),transform .25s var(--ease)}
+.hemma-k svg{width:20px;height:20px;stroke:#c49a5e;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){.hemma-k:hover{background:rgba(20,17,16,.92)}}
+.hemma-k:active{transform:scale(.97)}
+.hemma{position:absolute;inset:0;display:grid;place-items:center;padding:24px;overflow:auto;background:radial-gradient(120% 90% at 50% 18%,#2f2620,#141110 72%);color:#eee5d6;text-align:center}
+.hemma-i{display:grid;justify-items:center;gap:12px;max-width:340px}
+.hemma h3{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.15;letter-spacing:0;text-transform:none;color:#eee5d6;outline:none;margin:0}
+.hemma p{margin:0;color:#d9cfbf;line-height:1.5}
+.hemma .note{color:#a89c8c}
+.hemma-qr{width:min(220px,52vw);padding:6px;border-radius:var(--r2);background:#f7f2e9;margin-bottom:8px}
+.hemma-qr svg{display:block;width:100%;height:auto}
+.hemma .gf{height:150px;margin-bottom:4px;color:#eee5d6}
+.hemma-m{display:flex;gap:18px;font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+.hemma .hemma-m span{color:#c49a5e}
+/* Version 64: Vad har du hemma? i Drinkboken */
+.dr-val{display:flex;gap:10px;flex:none}
+.dr-val [aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dr-bar{margin:4px 0 34px;padding:26px 28px 24px;border:1px solid var(--line);border-radius:var(--r3);background:var(--surface)}
+.dr-bar h2{font-size:26px;outline:none}
+.dr-bar>.note{margin:8px 0 4px;max-width:62ch}
+.dr-bar-g{padding-top:16px}
+.dr-bar-g .mono{display:block;margin-bottom:10px}
+.dr-bar .chips{display:flex;flex-wrap:wrap;gap:8px}
+.dr-bar .chip::first-letter,.dr-bar-s .chip::first-letter{text-transform:uppercase}
+.dr-bar-s{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-height:44px;margin:20px 0 0;color:var(--ink2)}
+.dr-bar-s b{color:var(--ink);font-family:var(--serif);font-weight:400;font-size:20px}
+.dr-bar>.small-btn{margin-top:12px}
+.dr-del{margin-bottom:34px}
+.dr-del h2{font-size:24px;margin-bottom:16px}
+.dr-hem{margin-top:12px}
+@media (max-width:640px){
+  .dr-val{flex-wrap:wrap}
+  .dr-bar{padding:20px 16px 18px;margin-bottom:26px}
+}
+@media print{.dr-bar,.dr-hem a{display:none!important}}
+/* Version 64: Placeringskort och meny. --u är en millimeter på papperet, så att förhandsvisningen är det som skrivs ut */
+.kort{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:40px;align-items:start;margin-top:64px;padding-top:44px;border-top:1px solid var(--line)}
+.kort h2{font-size:clamp(26px,3vw,34px);margin:0 0 8px}
+.kort .lead{font-size:16px;margin:0 0 22px}
+.kort textarea.field{min-height:112px;line-height:1.5;resize:vertical}
+.ko-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}
+.ko-a:empty{display:none}
+.ko-k{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.ko-k:not(:has(>:not([hidden]))){display:none}
+#koMn{margin:-4px 0 16px}
+.ko-d{padding:16px 18px;border:1px solid var(--line2);border-radius:var(--r2);margin:0 0 18px}
+.ko-d p{margin:0 0 8px;font-weight:500}
+.ko-d ul{list-style:none;margin:0 0 14px;padding:0;font-size:15px;color:var(--ink2)}
+.ko-d li{padding:3px 0}
+.ko-d li b{font-weight:500;color:var(--ink)}
+.ko-d .ko-k{margin:0}
+.ko-ut{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px}
+.ko-p{--u:clamp(2.4px,.3vw,3.4px);display:flex;justify-content:center;align-items:flex-start;gap:28px;padding:44px 32px;border-radius:var(--r3);background:radial-gradient(120% 100% at 30% 0,#3a2a1f,#1b1410);position:sticky;top:96px}
+:root[data-skin="light"] .ko-p{background:radial-gradient(120% 100% at 30% 0,#d9c9ae,#b9a585)}
+.ko-kort{display:grid;gap:22px;justify-items:center}
+.ko-p .note{color:#d9cdb9;margin:0}
+:root[data-skin="light"] .ko-p .note{color:#3a2f22}
+.kc,.km{box-sizing:border-box;background:#fbf6ea;color:#2a211b;font-family:Fraunces,Georgia,serif;text-align:center}
+.kc{width:calc(90*var(--u));height:calc(88*var(--u))}
+.kc-s{position:relative;box-sizing:border-box;height:calc(44*var(--u));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1.6*var(--u));padding:0 calc(5*var(--u))}
+.kc-s::before{content:"";position:absolute;inset:calc(3*var(--u));border:calc(.25*var(--u)) solid #c49a5e;pointer-events:none}
+.kc-b{transform:rotate(180deg)}
+.kc b{font-weight:400;font-size:calc(var(--f)*var(--u));line-height:1.15;max-width:100%;overflow-wrap:anywhere}
+.ko-g{display:block;height:calc(12*var(--u));width:auto;max-width:calc(24*var(--u))}
+/* Förhandsvisningen visar kortet stående, vikt på mitten */
+.ko-p .kc{height:calc(44*var(--u));border-radius:2px;box-shadow:0 14px 26px -10px rgba(0,0,0,.55);transform:perspective(900px) rotateX(9deg);transform-origin:50% 100%}
+.ko-p .kc-b{display:none}
+.ko-p .km{border-radius:2px;box-shadow:0 20px 40px -14px rgba(0,0,0,.6);min-height:calc(150*var(--u))}
+.km{position:relative;width:calc(90*var(--u));padding:calc(14*var(--u)) calc(9*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(6*var(--u))}
+.km::before{content:"";position:absolute;inset:calc(4*var(--u));border:calc(.25*var(--u)) solid #c49a5e;pointer-events:none}
+.km-k{font-family:"IBM Plex Mono",monospace;font-size:calc(2.8*var(--u));letter-spacing:.24em;text-indent:.24em;text-transform:uppercase;color:#7a5a2a}
+.km-r .km-k{font-size:calc(2.3*var(--u));margin-bottom:calc(-1*var(--u))}
+.km-t{font-weight:400;font-size:calc(9*var(--u));line-height:1.12;margin:calc(-3*var(--u)) 0 calc(2*var(--u));overflow-wrap:anywhere;max-width:100%}
+.km-r{display:grid;justify-items:center;gap:calc(2*var(--u));max-width:100%}
+.km-r span{font-size:calc(4.6*var(--u));line-height:1.3;overflow-wrap:anywhere;text-wrap:balance}
+.kc.tom b,.km.tom .km-r span{color:#7d6f5e}
+/* Arken som skrivs ut. Ligger utanför @media print, så att menyn går att mäta och krympa innan den skrivs ut (--k) */
+#kortUt{display:none;--u:1mm}
+/* Annars mäts den förra storleken när Minska rörelse är på */
+#kortUt *{transition:none!important}
+#kortUt.mat{display:block;position:absolute;left:-9999px;top:0;visibility:hidden}
+.kp{display:grid;grid-template-columns:90mm 90mm;justify-content:center;align-content:start;break-after:page;break-inside:avoid}
+.kp:last-child{break-after:auto}
+.kp .kc,.kp .km{background:#fff;outline:.2mm dashed #b9ad98;outline-offset:-.1mm;break-inside:avoid}
+.kp .kc-s+.kc-s::after{content:"";position:absolute;left:0;right:0;top:0;border-top:.2mm dotted #cfc4b0}
+.kp>p{grid-column:1/-1;margin:3mm 0 0;font:8pt "Hanken Grotesk",sans-serif;color:#666;text-align:center}
+.kp .km{min-height:262mm;justify-content:center;gap:calc(11mm*var(--k,1))}
+.kp .km-t{font-size:11mm;margin:calc(-6mm*var(--k,1)) 0 calc(3mm*var(--k,1))}
+.kp .km-r{gap:calc(3mm*var(--k,1))}
+.kp .km-r span{font-size:calc(5.6mm*var(--k,1))}
+.kp .km .ko-g{height:calc(17mm*var(--k,1));max-width:30mm}
+@media (max-width:1080px){.kort{grid-template-columns:1fr;gap:28px;margin-top:44px;padding-top:32px}.ko-p{position:static;--u:clamp(2.4px,.42vw,3.4px)}}
+@media (max-width:640px){.ko-p{flex-direction:column;align-items:center;gap:30px;padding:32px 16px;--u:clamp(2.6px,.78vw,3px)}.ko-ut .btn{width:100%}.ko-kort .kc:nth-of-type(n+3){display:none}}
+@media print{
+  body.skriv-kort>*:not(#kortUt){display:none!important}
+  body.skriv-kort{margin:0!important;padding:0!important}
+  body.skriv-kort #kortUt{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* Version 64: Presentguidens två viktigaste val är knappar i stället för menyer */
+.gv{position:relative;margin-bottom:20px}
+.gv-l{display:block;margin-bottom:8px;font-size:14px;color:var(--ink2)}
+/* Fyra glas i första raden och tre i den andra, så att båda blir hela */
+.gv-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
+.gv-g button{grid-column:span 3}
+.gv-g button:nth-child(n+5){grid-column:span 4}
+.gv-g button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-height:104px;padding:12px 6px 10px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--chip);color:var(--ink);font:inherit;font-size:14px;line-height:1.2;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.gv-g button span:last-child{min-height:2.4em;display:grid;place-items:center}
+.gv-g .gf,.gv-g .gf-p{height:44px}
+.gv-g button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gv-g button[aria-pressed="true"] .gf-o path{stroke:var(--bg)}
+.gv-b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gv-b .chip{padding-left:4px;padding-right:4px;justify-content:center;text-align:center;font-size:14px}
+@media (max-width:640px){.gv-b{grid-template-columns:1fr 1fr}.gv-g button{min-height:92px;padding:10px 4px 8px;gap:6px}.gv-g .gf,.gv-g .gf-p{height:36px}.gv{margin-bottom:16px}}
+.gift .row{grid-template-columns:1fr 1fr;margin-top:0}
+@media (hover:hover){.gv-g button:not([aria-pressed="true"]):hover{border-color:var(--accent)}}

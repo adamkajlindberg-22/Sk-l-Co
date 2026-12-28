@@ -60,7 +60,7 @@ function translate(s){
   const t=tList(s);if(t!=null)return t;
   // Ingen lookbehind i regexen: den saknas i Safari före 16.4
   const seg=s.split(/( · |\. |: )/);
-  if(seg.length>1){let any=false;const out=seg.map(x=>{if(x===" · "||x===". "||x===": "||!x.trim())return x;const end=x.endsWith(".");const y=tList(end?x.slice(0,-1):x);if(y!=null){any=true;return y+(end?".":"")}return x});if(any)return out.join("")}
+  if(seg.length>1){let any=false;const out=seg.map(x=>{if(x===" · "||x===". "||x===": "||!x.trim())return x;const end=x.endsWith("."),z=end?x.slice(0,-1):x;let y=tList(z);/* Meningen kan stå med punkt i ordlistan */if(y==null){y=tList(z+".");if(y!=null)y=y.replace(/\.$/,"")}if(y!=null){any=true;return y+(end?".":"")}return x});if(any)return out.join("")}
   return null;
 }
 function tText(n){

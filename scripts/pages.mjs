@@ -44,6 +44,8 @@ const NOT_IN_SITEMAP = new Set(["glasskap", "provladan"]);
 const DESC = {
   handla: "Vinglas, champagneglas, whiskyglas, cocktailglas, vardagsglas, koppar och karaffer. Kombinera dryck, tillfälle, stil, egenskaper, prisnivå och storlek.",
   set: "Glas som hör ihop, valda för en stund. Ställ in hur många ni är, så räknar vi ut hur många förpackningar som behövs.",
+  dukning: "Duka bordet i 3D, byt glas och se vad allt kostar. Räkna ut drycken och skriv ut placeringskort och meny.",
+  drinkar: `Recept på ${DRINKAR.length} drinkar med rätt mått och rätt glas, steg för steg. Kryssa i det du har hemma, så ser du vad du kan göra.`,
   glasskap: "Dina glas, favoriter, listor och dukningar på ett ställe. Logga in med Google eller e-post, eller fortsätt utan konto.",
 };
 

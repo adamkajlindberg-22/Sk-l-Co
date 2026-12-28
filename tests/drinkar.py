@@ -238,6 +238,46 @@ with sync_playwright() as p:
         ok(pg.locator(".dr-card").first.is_visible(), "listan från menyn")
         b.close()
 
+    # ---------- Vad har du hemma? ----------
+    src = open(f"{ROT}/tests/out/site.src.js", encoding="utf8").read()
+    i = src.rindex("})();")
+    b, pg = sida(p)
+    pg.route("**/assets/site.js*", lambda r: r.fulfill(body=src[:i] + "window.__b={DRINKAR,DRALLA,DRNYCK,DRORD,drBehov,drSaknas,drHarI};" + src[i:], content_type="text/javascript"))
+    ga(pg, "drinkar/")
+    r = pg.evaluate("""()=>{const {DRINKAR,DRALLA,DRNYCK,DRORD,drBehov,drSaknas,drHarI}=__b,okand=[];
+      DRINKAR.forEach(d=>drBehov(d).forEach(v=>{if(!DRALLA.includes(v))okand.push(d.id+": "+v)}));
+      return {okand,tomma:DRINKAR.filter(d=>!drBehov(d).length).map(d=>d.id),nyck:Object.values(DRNYCK).filter(v=>v&&!DRALLA.includes(v)),
+        onodig:DRALLA.filter(v=>!DRINKAR.some(d=>drBehov(d).includes(v))),alla:DRINKAR.filter(d=>drSaknas(d,DRALLA).length).map(d=>d.id),utan:DRALLA.filter(v=>!DRORD[v]||!drHarI("jag har "+v).includes(v))}}""")
+    ok(not any(r.values()), "varje ingrediens ska gå att kryssa i, och varje vara ska behövas: " + json.dumps(r, ensure_ascii=False))
+    ok(pg.locator("#drBar").count() == 0, "rutan är stängd från början")
+    pg.click("[data-drbar]")
+    ok(pg.evaluate("document.activeElement.textContent") == "Vad har du hemma?", "markören ska stå i rutan")
+    for v in ("gin", "lime", "tonic"):
+        pg.click(f'.dr-bar-g [data-drvara="{v}"]')
+    ok(pg.evaluate("document.activeElement.dataset.drvara") == "tonic", "markören ska ligga kvar på varan")
+    ok("Du kan göra en drink." in pg.inner_text(".dr-bar-s"), "antalet: " + pg.inner_text(".dr-bar-s"))
+    ok(pg.locator(".dr-del").first.locator(".dr-card").count() == 1 and "Gin och tonic" in pg.locator(".dr-del").first.inner_text(), "gin och tonic går att göra")
+    ok(all(x.count(",") == 0 for x in pg.locator(".dr-del").nth(1).locator(".dr-sak").all_inner_texts()), "en sak saknas ska betyda en sak")
+    ok(pg.locator(".dr-card").count() == 24, "alla drinkar ska finnas kvar")
+    pg.locator(".dr-bar-s [data-drvara]").click()
+    ok(len(pg.evaluate("JSON.parse(localStorage.getItem('skal-glasskap-v1')).bar")) == 4, "förslaget ska gå att kryssa i")
+    foto(pg, "hemma")
+    ga(pg, "drinkar/negroni/")
+    ok("röd vermouth" in pg.inner_text(".dr-hem"), "drinken ska säga vad som saknas: " + pg.inner_text(".dr-hem"))
+    ga(pg, "drinkar/gin-tonic/") if pg.evaluate("!!__b.DRINKAR.find(d=>d.id==='gin-tonic')") else ga(pg, "drinkar/" + pg.evaluate("__b.DRINKAR.find(d=>d.n==='Gin och tonic').id") + "/")
+    ok("Du har allt" in pg.inner_text(".dr-hem"), "allt finns hemma: " + pg.inner_text(".dr-hem"))
+    ga(pg, "drinkar/")
+    ok(pg.locator("#drBar").count() == 1, "rutan ska vara öppen vid nästa besök")
+    pg.click("[data-drtom]"); pg.wait_for_timeout(150)
+    ok(pg.evaluate("JSON.parse(localStorage.getItem('skal-glasskap-v1')).bar.length") == 0 and pg.evaluate("document.activeElement!==document.body"), "Rensa valen")
+    pg.click(".toast button"); pg.wait_for_timeout(150)
+    ok(pg.evaluate("JSON.parse(localStorage.getItem('skal-glasskap-v1')).bar.length") == 4, "Ångra ska ge valen tillbaka")
+    for q, m, inte in (("Jag har gin, lime och tonic hemma", "Gin och tonic", "kr per glas"), ("vad kan jag göra med vodka och ginger beer?", "Moscow Mule", "kr per glas"),
+                       ("jag har vinglas och whisky", "kr per glas", "göra av det"), ("vi har champagne och vin till festen", "kr per glas", "göra av det"), ("Kan jag se glaset hemma hos mig?", "Se hemma", "Whiskyglas")):
+        s = fraga(pg, q)
+        ok(m in s and inte not in s, f"{q}: {s[:160]}")
+    b.close()
+
     # ---------- Engelska ----------
     b, pg = sida(p, lang="en")
     ga(pg, "drinkar/margarita/")
@@ -249,6 +289,10 @@ with sync_playwright() as p:
     ok("red vermouth" in s and "Half" not in s, "engelskt recept: " + s[:200])
     s = fraga(pg, "which drinks can I make with gin?")
     ok("Dry Martini" in s and "Try one" in s, "engelska förslag: " + s[:200])
+    s = fraga(pg, "we have rum, mint, lime and soda water")
+    ok("Mojito" in s and "what you have" in s, "engelska, det man har hemma: " + s[:200])
+    s = fraga(pg, "can I see the glass at home?")
+    ok("See at home" in s, "engelska, se hemma: " + s[:200])
     b.close()
 
 print("Drinkboken:", "OK" if not fel else f"{len(fel)} fel")

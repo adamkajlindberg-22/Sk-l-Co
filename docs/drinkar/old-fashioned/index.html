@@ -33,7 +33,7 @@
 <script>try{if(localStorage.getItem("skal-lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("lang-wait")}}catch(e){}</script>
 <script>try{var s=localStorage.getItem("skal-skin");if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SKÅL & CO","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/","description":"Glas, koppar och karaffer från Europas glasbruk. Visningsversion."}</script>
-<link rel="stylesheet" href="assets/site.css?v=8b6f942c">
+<link rel="stylesheet" href="assets/site.css?v=b91ae9cb">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Recipe","name":"Old Fashioned","description":"Whiskey, lite socker och tid.","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/old-fashioned/","inLanguage":"sv","recipeCategory":"Dryck","recipeYield":"1 drink","image":["https://adamkajlindberg-22.github.io/Sk-l-Co/assets/dela/drink-old-fashioned.jpg"],"author":{"@type":"Organization","name":"SKÅL & CO"},"recipeIngredient":["1 sockerbit","2 stänk aromatisk bitter","1 tsk vatten","4,5 cl bourbon"],"recipeInstructions":[{"@type":"HowToStep","position":1,"text":"Lägg i 1 sockerbit."},{"@type":"HowToStep","position":2,"text":"Lägg i 2 stänk aromatisk bitter."},{"@type":"HowToStep","position":3,"text":"Lägg i 1 tsk vatten."},{"@type":"HowToStep","position":4,"text":"Mosa sockret."},{"@type":"HowToStep","position":5,"text":"Lägg is i glaset."},{"@type":"HowToStep","position":6,"text":"Häll i 4,5 cl bourbon."},{"@type":"HowToStep","position":7,"text":"Rör om."},{"@type":"HowToStep","position":8,"text":"Lägg på en bit apelsinskal."}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/"},{"@type":"ListItem","position":2,"name":"Drinkboken","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/"},{"@type":"ListItem","position":3,"name":"Old Fashioned","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/old-fashioned/"}]}</script>
 </head>
@@ -284,11 +284,27 @@
           <div class="t3-card" id="t3Card" aria-live="polite" hidden></div></div>
         <div class="scene-sum"><div><b id="tTotal"></b><small id="tDetail"></small><label class="note" id="tHaveL" hidden><input type="checkbox" id="tHave" checked> Räkna bort glasen jag redan har</label></div><button class="btn btn-primary" id="tAdd">Lägg hela dukningen i varukorgen</button></div>
         <div class="t-dryck" id="tDryck" hidden><p aria-live="polite"><b id="tDryckT"></b><small id="tDryckN"></small></p><div class="seg" role="group" aria-label="Glas per gäst"><button type="button" data-tg="1">1</button><button type="button" data-tg="2">2</button><button type="button" data-tg="3">3</button></div></div>
-        <div class="pdp-actions stage-acts"><button class="small-btn" id="tShare">Dela och få röster</button><button class="small-btn" id="tSave">Spara dukning</button><button class="small-btn" id="tCopy">Skicka lista och länk</button><button class="small-btn" id="tPhoto" data-3d hidden>Skicka bild av bordet</button></div>
+        <div class="pdp-actions stage-acts"><button class="small-btn" id="tShare">Dela och få röster</button><button class="small-btn" id="tSave">Spara dukning</button><button class="small-btn" id="tCopy">Skicka lista och länk</button><button class="small-btn" id="tPhoto" data-3d hidden>Skicka bild av bordet</button><button type="button" class="small-btn" data-lj="kort">Placeringskort och meny</button></div>
         <p class="note t3-note" data-3d hidden>Glasen i 3D är ritade efter form och mått. Fotot på produktsidan visar hur de ser ut.</p>
         <p class="note" id="tWhy"></p>
       </div>
     </div>
+    <section class="kort" id="kort" aria-labelledby="koH">
+      <div class="ko-f">
+        <h2 id="koH">Placeringskort och meny</h2>
+        <p class="lead">Skriv namnen, så ställer vi korten på bordet. Skriv ut dem och menyn på vanligt papper.</p>
+        <div class="f-w"><label for="koN">Gästernas namn</label><textarea class="field" id="koN" rows="4" maxlength="1600" autocomplete="off" placeholder="Ett namn per rad"></textarea></div>
+        <p class="ko-a note" id="koAntal" aria-live="polite"></p>
+        <div class="ko-k"><button type="button" class="small-btn" id="koBlanda" hidden>Blanda platserna</button><button type="button" class="small-btn" id="koSe" hidden>Se korten på bordet</button></div>
+        <div class="f-w"><label for="koT">Kvällens namn</label><input class="field" id="koT" maxlength="60" autocomplete="off" placeholder="Middag hos oss"></div>
+        <div class="f-w"><label for="koM">Meny, en rätt per rad</label><textarea class="field" id="koM" rows="4" maxlength="1400" autocomplete="off" aria-describedby="koMn" placeholder="Löjrom på toast, champagne"></textarea></div>
+        <p class="note" id="koMn">Skriv drycken efter rätten, så ritas rätt glas bredvid.</p>
+        <div class="f-w"><label for="koD">Välkomstdrink</label><select class="field" id="koD"></select></div>
+        <div id="koDrink" aria-live="polite"></div>
+        <div class="ko-ut"><button type="button" class="btn btn-ink" id="koSkriv">Skriv ut</button><span class="note" id="koSidor"></span></div>
+      </div>
+      <div class="ko-p" id="koP" role="group" aria-label="Så blir korten och menyn"></div>
+    </section>
   </div>
 </div>
 
@@ -298,12 +314,12 @@
     <header class="page-head"><span class="mono">Hitta ditt glas</span><h1>Var vill du börja?</h1><p class="lead">Välj det som stämmer bäst. Varje väg slutar i glas som passar, med skälen utskrivna.</p></header>
     <div class="paths">
       <article class="path pic"><div class="path-img"><img src="assets/h-dryck-800.webp" srcset="assets/h-dryck-800.webp 800w, assets/h-dryck.webp 1600w" sizes="(max-width:900px) 100vw, 33vw" alt="Vinglas, flöjt, tumbler och ölglas i rad på en bänk av sten" width="800" height="450" loading="lazy"></div><span class="mono">01</span><h2>Jag vet vad jag ska dricka.</h2><p>Välj drycker, stil och krav. Du får ett glas per dryck, och samma glas om det räcker till flera.</p><div class="pdp-actions"><a class="btn btn-primary" href="glasguiden/">Starta Glasguiden</a><a class="small-btn" href="handla/">Se alla glas</a></div></article>
-      <article class="path pic"><div class="path-img"><img src="assets/h-middag-800.webp" srcset="assets/h-middag-800.webp 800w, assets/h-middag.webp 1600w" sizes="(max-width:900px) 100vw, 33vw" alt="Vänner skålar med olika glas över ett dukat bord" width="800" height="450" loading="lazy"></div><span class="mono">02</span><h2>Vi ska ha middag eller fest.</h2><p>Duka bordet i 3D, gå runt det och byt glas. Eller börja med ett färdigt set.</p><div class="pdp-actions"><a class="btn btn-primary" href="dukning/">Duka bordet</a><a class="small-btn" href="set/">Färdiga set</a></div></article>
+      <article class="path pic"><div class="path-img"><img src="assets/h-middag-800.webp" srcset="assets/h-middag-800.webp 800w, assets/h-middag.webp 1600w" sizes="(max-width:900px) 100vw, 33vw" alt="Vänner skålar med olika glas över ett dukat bord" width="800" height="450" loading="lazy"></div><span class="mono">02</span><h2>Vi ska ha middag eller fest.</h2><p>Duka bordet i 3D, gå runt det och skriv ut placeringskort. Eller börja med ett färdigt set.</p><div class="pdp-actions"><a class="btn btn-primary" href="dukning/">Duka bordet</a><a class="small-btn" href="set/">Färdiga set</a></div></article>
       <article class="path pic"><div class="path-img"><img src="assets/h-present-800.webp" srcset="assets/h-present-800.webp 800w, assets/h-present.webp 1344w" sizes="(max-width:900px) 100vw, 33vw" alt="En ask med två glas räcks över ett bord" width="800" height="450" loading="lazy"></div><span class="mono">03</span><h2>Jag ska ge bort glas.</h2><p>Berätta om mottagaren och budgeten. Ska ni gifta er, samla önskningarna i en lista som gästerna kan bocka av.</p><div class="pdp-actions"><a class="btn btn-primary" href="present/">Hitta en present</a><a class="small-btn" href="brollop/">Bröllopslistan</a></div></article>
     </div>
     <section class="hitta-more" aria-labelledby="hittaMore"><h2 id="hittaMore">Eller börja här.</h2>
       <div class="hitta-row">
-        <a class="hitta-card" href="drinkar/"><b>Blanda en drink</b><span>Drinkboken visar rätt glas och fyller det medan du häller i.</span></a>
+        <a class="hitta-card" href="drinkar/"><b>Blanda en drink</b><span>Se vad du kan göra av det du har hemma, och häll i steg för steg.</span></a>
         <a class="hitta-card" href="upptack/"><b>Swipea fram din stil</b><span>Dra åt höger på det du gillar. Gör det ensam eller med vänner.</span></a>
         <button type="button" class="hitta-card" data-ask><b>Fråga glassommelieren</b><span>Skriv vad du ska dricka och vad du vill lägga.</span></button>
         <button type="button" class="hitta-card" data-game><b>Gissa glaset</b><span>Fem frågor på en minut. Utmana någon när du är klar.</span></button>
@@ -376,11 +392,11 @@
     <header class="page-head"><span class="mono">Glasguiden · Present</span><h1>En present som används varje vecka.</h1><p class="lead">Berätta lite om mottagaren och tillfället, så väljer vi bland glasen vi har.</p><div class="ways-w"><span id="waysB">Vem är glasen till?</span><nav class="vtoggle ways" aria-labelledby="waysB"><a href="glasguiden/">Till mig</a><a href="present/" aria-current="page">Till någon annan</a></nav></div></header>
     <div class="gift">
       <div>
+        <div class="gv"><span class="gv-l" id="gvWhoL">Mottagaren gillar</span><div class="gv-g" id="gvWho" role="group" aria-labelledby="gvWhoL"><button type="button" data-gv="gWho" data-v="vin" aria-pressed="true"><span class="gf-p"></span><span>Vin</span></button><button type="button" data-gv="gWho" data-v="bubbel" aria-pressed="false"><span class="gf-p"></span><span>Bubbel</span></button><button type="button" data-gv="gWho" data-v="whisky" aria-pressed="false"><span class="gf-p"></span><span>Whisky</span></button><button type="button" data-gv="gWho" data-v="cocktail" aria-pressed="false"><span class="gf-p"></span><span>Cocktails</span></button><button type="button" data-gv="gWho" data-v="kaffe" aria-pressed="false"><span class="gf-p"></span><span>Kaffe och te</span></button><button type="button" data-gv="gWho" data-v="vard" aria-pressed="false"><span class="gf-p"></span><span>Att bjuda på middag</span></button><button type="button" data-gv="gWho" data-v="allt" aria-pressed="false"><span class="gf-p"></span><span>Har redan allt</span></button></div><select id="gWho" class="sr-only" tabindex="-1" aria-hidden="true"><option value="vin">Vin</option><option value="bubbel">Bubbel</option><option value="whisky">Whisky</option><option value="cocktail">Cocktails</option><option value="kaffe">Kaffe och te</option><option value="vard">Att bjuda på middag</option><option value="allt">Har redan allt</option></select></div>
+        <div class="gv"><span class="gv-l" id="gvBudL">Budget</span><div class="gv-b" id="gvBud" role="group" aria-labelledby="gvBudL"><button type="button" class="chip" data-gv="gBud" data-v="400" aria-pressed="false">Max 400 kr</button><button type="button" class="chip" data-gv="gBud" data-v="700" aria-pressed="true">Max 700 kr</button><button type="button" class="chip" data-gv="gBud" data-v="1500" aria-pressed="false">Max 1 500 kr</button><button type="button" class="chip" data-gv="gBud" data-v="3000" aria-pressed="false">Max 3 000 kr</button></div><select id="gBud" class="sr-only" tabindex="-1" aria-hidden="true"><option value="400">Max 400 kr</option><option value="700" selected>Max 700 kr</option><option value="1500">Max 1 500 kr</option><option value="3000">Max 3 000 kr</option></select></div>
         <div class="row">
-          <label>Mottagaren gillar<select id="gWho"><option value="vin">Vin</option><option value="bubbel">Bubbel</option><option value="whisky">Whisky</option><option value="cocktail">Cocktails</option><option value="kaffe">Kaffe och te</option><option value="vard">Att bjuda på middag</option><option value="allt">Har redan allt</option></select></label>
           <label>För<select id="gFor"><option value="par">Ett par</option><option value="en">En person</option></select></label>
           <label>Tillfälle<select id="gOcc"><option value="brollop">Bröllop</option><option value="forlovning">Förlovning</option><option value="arsdag">Årsdag</option><option value="fodelsedag">Födelsedag</option><option value="jul">Jul</option><option value="inflyttning">Inflyttning</option><option value="examen">Examen</option><option value="foretag">Företagsgåva</option><option value="tack">Tack</option></select></label>
-          <label>Budget<select id="gBud"><option value="400">Max 400 kr</option><option value="700" selected>Max 700 kr</option><option value="1500">Max 1 500 kr</option><option value="3000">Max 3 000 kr</option></select></label>
           <label>Stil<select id="gStyle"><option value="">Vet inte</option><option value="skandinavisk">Skandinavisk</option><option value="klassisk">Klassisk kristall</option><option value="modern">Modern</option><option value="lyx">Lyx</option><option value="fargstark">Färgstark</option><option value="vintage">Vintage</option><option value="rustik">Rustik</option></select></label>
           <label>Present<select id="gSet"><option value="en">En sak</option><option value="set">Ett helt set</option></select></label>
         </div>
@@ -474,7 +490,7 @@
           <table class="spectable legal-table"><tr><th>Vad</th><td><b>Varför och hur länge</b></td></tr>
           <tr><th>Namn, adress, e-post, telefon vid köp</th><td>För att leverera och hantera ditt köp (avtal). Bokföringsunderlag sparas i sju år enligt bokföringslagen.</td></tr>
           <tr><th>Leveransuppgifter till glasbruket</th><td>Glasbruket eller deras lager får namn och adress för att kunna skicka just din order.</td></tr>
-          <tr><th>Konto och Mitt glasskåp</th><td>Utan konto sparas favoriter, listor och val bara i din webbläsare. Med konto sparas namn, e-post och ditt glasskåp hos Google Firebase (servrar i EU) så länge du har kontot. Loggar du in med Google får vi ditt namn och din e-post från Google. Du kan radera kontot med en knapp i Mitt glasskåp. Sparar du födelsedagar eller årsdagar ligger de också i ditt glasskåp. De delas inte med någon.</td></tr>
+          <tr><th>Konto och Mitt glasskåp</th><td>Utan konto sparas favoriter, listor, val och det du kryssar i som hemma i Drinkboken bara i din webbläsare. Med konto sparas namn, e-post och ditt glasskåp hos Google Firebase (servrar i EU) så länge du har kontot. Loggar du in med Google får vi ditt namn och din e-post från Google. Du kan radera kontot med en knapp i Mitt glasskåp. Sparar du födelsedagar, årsdagar eller en dukning med gästernas namn ligger de också i ditt glasskåp. Annars finns namnen på placeringskorten bara kvar tills du stänger fliken. De delas inte med någon.</td></tr>
           <tr><th>Delade listor, röster och grupper</th><td>Namnet du visar, listan eller dukningen, köpta glas, röster och kommentarer sparas hos Google Firebase. Den som har länken kan se det. Listan och de köpta glasen tas bort när ägaren tar bort listan eller sitt konto. Din rad i en grupp tas bort med ditt konto. Röster på en dukning ligger kvar tills du ber oss ta bort dem.</td></tr>
           <tr><th>Frågor till glassommelieren och foton</th><td>Besvaras i din webbläsare i visningsversionen, och inget skickas vidare. Kopplar vi på en AI-tjänst säger vi det här först.</td></tr>
           <tr><th>Nyhetsbrev</th><td>Bara om du anmäler dig (samtycke). Du kan avsluta när du vill.</td></tr>
@@ -562,6 +578,6 @@
 </div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 
-<script src="assets/site.js?v=89cacb4a" defer></script>
+<script src="assets/site.js?v=2551b644" defer></script>
 </body>
 </html>

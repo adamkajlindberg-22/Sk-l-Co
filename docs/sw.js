@@ -1,6 +1,6 @@
 /* SKÅL & CO som app: lagring så att sajten startar snabbt och fungerar utan nät.
    Byggs av scripts/build.mjs till docs/sw.js, som fyller i VERSION och FÖRLISTA. */
-const V="0dd02fd267", PRE=["./","site.webmanifest","assets/site.css?v=8b6f942c","assets/site.js?v=89cacb4a","assets/favicon.svg?v=2","assets/icon-192.png","assets/p-bourgogne-640.webp","assets/p-whisky-640.webp","assets/p-dubbel-640.webp","assets/p-coupe-640.webp","assets/p-gron-640.webp","assets/p-flojt-640.webp","assets/p-kaffe-640.webp","assets/p-vitvin-640.webp","assets/p-high-640.webp","assets/p-karaff-640.webp","assets/p-nicknora-640.webp","assets/p-dessert-640.webp","assets/p-ol-640.webp","assets/p-te-640.webp"];
+const V="dc9fb6dd0f", PRE=["./","site.webmanifest","assets/site.css?v=b91ae9cb","assets/site.js?v=2551b644","assets/favicon.svg?v=2","assets/icon-192.png","assets/p-bourgogne-640.webp","assets/p-whisky-640.webp","assets/p-dubbel-640.webp","assets/p-coupe-640.webp","assets/p-gron-640.webp","assets/p-flojt-640.webp","assets/p-kaffe-640.webp","assets/p-vitvin-640.webp","assets/p-high-640.webp","assets/p-karaff-640.webp","assets/p-nicknora-640.webp","assets/p-dessert-640.webp","assets/p-ol-640.webp","assets/p-te-640.webp"];
 const CORE="skal-core-"+V, IMG="skal-img", FONT="skal-font", MAXIMG=220;
 const HOME=new URL("./",self.registration.scope).href;
 
@@ -45,7 +45,7 @@ self.addEventListener("fetch",e=>{
   if(u.hostname==="fonts.gstatic.com"){e.respondWith(cacheFirst(req,FONT));return}
   if(u.origin!==location.origin)return;                 /* Firebase, Shopify och annat går direkt */
   if(/\.woff2$/i.test(u.pathname)){e.respondWith(cacheFirst(req,FONT));return}   /* våra egna typsnitt, namnen byts när filerna byts */
-  if(/\.mp4$/i.test(u.pathname)||req.headers.has("range"))return; /* filmen hämtas alltid från nätet */
+  if(/\.(mp4|usdz|glb)$/i.test(u.pathname)||req.headers.has("range"))return; /* filmen och glasen till kameran hämtas alltid från nätet */
   if(req.mode==="navigate"){e.respondWith(netFirst(req,HOME));return}
   if(/\.(webp|png|jpe?g|svg|gif|ico)$/i.test(u.pathname)){e.respondWith(cacheFirst(req,IMG));return}
   /* Skript, stil, ordlista och 3D-bordet har en adress som följer innehållet (?v=), så en sparad kopia är alltid rätt */

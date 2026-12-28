@@ -60,7 +60,7 @@ const AUTHERR={"auth/invalid-credential":"Fel e-post eller lösenord.","auth/wro
 /* Mejlen från Firebase (bekräfta e-post, nytt lösenord) kommer på det språk sidan visas på */
 const mailLang=()=>{AUTH.api.au.languageCode=typeof lang!=="undefined"&&lang==="en"?"en":"sv"};
 /* Länkar öppnas ofta inne i en annan app. Där släpper Google inte in någon, så bara e-post erbjuds */
-const INAPP=/FBAN|FBAV|FB_IAB|Instagram|Messenger|Snapchat|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Pinterest|Twitter|Line\/|; wv\)/i.test(navigator.userAgent);
+const INAPP=INAPPRE.test(navigator.userAgent);
 /* Har någon loggat in här förut börjar rutan på Logga in, annars på Skapa konto */
 const knownHere=()=>{try{return localStorage.getItem("skal-har-konto")==="1"}catch(e){return false}};
 const authMsg=e=>AUTHERR[e&&e.code]||"Något gick fel. Prova igen.";

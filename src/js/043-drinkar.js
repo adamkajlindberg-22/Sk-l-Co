@@ -36,7 +36,7 @@ const DRBAS=[["alla","Alla"],["gin","Gin"],["whisky","Whisky"],["rom","Rom"],["v
 const drVat=d=>d.s.filter(x=>Array.isArray(x)&&x[0]!=="x");
 const drTot=d=>drVat(d).reduce((a,x)=>a+x[1],0);
 /* Valen i listan. glas: ett glas ur sortimentet eller en form, från produktsidan och skåpet */
-let drF={bas:"alla",mina:false,glas:""};
+let drF={bas:"alla",mina:false,glas:"",bar:null};
 /* "form:coupe" är ett eget glas i skåpet, där bara formen är känd */
 const drForm=()=>{const f=drF.glas.replace(/^form:/,"");return f!==drF.glas&&SHNAME[f]?f:""};
 /* En isbit tar plats som ungefär 2 cl */
@@ -101,17 +101,41 @@ function drSvg(d,fin){
 function drShaker(d){const k="shaker",b=BOX[k],W=b.w+GF_PAD*2,H=b.h+GF_PAD*2,vb=`viewBox="${b.x-GF_PAD} ${b.y-GF_PAD} ${W} ${H}"`,full=liquid(k,fillY(k,1));
   return `<span class="gf dr-g dr-shaker" data-form="shaker" style="--h:${H};aspect-ratio:${W}/${H}" aria-hidden="true">${drVat(d).map((x,j)=>j).reverse().map(j=>`<svg class="gf-l" data-l="${j}" style="--y:100%;--c:${drVat(d)[j][2]}" ${vb}><path d="${full}"/></svg>`).join("")}<svg class="gf-o" ${vb}><path d="${SH[k]}"/></svg></span>`}
 
+/* ---------- Vad har du hemma? ----------
+   Varje ingrediens i recepten hör till en vara i skåpet. Is, socker, salt och vatten räknar vi med att alla har, och garneringen går att vara utan.
+   Bourbon, rågwhiskey och irländsk whiskey räknas som whiskey, champagne och prosecco som bubbel. En ny ingrediens i DRINKAR ska in här, annars stannar testet. */
+const DRVAROR=[["Flaskor",["gin","vodka","citronvodka","ljus rom","tequila","whiskey","röd vermouth","torr vermouth","röd aperitifbitter","orange aperitifbitter","apelsinlikör","kaffelikör","svartvinbärslikör","aromatisk bitter","champagne eller prosecco"]],
+ ["Att blanda med",["tonic","sodavatten","ginger beer","grapefruktsoda","tranbärsjuice","flädersaft","äppelmust","alkoholfritt bubbel"]],
+ ["Från köket",["lime","citron","mynta","kaffe","te","grädde"]]];
+const DRALLA=DRVAROR.flatMap(x=>x[1]);
+const DRNYCK={bourbon:"whiskey","rågwhiskey":"whiskey","irländsk whiskey":"whiskey",champagne:"champagne eller prosecco",prosecco:"champagne eller prosecco","alkoholfri ginger beer":"ginger beer","rosa grapefruktsoda":"grapefruktsoda","koncentrerad flädersaft":"flädersaft","varm äppelmust":"äppelmust",
+  limejuice:"lime",citronjuice:"citron","espresso":"kaffe","varmt kaffe":"kaffe","starkt kallt te":"te","lättvispad grädde":"grädde",
+  sockerlag:"","sockerbit|sockerbitar":"","strösocker":"",socker:"",salt:"",vatten:""};
+const drVara=n=>DRNYCK[n]!==undefined?DRNYCK[n]:n;
+const drBehov=d=>[...new Set(d.s.filter(Array.isArray).map(x=>drVara(x[0]==="x"?x[1]:x[0])).filter(Boolean))];
+const drSaknas=(d,B=S.bar)=>drBehov(d).filter(v=>!B.includes(v));
+/* Varan som öppnar flest nya drinkar */
+function drNasta(L){const n={};L.forEach(d=>{const s=drSaknas(d);if(s.length===1)n[s[0]]=(n[s[0]]||0)+1});return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]||null}
+function drBar(L){
+  const nu=L.filter(d=>!drSaknas(d).length).length,nx=S.bar.length&&drNasta(L);
+  return `<section class="dr-bar" id="drBar"><h2 tabindex="-1">Vad har du hemma?</h2><p class="note">Kryssa i det du har, så ser du vad du kan göra. Is, socker, salt och vatten räknar vi med att du har.</p>
+    ${DRVAROR.map(([g,V],i)=>`<div class="dr-bar-g" role="group" aria-labelledby="drB${i}"><span class="mono" id="drB${i}">${g}</span><div class="chips">${V.map(v=>`<button type="button" class="chip" data-drvara="${v}" aria-pressed="${S.bar.includes(v)}">${v}</button>`).join("")}</div></div>`).join("")}
+    <p class="dr-bar-s" aria-live="polite">${!S.bar.length?"":`<b>${nu?nu===1?"Du kan göra en drink.":`Du kan göra ${nu} drinkar.`:"Ingen drink går att göra än."}</b>${nx?` <span>${nx[1]===1?"Köp till det här, så blir det en till":`Köp till det här, så blir det ${nx[1]} till`}: </span><button type="button" class="chip" data-drvara="${nx[0]}">${nx[0]}</button>`:""}`}</p>${S.bar.length?`<button type="button" class="small-btn" data-drtom>Rensa valen</button>`:""}</section>`}
+
 /* ---------- Sidan med alla drinkar ---------- */
 function drLista(){
   const g=byId[drF.glas],sh=g?g.shape:drForm();
   return DRINKAR.filter(d=>(drF.bas==="alla"||d.bas.includes(drF.bas))&&(!drF.mina||drHar(d))&&(!sh||d.g.includes(sh)&&(!g||g.vol*.96>=drRum(d))))}
 const drNamn=d=>{const p=drGlas(d);return p?p.name:SHNAME[d.g[0]]};
-const drKort=d=>`<a class="dr-card" href="drinkar/${d.id}/"><span class="dr-bild">${drSvg(d,true)}</span><b>${esc(d.n)}</b><small>${esc(drNamn(d))}</small>${drHar(d)?`<em>Du har glaset</em>`:""}</a>`;
+const drKort=(d,sak)=>`<a class="dr-card" href="drinkar/${d.id}/"><span class="dr-bild">${drSvg(d,true)}</span><b>${esc(d.n)}</b><small>${esc(drNamn(d))}</small>${sak?`<em class="dr-sak"><span>Saknas: </span><span>${sak}</span></em>`:drHar(d)?`<em>Du har glaset</em>`:""}</a>`;
 function renderDrinkar(){
   const L=drLista(),har=S.owned.length&&DRINKAR.some(drHar),g=byId[drF.glas];
   if(!har)drF.mina=false;
-  refocus($("#drL"),()=>{$("#drL").innerHTML=`<div class="dr-top"><div class="jtopics" role="group" aria-label="Välj drinkar">${g||drForm()?`<button type="button" class="chip" data-drglasbort aria-pressed="true" aria-label="Visa alla drinkar igen"><span>${esc(g?g.name:SHNAME[drForm()])}</span> <span aria-hidden="true">×</span></button>`:""}${har?`<button type="button" class="chip" data-drmina aria-pressed="${drF.mina}">Till mina glas</button>`:""}${DRBAS.map(([k,l])=>`<button type="button" class="chip" data-drbas="${k}" aria-pressed="${drF.bas===k}">${l}</button>`).join("")}</div>${L.length>1?`<button type="button" class="small-btn" data-drslump>Överraska mig</button>`:""}</div>
-    <div class="dr-grid">${L.map(drKort).join("")}</div>${L.length?"":`<p class="lead dr-tom">Ingen drink passar det valet. Prova en annan sort.</p>`}`})}
+  /* Rutan står öppen för den som har kryssat i något förut */
+  if(drF.bar===null)drF.bar=S.bar.length>0;
+  const n=d=>drSaknas(d).length,del=drF.bar&&S.bar.length?[["Går att göra nu",L.filter(d=>!n(d))],["En sak saknas",L.filter(d=>n(d)===1)],["Fler drinkar",L.filter(d=>n(d)>1).sort((a,b)=>n(a)-n(b))]].filter(x=>x[1].length):null;
+  refocus($("#drL"),()=>{$("#drL").innerHTML=`<div class="dr-top"><div class="jtopics" role="group" aria-label="Välj drinkar">${g||drForm()?`<button type="button" class="chip" data-drglasbort aria-pressed="true" aria-label="Visa alla drinkar igen"><span>${esc(g?g.name:SHNAME[drForm()])}</span> <span aria-hidden="true">×</span></button>`:""}${har?`<button type="button" class="chip" data-drmina aria-pressed="${drF.mina}">Till mina glas</button>`:""}${DRBAS.map(([k,l])=>`<button type="button" class="chip" data-drbas="${k}" aria-pressed="${drF.bas===k}">${l}</button>`).join("")}</div><div class="dr-val"><button type="button" class="small-btn" data-drbar aria-expanded="${drF.bar}">Vad har du hemma?</button>${L.length>1?`<button type="button" class="small-btn" data-drslump>Överraska mig</button>`:""}</div></div>
+    ${drF.bar?drBar(L):""}${del?del.map(([h,X],i)=>`<section class="dr-del"><h2>${h}</h2><div class="dr-grid">${X.map(d=>drKort(d,i&&n(d)<3||n(d)===1?drSaknas(d).join(", "):"")).join("")}</div></section>`).join(""):`<div class="dr-grid">${L.map(d=>drKort(d)).join("")}</div>`}${L.length?"":`<p class="lead dr-tom">Ingen drink passar det valet. Prova en annan sort.</p>`}`})}
 viewHooks.drinkar=renderDrinkar;
 
 /* ---------- En drink ---------- */
@@ -128,11 +152,11 @@ function renderDrink(id){
   $("#drV").innerHTML=`<div class="dr"><header class="dr-h"><nav class="crumbs" aria-label="Brödsmulor"><a href="drinkar/">Drinkboken</a></nav><h1 tabindex="-1">${esc(d.n)}</h1><p class="lead">${esc(d.t)}</p></header>
     <div class="dr-s" id="drS"><div class="dr-scen">${st.sil>=0?drShaker(d):""}${drSvg(d)}</div><p class="dr-cl" id="drCl" aria-live="polite"></p><div class="pdp-actions dr-k"><button type="button" class="btn btn-ink" id="drNext"></button><button type="button" class="small-btn" id="drBack" aria-label="Ett steg tillbaka">Bakåt</button></div></div>
     <div class="dr-r"><div class="dr-ant"><span id="drAl">Antal drinkar</span><div class="guests" role="group" aria-labelledby="drAl"><button type="button" class="round" data-dra="-1" aria-label="Färre drinkar">−</button><output id="drAn"></output><button type="button" class="round" data-dra="1" aria-label="Fler drinkar">+</button></div></div>
-      <ol class="dr-l" id="drI"></ol><p class="note" id="drMax" hidden>Skaka högst två drinkar åt gången, så blir alla lika kalla.</p><p class="dr-tips">${esc(d.r)}</p>
+      <ol class="dr-l" id="drI"></ol><p class="note" id="drMax" hidden>Skaka högst två drinkar åt gången, så blir alla lika kalla.</p><p class="dr-tips">${esc(d.r)}</p>${S.bar.length?`<p class="note dr-hem">${drSaknas(d).length?`<span>Saknas hemma: </span><span>${drSaknas(d).join(", ")}</span>`:"Du har allt till den här hemma."} <a href="drinkar/" data-drhem>Vad har du hemma?</a></p>`:""}
       <div class="pdp-actions"><button type="button" class="small-btn" id="drShare">Skicka receptet</button><button type="button" class="small-btn" data-drslump>En annan drink</button></div></div>
     <section class="dr-glas"><h2>${har?"Du har redan glaset.":"Glaset till drinken."}</h2>${har?`<p>${skName(har)} står i ditt skåp. <a href="glasskap/" data-gtab="glas">Öppna skåpet</a></p>`:p?`<div class="dr-p"><a href="glas/${p.id}/" data-open="${p.id}" tabindex="-1" aria-hidden="true"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" width="96" height="120"></a><div><b>${plink(p)}</b><p>${esc(p.why||"")}</p><p class="note"><span>${kr(per(p))} per glas</span> · <span>${packTxt(p)}</span></p>${inStock(p)?`<button type="button" class="btn btn-primary btn-sm" data-add="${p.id}">Lägg i varukorg</button>`:`<p class="note">Slut just nu.</p>`}</div></div>`:`<p>${esc(SHNAME[d.g[0]])} är formen som passar. Den finns inte i sortimentet än.</p>`}</section></div>
     ${d.bas[0]==="utan"?"":`<p class="note dr-not">Drinkar med alkohol är för vuxna. Vi säljer glas, inte alkohol.</p>`}
-    <section class="story dr-mer"><h2>Fler drinkar</h2><div class="dr-grid">${mer.map(drKort).join("")}</div></section>`;
+    <section class="story dr-mer"><h2>Fler drinkar</h2><div class="dr-grid">${mer.map(d=>drKort(d)).join("")}</div></section>`;
   document.title=d.n+" · Drinkboken · SKÅL & CO";drRita()}
 viewHooks.drink=renderDrink;
 /* Flyttar drycken, isen och garneringen till steget man är på. Inget ritas om, så rörelsen blir hel */
@@ -156,11 +180,15 @@ function drFram(){
   if((x.k==="skaka"||x.k==="ror")&&!matchMedia("(prefers-reduced-motion:reduce)").matches){$("#drS").classList.add(x.k==="ror"?"ror-nu":"skak-nu");buzz();drSk=setTimeout(()=>drGa(drN+1),720);return}
   drGa(drN+1)}
 function drGa(n){drStopp();const L=drLage(drD,0).L.length;drN=Math.max(0,Math.min(L,n));drTand(drN>0&&drN<L);buzz();drRita();if(drN===L)track("tool_complete",{tool:"drinkboken",drink:drD.id})}
-function drSlump(){const L=curView==="drinkar"?drLista():DRINKAR,M=L.filter(d=>d!==drD);const d=M[Math.floor(Math.random()*M.length)]||L[0];if(d)goto("drinkar/"+d.id)}
+/* Har man kryssat i vad som finns hemma väljs en drink som går att göra */
+function drSlump(){let L=curView==="drinkar"?drLista():DRINKAR;if(curView==="drinkar"&&drF.bar){const G=L.filter(d=>!drSaknas(d).length);if(G.length)L=G}const M=L.filter(d=>d!==drD);const d=M[Math.floor(Math.random()*M.length)]||L[0];if(d)goto("drinkar/"+d.id)}
 document.addEventListener("click",e=>{
   const t=e.target,b=t.closest("[data-drbas]");
   if(b){drF.bas=b.dataset.drbas;renderDrinkar();track("filter_apply",{tool:"drinkboken",value:drF.bas});return}
   if(t.closest("button[data-drmina]")){drF.mina=!drF.mina;renderDrinkar();return}
+  const v=t.closest("[data-drvara]");if(v){const k=v.dataset.drvara,on=!S.bar.includes(k);S.bar=on?[...S.bar,k]:S.bar.filter(x=>x!==k);save();buzz();renderDrinkar();if(on&&S.bar.length===1)track("tool_use",{tool:"drinkboken-hemma"});return}
+  if(t.closest("[data-drtom]")){const old=S.bar;S.bar=[];save();renderDrinkar();$("#drBar h2").focus({preventScroll:true});toastUndo("Valen är borta.",()=>{S.bar=old;save();renderDrinkar()});return}
+  if(t.closest("[data-drbar]")){drF.bar=!drF.bar;renderDrinkar();return}
   if(t.closest("[data-drglasbort]")){drF.glas="";renderDrinkar();return}
   if(t.closest("[data-drslump]")){drSlump();return}
   if(!drD||!t.closest("#drV"))return;
@@ -171,7 +199,8 @@ document.addEventListener("click",e=>{
   if(t.closest("#drShare")){const d=drD,L=drSteg(d);shareOut(d.n+" från Drinkboken",`${d.n}\n${drA>1?drA+" drinkar\n":""}`+L.map(x=>x.k==="v"||x.k==="x"?`${drMatt(x.x)} ${drIng(x.x)}`:drText(d,x)).join("\n")+`\n${d.r}`,linkOf("drinkar/"+d.id,{antal:drA>1?drA:""}),"Receptet är kopierat. Länken öppnar samma drink.");return}
 });
 /* Länkar till Drinkboken från ett glas eller från skåpet. Körs före länkens egen lyssnare */
-document.addEventListener("click",e=>{const a=e.target.closest("a[data-drglas],a[data-drmina]");if(!a)return;drF={bas:"alla",mina:"drmina" in a.dataset,glas:a.dataset.drglas||""}},true);
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-drglas],a[data-drmina]");if(!a)return;drF={bas:"alla",mina:"drmina" in a.dataset,glas:a.dataset.drglas||"",bar:false}},true);
+document.addEventListener("click",e=>{if(e.target.closest("a[data-drhem]"))drF={bas:"alla",mina:false,glas:"",bar:true}},true);
 /* En knapp till drinkarna för ett glas: på produktsidan, i skåpet och på kvittot */
 const drLank=(key,sh,vol,cls="small-btn")=>drTill(sh,vol).length?`<a class="${cls}" href="drinkar/" data-drglas="${key}">Drinkar till glaset</a>`:"";
 
@@ -182,6 +211,22 @@ function drNamnd(t){const F=DRINKAR.filter(d=>new RegExp(DRRE[d.id]||d.n.toLower
 const drRader=L=>`<div class="dr-rad">${L.map(d=>`<a href="drinkar/${d.id}/"><b>${esc(d.n)}</b> <small>${esc(d.t)}</small></a>`).join("")}</div>`;
 function drRecept(d){const p=drGlas(d,true),L=drSteg(d);const a=drA;drA=1;
   const h=`<p><b>${esc(d.n)}</b></p><p>${esc(d.t)}</p><ul class="dr-re">${L.map(x=>x.k==="v"||x.k==="x"?`<li><span>${drMatt(x.x)}</span> <span>${esc(drIng(x.x))}</span></li>`:`<li>${drText(d,x)}</li>`).join("")}</ul><p>${esc(d.r)}</p>`+lnk(`drinkar/${d.id}/`,"Blanda steg för steg")+(p?prodMini(p):"");drA=a;return h}
+/* "Jag har gin, lime och tonic": varorna i en mening. Folk säger ofta märket, så de vanligaste förstås också */
+const DRORD={gin:"gin(?![a-zåäö])",vodka:"(?<!citron)vodka",citronvodka:"citronvodka","ljus rom":"rom(?![a-zåäö])|vit rom|ljus rom",tequila:"tequila|mezcal",whiskey:"whisk(?:e?y)(?!glas)|bourbon","röd vermouth":"(?<!torr )(?:röd |söt )?verm(?:o)?ut?(?:h)?","torr vermouth":"torr vermouth","röd aperitifbitter":"campari|röd aperitif","orange aperitifbitter":"aperol|orange aperitif","apelsinlikör":"apelsinlikör|cointreau|triple ?sec","kaffelikör":"kaffelikör|kahl[uú]a","svartvinbärslikör":"svartvinbärslikör|cassis","aromatisk bitter":"angostura|aromatisk bitter","champagne eller prosecco":"champagne(?!glas)|prosecco|cava(?![a-z])|(?<!alkoholfritt )bubbel|mousserande",
+  tonic:"tonic",sodavatten:"soda ?vatten|kolsyrat vatten|club soda|bubbelvatten|(?<!grapefrukt)soda(?!vatten)","ginger beer":"ginger ?(?:beer|ale)|ingefärs(?:dricka|öl)",grapefruktsoda:"grape(?:frukt)?","tranbärsjuice":"tranbär","flädersaft":"fläder","äppelmust":"äppelmust|äppeljuice","alkoholfritt bubbel":"alkoholfritt bubbel",lime:"lime",citron:"citron(?!vodka|glas)",mynta:"mynta",kaffe:"kaffe(?!likör|kopp|glas)|espresso(?!glas|kopp)",te:"te(?![a-zåäö])","grädde":"grädde"};
+const DREN={"citronvodka":"(?:lemon|citron) vodka","ljus rom":"rum(?![a-z])","röd vermouth":"(?<!dry )vermouth","torr vermouth":"dry vermouth","orange aperitifbitter":"aperol","apelsinlikör":"orange liqueur|cointreau|triple ?sec","kaffelikör":"coffee liqueur|kahl[uú]a","svartvinbärslikör":"cassis|blackcurrant","aromatisk bitter":"bitters|angostura","champagne eller prosecco":"champagne(?! glass| flute)|prosecco|sparkling wine|bubbly",
+  sodavatten:"soda ?water|club soda|sparkling water",grapefruktsoda:"grapefruit","tranbärsjuice":"cranberry","flädersaft":"elderflower","äppelmust":"apple juice|cider",citron:"lemon(?! vodka)",mynta:"mint",kaffe:"coffee(?! liqueur| cup)|espresso(?! glass| cup)",te:"tea(?![a-z])","grädde":"cream"};
+const drHarI=(t,en)=>DRALLA.filter(v=>new RegExp("(?:^|[^a-zåäö])(?:"+(en&&DREN[v]||DRORD[v])+")").test(t));
+function drBlanda(t,en){
+  if(en){if(!/(?:i|we)(?: have|'ve)|at home|(?:make|mix|do) .{0,16}(?:with|from)|(?:drink|cocktail).{0,16}with/.test(t)||/glass(?:es)?(?![a-z])|cups?(?![a-z])/.test(t))return ""}else
+  if(!/(?:jag|vi) har|har (?:jag|vi)|hemma|(?:göra|gör|blanda|mixa|drink).{0,20}(?:med|av|på)|(?:i have|we have)/.test(t)||/glas(?:en|et)?(?![a-zåäö])|kopp/.test(t))return "";
+  /* En enda flaska ("jag har bara vodka"): alla drinkar med den, så att man ser vad som är värt att köpa till */
+  const B=drHarI(t,en);if(B.length===1&&DRVAROR[0][1].includes(B[0]))return /(?:^|[^a-zåäö])(?:vin|öl|rött|vitt|wine|beer)(?![a-zåäö])/.test(t)?"":`<p>Prova någon av de här:</p>`+drRader(DRINKAR.filter(d=>drBehov(d).includes(B[0])).slice(0,4))+`<a class="small-btn" href="drinkar/" data-drhem>Vad har du hemma?</a>`;
+  if(B.length<2&&!(B.length&&/göra|gör|blanda|mixa|drink|make|mix|cocktail/.test(t)))return "";
+  const nu=DRINKAR.filter(d=>!drSaknas(d,B).length),nara=DRINKAR.filter(d=>{const s=drSaknas(d,B);return s.length===1&&drBehov(d).length>1}).slice(0,3);
+  if(!nu.length&&!nara.length)return `<p>Till det du har hemma saknas mer än en sak i alla våra recept. Kryssa i allt du har i Drinkboken, så ser du vad som fattas.</p>`+`<a class="small-btn" href="drinkar/" data-drhem>Vad har du hemma?</a>`;
+  return (nu.length?`<p>Det här kan du göra av det du har:</p>`+drRader(nu.slice(0,4)):"")+(nara.length?`<p>${nu.length?"Med en sak till blir det också:":"Du behöver bara en sak till:"}</p><div class="dr-rad">${nara.map(d=>`<a href="drinkar/${d.id}/"><b>${esc(d.n)}</b> <small><span>Saknas: </span><span>${drSaknas(d,B)[0]}</span></small></a>`).join("")}</div>`:"")+`<p>Is, socker, salt och vatten räknar vi med att du har.</p>`+`<a class="small-btn" href="drinkar/" data-drhem>Vad har du hemma?</a>`}
+const blandaSvar=(t,raw)=>drNamnd(t)?"":isEn()?drBlanda(raw.toLowerCase(),true):drBlanda(t);
 /* Drinken själv, inte bara glaset: recept, vad man kan göra av det man har, och tips */
 function drinkSvar(t){
   const d=drNamnd(t),rec=/recept|hur (?:gör|blandar|skakar|rör|mixar|lagar)|blanda(?:r)?(?![a-zåäö]* (?:olika|glas))|vad (?:är|ska|finns|har|innehåller|består).{0,14}(?:i en|i ett|en|ett)?|ingrediens|hur mycket .{0,18} i (?:en|ett)|göra en|gör en/.test(t),glas=/glas/.test(t);
