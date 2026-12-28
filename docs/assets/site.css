@@ -3085,3 +3085,20 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes):empty{min-height
   body.skriv-kort{margin:0!important;padding:0!important}
   body.skriv-kort #kortUt{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* Version 64: Presentguidens två viktigaste val är knappar i stället för menyer */
+.gv{position:relative;margin-bottom:20px}
+.gv-l{display:block;margin-bottom:8px;font-size:14px;color:var(--ink2)}
+/* Fyra glas i första raden och tre i den andra, så att båda blir hela */
+.gv-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
+.gv-g button{grid-column:span 3}
+.gv-g button:nth-child(n+5){grid-column:span 4}
+.gv-g button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-height:104px;padding:12px 6px 10px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--chip);color:var(--ink);font:inherit;font-size:14px;line-height:1.2;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.gv-g button span:last-child{min-height:2.4em;display:grid;place-items:center}
+.gv-g .gf,.gv-g .gf-p{height:44px}
+.gv-g button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gv-g button[aria-pressed="true"] .gf-o path{stroke:var(--bg)}
+.gv-b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gv-b .chip{padding-left:4px;padding-right:4px;justify-content:center;text-align:center;font-size:14px}
+@media (max-width:640px){.gv-b{grid-template-columns:1fr 1fr}.gv-g button{min-height:92px;padding:10px 4px 8px;gap:6px}.gv-g .gf,.gv-g .gf-p{height:36px}.gv{margin-bottom:16px}}
+.gift .row{grid-template-columns:1fr 1fr;margin-top:0}
+@media (hover:hover){.gv-g button:not([aria-pressed="true"]):hover{border-color:var(--accent)}}

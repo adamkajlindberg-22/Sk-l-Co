@@ -569,7 +569,13 @@ function giftSet(start,ranked,bud){
   for(const r of rest){if(set.length>=3)break;if(set.some(q=>q.shape===r.p.shape||q.cat===r.p.cat&&q.drinks.join()===r.p.drinks.join()))continue;if(sum+r.p.price>bud)continue;if(!r.int&&other)continue;if(!r.int)other++;set.push(r.p);sum+=r.p.price}
   return set.length>1?{set,sum}:null;
 }
+/* De två viktigaste valen är knappar: ett glas för det mottagaren gillar, och budgeten. Menyerna #gWho och #gBud bär fortfarande värdet */
+const GWHO={vin:["rott",.4,"#8a2435"],bubbel:["flojt",.75,"#dcbc6c"],whisky:["whisky",.25,"#b8722a"],cocktail:["cocktail",.7,"#cfcbaa"],kaffe:["dubbel",.8,"#5b3521"],vard:["karaff",.45,"#8a2435"],allt:["coupe",.55,"#d98a83"]};
+/* Knapparna ligger i index.html, så att sidan inte hoppar. Här ritas bara glaset */
+$$("#gvWho .gf-p").forEach(x=>{x.outerHTML=glasF(...GWHO[x.parentElement.dataset.v])});
+$$("[data-gv]").forEach(b=>b.addEventListener("click",()=>{const s=$("#"+b.dataset.gv);s.value=b.dataset.v;s.dispatchEvent(new Event("change",{bubbles:true}))}));
 function renderGift(){
+  $$("[data-gv]").forEach(b=>b.setAttribute("aria-pressed",String($("#"+b.dataset.gv).value===b.dataset.v)));
   const a={who:$("#gWho").value,for:$("#gFor").value,occ:$("#gOcc").value,style:$("#gStyle").value,set:$("#gSet").value};
   const bud=+$("#gBud").value;
   const all=P.filter(p=>p.avail!==false).map(p=>giftScore(p,a)).sort((x,y)=>y.sc-x.sc),ranked=all.filter(r=>r.int);
