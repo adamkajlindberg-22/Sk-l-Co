@@ -85,7 +85,17 @@ def engelska(p):
     t = pg.inner_text("#toast"); check("varukorgen" not in t and "cart" in t.lower(), t)
     b.close()
 
+def guideglas(p):
+    """Glaset bredvid guiden får aldrig klippas av kanten eller ligga på texten"""
+    b, pg = ny(p, 1100, 768)
+    pg.goto(B + "journal/glas-till-ol/"); pg.wait_for_selector(".art-side", state="attached"); check(not pg.is_visible(".art-side"), "1100: glaset vid guiden får inte plats och ska inte visas")
+    for w in (1240, 1280, 1366, 1920):
+        pg.set_viewport_size({"width": w, "height": 768}); pg.goto(B + "journal/glas-till-ol/"); pg.wait_for_selector(".art-side .gf", state="visible"); pg.mouse.wheel(0, 500); pg.wait_for_timeout(200)
+        r = pg.evaluate("(()=>{const g=document.querySelector('.art-side .gf').getBoundingClientRect(),t=Math.max(...[...document.querySelectorAll('#artV p')].map(e=>e.getBoundingClientRect().right));return [g.left,g.right,t,document.documentElement.clientWidth]})()")
+        check(r[1] <= r[3] and r[0] >= r[2], f"{w}: glaset vid guiden klipps eller ligger på texten {r}")
+    b.close()
+
 css()
 with sync_playwright() as p:
-    for f in (dator, mobil, engelska): f(p)
+    for f in (dator, mobil, engelska, guideglas): f(p)
 print("design:", "FEL" if fel else "OK"); sys.exit(bool(fel))

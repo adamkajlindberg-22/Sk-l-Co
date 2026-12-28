@@ -2584,9 +2584,10 @@ a.gk-item:hover{border-color:var(--accent)}
 .art-page .journal .art h3{font-size:20px;margin:10px 0 8px}
 .art-page .journal .art p{font-size:15px;line-height:1.5}
 @media (max-width:860px){#journalGrid .art>.gf{grid-row:1/5;align-self:start;margin-top:4px}}
-@media (min-width:1081px){
+/* Textspalten är 760 px. Under 1240 px får glaset inte plats bredvid, och då visas det inte */
+@media (min-width:1240px){
   .art-page{position:relative}
-  .art-side{display:flex;justify-content:center;position:sticky;top:22vh;float:right;width:200px;margin-right:-250px;height:0}
+  .art-side{display:flex;justify-content:center;position:sticky;top:22vh;float:right;width:200px;margin-right:max(-250px,calc(410px - 50vw));height:0}
   .art-side .gf{height:min(420px,56vh)}
   .art-side .gf-l{transition:clip-path .25s linear}
 }
