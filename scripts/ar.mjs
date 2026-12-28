@@ -3,11 +3,11 @@
 // Formen kommer ur PROF, höjden och diametern i P, precis som 3D-bordet. Inga paket behövs, så bygget klarar sig utan npm install.
 // Körs av build.mjs. Samma glas ger alltid exakt samma fil. Inga bilder i filerna: glaset är ritat, och sajten säger det.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync } from "node:fs";
+import { kod } from "./butik.mjs";
 
-const src = f => readFileSync(new URL(`../src/js/${f}`, import.meta.url), "utf8");
 const between = (s, a, b) => { const i = s.indexOf(a); if (i < 0) throw new Error("ar.mjs hittar inte " + a); const j = s.indexOf(b, i); return s.slice(i, j < 0 ? undefined : j) };
 const line = (s, a) => { const i = s.indexOf(a); if (i < 0) throw new Error("ar.mjs hittar inte " + a); return s.slice(i, s.indexOf("\n", i)) };
-const core = src("01-core.js"), prod = src("03-product.js"), tre = src("042-3d.js");
+const core = kod("01-core.js"), prod = kod("03-product.js"), tre = kod("042-3d.js");
 const { P, PROF, spec3, ROLEOF } = new Function(
   between(core, "const SH={", "\n};") + "\n};\n" + line(core, "const BOX={}") + "\n" + between(core, "const P=[", "\n];") + "\n];\n" + line(core, "P.forEach(p=>{if(!SH") + "\n" +
   between(prod, "const PROF={", "function liquid(") + "\n" + line(tre, "const KIND3=") + "\n" + line(tre, "const CL3=") + "\n" + between(tre, "function spec3(", "\n}") + "\n}\n" +

@@ -9,7 +9,11 @@ const gOn=()=>authOn()&&FIREBASE_DB==="rtdb";
 const gCodeOk=c=>/^[A-Z0-9]{6}$/.test(c||"");
 const gMe=()=>AUTH.user?(AUTH.user.displayName||(AUTH.user.email||"").split("@")[0]||"Gäst").slice(0,30):"";
 const gLink=c=>urlFor("rum-"+c);
-function gErr(e){console.warn("Gruppen",e);toast(/permission/i.test(String(e&&(e.code||e.message)))?"Grupper är inte påslagna i databasen än. Reglerna behöver uppdateras.":"Något gick fel med gruppen. Prova igen.")}
+/* Nekas något här stämmer inte databasens regler med koden (firebase/database.rules.json). Det står i konsolen, kunden får en väg vidare */
+function gErr(e){const nek=/permission/i.test(String(e&&(e.code||e.message)));console.warn(nek?"Databasens regler nekade":"Databasen",e);toast(nek?"Det gick inte att spara. Logga ut och in igen, och prova en gång till.":"Det gick inte just nu. Kontrollera nätet och prova igen.")}
+/* Högst tjugo glas att svepa, i så många olika former som möjligt. Annars blir det hundratals kort med ett stort sortiment */
+function gDeck(theme){const L=P.filter(GTHEMES[theme][2]).filter(inStock).sort((a,b)=>(b.pop||0)-(a.pop||0)),by={},ut=[];L.forEach(p=>(by[p.shape]=by[p.shape]||[]).push(p));
+  for(let i=0;ut.length<Math.min(20,L.length);i++)Object.values(by).forEach(x=>{if(x[i]&&ut.length<20)ut.push(x[i])});return ut.map(p=>p.id)}
 function setSwMode(m){
   swMode=m;$$("[data-swmode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.swmode===m)));
   const grp=m==="group",inRoom=grp&&G;
@@ -34,7 +38,7 @@ function drawLobby(){
   el.innerHTML=`<div class="g-lobby"><div><span class="mono">Swipea tillsammans</span><h2>Välj glas ihop med andra.</h2><p class="lead">Skapa en grupp och skicka länken. Alla swipear samma glas, och ni ser direkt vilka ni alla gillar.</p>${steps}
       ${mine.length?`<div class="g-mine"><span class="mono">Dina grupper</span>${mine.map(r=>`<a class="g-room" href="#rum-${esc(r.code)}"><span><b>${esc(r.name)}</b><small>${esc(GTHEMES[r.theme]?.[0]||"")} · kod ${esc(qn(r.code))}</small></span><span aria-hidden="true">→</span></a>`).join("")}</div>`:""}</div>
     <div class="g-card"><form id="gNew"><h3>Ny grupp</h3><label class="note" for="gName">Vad ska ni välja glas till?</label><input class="field" id="gName" maxlength="40" placeholder="Till exempel Bröllopet eller Julbordet" autocomplete="off">
-      <span class="note" style="display:block;margin:14px 0 8px">Vilka glas ska ni swipea?</span><div class="g-themes" role="group" aria-label="Vilka glas">${Object.entries(GTHEMES).map(([k,t])=>`<button type="button" class="g-theme" data-gtheme="${k}" aria-pressed="${gTheme===k}"><b>${t[0]}</b><small>${t[1]}</small></button>`).join("")}</div>
+      <span class="note" style="display:block;margin:14px 0 8px">Vilka glas ska ni swipea?</span><div class="g-themes" role="group" aria-label="Vilka glas">${Object.entries(GTHEMES).filter(([k])=>gDeck(k).length>2).map(([k,t])=>`<button type="button" class="g-theme" data-gtheme="${k}" aria-pressed="${gTheme===k}"><b>${t[0]}</b><small>${t[1]}</small></button>`).join("")}</div>
       <button class="btn btn-ink" style="width:100%;margin-top:16px">Skapa grupp och bjud in</button></form>
       <div class="or"><span>eller gå med i en grupp</span></div>
       <form id="gJoin" class="inline-form" style="margin:0"><input class="field" id="gCode" maxlength="6" placeholder="Kod, till exempel K7MQ2P" aria-label="Gruppens kod" autocomplete="off" style="text-transform:uppercase"><button class="small-btn">Gå med</button></form></div></div>`;
@@ -44,7 +48,7 @@ async function gCreate(name,theme){
   if(gBusy)return;
   if(!AUTH.user||!AUTH.rt){openLogin("in");return}
   gBusy=true;const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let code="";for(let i=0;i<6;i++)code+=A[Math.floor(Math.random()*A.length)];
-  const deck=P.filter(GTHEMES[theme][2]).sort((a,b)=>b.pop-a.pop).map(p=>p.id);
+  const deck=gDeck(theme);
   try{await AUTH.rt.set(AUTH.rt.ref("rum/"+code+"/meta"),{host:AUTH.user.uid,hostName:gMe(),name:name.slice(0,40),theme,deck,ts:Date.now()});
     track("tool_use",{tool:"swipea-tillsammans",action:"skapa"});
     await gOpen(code,true);

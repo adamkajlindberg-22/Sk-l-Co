@@ -1,10 +1,11 @@
 // Bygger mejlen i shopify/mejl/: Liquid-mallar för Shopifys aviseringar,
 // HTML för utskick (Klaviyo) och förhandsvisningar med exempeldata.
 // Kör: node scripts/mejl.mjs   (SITE=https://... byter domän för länkar och bilder)
+import { B } from "./butik.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
-const SITE = (process.env.SITE || "https://adamkajlindberg-22.github.io/Sk-l-Co/").replace(/\/?$/, "/");
+const SITE = B.adress;
 const OUT = "shopify/mejl";
 const PREV = OUT + "/forhandsvisning";
 fs.mkdirSync(PREV, { recursive: true });

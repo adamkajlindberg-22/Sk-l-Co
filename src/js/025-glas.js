@@ -23,7 +23,9 @@ function skalSvg(ids){
 function tipGlas(){const el=$(".tip-g");if(el)el.innerHTML=[["rott",.4,"#8a2435",1],["flojt",.75,"#dcbc6c",.98],["whisky",.25,"#b8722a",.52],["te",.75,"#b9672a",.36]].map(x=>glasF(x[0],x[1],x[2]).replace('style="',`style="--f:${x[3]};`)).join("")}
 
 /* Beskedet när något läggs i varukorgen: glaset fylls bredvid texten, och varukorgen är ett tryck bort */
-function toastCart(p){const el=$("#toast");toast(p.name+" ligger i varukorgen");
+function toastCart(p){toastKorg(p.name+" ligger i varukorgen",p)}
+/* Samma besked för flera glas på en gång: vägen till varukorgen finns alltid med */
+function toastKorg(m,p){const el=$("#toast");toast(m);if(drawer.classList.contains("open"))return;p=p||byId[(cart[cart.length-1]||{}).id];if(!p)return;
   const t=el.textContent;el.innerHTML=`${glasP(p,{cls:"gf-in"})}<span>${esc(t)}</span><button type="button" data-opencart>Visa</button>`;el.classList.add("rich");
   clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),4200)}
 document.addEventListener("click",e=>{if(e.target.closest("[data-opencart]")){$("#toast").classList.remove("on");openCart(true)}});

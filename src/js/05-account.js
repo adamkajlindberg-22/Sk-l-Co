@@ -3,7 +3,6 @@
 const fmtDate=ts=>new Date(ts).toLocaleDateString("sv-SE",{day:"numeric",month:"short"});
 /* Kvitton behöver årtal */
 const fmtDay=ts=>new Date(ts).toLocaleDateString("sv-SE",{day:"numeric",month:"long",year:"numeric"});
-const silBox=sh=>`<span class="sil">${sil(sh,"currentColor",6)}</span>`;
 let photoState=null;
 /* I kväll: Glasguiden baklänges. Välj dryck, få veta vilket av dina egna glas som passar och hur mycket du häller upp.
    Allt kommer ur produktdata (drinks, why, vol) och hällningarna på produktsidan (POUR). Inga nya påståenden. */
@@ -82,9 +81,16 @@ function gkLanding(){
 }
 /* Ett köp som ett kvitto: varje glas med antal och pris, frakt och summa. Köp från före version 50 saknar pris per rad */
 const DELN={ombud:"Hämta hos ombud",skap:"Paketskåp",hem:"Hemleverans kväll"};
+/* Knappen för att ångra finns kvar så länge kunden kan ha rätt till det: tiden räknas från den dag glasen kom fram */
+const ANGERD=LIVE?Math.max(14,OPPET)+21:60;
+/* Bevakningar: det som har hänt sedan man började, eller sedan man tryckte Sett. snap är glasens pris då */
+const watchP=w=>P.filter(p=>w.brand?p.brand===w.series:p.series&&(serK(p)===w.series||p.series===w.series));
+const watchSnap=L=>Object.fromEntries(L.map(p=>[p.id,p.price]));
+function watchNews(w){const L=watchP(w),s=isObj(w.snap)?w.snap:w.id?{...watchSnap(L),[w.id]:w.price}:null;if(!s)return [];
+  return [...L.filter(p=>!(p.id in s)).map(p=>[p,"Nytt"]),...L.filter(p=>p.price<s[p.id]).map(p=>[p,"Sänkt pris"])]}
 const lineName=l=>l.id==="provlada"?"Provlåda":byId[l.id]?esc(byId[l.id].name):l.n?esc(qn(l.n)):"Ett glas som har utgått";
 function orderCard(o,nytt){const no=/^SK/.test(o.id);
-  return `<article class="ord"><header><div><h3>${no?`<span data-notr>Order ${esc(o.id)}</span>`:esc(o.id)}</h3><small>${fmtDay(o.ts)}</small></div>${o.withdrawn?`<small>Ångrat ${fmtDay(o.withdrawn)}</small>`:!nytt&&Date.now()-o.ts<60*864e5?`<button class="small-btn" data-anger="${esc(o.id)}">Ångra köpet</button>`:""}</header>
+  return `<article class="ord"><header><div><h3>${no?`<span data-notr>Order ${esc(o.id)}</span>`:esc(o.id)}</h3><small>${fmtDay(o.ts)}</small></div>${o.withdrawn?`<small>Ångrat ${fmtDay(o.withdrawn)}</small>`:!nytt&&Date.now()-o.ts<ANGERD*864e5?`<button class="small-btn" data-anger="${esc(o.id)}">Ångra köpet</button>`:""}</header>
     ${o.lines.map(l=>`<div class="co-row"><span><span>${l.q||1} × </span><span>${lineName(l)}</span>${l.grav?`<small>gravyr: ”${esc(qn(l.grav))}”</small>`:""}${l.wrap?"<small>presentinslagning</small>":""}</span>${l.kr?`<span>${kr(l.kr*(l.q||1))}</span>`:""}</div>`).join("")}
     ${o.shop?"":`<div class="co-row"><span>${DELN[o.del]||"Frakt"}</span><span>${o.ship?kr(o.ship):"Fri frakt"}</span></div>`}
     <div class="co-row co-sum"><b>Totalt</b><b>${kr(o.total)}</b></div>${o.shop?`<p class="note">Frakt och ordernummer står i orderbekräftelsen.</p>`:""}</article>`}
@@ -113,7 +119,8 @@ function renderGlasskap(){
   /* Nytt glasskåp: tre steg i stället för tomma rutor. Glaset fylls för varje steg, och kortet byts mot stilen när den finns */
   const nytt=!prof&&!S.finder,steg=[[favP().length>0||S.lists.some(l=>l.items.length),"Spara ett glas du gillar","Tryck på hjärtat i butiken.",`href="handla/"`],[false,"Hitta din stil","Svep glas eller svara på Glasguiden. Sedan anpassas förslagen efter dig.",`href="upptack/"`],[owned.length>0,"Lägg in glasen du har","Då ser du vilket du tar fram i kväll och vad som saknas i serien.",`href="glasskap/" data-gtab="glas"`]],klara=steg.filter(x=>x[0]).length;
   const T={};
-  T.oversikt=`${owned.length?skapSec():""}<section class="gk ${POINTS_ON?"span8":"wide"} gk-feature">${nytt?`<div class="gk-start">${glasF("rott",[.05,.22,.42][klara],"#8a2435",{cls:"gf-in"})}<div><span class="mono">Kom igång</span><h2 class="gk-h">${klara?"Bra början.":"Fyll ditt glasskåp."}</h2><p style="color:var(--ink2)"><span>${klara} av 3 steg klara.</span></p></div></div>
+  const wn=S.watches.flatMap(watchNews);
+  T.oversikt=`${wn.length?`<section class="gk wide wat-ny"><p><b>${wn.length===1?"En nyhet":wn.length+" nyheter"} på det du bevakar.</b> <span>${wn.slice(0,2).map(([p,t])=>`<span>${t}: ${esc(p.name)}</span>`).join(", ")}</span></p><button type="button" class="small-btn" data-gkto="sparat">Visa</button></section>`:""}${owned.length?skapSec():""}<section class="gk ${POINTS_ON?"span8":"wide"} gk-feature">${nytt?`<div class="gk-start">${glasF("rott",[.05,.22,.42][klara],"#8a2435",{cls:"gf-in"})}<div><span class="mono">Kom igång</span><h2 class="gk-h">${klara?"Bra början.":"Fyll ditt glasskåp."}</h2><p style="color:var(--ink2)"><span>${klara} av 3 steg klara.</span></p></div></div>
     <ol class="gk-steg">${steg.map(([ok,h,p,a])=>`<li class="${ok?"ok":""}"><a ${a}><i aria-hidden="true">${ok?`<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`:""}</i><span><b>${h}</b>${ok?`<span class="sr-only">, klart</span>`:`<small>${p}</small>`}</span></a></li>`).join("")}</ol>`:`<span class="mono">Din stil</span>${prof?`<h2 class="gk-h">${esc(prof.name)}</h2><p style="color:var(--ink2)">Du gillar ${esc(prof.summary)}.</p>`:`<h2 class="gk-h">Dina svar i Glasguiden.</h2><p style="color:var(--ink2)">Svep några glas också, så ser du vilken stil du har.</p>`}
     ${S.finder?`<p class="note">Glasguiden: ${esc(finderSummary(S.finder))}. <a href="glasguiden/">Se förslagen</a></p>`:""}
     <div class="pdp-actions"><a class="small-btn" href="upptack/">${prof?"Swipea igen":"Starta Glas-swipe"}</a><a class="small-btn" href="glasguiden/">Glasguiden</a></div>`}
@@ -121,13 +128,13 @@ function renderGlasskap(){
   </section>
   ${POINTS_ON?`<section class="gk span4"><span class="mono">Skålpoäng</span><div class="points" style="margin:10px 0 6px">${S.points||0}</div><p style="color:var(--ink2)">500 poäng ger fri gravyr. 300 poäng ger presentinslagning.</p>
     <div class="gk-list">${S.pointsLog.slice(0,3).map(l=>`<div style="display:flex;justify-content:space-between;font-size:14px;color:var(--ink2)"><span>${esc(l.why)}</span><span>${l.n>0?"+"+l.n:"−"+Math.abs(l.n)}</span></div>`).join("")||'<p class="gk-empty">Du får poäng när du handlar, skriver recensioner och delar dukningar.</p>'}</div>
-    <p class="note">Poängvärdet är ett exempel i visningsversionen.</p>
+    [[v:<p class="note">Poängvärdet är ett exempel i visningsversionen.</p>|]]
   </section>`:""}
   <section class="gk wide g-gk"><div><span class="mono">Swipea tillsammans</span><h2 class="gk-h">${(S.rooms||[]).length?"Dina grupper":"Välj glas ihop med andra."}</h2>${(S.rooms||[]).length?`<div class="g-mine">${S.rooms.slice(0,4).map(r=>`<a class="g-room" href="#rum-${esc(r.code)}"><span><b>${esc(r.name)}</b><small>Kod ${esc(qn(r.code))}</small></span><span aria-hidden="true">→</span></a>`).join("")}</div>`:`<p style="color:var(--ink2)">Bjud in familj eller vänner, swipea samma glas och se vilka ni alla gillar. Perfekt inför bröllop, flytt eller julbord.</p>`}</div><a class="btn btn-ghost" href="#tillsammans">${(S.rooms||[]).length?"Ny grupp":"Starta en grupp"}</a></section>
   ${nytt||owned.length?"":`<section class="gk wide g-gk"><div><span class="mono">Mina glas</span><h2 class="gk-h">Vad har du hemma?</h2><p style="color:var(--ink2)">Lägg in glasen du har, så ser du vilket du tar fram i kväll och vad som saknas i serien.</p></div><button type="button" class="btn btn-ghost" data-skopen>Fyll skåpet</button></section>`}
   <section class="gk"><span class="mono">Kalender</span><h2 class="gk-h">Kommande presenter</h2>
     <div class="gk-list">${upcoming.map(d=>`<div class="gk-date"><span>${esc(d.name)}<small style="display:block;color:var(--muted)">${dayTxt(d.days,"Har passerat")} · ${esc(dateTxt(d.next))}</small></span><span style="display:flex;gap:6px"><a class="small-btn" href="present/" data-gpres="${d.i}">Hitta present</a><button class="small-btn" data-ddel="${d.i}" aria-label="Ta bort">×</button></span></div>`).join("")||'<p class="gk-empty">Spara födelsedagar och bröllop i Presentguiden.</p><a class="small-btn gk-vidare" href="present/">Öppna Presentguiden</a>'}</div>
-    <p class="note">Påminnelser skickas inte i visningsversionen. Datumen står här.</p>
+    <p class="note">[[v:Påminnelser skickas inte i visningsversionen. Datumen står här.|Vi skickar inga påminnelser. Datumen står här, med dagar kvar.]]</p>
   </section>
   <section class="gk"><span class="mono">Läsning för dig</span><h2 class="gk-h">${owned.length||S.finder?"Utvalt utifrån dina glas":"Bra att börja med"}</h2>
     <div class="gk-list">${readNext.map(x=>`<button class="small-btn" data-art="${x.i}" style="justify-content:flex-start;text-align:left">${esc(x.a[2])}</button>`).join("")||'<p class="gk-empty">Du har läst allt. Snyggt.</p>'}</div>
@@ -138,7 +145,7 @@ function renderGlasskap(){
     <div id="photoOut"></div>
   </section>`:"");
   T.sparat=`<section class="gk"><span class="mono">Favoriter</span><h2 class="gk-h">${favP().length?(favP().length===1?"1 sparad":favP().length+" sparade"):"Inga favoriter än"}</h2>
-    <div class="gk-list">${favP().map(p=>`<div class="gk-item"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" data-open="${p.id}" style="cursor:pointer"><div><b>${plink(p)}</b><small>${kr(p.price)}</small></div><div class="acts"><button class="small-btn" data-add="${p.id}">Köp</button><button class="small-btn" data-fav="${p.id}" aria-pressed="true" aria-label="Ta bort ${esc(p.name)} från favoriter">${heartSvg}</button></div></div>`).join("")||'<p class="gk-empty">Tryck på hjärtat på ett glas, eller swipea uppåt i Glas-swipe.</p><div class="pdp-actions gk-vidare"><a class="small-btn" href="handla/">Se alla glas</a><a class="small-btn" href="upptack/">Starta Glas-swipe</a></div>'}</div>
+    <div class="gk-list">${favP().map(p=>`<div class="gk-item"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" data-open="${p.id}" style="cursor:pointer"><div><b>${plink(p)}</b><small>${kr(p.price)}</small></div><div class="acts">${inStock(p)?`<button class="small-btn" data-add="${p.id}">Köp</button>`:"<small>Slut just nu</small>"}<button class="small-btn" data-fav="${p.id}" aria-pressed="true" aria-label="Ta bort ${esc(p.name)} från favoriter">${heartSvg}</button></div></div>`).join("")||'<p class="gk-empty">Tryck på hjärtat på ett glas, eller swipea uppåt i Glas-swipe.</p><div class="pdp-actions gk-vidare"><a class="small-btn" href="handla/">Se alla glas</a><a class="small-btn" href="upptack/">Starta Glas-swipe</a></div>'}</div>
   </section>
   <section class="gk"><span class="mono">Listor</span><h2 class="gk-h">Önskelistor och bröllopslistor.</h2>
     ${S.lists.map(l=>`<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(l.name)}</b><span class="acts" style="display:flex;gap:6px;flex-wrap:wrap">${l.pub?`<a class="small-btn" href="#lista-${esc(l.pub)}">${(n=>n==null?"Öppna":n+" av "+l.items.length+" köpta")(listBought(l.pub))}</a>`:""}<button class="small-btn" data-lpub="${esc(l.id)}">${l.pub?"Dela igen":"Dela länk"}</button>${l.id!=="onske"?`<button class="small-btn" data-ldel="${esc(l.id)}">Ta bort</button>`:""}</span></div><div class="gk-list">${l.items.map(id=>byId[id]).filter(Boolean).map(p=>`<div class="gk-item"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><div><b>${esc(p.name)}</b><small>${kr(p.price)}</small></div><button class="small-btn" data-lrm="${esc(l.id)}~${p.id}">Ta bort</button></div>`).join("")||'<p class="gk-empty">Tom. Spara glas hit från produktsidan.</p>'}</div></div>`).join("")}
@@ -148,9 +155,9 @@ function renderGlasskap(){
   <section class="gk"><span class="mono">Sparade val</span><h2 class="gk-h">Dukningar och förslag.</h2>
     <div class="gk-list">${((row,n)=>S.saved.slice(0,n).map(row).join("")+(S.saved.length>n?`<details class="gk-rest"><summary>Visa ${S.saved.length-n} till</summary><div class="gk-list">${S.saved.slice(n).map((s,i)=>row(s,i+n)).join("")}</div></details>`:""))((s,i)=>`<div class="gk-item"><span class="sil">${sil(s.type==="dukning"?"rott":s.type==="kit"?"whisky":s.type==="swipe"?"coupe":"vitt","currentColor",6)}</span><div><b>${esc(s.title)}</b><small>${fmtDate(s.ts)}</small></div><div class="acts">${s.bord?`<a class="small-btn" href="#bord-${esc(s.bord)}">Röster</a>`:""}<button class="small-btn" data-sopen="${i}">Öppna</button><button class="small-btn" data-sdel="${i}" aria-label="Ta bort">×</button></div></div>`,8)||'<p class="gk-empty">Spara en dukning eller dina förslag från Glasguiden.</p><div class="pdp-actions gk-vidare"><a class="small-btn" href="dukning/">Öppna Dukningsstudion</a><a class="small-btn" href="glasguiden/">Glasguiden</a></div>'}</div>
   </section>
-  <section class="gk"><span class="mono">Bevakningar</span><h2 class="gk-h">Serier du följer</h2>
-    <div class="gk-list">${S.watches.map((w,i)=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${esc(w.series)}<small style="display:block;color:var(--muted)">Nyheter och prisändringar</small></span><button class="small-btn" data-wdel="${i}">Sluta</button></div>`).join("")||'<p class="gk-empty">Bevaka en serie från produktsidan.</p>'}</div>
-    <p class="note">Notiser skickas inte i visningsversionen. Bevakningarna sparas här.</p>
+  <section class="gk"><span class="mono">Bevakningar</span><h2 class="gk-h">Serier och märken du följer</h2>
+    <div class="gk-list">${S.watches.map((w,i)=>{const N=watchNews(w),n=watchP(w).length;return `<div class="wat"><div class="wat-h"><span><b data-notr>${esc(w.series)}</b><small>${n?(n===1?"1 glas i butiken":n+" glas i butiken"):"Finns inte i butiken än"}${n&&!N.length?" · <span>inget nytt</span>":""}</small></span><span class="acts">${n?`<a class="small-btn" href="handla/" data-go="${w.brand?"marke":"serie"}:${esc(w.brand?w.series:serK(watchP(w)[0]))}">Se glasen</a>`:""}<button class="small-btn" data-wdel="${i}">Sluta</button></span></div>${N.length?`<div class="gk-list">${N.slice(0,4).map(([p,t])=>`<a class="gk-item" href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><div><b>${esc(p.name)}</b><small>${t}</small></div><span>${kr(p.price)}</span></a>`).join("")}</div><button class="small-btn" data-wsett="${i}">Markera som sett</button>`:""}</div>`}).join("")||'<p class="gk-empty">Bevaka en serie från produktsidan, eller ett märke under Varumärken.</p>'}</div>
+    <p class="note">[[v:Notiser skickas inte i visningsversionen. Bevakningarna sparas här.|Vi skickar inga notiser. Här ser du direkt om priset har sänkts eller om något är nytt.]]</p>
   </section>`;
   T.kop=`<section class="gk wide"><span class="mono">Kvitton</span><h2 class="gk-h">${S.orders.length?"Dina köp":"Inga köp än"}</h2>
     ${S.orders.map(o=>orderCard(o)).join("")||'<p class="gk-empty">Dina kvitton samlas här, med knappen för att ångra ett köp.</p><a class="small-btn gk-vidare" href="handla/">Se alla glas</a>'}
@@ -158,7 +165,7 @@ function renderGlasskap(){
   const acct=authOn()?(u?`<section class="gk wide acct"><div><span class="mono">Ditt konto</span><h2 class="gk-h">${esc(u.displayName||"Inloggad")}</h2><p style="color:var(--ink2)">${esc(u.email||"")}${u.email&&!u.emailVerified&&u.providerData[0]?.providerId==="password"?" · bekräfta e-posten via länken vi skickade":""}</p></div><div class="pdp-actions"><button class="small-btn" data-accname>Ändra namn</button>${u.providerData[0]?.providerId==="password"?`<button class="small-btn" data-accmail="pass">Byt lösenord</button>${u.emailVerified?"":`<button class="small-btn" data-accmail="mail">Skicka länken igen</button>`}`:""}<button class="small-btn" data-logout>Logga ut</button><button class="small-btn" data-delacc>Radera konto</button></div></section>`
     :`<section class="gk wide acct acct-out"><div><span class="mono">Konto</span><h2 class="gk-h">Spara ditt glasskåp på alla enheter.</h2><p style="color:var(--ink2)">Skapa ett gratis konto med Google eller e-post. Det du redan sparat här följer med.</p></div><div class="pdp-actions"><button class="btn btn-google" data-login="google">${GSVG} Fortsätt med Google</button><button class="btn btn-ghost" data-login="in">Logga in med e-post</button></div></section>`)
     :`<section class="gk wide acct"><div><span class="mono">Ditt konto</span><h2 class="gk-h">${window.claude?"Inloggad via Claude":"Inloggning kommer snart"}</h2><p style="color:var(--ink2)">${window.claude?"Glasskåpet sparas på ditt Claude-konto.":"Tills dess sparas allt i den här webbläsaren."}</p></div></section>`;
-  T.konto=acct+`<section class="gk wide" style="display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap"><div><span class="mono">Din data</span><p style="color:var(--ink2);margin-top:6px">${cloud.on?"Sparas privat på ditt konto. Bara du kan se den.":"Sparas bara i den här webbläsaren. Logga in för att spara på ditt konto."}</p></div><button class="small-btn" id="gkWipe">Radera all min data</button></section>`;
+  T.konto=acct+`<section class="gk wide" style="display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap"><div><span class="mono">Din data</span><p style="color:var(--ink2);margin-top:6px">${cloud.on?"Sparas privat på ditt konto. Bara du kan se den.":"Sparas bara i den här webbläsaren. Logga in för att spara på ditt konto."}</p></div><div class="pdp-actions" style="margin:0"><button class="small-btn" id="gkData">Ladda ner min data</button><button class="small-btn" id="gkWipe">Radera all min data</button></div></section>`;
   /* Inloggningsrutan ligger under flikarna och bara på Översikt. Konto har sin egen */
   el.innerHTML=head+tabs+(!T[gkTab]||gkTab==="oversikt"?guestBar:"")+`<div class="gk-grid" id="gkPanel">${T[gkTab]||T.oversikt}</div>`;
   if(gkTab==="glas"&&window.claude)renderPhotoOut();
@@ -211,6 +218,7 @@ $("#gk").addEventListener("click",e=>{
     /* En delad dukning: länken slutar fungera, så det krävs ett tryck till. Annars går det att ångra */
     if(x&&x.bord){if(!sd.dataset.sure){sure(sd,"Länken slutar fungera. Ta bort?");return}S.saved.splice(n,1);unshareBord(x.bord).catch(e=>console.warn("Den delade dukningen",e));save();return}
     takeAway("saved","Borttaget ur Sparade val",()=>S.saved.splice(n,1));return}
+  const ws=t.closest("[data-wsett]");if(ws){const w=S.watches[+ws.dataset.wsett];if(w){w.snap=watchSnap(watchP(w));delete w.id;delete w.price;save()}return}
   const wd=t.closest("[data-wdel]");if(wd){takeAway("watches","Du följer inte serien längre",()=>S.watches.splice(+wd.dataset.wdel,1));return}
   const dd=t.closest("[data-ddel]");if(dd){takeAway("dates","Datumet är borttaget",()=>S.dates.splice(+dd.dataset.ddel,1));return}
   if(t.closest("#photoDrop")){$("#photoIn").click();return}
@@ -218,6 +226,7 @@ $("#gk").addEventListener("click",e=>{
   const gp=t.closest("[data-gpres]");if(gp){const d=S.dates[+gp.dataset.gpres];if(d){[["gWho",d.who],["gOcc",d.occ],["gBud",d.budget]].forEach(([id,v])=>{const s=$("#"+id);if([...s.options].some(o=>o.value===String(v)))s.value=String(v)});renderGift()}return}
   const pa=t.closest("[data-photoadd]");if(pa){S.owned.push({name:photoState.name||SHNAME[pa.dataset.photoadd],shape:pa.dataset.photoadd,count:1});save();toast("Glaset finns nu i ditt glasskåp");return}
   const ps=t.closest("[data-pshape]");if(ps){photoState.shape=ps.dataset.pshape;renderPhotoOut();return}
+  if(t.closest("#gkData")){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.href=u;a.download="mitt-glasskap.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Filen med din data är sparad");return}
   if(t.closest("#gkWipe")){openModal(`<div class="co"><span class="mono">Radera data</span><h2 style="margin:8px 0 12px">Radera allt i Mitt glasskåp?</h2><p class="lead">Favoriter, listor, glas, sparade val${POINTS_ON?", poäng":""} och kvitton tas bort${cloud.on?" från ditt konto och den här webbläsaren":" från den här webbläsaren"}. Det går inte att ångra.</p><div class="pdp-actions" style="margin-top:20px"><button class="btn btn-ink" id="wipeYes">Ja, radera allt</button><button class="btn btn-ghost" data-mclose>Avbryt</button></div></div>`,"Radera data","wipe");
     $("#wipeYes").addEventListener("click",()=>{if(AUTH.user&&AUTH.rt)unshareAll().catch(e=>console.warn("Något delat",e));S=DEF();save();closeModal();toast("All din data är raderad")});}
 });
@@ -231,15 +240,16 @@ function breakFlow(i){
   const o=S.owned[i],p=byId[o.id];
   const bought=p&&S.orders.some(ord=>!ord.withdrawn&&ord.lines.some(l=>l.id===p.id));
   openModal(`<div class="co"><span class="mono">Ersätt ett glas</span><h2 style="margin:8px 0 12px">Tråkigt med ${esc(p?p.name:qn(o.name))}.</h2>
-  ${bought?`<p class="lead">Glaset är köpt hos oss. Med krossgarantin skickar du en bild och får ett nytt glas utan kostnad.</p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-ink" id="brClaim">Skicka bild och beställ ersättning</button></div>`
+  ${bought&&KROSS?`<p class="lead">Glaset är köpt hos oss. Med krossgarantin skickar du en bild och får ett nytt glas utan kostnad.</p><div class="pdp-actions" style="margin-top:18px">${LIVE?`<a class="btn btn-ink" id="brMail" href="mailto:${esc(EPOST)}?subject=${encodeURIComponent("Ett glas gick sönder: "+p.name)}&body=${encodeURIComponent("Hej!\n\nEtt glas av "+p.name+" har gått sönder.\nOrdernummer: \n\nJag bifogar en bild.")}">Mejla en bild till oss</a>`:`<button class="btn btn-ink" id="brClaim">Skicka bild och beställ ersättning</button>`}</div>`
+  :p&&!inStock(p)?`<p class="lead"><span>${esc(p.name)} är slut just nu.</span> <span>Spara glaset, så ligger det kvar i Mitt glasskåp.</span></p><div class="pdp-actions" style="margin-top:18px"><button class="small-btn" data-fav="${p.id}" aria-pressed="${isFav(p.id)}">${heartSvg} Spara</button></div>`
   :p?`<p class="lead">${esc(p.name)} finns i butiken. ${p.pack===1?"Lägg ett nytt i varukorgen":"Glasen säljs i "+packTxt(p)+". Lägg en förpackning i varukorgen"}, så blir setet helt igen.</p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-primary" id="brBuy">Lägg i varukorgen, ${kr(p.price)}</button></div>`
   :`<p class="lead">Det här glaset finns inte i vårt sortiment. Här är glas med samma form.</p><div class="gk-list">${P.filter(x=>FAMILY[x.shape]===FAMILY[o.shape]).slice(0,3).map(x=>`<a class="gk-item" href="glas/${x.id}/" data-open="${x.id}"><img src="${img(x,true)}" alt=""><div><b>${esc(x.name)}</b><small>${kr(per(x))} per glas</small></div></a>`).join("")}</div>`}
   <p style="margin-top:14px"><button type="button" class="linkbtn" id="brLess">Räkna bara bort det från Mina glas</button></p>
-  <p class="note" style="margin-top:14px">${bought?"Visningsversion: krossgarantin är ett exempel och ingen beställning skickas.":"Visningsversion: ingen beställning skickas."}</p></div>`,"Ersätt ett glas","break");
-  $("#brClaim")?.addEventListener("click",()=>{$("#mbody").innerHTML=`<div class="co" style="text-align:center"><h2 style="margin:12px 0">Ersättningen är beställd.</h2><p class="lead" style="margin:0 auto">Skärvorna behöver vi inte.</p><p class="note" style="margin-top:12px">Visningsversion: inget skickas.</p><div class="pdp-actions" style="justify-content:center;margin-top:20px"><button class="btn btn-ghost" data-mclose>Stäng</button></div></div>`;save()});
+  ${bought?`<p class="note" style="margin-top:14px">Var glaset trasigt redan när det kom? Då har du rätt att reklamera enligt lag. <a href="villkor/" data-lj="l-reklamation" data-mclose>Läs om reklamation</a></p>`:""}${LIVE?"":`<p class="note" style="margin-top:14px">${bought?"Visningsversion: krossgarantin är ett exempel och ingen beställning skickas.":"Visningsversion: ingen beställning skickas."}</p>`}</div>`,"Ersätt ett glas","break");
+  $("#brClaim")?.addEventListener("click",()=>{$("#mbody").innerHTML=`<div class="co" style="text-align:center"><h2 style="margin:12px 0">Ersättningen är beställd.</h2><p class="lead" style="margin:0 auto">Skärvorna behöver vi inte.</p>[[v:<p class="note" style="margin-top:12px">Visningsversion: inget skickas.</p>|]]<div class="pdp-actions" style="justify-content:center;margin-top:20px"><button class="btn btn-ghost" data-mclose>Stäng</button></div></div>`;save()});
   const less=()=>{const k=S.owned.indexOf(o);if(k<0)return;o.count--;if(o.count<=0)S.owned.splice(k,1);save()};
   $("#brLess").addEventListener("click",()=>{less();closeModal();toast(o.count>0?"Borträknat. Du har "+o.count+" kvar.":"Borträknat. Det var det sista.")});
-  $("#brBuy")?.addEventListener("click",()=>{less();closeModal();addCart(p.id,1)});
+  $("#brBuy")?.addEventListener("click",()=>{if(addCart(p.id,1)===false)return;less();closeModal()});
 }
 /* Foto av eget glas */
 $("#photoIn").addEventListener("change",async e=>{
@@ -308,23 +318,34 @@ const lnk=(href,txt,lj)=>`<a class="small-btn" href="${href}"${lj?` data-lj="${l
 function serviceAnswer(t){
   const vk=vardagKop(t);if(vk)return vk;
   const broke=/trasig|krossa|gick sönder|gått sönder|slagit sönder|i kras(?![a-zåäö])|går sönder i|sprucke|sprick(?:a|or)(?![a-zåäö])|skadat|tappa(?:t|de)|slog sönder/.test(t);
-  if(/spåra|spårning|var är (?:mitt|min|mina|vårt) ?(?:paket|order|beställning|glas|leverans)|orderstatus|status på|(?:paket|order|beställning|leverans|glas)(?:et|en)? (?:har |är )?(?:fortfarande )?(?:inte|aldrig|ej) (?:har )?(?:kommit|dykt upp|levererat|framme|fram(?![a-zåäö]))|försena/.test(t))return `<p>Varje paket får egen spårning, och länken kommer i mejlet när paketet skickas. Dina köp ligger i Mitt glasskåp.</p><p class="note">Visningsversion: inget skickas än.</p>`+lnk("glasskap/","Öppna Mitt glasskåp")+lnk("om/","Kontakta oss");
-  if(/presentinslag|present ?papper|slå(?:r)? (?:ni )?in |inslaget|inslagna/.test(t))return ADDP.wrap===null?`<p>Presentinslagning finns inte just nu.</p>`:`<p>Ja. Presentinslagning med kort kostar ${kr(ADDP.wrap)} per förpackning. Du väljer den på glasets sida, innan du lägger glaset i varukorgen.</p><p class="note">Visningsversion: priset är ett exempel.</p>`+lnk("present/","Öppna Presentguiden");
+  if(/spåra|spårning|var är (?:mitt|min|mina|vårt) ?(?:paket|order|beställning|glas|leverans)|orderstatus|status på|(?:paket|order|beställning|leverans|glas)(?:et|en)? (?:har |är )?(?:fortfarande )?(?:inte|aldrig|ej) (?:har )?(?:kommit|dykt upp|levererat|framme|fram(?![a-zåäö]))|försena/.test(t))return `<p>Varje paket får egen spårning, och länken kommer i mejlet när paketet skickas. Dina köp ligger i Mitt glasskåp.</p>[[v:<p class="note">Visningsversion: inget skickas än.</p>|]]`+lnk("glasskap/","Öppna Mitt glasskåp")+lnk("om/","Kontakta oss");
+  if(/presentinslag|present ?papper|slå(?:r)? (?:ni )?in |inslaget|inslagna/.test(t))return ADDP.wrap===null?`<p>Presentinslagning finns inte just nu.</p>`:`<p>Ja. Presentinslagning med kort kostar ${kr(ADDP.wrap)} per förpackning. Du väljer den på glasets sida, innan du lägger glaset i varukorgen.</p>[[v:<p class="note">Visningsversion: priset är ett exempel.</p>|]]`+lnk("present/","Öppna Presentguiden");
   if(/hämta (?:upp )?(?:i|själv|hos er|på) ?(?:butik|er|lager)?/.test(t)&&/butik|själv|hos er/.test(t))return `<p>Vi har ingen fysisk butik att hämta i. Du hämtar hos ett ombud eller i ett paketskåp nära dig, eller får glasen hem.</p>`+lnk("villkor/","Läs köpvillkoren","l-kop");
   if(/(?:^|\s)vas(?:er|en)?(?![a-zåäö])|ljusstak|tallrik|bestick|servis(?![a-zåäö]*glas)|porslin(?!s?kopp)|servett|kastrull/.test(t)&&!/glas/.test(t))return `<p>Vi säljer bara glas, koppar och karaffer. Porslinet, besticken och servetterna i Dukningsstudion är till för att visa hur bordet kan se ut.</p>`+lnk("handla/","Se alla glas");
   if(/(?:för|till|via|som|åt|mitt|vårt|ett) (?:mitt |vårt |ett |en )?(?:företag|restaurang|kontor)|företagsköp|företagskund|företagsfaktura|utan moms/.test(t)&&!/företagsgåva|present/.test(t))return `<p>Butiken är gjord för privatpersoner. Vill du köpa till ett företag eller en restaurang, hör av dig till oss.</p>`+lnk("om/","Kontakta oss");
-  if(/utomlands|norge|danmark|åland|island|finland|tyskland|andra länder|inom eu/.test(t))return `<p>Vart vi kan skicka bestäms när avtalen med glasbruken är klara. Just nu är sajten gjord för leverans i Sverige.</p><p class="note">Visningsversion: inget skickas än.</p>`;
-  if(/frakt|leveranskostnad|kostar leverans/.test(t))return `<p>Frakten är ${kr(SHIP.skap)} till paketskåp, ${kr(SHIP.ombud)} till ombud och ${kr(SHIP.hem)} för hemleverans på kvällen. Över ${kr(SHIP.free)} är paketskåp och ombud fria.</p><p class="note">Visningsversion: priserna är exempel och inget skickas än.</p>`+lnk("villkor/","Läs köpvillkoren","l-kop");
-  if(/(?:när|hur snabbt|hur lång tid).{0,30}(?:pengar|återbetal)/.test(t))return `<p>Ångrar du ett köp ska pengarna komma tillbaka inom 14 dagar från att vi får veta det, enligt lag. Vi får vänta tills glasen har kommit tillbaka, eller tills du visar att du har skickat dem.</p><p class="note">Visningsversion: ingen betalning tas.</p>`+lnk("villkor/","Läs om ångerrätten","l-anger");
-  if((!broke||/ångra|ångerrätt/.test(t))&&/retur|lämna tillbaka|skicka tillbaka|ångra|ångerrätt|öppet köp|pengarna tillbaka/.test(t))return `${/grav(?:yr|er)|namn på/.test(t)?"<p>Ett glas med gravyr görs efter din beställning. Sådana varor omfattas normalt inte av ångerrätten, så läs texten en extra gång innan du beställer.</p>":""}<p>Du har 14 dagars ångerrätt enligt lag. Du ångrar med knappen Ångra avtalet här i sidfoten, eller vid köpet i Mitt glasskåp.</p><p class="note">60 dagars öppet köp är ett exempel i visningsversionen.</p>`+lnk("villkor/","Läs om ångerrätten","l-anger");
+  if(/utomlands|norge|danmark|åland|island|finland|tyskland|andra länder|inom eu/.test(t))return `<p>[[v:Vart vi kan skicka bestäms när avtalen med glasbruken är klara. Just nu är sajten gjord för leverans i Sverige.|Vi skickar bara inom Sverige.]]</p>[[v:<p class="note">Visningsversion: inget skickas än.</p>|]]`;
+  if(/frakt|leveranskostnad|kostar leverans/.test(t))return `<p>Frakten är ${kr(SHIP.skap)} till paketskåp, ${kr(SHIP.ombud)} till ombud och ${kr(SHIP.hem)} för hemleverans på kvällen. Över ${kr(SHIP.free)} är paketskåp och ombud fria.</p>[[v:<p class="note">Visningsversion: priserna är exempel och inget skickas än.</p>|]]`+lnk("villkor/","Läs köpvillkoren","l-kop");
+  if(/(?:när|hur snabbt|hur lång tid).{0,30}(?:pengar|återbetal)/.test(t))return `<p>Ångrar du ett köp ska pengarna komma tillbaka inom 14 dagar från att vi får veta det, enligt lag. Vi får vänta tills glasen har kommit tillbaka, eller tills du visar att du har skickat dem.</p>[[v:<p class="note">Visningsversion: ingen betalning tas.</p>|]]`+lnk("villkor/","Läs om ångerrätten","l-anger");
+  if((!broke||/ångra|ångerrätt/.test(t))&&/retur|lämna tillbaka|skicka tillbaka|ångra|ångerrätt|öppet köp|pengarna tillbaka/.test(t))return `${/grav(?:yr|er)|namn på/.test(t)?"<p>Ett glas med gravyr görs efter din beställning. Sådana varor omfattas normalt inte av ångerrätten, så läs texten en extra gång innan du beställer.</p>":""}<p>Du har 14 dagars ångerrätt enligt lag. Du ångrar med knappen Ångra avtalet här i sidfoten, eller vid köpet i Mitt glasskåp.</p>[[v:<p class="note">60 dagars öppet köp är ett exempel i visningsversionen.</p>|]]`+lnk("villkor/","Läs om ångerrätten","l-anger");
   if(/vad kostar (?:ett|era|de|dom|ert|glasen) ?(?:glas)?(?:en)?(?: ungefär| på ett ungefär| hos er)?(?:\?|$|\.)|samma pris|prisklass|(?:vad|var) ligger (?:priset|priserna|ni i pris)|hur dyra är (?:glasen|era glas|de|ni)/.test(t)){const L=P.filter(p=>p.cat!=="karaff").map(per);
     return `<p>Priset är olika för varje glas, från ${kr(Math.min(...L))} till ${kr(Math.max(...L))} per glas. Det står på varje kort, bredvid förpackningens pris.</p>`+lnk("handla/","Se alla glas")}
   if(/bara ett|ett enda|(?:köpa|beställa|ta) (?:till )?(?:bara|endast) (?:ett|en|två|tre|\d)|enstaka|styckvis|per styck|lösa glas|lösglas|köpa ett glas/.test(t))return `<p>Glasen säljs i förpackningar. Hur många som ingår står vid priset på varje glas, tillsammans med priset per glas.</p>${broke?"<p>Har du glaset i Mitt glasskåp trycker du på det och väljer Ett gick sönder.</p>":""}`+(broke?lnk("glasskap/","Öppna Mitt glasskåp"):lnk("handla/","Se alla glas"));
-  if(broke)return `<p>Har du glaset i Mitt glasskåp trycker du på det och väljer Ett gick sönder. Kom glaset trasigt i paketet har du rätt att reklamera enligt lag.</p><p class="note">Krossgarantin är ett exempel i visningsversionen.</p>`+lnk("glasskap/","Öppna Mitt glasskåp")+lnk("villkor/","Läs om reklamation","l-reklamation");
-  if(/leveranstid|hur snabbt|när kommer|hur lång tid|levereras|leverans/.test(t))return `<p>Leveranstiden står på varje glas sida, under köpknappen.</p><p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>`;
-  if(/betal|klarna|swish|faktura/.test(t))return `<p>I kassan väljer du mellan kort, Swish och Klarna.</p><p class="note">Visningsversion: ingen betalning tas.</p>`;
+  if(broke)return `<p>Har du glaset i Mitt glasskåp trycker du på det och väljer Ett gick sönder. Kom glaset trasigt i paketet har du rätt att reklamera enligt lag.</p>[[v:<p class="note">Krossgarantin är ett exempel i visningsversionen.</p>|]]`+lnk("glasskap/","Öppna Mitt glasskåp")+lnk("villkor/","Läs om reklamation","l-reklamation");
+  if(/leveranstid|hur snabbt|när kommer|hur lång tid|levereras|leverans/.test(t))return `<p>Leveranstiden står på varje glas sida, under köpknappen.</p>[[v:<p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>|]]`;
+  if(/betal|klarna|swish|faktura/.test(t))return `<p>I kassan kan du betala med: ${BETALT}.</p>[[v:<p class="note">Visningsversion: ingen betalning tas.</p>|]]`;
   return "";
 }
+/* Bly och ursprung: bara det som tillverkaren har lämnat. Tomt svar = uppgiften finns inte */
+function faktaSvar(t,p){
+  if(/bly(?!g)/.test(t)){
+    if(p)return p.lead?`<p>${esc(p.name)}: <span>${leadTxt(p)}.</span></p>`+prodMini(p):"";
+    const K=P.filter(x=>x.lead);if(!K.length)return"";const F=K.filter(x=>x.lead==="fritt");
+    return `<p>${F.length===P.length?"Ja, alla glas i butiken är blyfria enligt tillverkarna.":`${F.length} av ${P.length} glas är blyfria enligt tillverkaren. För de andra står det på glasets sida.`}</p>`+(F.length<P.length?stockFirst(F).slice(0,3).map(x=>prodMini(x)).join(""):"")}
+  if(p)return p.origin?`<p>${esc(p.name)} <span>tillverkas i ${esc(p.origin)}.</span></p>`+prodMini(p):"";
+  const O=P.filter(x=>x.origin);if(!O.length)return"";
+  const land=[...new Set(O.map(x=>x.origin))],sv=/svensk/.test(t)?"Sverige":land.find(l=>t.includes(l.toLowerCase())),L=sv?O.filter(x=>x.origin===sv):[];
+  if(sv)return L.length?`<p>De här tillverkas i ${esc(sv)}:</p>`+stockFirst(L).slice(0,3).map(x=>prodMini(x)).join(""):`<p>Inget glas i butiken tillverkas i ${esc(sv)}, så vitt vi vet.</p>`;
+  return `<p>Glasen i butiken tillverkas i: ${esc(listJoin(land))}. Landet står på varje glas sida.</p>`}
 /* Rätt guide ur Journalen för en fråga: ord i rubriken väger tyngst */
 const GSTOP=/^(och|eller|att|det|den|för|med|som|till|vad|hur|när|ska|jag|man|ett|har|inte|glas|glaset|glasen|vilket|vilka|mellan|bör|vid|från|kan|vill|dina|mina|vara|bra)$/;
 function guideFor(t){const W=[...new Set(t.split(/[^a-zåäöé]+/).filter(w=>w.length>2&&!GSTOP.test(w)))];let best=null,bs=0;
@@ -343,18 +364,21 @@ function answer(raw){
     if(bad.length&&!VOCAB.some(([k,,r])=>k==="drink"&&r.test(rest)))return `<p>Då hoppar vi över det. Vad dricker du gärna i stället?</p>`+stockFirst(P.filter(p=>p.cat!=="karaff"&&!bad.some(d=>p.cat===d||p.drinks.includes(d)))).sort((a,b)=>b.pop-a.pop).slice(0,3).map(p=>prodMini(p)).join("");
     if(bad.length&&raw!==rest)return answer(rest)}
   if(/i lager|slutsål|(?:finns|är) .{0,30}(?:slut|kvar)(?![a-zåäö])/.test(t)&&!/skåp|sönder/.test(t)){
-    if(names.length)return names.slice(0,3).map(p=>`<p>${esc(p.name)} ${inStock(p)?"finns i lager.":"är slut just nu."}</p>`+prodMini(p)).join("")+`<p class="note">Visningsversion: lagret är ett exempel.</p>`;
-    const out=P.filter(p=>!inStock(p));return `<p>${out.length?"Slut just nu är "+esc(qn(out.slice(0,5).map(p=>p.name).join(", ")))+". Resten finns i lager.":"Alla glas i butiken finns i lager."}</p><p class="note">Visningsversion: lagret är ett exempel.</p>`+lnk("handla/","Se alla glas")}
+    if(names.length)return names.slice(0,3).map(p=>`<p>${esc(p.name)} ${inStock(p)?"finns i lager.":"är slut just nu."}</p>`+prodMini(p)).join("")+`[[v:<p class="note">Visningsversion: lagret är ett exempel.</p>|]]`;
+    const out=P.filter(p=>!inStock(p));return `<p>${out.length?"Slut just nu är "+esc(qn(out.slice(0,5).map(p=>p.name).join(", ")))+". Resten finns i lager.":"Alla glas i butiken finns i lager."}</p>[[v:<p class="note">Visningsversion: lagret är ett exempel.</p>|]]`+lnk("handla/","Se alla glas")}
   const pk=/hur många (?:glas )?(?:är det |ingår |finns det |får (?:man|jag) |är )?(?:i|per) (?:en |ett |varje |förpackningen)?\s?(?:förpackning|paket|kartong|låda|ask)?|hur många (?:glas )?ingår|förpackningsstorlek/.test(t)&&/förpackning|paket|kartong|låda|ask(?![a-zåäö])|ingår/.test(t)||/\d\s?-?\s?pack(?![a-zåäö])/.test(t)&&!drinkKeys(t).length;
   if(pk){if(named)return `<p>${esc(named.name)}: <span>${packTxt(named)}</span>, <span>${kr(named.price)}</span>.</p>`+prodMini(named);
     const n=[...new Set(P.map(p=>p.pack))].sort((a,b)=>a-b);return `<p>Det är olika. Förpackningarna i butiken har ${n.length>1?n.slice(0,-1).join(", ")+" eller "+n[n.length-1]:n[0]} glas. Antalet står vid priset, tillsammans med priset per glas.</p>`+lnk("handla/","Se alla glas")}
   if(/dyrast|högst pris|exklusivaste/.test(t)&&!named)return `<p>Högst pris per glas i sortimentet:</p>`+stockFirst(P.filter(p=>p.cat!=="karaff").sort((a,b)=>per(b)-per(a))).slice(0,3).map(p=>prodMini(p)).join("");
   const kloka=smartAnswer(t,raw)||(names.length?"":vardagGlas(t));if(kloka)return kloka;
-  if(/(?:^|[^a-zåäö])(?:vikt(?:en)?|väger|gram)(?![a-zåäö])/.test(t))return esc(named?"Vikten för "+named.name+" har vi inte verifierad än, så jag vill inte gissa.":"Vikten har vi inte verifierad i produktdatan än, så jag vill inte gissa.")+(named?prodMini(named):"");
-  if(/bly(?!g)|ursprung|tillverka(?:s|d|de) i|gjord(?:a|t)? i |varifrån kommer|svenska glas|vilket land/.test(t))return "Den uppgiften har vi inte verifierad i produktdatan än, så jag vill inte gissa. Vi lägger bara upp fakta från tillverkaren.";
+  if(/(?:^|[^a-zåäö])(?:vikt(?:en)?|väger|gram)(?![a-zåäö])/.test(t)){const W=P.filter(p=>p.weight&&p.cat!=="karaff").sort((a,b)=>a.weight-b.weight);
+    if(named&&named.weight)return `<p>${esc(named.name)} <span>väger ${weightTxt(named)}, enligt tillverkaren.</span></p>`+prodMini(named);
+    if(!named&&W.length)return `<p>De här väger minst, enligt tillverkaren:</p>`+W.slice(0,3).map(p=>`<p><b>${esc(p.name)}</b><br><span>${weightTxt(p)}</span></p>`+prodMini(p)).join("");
+    return esc(named?"Vikten för "+named.name+" har vi inte verifierad än, så jag vill inte gissa.":"Vikten har vi inte verifierad i produktdatan än, så jag vill inte gissa.")+(named?prodMini(named):"")}
+  if(/bly(?!g)|ursprung|tillverka(?:s|d|de) i|var (?:tillverkas|görs|kommer glasen)|gjord(?:a|t)? i |varifrån kommer|svenska glas|vilket land/.test(t)){const f=faktaSvar(t,named);if(f)return f;return "Den uppgiften har vi inte verifierad i produktdatan än, så jag vill inte gissa. Vi lägger bara upp fakta från tillverkaren."}
   /* En fråga om ett visst glas besvaras först, med det som står i produktdatan */
   if(named){const p=named,head=`<b>${esc(p.name)}</b>`;
-    if(/mått|hög|höjd|bred|rymmer|volym|hur stor/.test(t))return head+`<p>${cm(p.h)} hög, ${cm(p.d)} bred och rymmer ${cl(p.vol)}.</p><p class="note">Måtten är exempel i visningsversionen.</p>`+prodMini(p);
+    if(/mått|hög|höjd|bred|rymmer|volym|hur stor/.test(t))return head+`<p>${cm(p.h)} hög, ${cm(p.d)} bred och rymmer ${cl(p.vol)}.</p>[[v:<p class="note">Måtten är exempel i visningsversionen.</p>|]]`+prodMini(p);
     if(/pris|kostar|kosta(?![a-zåäö])/.test(t))return head+`<p>${kr(p.price)} för ${packTxt(p)}.</p>`+prodMini(p);
     if(/diskmaskin|diska|sköt|tvätta|rengör/.test(t)&&!/passar/.test(t))return head+`<p>${careTxt(p)}</p>`+prodMini(p);
     return head+(p.why?`<p>${esc(p.why)}</p>`:"")+`<p><span>Passar till:</span> ${drinkList(p).map(d=>`<span>${esc(d)}</span>`).join(", ")}.</p><p>${careTxt(p)}</p>`+prodMini(p)}
@@ -366,9 +390,11 @@ function answer(raw){
   if(/mitt set|min stil|komplettera|lägga till|vad mer|passar mig/.test(t))return setAdvice();
   /* Frågor om köpet, om ett märke, om många gäster och om kunskap går före förslagen på glas */
   const svc=budget?"":serviceAnswer(t);if(svc)return svc;
-  const br=BRANDS.find(b=>new RegExp("(?:^|[^a-zåäö])"+b[0].toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?:$|[^a-zåäö])").test(t));
-  if(br){const own=P.filter(p=>(p.brand||"").toLowerCase()===br[0].toLowerCase());
-    return own.length?`<p>Från ${esc(qn(br[0]))} har vi:</p>`+own.slice(0,3).map(p=>prodMini(p)).join(""):`<p>${esc(qn(br[0]))} finns inte i sortimentet än. Bevaka märket under Varumärken, så sparas det i Mitt glasskåp.</p>`+lnk("varumarken/","Öppna Varumärken")}
+  const mk=brandsIn(raw)[0],br=mk?[mk]:BRANDS.find(b=>new RegExp("(?:^|[^a-zåäö])"+b[0].toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?:$|[^a-zåäö])").test(t));
+  if(br){const own=P.filter(p=>p.brand===br[0]),n0=esc(qn(br[0]));let U=own;
+    if(drinks.length)U=own.filter(p=>drinks.some(d=>p.drinks.includes(d)||p.cat===d));
+    if(budget){const c=p=>/per glas|styck/.test(t)?per(p):Math.ceil((cnt||p.pack)/p.pack)*p.price;U=(U.length?U:own).filter(p=>c(p)<=budget)}
+    return own.length?`<p>${U.length?`Från ${n0} har vi:`:`Just det har vi inte från ${n0}. De här glasen har vi:`}</p>`+stockFirst(U.length?U:own).slice(0,3).map(p=>prodMini(p)).join("")+(own.length>3?`<a class="small-btn" href="handla/" data-go="marke:${esc(br[0])}">Se alla från ${n0}</a>`:""):`<p>${esc(qn(br[0]))} finns inte i sortimentet än. Bevaka märket under Varumärken, så sparas det i Mitt glasskåp.</p>`+lnk("varumarken/","Öppna Varumärken")}
   /* Frågor om sajten och verktygen, och allmänna frågor om glas och dryck, besvaras ur kunskapsbanken (052-kunskap.js).
      Ber kunden om glas till en dryck svarar vi med glasen, om det inte är en fråga om varför eller hur. */
   if(mine&&!/vad är|hur fungerar|vad finns|logga|konto/.test(t)){const r=recommend(3,S.owned.map(o=>o.id));return (S.owned.length?`Du har ${S.owned.length} sorters glas i Mitt glasskåp. Det här kompletterar dem:`:"Du har inga glas i Mitt glasskåp än. Det här är bra att börja med:")+r.map(x=>prodMini(x.p)).join("")}
@@ -394,7 +420,7 @@ function answer(raw){
   if(drinks.includes("vin")&&red!==white){const k=red?"rott":"vitt";L.sort((a,b)=>b.drinks.includes(k)-a.drinks.includes(k))}
   if(wantDish)L=L.filter(p=>p.props.includes("diskmaskin"));
   if(farg&&L.some(p=>p.props.includes("fargat")))L=L.filter(p=>p.props.includes("fargat"));
-  if(drinks.length&&/mått|hur (?:stor|hög)|storlek/.test(t)&&L.length)return `<p>Så här stora är de:</p>`+stockFirst(L).slice(0,3).map(p=>`<p><b>${esc(p.name)}</b><br><span>${cl(p.vol)}</span>, <span>${cm(p.h)} hög</span>, <span>${cm(p.d)} bred</span></p>`+prodMini(p)).join("")+`<p class="note">Måtten är exempel i visningsversionen.</p>`;
+  if(drinks.length&&/mått|hur (?:stor|hög)|storlek/.test(t)&&L.length)return `<p>Så här stora är de:</p>`+stockFirst(L).slice(0,3).map(p=>`<p><b>${esc(p.name)}</b><br><span>${cl(p.vol)}</span>, <span>${cm(p.h)} hög</span>, <span>${cm(p.d)} bred</span></p>`+prodMini(p)).join("")+`[[v:<p class="note">Måtten är exempel i visningsversionen.</p>|]]`;
   if(thin)L.sort((a,b)=>(b.props.includes("munblast")+b.props.includes("kristall"))-(a.props.includes("munblast")+a.props.includes("kristall")));
   if(gift)L.sort((a,b)=>b.occ.includes("present")-a.occ.includes("present"));
   const tough=/tålig|hållbar|slitstark|inte går sönder|stryktålig|tål att .{0,14}(?:tapp|stöt|fall)|tål (?:barn|slag|stötar)/.test(t);
@@ -411,7 +437,7 @@ function answer(raw){
     if(/populär|bästsälj|mest sålda|rekommendera|snygg|tips på glas|vad ska jag köpa|något fint/.test(t)&&!guide)return `<p>Här är några av våra favoriter:</p>`+[...P].filter(p=>p.cat!=="karaff").sort((a,b)=>b.pop-a.pop).slice(0,3).map(p=>prodMini(p)).join("")+`<p class="note">Berätta vad du ska dricka, så blir förslaget mer träffsäkert.</p>`;
   }
   if(!drinks.length&&!budget&&!wantDish&&!gift&&!farg&&!thin&&!tough)return guide?guideMsg(guide):forstarInte();
-  if(!L.length)return "Det har jag inget bra svar på i visningsversionens sortiment. Prova att beskriva drycken, så hittar jag närmaste alternativ.";
+  if(!L.length)return "Det har jag inget bra svar på i vårt sortiment. Prova att beskriva drycken, så hittar jag närmaste alternativ.";
   /* Utan antal räknar vi en förpackning. Det som ryms i budgeten visas först, och bara det om något ryms. */
   const packsOf=p=>Math.ceil((cnt||p.pack)/p.pack),cost=p=>packsOf(p)*p.price,each=p=>p.price/p.pack,fits=p=>!budget||cost(p)<=budget,any=L.some(fits);
   /* Ryms ingen hel förpackning men glasen gör det räknat per glas, visar vi dem och säger det rakt ut. */
@@ -420,7 +446,7 @@ function answer(raw){
   const intro=budget?(cnt?`<p>För ${cnt} glas och ${kr(budget)} blir det ${kr(Math.round(budget/cnt))} per glas.</p>`:"")+`<p>${any?(cnt?"Det här passar:":"Det här ryms i budgeten:"):perGlas?"Ingen hel förpackning ryms i budgeten. Räknat per glas ryms de här:":"Inget ryms i budgeten. Närmast är:"}</p>`:`<p>${L.length===1?"Här är ett förslag":"Här är "+L.length+" förslag"}${cnt?" för "+cnt+" glas":""}:</p>`;
   return (kulor?`<p>Vilka färger som finns ser du på varje glas. Här är glasen i färg:</p>`:"")+(tough?`<p class="note">Hur tåligt ett glas är står inte i produktdatan än, så det vill jag inte gissa. De här är gjorda för vardagen.</p>`:"")+intro+L.map(p=>prodMini(p,packsOf(p)).replace("</small>",`${budget||cnt?` · <span>${kr(cost(p))} totalt</span>${fits(p)||perGlas?"":` · <span>över budget</span>`}`:""}</small>`)).join("")+(L[0].why?`<p style="margin-top:8px">${esc(L[0].why)}</p>`:"")+(guide?`<p style="margin-top:8px">${lnk("journal/"+guide[5]+"/",esc(guide[2]))}</p>`:"");
 }
-const SYS=`Du är Glassommelieren hos SKÅL & CO, en svensk webbutik som säljer glas, koppar och karaffer från europeiska glasbruk. Det här är en visningsversion med ett litet exempelsortiment.
+const SYS=`Du är Glassommelieren hos SKÅL & CO, en svensk webbutik som säljer glas, koppar och karaffer från europeiska glasbruk. [[v:Det här är en visningsversion med ett litet exempelsortiment.|Butiken är öppen.]]
 Regler:
 1. Svara kort och vänligt på enkel svenska, högst 110 ord. Använd aldrig tankstreck.
 2. Använd bara fakta som verktygen ger. Gissa aldrig material, bly, ursprung, vikt eller diskmaskin. Saknas en uppgift, säg att den inte är verifierad än.
@@ -431,7 +457,7 @@ Regler:
 7. Allmänna frågor om glas, dryck, servering, skötsel och dukning får du svara på med allmän kunskap. Säg aldrig att ett visst glas har en egenskap som inte står i produktdatan.
 8. Frågor om sajten, verktygen, kontot och köpet: hämta svaret med site_info och länka gärna till rätt sida.
 9. Frågor som inte handlar om glas, dryck, dukning eller butiken: svara artigt att du bara kan hjälpa till med det.`;
-const pub=p=>({id:p.id,namn:p.name,material:p.mat,serie:p.series,volym_cl:p.vol,hojd_cm:p.h,diameter_cm:p.d,forpackning:p.pack,pris_kr:p.price,pris_per_glas:Math.round(per(p)),i_lager:inStock(p)?"ja":"nej, slut just nu",diskmaskin:dish(p)===1?"ja enligt tillverkaren":dish(p)===0?"nej, handdisk":"inte verifierat",egenskaper:p.props.map(x=>PROPS[x]),passar_till:p.drinks.map(d=>DRINKN[d]),stil:p.style.map(s=>STYLEN[s]),tillfallen:p.occ,varfor:p.why});
+const pub=p=>({id:p.id,namn:p.name,material:p.mat,serie:p.series,volym_cl:p.vol,hojd_cm:p.h,diameter_cm:p.d,forpackning:p.pack,pris_kr:p.price,pris_per_glas:Math.round(per(p)),i_lager:inStock(p)?"ja":"nej, slut just nu",diskmaskin:dish(p)===1?"ja enligt tillverkaren":dish(p)===0?"nej, handdisk":"inte verifierat",egenskaper:p.props.map(x=>PROPS[x]),vikt:weightTxt(p)||"inte verifierat",bly:leadTxt(p)||"inte verifierat",tillverkningsland:p.origin||"inte verifierat",marke:p.brand||null,passar_till:p.drinks.map(d=>DRINKN[d]),stil:p.style.map(s=>STYLEN[s]),tillfallen:p.occ,varfor:p.why});
 const TOOLS_AI=[
  {name:"search_products",description:"Sök i sortimentet. Alla fält är frivilliga.",inputSchema:{type:"object",properties:{drink:{type:"string",enum:Object.keys(DRINKN)},max_per_glass:{type:"number"},dishwasher:{type:"boolean"},style:{type:"string",enum:Object.keys(STYLEN)},occasion:{type:"string",enum:["vardag","middag","fest","hemmabar","frukost","present"]}}},
   execute:(i={})=>{let L=P.filter(p=>(!i.drink||p.drinks.includes(i.drink)||p.cat===i.drink)&&(!i.max_per_glass||per(p)<=i.max_per_glass)&&(i.dishwasher!==true||p.props.includes("diskmaskin"))&&(!i.style||p.style.includes(i.style))&&(!i.occasion||p.occ.includes(i.occasion)));if(i.drink!=="karaff")L=L.filter(p=>p.cat!=="karaff"||i.drink==="karaff");return {antal:L.length,produkter:L.map(pub)}}},
@@ -468,7 +494,7 @@ renderSugg();
 msgs.addEventListener("click",e=>{const b=e.target.closest("[data-cq]");if(b)ask(b.textContent,b.dataset.cq)});
 $("#sugg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent,b.dataset.cq,"notr" in b.dataset)});
 $("#concForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#concIn").value.trim();if(v){ask(v.slice(0,500),null,true);$("#concIn").value=""}});
-async function setConcMode(){const s=await getSample();$("#concMode").textContent=s?"Drivs av Claude. Svarar bara utifrån vårt sortiment.":"Svarar utifrån vårt sortiment. Visningsversion."}
+async function setConcMode(){const s=await getSample();$("#concMode").textContent=s?"Drivs av Claude. Svarar bara utifrån vårt sortiment.":"Svarar utifrån vårt sortiment.[[v: Visningsversion.|]]"}
 /* Det första man ser: glasen för de vanligaste dryckerna, i stället för en tom yta */
 const concStart=()=>`<div class="conc-start" role="group" aria-label="Vad ska du dricka?">${[["Rött vin","rott",.4,"#8a2435"],["Vitt vin","vitt",.4,"#d2b362"],["Bubbel","flojt",.75,"#dcbc6c"],["Whisky","whisky",.25,"#b8722a"],["Drink","cocktail",.7,"#cfcbaa"],["Kaffe","dubbel",.8,"#5b3521"]].map(([n,s,f,c])=>`<button type="button" data-cq="${n==="Drink"?"Cocktail":n}">${glasF(s,f,c)}<span>${n}</span></button>`).join("")}</div>`;
 let concFrom=null;
@@ -588,7 +614,6 @@ viewHooks.varumarken=renderBrands;
 onState(()=>{if(curView==="hem"){renderForDig()}});
 setSkin(root.dataset.skin||"dark");
 renderSeason();renderFinder(true);renderCart();refreshHearts();
-try{const ld=document.createElement("script");ld.type="application/ld+json";ld.textContent=JSON.stringify({"@context":"https://schema.org","@type":"ItemList","name":"Glas hos SKÅL & CO","itemListElement":P.map((p,i)=>({"@type":"ListItem","position":i+1,"item":{"@type":"Product","name":p.name,"image":new URL("assets/p-"+p.img+"-1200.webp",BASE).href,"url":urlFor("p-"+p.id),"description":p.why,"material":p.mat,"category":DRINKN[p.cat]||p.cat,"offers":{"@type":"Offer","price":p.price,"priceCurrency":"SEK","availability":"https://schema.org/InStock"}}}))}).replace(/</g,"\\u003c");document.head.appendChild(ld)}catch(e){}
 $$(".rv").forEach(el=>io.observe(el));
 loadGTM();
 route();

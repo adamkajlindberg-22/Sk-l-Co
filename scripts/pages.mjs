@@ -1,21 +1,18 @@
-// Skapar en HTML-fil per sida och produkt från docs/index.html, så att varje adress
+// Skapar en HTML-fil per sida och produkt från docs/index.html (som build.mjs gör av src/index.html), så att varje adress
 // (till exempel /handla/ och /glas/bourgogne/) har egen titel, beskrivning och kanonisk adress.
 // Skapar också sitemap.xml, robots.txt och 404.html. Körs av build.mjs.
-// Egen domän: sätt SITE, till exempel SITE=https://skalco.se/ npm run build
+// Egen domän: "adress" i butik.json
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
+import { B, FLAGGA, P, kod } from "./butik.mjs";
 
-const SITE = (process.env.SITE || "https://adamkajlindberg-22.github.io/Sk-l-Co/").replace(/\/?$/, "/");
+const SITE = B.adress;
 const docs = new URL("../docs/", import.meta.url);
-const tpl = readFileSync(new URL("index.html", docs), "utf8");
+const tpl = readFileSync(new URL("index.html", docs), "utf8").replace(/\n<!-- Byggd från src[^\n]*-->/, "");
 
-// Produktdata läses ur 01-core.js, så att den bara finns på ett ställe
-const core = readFileSync(new URL("../src/js/01-core.js", import.meta.url), "utf8");
-const start = core.indexOf("const P=[");
-const end = core.indexOf("\n];", start);
-const P = new Function("return " + core.slice(start + 8, end + 2))();
+const core = kod("01-core.js");
 
 // Kategorisidorna läses ur 02-pages.js, så att listan bara finns på ett ställe
-const pagesJs = readFileSync(new URL("../src/js/02-pages.js", import.meta.url), "utf8");
+const pagesJs = kod("02-pages.js");
 const literal = (src, name, close) => {
   const i = src.indexOf(`const ${name}=`);
   if (i < 0) throw new Error(name + " saknas");
@@ -24,12 +21,13 @@ const literal = (src, name, close) => {
 const CATPAGE = literal(pagesJs, "CATPAGE", "};");
 const CATINTRO = literal(pagesJs, "CATINTRO", "\n};");
 // Glasjournalens guider läses ur 04-tools.js: [ämne, lästid (räknas ut), rubrik, ingress, stycken, adress]
-const ART = literal(readFileSync(new URL("../src/js/04-tools.js", import.meta.url), "utf8"), "ART", "\n];");
+const ART = literal(kod("04-tools.js"), "ART", "\n];");
 ART.forEach(a => { a[1] = Math.max(1, Math.ceil([a[3], ...a[4]].join(" ").split(/\s+/).length / 200)) + " min"; });
 // Drinkbokens recept läses ur 043-drinkar.js
-const DRINKAR = literal(readFileSync(new URL("../src/js/043-drinkar.js", import.meta.url), "utf8"), "DRINKAR", "\n];");
+const DRINKAR = literal(kod("043-drinkar.js"), "DRINKAR", "\n];");
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...o }).replace(/</g, "\\u003c")}</script>`;
 const crumbs = list => ld({ "@type": "BreadcrumbList", itemListElement: list.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
+const clTxt = p => String(p.vol).replace(".", ",") + " cl";
 const inCat = (p, [t, f]) => t === "dryck" ? [...p.drinks, p.cat].includes(f) : t === "aktuellt" ? (f === "nytt" ? p.isNew : !!p.was) : p.props.includes(f);
 
 const VIEWS = {
@@ -61,7 +59,7 @@ function lead(view) {
 }
 
 function replaceTag(html, re, tag) {
-  if (!re.test(html)) throw new Error("Hittar inte " + re + " i docs/index.html");
+  if (!re.test(html)) throw new Error("Hittar inte " + re + " i src/index.html");
   return html.replace(re, tag);
 }
 
@@ -69,7 +67,7 @@ function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extra
   let h = tpl;
   const b = base || "../".repeat(depth);
   // <base> görs absolut direkt, så att den inte räknas om när adressen byts med pushState
-  h = replaceTag(h, /<base href="\.\/">/, `<base href="${b}">\n<!-- Byggd av scripts/pages.mjs från docs/index.html. Ändra i docs/index.html, inte här. -->`);
+  h = replaceTag(h, /<base href="\.\/">/, `<base href="${b}">\n<!-- Byggd av scripts/pages.mjs från src/index.html. Ändra där, inte här. -->`);
   h = replaceTag(h, /<title>[^<]*<\/title>/, `<title>${attr(title)}</title>`);
   h = replaceTag(h, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${attr(desc)}">`);
   h = replaceTag(h, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${attr(ogTitle || title)}">`);
@@ -133,7 +131,7 @@ function prodShell(h, p) {
   const alt = attr(p.name), one = p.day === false;
   const pic = `<script>(function(s){var l=${one ? "false" : 'document.documentElement.dataset.skin==="light"'};s.parentNode.innerHTML='<img src="assets/'+(l?"d-":"p-")+'${p.img}-1200.webp" alt="'+s.dataset.alt+'" fetchpriority="high">'})(document.currentScript)</script>`
     .replace("<script>", `<script data-alt="${alt}">`);
-  const body = `<div class="pdp"><div class="gal">${pdpTabs()}<div class="mstage" id="mstage">${pic}<noscript><img src="assets/p-${p.img}-1200.webp" alt="${alt}"></noscript></div><div class="thumbs"><button tabindex="-1" aria-hidden="true"></button></div></div><div class="body pdp-forst">${pdpTop(p)}</div></div>`;
+  const body = `<div class="pdp"><div class="gal">${pdpTabs()}<div class="mstage" id="mstage">${pic}<noscript><img src="assets/p-${p.img}-1200.webp" alt="${alt}"></noscript></div><div class="thumbs${B.lanserad && !(p.gallery || []).length ? " en" : ""}"><button tabindex="-1" aria-hidden="true"></button></div></div><div class="body pdp-forst">${pdpTop(p)}</div></div>`;
   h = replaceTag(h, /<div class="modal" id="modal" aria-hidden="true" inert>/, '<div class="modal open forst" id="modal" data-kind="product" aria-hidden="false">');
   h = replaceTag(h, /<div id="mbody"><\/div>/, () => `<div id="mbody">${body}</div>`);
   return replaceTag(h, /<body /, '<body class="ov ov-ruta" ');
@@ -164,13 +162,14 @@ function write(rel, html) {
   writeFileSync(u, html);
 }
 
+const itemList = (name, L) => ld({ "@type": "ItemList", name, itemListElement: L.slice(0, 100).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + "glas/" + p.id + "/", name: p.name })) });
 const urls = [SITE];
 // Den som får en skål ser en egen bild och rubrik i sms och chattar (bilden görs av npm run dela:drinkar)
 const EXTRA = { skal: { image: SITE + "assets/dela/skal.jpg", imageSize: [1200, 630], imageAlt: "Två champagneglas som skålar, med texten En skål till dig", ogTitle: "En skål till dig", ogDesc: "Öppna, häll upp och skåla tillbaka." } };
 for (const [v, name] of Object.entries(VIEWS)) {
   const url = SITE + v + "/";
   write(v + "/index.html", page({ depth: 1, title: `SKÅL & CO · ${name}`, desc: DESC[v] || lead(v) || name, url, show: v, noindex: NOT_IN_SITEMAP.has(v) && v !== "glasskap",
-    cards: v === "handla" ? P : null, ...(EXTRA[v] || {}), extraHead: crumbs([["Start", SITE], [name, url]]) }));
+    cards: v === "handla" ? P : null, ...(EXTRA[v] || {}), extraHead: crumbs([["Start", SITE], [name, url]]) + (v === "handla" ? "\n" + itemList("Glas hos SKÅL & CO", P) : "") }));
   if (!NOT_IN_SITEMAP.has(v)) urls.push(url);
 }
 
@@ -179,11 +178,12 @@ for (const [slug, filter] of Object.entries(CATPAGE)) {
   const url = SITE + "handla/" + slug + "/";
   const items = P.filter(p => inCat(p, filter));
   write(`handla/${slug}/index.html`, page({
-    depth: 2, title: `${name} · SKÅL & CO`, desc: `${head} ${text}`, url, show: "handla", shop: ["Handla · " + name, name + ". " + head, text], cards: items, chip: facetName(filter[1], name),
+    depth: 2, title: `${name} · SKÅL & CO`, desc: `${head} ${text}`, url, show: "handla", noindex: !items.length, shop: ["Handla · " + name, name + ". " + head, text], cards: items, chip: facetName(filter[1], name),
     extraHead: crumbs([["Start", SITE], ["Handla", SITE + "handla/"], [name, url]]) + "\n" +
-      ld({ "@type": "ItemList", name, itemListElement: items.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + "glas/" + p.id + "/", name: p.name })) }),
+      itemList(name, items),
   }));
-  urls.push(url);
+  // En kategori utan glas finns kvar för gamla länkar, men inte för sökmotorer
+  if (items.length) urls.push(url);
 }
 
 
@@ -236,12 +236,12 @@ for (const p of P) {
   const image = SITE + "assets/p-" + p.img + "-1200.webp";
   // Delningsbilden (npm run dela) är en JPG i 1200x630, som alla appar visar. Saknas den används fotot
   const share = existsSync(new URL(`../docs/assets/dela/${p.id}.jpg`, import.meta.url));
-  const desc = `${p.name}. ${p.mat}, ${p.vol} cl, ${p.pack === 1 ? "1 st" : p.pack + " st i förpackningen"}.${p.why ? " " + p.why : ""}`;
+  const desc = `${p.name}. ${p.mat}, ${clTxt(p)}, ${p.pack === 1 ? "1 st" : p.pack + " st i förpackningen"}.${p.why ? " " + p.why : ""}`;
   // Samma uppgifter som produktsidan visar. Inga betyg i strukturerad data.
   const product = {
-    "@type": "Product", name: p.name, sku: p.id, url, image, description: p.why || desc,
-    material: p.mat, ...(p.brand ? { brand: { "@type": "Brand", name: p.brand } } : {}),
-    offers: { "@type": "Offer", price: p.price, priceCurrency: "SEK", availability: "https://schema.org/InStock", url },
+    "@type": "Product", name: p.name, sku: p.sku || p.id, url, image, description: p.why || desc,
+    material: p.mat, ...(p.brand ? { brand: { "@type": "Brand", name: p.brand } } : {}), ...(p.ean ? { gtin: p.ean } : {}), ...(p.origin ? { countryOfOrigin: p.origin } : {}), ...(p.weight ? { weight: { "@type": "QuantitativeValue", value: p.weight, unitCode: "GRM" } } : {}),
+    offers: { "@type": "Offer", price: p.price, priceCurrency: "SEK", availability: "https://schema.org/" + (p.avail === false ? "OutOfStock" : "InStock"), url },
   };
   write(`glas/${p.id}/index.html`, page({
     depth: 2, title: `${p.name} · SKÅL & CO`, desc, url, show: "handla",
@@ -270,17 +270,17 @@ writeFileSync(new URL("sitemap.xml", docs),
 // llms.txt: en kort karta över sajten för AI-tjänster (https://llmstxt.org)
 writeFileSync(new URL("llms.txt", docs), [
   "# SKÅL & CO", "",
-  "> Webbutik för glas, koppar och karaffer. Vi guidar från dryck och tillfälle till rätt glas, över alla varumärken. Visningsversion: produkter och priser är exempel och inget säljs ännu.", "",
+  "> Webbutik för glas, koppar och karaffer. Vi guidar från dryck och tillfälle till rätt glas, över alla varumärken." + (FLAGGA.v ? " Visningsversion: produkter och priser är exempel och inget säljs ännu." : ""), "",
   "## Sidor", "",
   ...Object.entries(VIEWS).filter(([v]) => !NOT_IN_SITEMAP.has(v)).map(([v, name]) => `- [${name}](${SITE}${v}/)`), "",
   "## Kategorier", "",
-  ...Object.entries(CATPAGE).map(([slug, f]) => `- [${CATINTRO[f[1]][0]}](${SITE}handla/${slug}/): ${CATINTRO[f[1]][1]}`), "",
+  ...Object.entries(CATPAGE).filter(([, f]) => P.some(p => inCat(p, f))).map(([slug, f]) => `- [${CATINTRO[f[1]][0]}](${SITE}handla/${slug}/): ${CATINTRO[f[1]][1]}`), "",
   "## Glasjournalen", "",
   ...ART.map(a => `- [${a[2]}](${SITE}journal/${a[5]}/): ${a[3]}`), "",
   "## Drinkboken", "",
   ...DRINKAR.map(d => `- [${d.n}](${SITE}drinkar/${d.id}/): ${d.t}`), "",
-  "## Glas (exempel)", "",
-  ...P.map(p => `- [${p.name}](${SITE}glas/${p.id}/): ${p.mat}, ${p.vol} cl.${p.why ? " " + p.why : ""}`), "",
+  FLAGGA.v ? "## Glas (exempel)" : "## Glas", "",
+  ...P.map(p => `- [${p.name}](${SITE}glas/${p.id}/): ${p.mat}, ${clTxt(p)}.${p.why ? " " + p.why : ""}`), "",
 ].join("\n"));
 writeFileSync(new URL("robots.txt", docs), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 

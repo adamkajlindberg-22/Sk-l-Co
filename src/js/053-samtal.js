@@ -21,7 +21,7 @@ const poolOf=ks=>{const L=P.filter(p=>ks.length?ks.some(k=>p.drinks.includes(k)|
   rk=p=>Math.min(9,...ks.map(k=>{const i=p.drinks.indexOf(k);return i<0?(p.cat===k?0:9):i}));
   return stockFirst(L.sort((a,b)=>rk(a)-rk(b)||(a.cat!==(ks[0]||""))-(b.cat!==(ks[0]||""))||b.pop-a.pop))};
 /* En karaff räcker till sex, som i Dukningsstudion. Glasen räknas ett per person */
-const packsFor=(p,n)=>Math.min(24,Math.max(1,Math.ceil((n?p.cat==="karaff"?n/6:n:p.pack)/p.pack)));
+const packsFor=(p,n)=>Math.min(QMAX,Math.max(1,Math.ceil((n?p.cat==="karaff"?n/6:n:p.pack)/p.pack)));
 const minis=(L,n)=>L.map(p=>prodMini(p,n?packsFor(p,n):0).replace("</small>",(n?` · <span>${kr(packsFor(p,n)*p.price)} totalt</span>`:"")+"</small>")).join("");
 const btnCart=`<p style="margin-top:8px"><button class="small-btn" data-chcart>Öppna varukorgen</button></p>`;
 /* Vilket glas menar kunden? L är glasen, sure säger om det är klart vilket */
@@ -49,10 +49,10 @@ function putCart(L,c){
   const ok=[],no=[];
   /* "Med presentinslagning" följer med. Gravyren behöver en text och väljs på glasets sida */
   const wrap=!!c.wrap&&ADDP.wrap!==null;
-  L.forEach(p=>{const q=c.packs?Math.min(24,c.packs):packsFor(p,c.glas||CH.cnt||0);if(!inStock(p)||addCart(p.id,q,true,{wrap})===false)no.push(p);else ok.push([p,q])});
+  L.forEach(p=>{const q=c.packs?Math.min(QMAX,c.packs):packsFor(p,c.glas||CH.cnt||0);if(!inStock(p)||addCart(p.id,q,true,{wrap})===false)no.push(p);else ok.push([p,q])});
   CH.ask=null;if(ok.length===1)CH.focus=ok[0][0].id;
   return (ok.length?`<p>Klart. Det här ligger i varukorgen:</p>`+ok.map(([p,q])=>`<p><b>${esc(p.name)}</b><br><span>${q} × ${packTxt(p)}</span>, <span>${kr(q*(p.price+(wrap?ADDP.wrap:0)))}</span>${wrap?`<br><span>Med presentinslagning och kort</span>`:""}</p>`).join(""):"")+(ok.length&&c.wrap&&!wrap?`<p>Presentinslagning finns inte just nu.</p>`:"")+(ok.length&&c.grav?`<p>Gravyren skriver du på glasets sida, för de glas där det går.</p>`:"")+
-    no.map(p=>inStock(p)?`<p>Högst 24 av samma vara. Hör av dig om du behöver fler.</p>`:`<p>${esc(p.name)} är slut just nu.</p>`).join("")+(ok.length?btnCart:"")}
+    no.map(p=>inStock(p)?`<p>Högst ${QMAX} av samma vara. Hör av dig om du behöver fler.</p>`:`<p>${esc(p.name)} är slut just nu.</p>`).join("")+(ok.length?btnCart:"")}
 /* Det som står i produktdatan om ett eller flera glas */
 function factOf(t){
   if(/diska|diskmaskin|handdisk/.test(t))return p=>careTxt(p);
@@ -123,7 +123,7 @@ function followUp(t,raw){
   if(!named&&!ks.length){const f=/duk(?:a|ar|ning)|(?:högst|lägst|störst|minst|längst)a(?![a-zåäö])/.test(t)?null:factOf(t),r=f&&(refOf(t,raw)||(words<=4&&!/glas(?![a-zåäöé])/.test(t)?{L:CH.focus&&byId[CH.focus]?[byId[CH.focus]]:shown}:null));
     if(r&&!/skillnad|varför|(?:^|\s)man(?:\s|$)/.test(t)){if(r.L.length===1)CH.focus=r.L[0].id;
       if((r.all||CH.cnt&&/allt|totalt|tillsammans/.test(t))&&/kosta|pris/.test(t))return r.L.map(p=>`<p><b>${esc(p.name)}</b><br><span>${packsFor(p,CH.cnt)} × ${packTxt(p)}</span>, <span>${kr(packsFor(p,CH.cnt)*p.price)}</span></p>`).join("")+(r.L.length>1?`<p style="margin-top:10px">Tillsammans: <b>${kr(r.L.reduce((n,p)=>n+packsFor(p,CH.cnt)*p.price,0))}</b></p>`:"")+(CH.cnt?`<p class="note">Räknat för ${CH.cnt} personer. Frakten tillkommer.</p>`:`<p class="note">En förpackning av varje. Frakten tillkommer.</p>`);
-      return r.L.slice(0,4).map(p=>`<p><b>${esc(p.name)}</b><br><span>${esc(f(p))}</span></p>`).join("")+(f(r.L[0])===careTxt(r.L[0])||/lager|Slut/.test(f(r.L[0]))?"":`<p class="note">Uppgifterna är exempel i visningsversionen.</p>`)}}
+      return r.L.slice(0,4).map(p=>`<p><b>${esc(p.name)}</b><br><span>${esc(f(p))}</span></p>`).join("")+(f(r.L[0])===careTxt(r.L[0])||/lager|Slut/.test(f(r.L[0]))?"":`[[v:<p class="note">Uppgifterna är exempel i visningsversionen.</p>|]]`)}}
   /* Vilket av dem är billigast, störst, bäst? */
   if(!named&&!ks.length&&shown.length>1&&/vilke(?:n|t|a)|vad (?:skulle|rekommenderar)|vem/.test(t)&&!TW("ni|er|ert|era|butiken|sortimentet|hos er|vilket glas|vilka glas").test(t)){
     const S1=[[/billig|lägst pris/,(a,b)=>per(a)-per(b),p=>`${kr(per(p))} per glas`],[/dyra/,(a,b)=>per(b)-per(a),p=>`${kr(per(p))} per glas`],[/högst|längst/,(a,b)=>b.h-a.h,p=>`${cm(p.h)} hög`],[/lägst/,(a,b)=>a.h-b.h,p=>`${cm(p.h)} hög`],[/störst|rymmer mest/,(a,b)=>b.vol-a.vol,p=>cl(p.vol)],[/minst/,(a,b)=>a.vol-b.vol,p=>cl(p.vol)]].find(x=>x[0].test(t));

@@ -38,7 +38,7 @@ def ctx(b, src, when=None, mob=False, state=None):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    ids = re.findall(r'\{id:"([a-z]+)"', open("src/js/01-core.js", encoding="utf8").read())
+    ids = re.findall(r'\{id:"([a-z]+)"', open("src/glas.js", encoding="utf8").read())
     out = [i for i in OUT if i in ids]
     check(len(out) >= 1, "testet behöver minst ett glas att markera som slut")
 
@@ -106,7 +106,7 @@ with sync_playwright() as p:
         c.close()
         return t
 
-    sup = re.search(r'\{id:"bourgogne"[^}]*sup:"([ABC])"', open("src/js/01-core.js", encoding="utf8").read()).group(1)
+    sup = re.search(r'\{id:"bourgogne"[^}]*sup:"([ABC])"', open("src/glas.js", encoding="utf8").read()).group(1)
     days = {"A": 4, "B": 5, "C": 7}[sup]
     # Lördag 19 december 2026: fyra vardagar fram (21, 22, 23 och, efter julafton, juldagen och annandagen, 28 december)
     t = deliv("2026-12-19T10:00:00")

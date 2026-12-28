@@ -39,7 +39,7 @@ def sida(p, w, h, ua=None, lang="sv", init="", mobil=False):
 
 
 # ---------- Filerna ----------
-core = open(os.path.join(ROT, "src/js/01-core.js"), encoding="utf8").read()
+core = open(os.path.join(ROT, "src/glas.js"), encoding="utf8").read()
 P = {m[0]: (float(m[2]), float(m[3])) for m in re.findall(r'\{id:"([a-z]+)",name:"([^"]+)".*?h:([\d.]+),d:([\d.]+)', core)}
 ok(len(P) >= 10, f"glasen i P lästes ({len(P)})")
 for i, (h, d) in P.items():

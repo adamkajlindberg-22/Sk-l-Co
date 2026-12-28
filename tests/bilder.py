@@ -5,7 +5,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 B = os.environ.get("BASE", "http://localhost:8765/")
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../docs/assets/")
-CORE = open(os.path.join(A, "../../src/js/01-core.js"), encoding="utf8").read()
+CORE = open(os.path.join(A, "../../src/glas.js"), encoding="utf8").read()
 fel = []
 
 

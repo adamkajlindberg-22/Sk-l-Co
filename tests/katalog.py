@@ -113,8 +113,8 @@ def run(b, name, vp):
     pg.goto(B + "#p-zzaa", wait_until="load"); pg.wait_for_timeout(500)
     check("Hela serien" not in pg.inner_text("#modal"), f"{name}: ett glas utan serie får inte ha Hela serien")
     pg.goto("about:blank"); pg.goto(B + "#p-zzca", wait_until="load"); pg.wait_for_timeout(600)
-    hs = pg.evaluate("[...document.querySelectorAll('#modal .story')].filter(e=>/Hela serien/.test(e.textContent)).map(e=>e.querySelector('p').textContent).join()")
-    check(hs and all(x.strip().startswith("Riedel") for x in hs.rstrip(".").split(",")), f"{name}: Hela serien ska bara ha ett märke: {hs[:200]}")
+    hs = pg.evaluate("[...document.querySelectorAll('#modal .story')].filter(e=>/Hela serien/.test(e.textContent)).flatMap(e=>[...e.querySelectorAll('.complete b')].map(b=>b.textContent)).join()")
+    check(hs and all(x.strip().startswith("Riedel") for x in hs.split(",")), f"{name}: Hela serien ska bara ha ett märke: {hs[:200]}")
     pg.evaluate("(()=>{const k='skal-glasskap-v1',s=JSON.parse(localStorage.getItem(k)||'{}');s.owned=[{id:'zzaa',name:'Orrefors',shape:'rott',count:2}];s.ts=9;localStorage.setItem(k,JSON.stringify(s))})()")
     pg.goto(B + "glasskap/", wait_until="load"); pg.wait_for_timeout(600); pg.click("#gk .gkd-tabs [data-gtab='glas']"); pg.wait_for_timeout(200)
     gk = pg.inner_text("#gk")
@@ -151,15 +151,15 @@ for d in sorted(os.listdir("docs/glas")):
 
 # Shopifys produktfil med samma 194 glas: märke som leverantör, inga tomma stycken, bilder som finns
 import csv, subprocess, json as _j
-core = open("src/js/01-core.js", encoding="utf8").read()
+core = open("src/glas.js", encoding="utf8").read()
 end = core.index("\n];", core.index("const P=[")) + 1
 # Bygget läser listan P som text, så de nya glasen skrivs in i den
 gen_js = "const SH={};" + core[core.index("const P=["):end + 2] + GEN + "process.stdout.write(JSON.stringify(P))"
 allp = _j.loads(subprocess.run(["node", "-e", gen_js], capture_output=True, text=True, check=True).stdout)
 lit = "const P=" + _j.dumps(allp, ensure_ascii=False).replace("},{", "},\n{")[:-1] + "\n];"
-open("tests/out/core-katalog.js", "w", encoding="utf8").write(core[:core.index("const P=[")] + lit + core[end + 2:])
+open("tests/out/glas-katalog.js", "w", encoding="utf8").write(lit)
 r = subprocess.run(["node", "scripts/shopify-csv.mjs"], capture_output=True, text=True,
-                   env={**os.environ, "CORE": "tests/out/core-katalog.js", "OUT": "tests/out/produkter-katalog.csv"})
+                   env={**os.environ, "GLAS": "tests/out/glas-katalog.js", "OUT": "tests/out/produkter-katalog.csv"})
 check(r.returncode == 0, "shopify-csv ska klara 194 glas: " + r.stderr[-300:])
 if r.returncode == 0:
     rows = list(csv.DictReader(open("tests/out/produkter-katalog.csv", encoding="utf8")))

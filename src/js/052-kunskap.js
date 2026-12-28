@@ -10,7 +10,7 @@ const KB=[
   p:["Jag är glassommelieren. Jag föreslår glas ur sortimentet utifrån vad du ska dricka, hur många ni är och vad du vill lägga, och förklarar varför formen spelar roll.","Jag hjälper dig också med sajtens verktyg och frågor om köpet. Fakta om glasen hämtar jag ur sortimentet och gissar aldrig."],
   l:[["hitta/","Se alla verktyg"]]},
  {s:1,n:/visningsversion|på riktigt|riktig butik|kan jag köpa|går det att köpa|säljer ni på riktigt|är det här en riktig/,
-  p:["Det här är en visningsversion. Glasen och priserna är exempel, och inget säljs eller skickas än.","Du kan prova allt, även kassan, men ingen betalning tas."]},
+  p:["[[v:Det här är en visningsversion. Glasen och priserna är exempel, och inget säljs eller skickas än.|Ja, butiken är öppen. Glasen skickas direkt från glasbruken, och du handlar av oss.]]","[[v:Du kan prova allt, även kassan, men ingen betalning tas.|Du har 14 dagars ångerrätt enligt lag.]]"]},
  {s:1,n:/glasguiden|glasguide/,
   p:["Glasguiden frågar vad du dricker, när, vilken stil du gillar och vad som är viktigt, till exempel diskmaskin.","Du får ett glas per dryck med skälen utskrivna, och samma glas om det räcker till flera drycker. Du ser glasen i skala mot varandra, kan byta ett glas och kan dela förslagen med en länk. Svaren sparas i Mitt glasskåp."],
   l:[["glasguiden/","Starta Glasguiden"]]},
@@ -57,14 +57,14 @@ const KB=[
   p:["Spara ett glas i en lista under Mer med glaset på glasets sida. Listorna finns under Sparat i Mitt glasskåp och kan delas som en länk.","Den som får länken kan bocka av glas som köpts, utan konto."],
   l:[["glasskap/","Öppna Mitt glasskåp"]]},
  {s:1,n:/bevaka/,
-  p:["Bevaka en serie på glasets sida, eller ett märke under Varumärken. Bevakningen sparas under Sparat i Mitt glasskåp.","I visningsversionen skickas inga notiser."]},
+  p:["Bevaka en serie på glasets sida, eller ett märke under Varumärken. Bevakningen sparas under Sparat i Mitt glasskåp.","[[v:I visningsversionen skickas inga notiser.|Vi skickar inga notiser. Öppna Sparat, så ser du om priset har sänkts.]]"]},
  {s:1,n:/favorit|hjärtat|spara ett glas/,
   p:["Tryck på hjärtat på ett glas, så sparas det som favorit i Mitt glasskåp. Antalet favoriter syns på knappen Mitt glasskåp i menyraden."]},
  {s:1,n:/glasjournal|journalen/,k:/guider|artiklar|läsa om/,
   p:[()=>`Glasjournalen har ${ART.length} korta guider om glas, dryck, dukning och skötsel.`,"Välj ett ämne överst, så blir listan kortare."],
   l:[["journal/","Öppna Glasjournalen"]]},
  {s:1,n:/varumärken|vilka märken|vilka glasbruk|märken säljer|märken har ni/,
-  p:["Under Varumärken ser du märkena i bokstavsordning. Glasen kommer från europeiska glasbruk.","Ett märke som inte finns i sortimentet än kan du bevaka, så sparas det i Mitt glasskåp."],
+  p:[()=>{const m=[...new Set(P.map(p=>p.brand).filter(Boolean))];return m.length?"Vi har glas från: "+listJoin(m.map(qn))+".":"Under Varumärken ser du märkena i bokstavsordning. Glasen kommer från europeiska glasbruk."},"Ett märke som inte finns i sortimentet än kan du bevaka, så sparas det i Mitt glasskåp."],
   l:[["varumarken/","Öppna Varumärken"]]},
  {s:1,n:/nyheter|nya glas|något nytt|nyinkommet/,
   p:[()=>P.some(p=>p.isNew)?"Det här är nytt hos oss:":"Inga nya glas just nu."],
@@ -73,12 +73,12 @@ const KB=[
  {s:1,n:/erbjudande|(?:^|[^a-zåäö])rea(?:$|[^a-zåäö])|rabatt|kampanj|rabattkod|på rea|nedsatt/,
   p:[()=>{const r=P.filter(p=>p.was);return r.length?"Just nu är de här glasen nedsatta:":"Inga glas är nedsatta just nu."}],
   x:()=>P.filter(p=>p.was).slice(0,3).map(p=>prodMini(p)).join(""),
-  n2:"Priserna är exempel i visningsversionen.",
+  n2:"[[v:Priserna är exempel i visningsversionen.|]]",
   l:[["handla/erbjudanden/","Se erbjudanden"],["handla/nyheter/","Se nyheter"]]},
  {s:1,n:/poäng|bonus|medlemsprogram|lojalitet/,
   p:["Vi har inget poängprogram än."]},
  {s:1,n:/provlåda|prova hemma|provglas hem/,
-  p:["Provlådan är pausad i visningsversionen. Jämför och Form och storlek visar glasen i skala, så att du ser storleken innan du köper."],
+  p:["Provlådan är pausad. Jämför och Form och storlek visar glasen i skala, så att du ser storleken innan du köper."],
   l:[["handla/","Till butiken"]]},
  {s:1,n:/(?:^|[^a-zåäö])app(?:en)?(?:$|[^a-zåäö])|hemskärm|ladda ner|installera/,
   p:["Sajten fungerar som en app. På iPhone öppnar du sajten i Safari, trycker på Dela och väljer Lägg till på hemskärmen.","I Chrome och Edge trycker du på Hämta appen i sidfoten eller menyn. Sidor du redan har öppnat fungerar sedan utan nät. Någon app i App Store eller Google Play finns inte än."]},
@@ -87,12 +87,12 @@ const KB=[
  {s:1,n:/ljust läge|mörkt läge|ljusare|mörkare tema/,
   p:["Knappen med månen i menyraden byter mellan mörkt och ljust läge. På mobil ligger den i menyn."]},
  {s:1,n:/kontakt|kundtjänst|kundservice|ringa er|mejla|telefon|vilka är ni|vad är ni|(?:^|[^a-zåäö])om er(?:$|[^a-zåäö])|om företaget/,
-  p:["Om oss berättar vilka vi är, och där finns kontaktuppgifterna. I visningsversionen är de exempel.","Jag svarar gärna direkt här, dygnet runt."],
+  p:["Om oss berättar vilka vi är, och där finns kontaktuppgifterna.[[v: I visningsversionen är de exempel.|]]","Jag svarar gärna direkt här, dygnet runt."],
   l:[["om/","Läs Om oss"]]},
  {s:1,n:/sökrutan|söka efter|hur söker/,
   p:["Sökrutan i menyraden hittar glas, guider och märken. Skriv en dryck, ett glas eller en form, till exempel coupe."]},
  {s:1,n:/cookie|personuppgift|integritet|gdpr|mina uppgifter/,
-  p:["Vi mäter bara hur sajten används om du säger ja, och än så länge är ingen statistik påslagen. E-post och adress från kassan sparas inte i visningsversionen."],
+  p:["Vi mäter bara hur sajten används om du säger ja, [[stat:och inget används till annonser.|och än så länge är ingen statistik påslagen.]][[v: E-post och adress från kassan sparas inte i visningsversionen.|]]"],
   l:[["villkor/","Läs om integritet","l-integritet"]]},
  {s:1,n:/förpackning|hur många (?:glas )?ingår|säljs (?:de|glasen) (?:i|styck)/,
   p:["Glasen säljs i förpackningar. Hur många som ingår står vid priset på varje glas, tillsammans med priset per glas."],
@@ -122,7 +122,7 @@ const KB=[
   l:[["handla/", "Till butiken"]]},
  {s:1,n:/gravyr|gravera|graverat|inskription/,
   p:["Gravyr väljer du på glasets sida, för de glas där det går. Priset står bredvid valet.", "Ett graverat glas görs bara till dig, så kontrollera texten noga innan du beställer."],
-  n2:"Gravyren är ett exempel i visningsversionen.",
+  n2:"[[v:Gravyren är ett exempel i visningsversionen.|]]",
   l:[["present/", "Öppna Presentguiden"]]},
  {s:1,n:/störst(?:a)?(?: glas(?:et|en)?)?|rymmer mest/,
   p:["De här rymmer mest i sortimentet:"],
@@ -289,6 +289,8 @@ function nicks(){if(NICK&&NICK.n===P.length)return NICK;
 function namedIn(t,raw){let s=" "+t+" ";const f=new Set();
   [...P].sort((a,b)=>b.name.length-a.name.length).forEach(p=>{const n=p.name.toLowerCase();if(!s.includes(n))return;
     const re=new RegExp("(^|[^a-zåäöé0-9])"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=(?:et|en|t|n|s|ets|ens)?(?:$|[^a-zåäöé0-9]))","g");if(re.test(s)){f.add(p);s=s.replace(re,"$1 | ")}});
+  /* "vinova bordeaux" är Vinova 11 Bordeaux: alla ord i namnet finns med, men inte siffran */
+  {const W=new Set(s.split(/[^a-zåäöéü]+/));P.forEach(p=>{const n=p.name.toLowerCase().split(/[^a-zåäöéü]+/).filter(w=>w.length>2);if(!f.has(p)&&n.length>1&&/\d/.test(p.name)&&n.every(w=>W.has(w)))f.add(p)})}
   nicks().m.forEach(([p,common],n)=>{if(f.has(p))return;const re=new RegExp("(?:^|[^a-zåäöé0-9])"+n+"(?:s|n|t)?(?:$|[^a-zåäöé0-9])");
     if(re.test(s)&&(!common||new RegExp("[a-zåäö,] "+n[0].toUpperCase()+n.slice(1)+"(?![a-zåäö])").test(String(raw||""))))f.add(p)});
   return P.filter(p=>f.has(p))}
@@ -320,7 +322,7 @@ function smartAnswer(t,raw){
     /* Räknar med den längre leveranstiden, så att svaret håller. En vardag är inte en röd dag */
     let n=0;const d=new Date();d.setHours(0,0,0,0);while(d<goal){d.setDate(d.getDate()+1);if(workday(d))n++}
     const m=stockFirst(P.filter(p=>cup(p)&&inStock(p)&&SUP[p.sup][1]<=n)).sort((a,b)=>b.pop-a.pop),nar=goal.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"});
-    return (m.length?`<p>Beställer du i dag hinner de här fram till ${nar}:</p>`+m.slice(0,3).map(p=>prodMini(p)).join(""):`<p>Nej, inget glas hinner säkert fram till ${nar}. Snabbast går det till ${deliveryDate(Math.min(...P.map(p=>SUP[p.sup][1])))}.</p>`)+`<p>Leveranstiden står på varje glas sida, under köpknappen.</p><p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>`}
+    return (m.length?`<p>Beställer du i dag hinner de här fram till ${nar}:</p>`+m.slice(0,3).map(p=>prodMini(p)).join(""):`<p>Nej, inget glas hinner säkert fram till ${nar}. Snabbast går det till ${deliveryDate(Math.min(...P.map(p=>SUP[p.sup][1])))}.</p>`)+`<p>Leveranstiden står på varje glas sida, under köpknappen.</p>[[v:<p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>|]]`}
   const dr=dryck,lyx=/lyx|exklusiv|festlig|flott/.test(t),pris=/inte (?:för|så|alltför) dyr|prisvär|rimlig|överkomlig/.test(t);
   if(!dr&&(lyx||pris)&&!/\d{2,}|present|bröllop|frakt|leverans|förpackning|inslag|diska|tvätta|sköt|rengör|butik|kvalitet på/.test(t)){
     let m=P.filter(p=>cup(p)&&(!lyx||p.style.includes("lyx")));m.sort((a,b)=>pris?per(a)-per(b):b.pop-a.pop);m=stockFirst(m).slice(0,3);

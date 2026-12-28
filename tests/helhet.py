@@ -36,7 +36,7 @@ with sync_playwright() as pw:
         ok("/glas/" in f.value.url,"ctrl och klick öppnar en ny flik");f.value.close()
         p.evaluate("document.querySelectorAll('#products .ph')[0].click()");p.wait_for_timeout(900)
         c.route("**/assets/s-ask*",lambda r:(p.wait_for_timeout(0),r.continue_()))
-        p.evaluate("document.querySelector('[data-shot=\"1\"]').click()");n0=p.locator(".mstage .was").count();p.wait_for_timeout(1500)
+        p.evaluate("document.querySelector('[data-shot=\"1\"]').click()");n0=p.locator(".mstage .was").count();p.wait_for_function("!document.querySelector('.mstage .was')",timeout=8000)
         ok(n0==1 and p.locator(".mstage .was").count()==0,"förra bilden ligger kvar tills nästa har laddat")
         # hällningar: rätt dryck i rätt form
         t={}

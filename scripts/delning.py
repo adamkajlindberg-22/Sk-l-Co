@@ -16,7 +16,7 @@ OUT = os.path.join(A, "dela")
 W, H = 1200, 630
 BG, INK, MUTE, GOLD = (20, 17, 16), (238, 229, 214), (168, 156, 140), (196, 154, 94)
 
-core = open(os.path.join(ROOT, "src", "js", "01-core.js"), encoding="utf8").read()
+core = open(os.path.join(ROOT, "src", "glas.js"), encoding="utf8").read()
 i = core.index("const P=[")
 lit = core[i + 8: core.index("\n];", i) + 2]
 P = json.loads(subprocess.run(["node", "-e", f"process.stdout.write(JSON.stringify({lit}))"], capture_output=True, text=True, check=True).stdout)
