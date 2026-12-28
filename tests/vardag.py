@@ -51,6 +51,14 @@ CHAT["sv"] += [(q, ska, MINTE) for q, ska in [
     ("får man byta storlek", ["14 dagar"]), ("hur många glas får man ut av en flaska champagne", ["sex eller sju glas"]), ("matcha kupa bourgogne med ett vattenglas", ["Bölja Tumbler", "på ett bord"]),
     ("kan jag köpa två olika i samma paket", ["samma beställning"]), ("glasen luktar konstigt", ["ljummet vatten"]), ("till höger eller vänster om tallriken", ["ovanför kniven"]), ("finns det rabatt om jag köper många", ["ingen mängdrabatt"]),
     ("min man fyller 50 och älskar rom", ["Näsa Provglas"]), ("ska vinglas vara tunna", ["Kupa"]), ("hur loggar jag ut", ["under Konto"]), ("vi är 25 på fest vad gör vi", ["För 25 gäster"]), ("Är frakten inte för dyr?", ["Frakten är"])]]
+# Version 64
+CHAT["sv"] += [(q, ska, MINTE) for q, ska in [
+    ("hur mycket gin går det åt till tio gäster?", ["högst 60 cl", "Välj välkomstdrink"]), ("vilket glas tål att tappas?", ["inte i produktdatan", "Bölja Tumbler"]), ("jag vill duka för åtta", ["duka för 8", "Öppna bordet"]),
+    ("hur många flaskor vin behöver jag till åtta gäster?", ["4 flaskor till 8"]), ("hur gör jag en qr-kod till inbjudan?", ["Kod till inbjudan"]), ("jag ska gifta mig, kan gästerna se vad som är köpt?", ["Bröllopslistan"]),
+    ("kan jag spara mina drinkar?", ["egen länk"]), ("kan ni göra placeringskort?", ["Dukningsstudion", "Skriv placeringskort"]), ("hur högt är vinglaset?", ["23,5 cm hög"]), ("har ni AR?", ["Se hemma"])]]
+CHAT["en"] += [(q, ska, ["not sure I understood", "recept", "gäster"]) for q, ska in [
+    ("how much gin for ten guests?", ["at most 60 cl"]), ("what drinks can I make without alcohol?", ["alcohol-free"]), ("how many bottles of wine for eight guests?", ["4 bottles for 8"]),
+    ("is there a QR code for my invitation?", ["Code for the invitation"]), ("how do I print the place cards?", ["Table Studio"])]]
 CHAT["en"] += [(q, ska, ["not sure I understood", "personer", "brukar"]) for q, ska in [
     ("we are having a crayfish party for 12", ["12 people", "Open the table"]), ("my grandmother has a hard time gripping", ["without a stem"]), ("what should I serve first", ["Start light"]),
     ("how many glasses in a bottle of champagne", ["six or seven glasses"]), ("what is the difference between a burgundy and a bordeaux glass", ["Pinot Noir"]), ("can I exchange for another size", ["14 days"]),

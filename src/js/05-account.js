@@ -393,7 +393,7 @@ function answer(raw){
   if(drinks.length&&/mått|hur (?:stor|hög)|storlek/.test(t)&&L.length)return `<p>Så här stora är de:</p>`+stockFirst(L).slice(0,3).map(p=>`<p><b>${esc(p.name)}</b><br><span>${cl(p.vol)}</span>, <span>${cm(p.h)} hög</span>, <span>${cm(p.d)} bred</span></p>`+prodMini(p)).join("")+`<p class="note">Måtten är exempel i visningsversionen.</p>`;
   if(thin)L.sort((a,b)=>(b.props.includes("munblast")+b.props.includes("kristall"))-(a.props.includes("munblast")+a.props.includes("kristall")));
   if(gift)L.sort((a,b)=>b.occ.includes("present")-a.occ.includes("present"));
-  const tough=/tålig|hållbar|slitstark|inte går sönder|stryktålig/.test(t);
+  const tough=/tålig|hållbar|slitstark|inte går sönder|stryktålig|tål att .{0,14}(?:tapp|stöt|fall)|tål (?:barn|slag|stötar)/.test(t);
   if(tough)L.sort((a,b)=>b.occ.includes("vardag")-a.occ.includes("vardag"));
   if(drinks[0]==="champagne"&&!/coupe|skål/.test(t))L.sort((a,b)=>(b.shape==="flojt")-(a.shape==="flojt"));
   const first=(...s)=>L.sort((a,b)=>s.includes(b.shape)-s.includes(a.shape));
