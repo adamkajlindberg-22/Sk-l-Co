@@ -19,6 +19,9 @@ function skalSvg(ids){
   const a=L[0]?glasP(L[0]):glasF("flojt",.75,"#dcbc6c"),b=L[1]?glasP(L[1]):a;
   return `<div class="clink" aria-hidden="true"><i class="ck-a">${a}</i><i class="ck-b">${b}</i><svg class="ck-s" viewBox="0 0 60 40"><path d="M30 26V6M16 30L6 16M44 30L54 16"/></svg></div>`}
 
+/* Rutan sist i Handla: fyra glas i skala bredvid texten, när rutan är bred nog */
+function tipGlas(){const el=$(".tip-g");if(el)el.innerHTML=[["rott",.4,"#8a2435",1],["flojt",.75,"#dcbc6c",.98],["whisky",.25,"#b8722a",.52],["te",.75,"#b9672a",.36]].map(x=>glasF(x[0],x[1],x[2]).replace('style="',`style="height:${x[3]*100}%;`)).join("")}
+
 /* Beskedet när något läggs i varukorgen: glaset fylls bredvid texten, och varukorgen är ett tryck bort */
 function toastCart(p){const el=$("#toast");toast(p.name+" ligger i varukorgen");
   const t=el.textContent;el.innerHTML=`${glasP(p,{cls:"gf-in"})}<span>${esc(t)}</span><button type="button" data-opencart>Visa</button>`;el.classList.add("rich");

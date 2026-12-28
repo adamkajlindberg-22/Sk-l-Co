@@ -100,7 +100,7 @@ function drawFinder(quiet){
     const q=FQ[fs],val=fa[q.k];
     const on=o=>q.multi?val.includes(o):val===o;
     $("#fq").innerHTML=`<div class="fq"><span class="mono">Fråga ${fs+1} av ${FQ.length}</span><h2 class="fq-h" style="margin-top:8px">${q.q}</h2>${q.hint?`<p class="note" style="margin:-8px 0 16px">${q.hint}</p>`:""}<div class="${q.k==="drinks"?"gv-g g5":"chips"}" ${q.multi?`role="group" aria-label="${esc(q.q)}"`:""}>${q.o.map(o=>q.k==="drinks"?`<button type="button" data-fa="${o[0]}" aria-pressed="${on(o[0])}">${glasF(...FGL[o[0]])}<span>${o[1]}</span></button>`:`<button class="chip${q.multi?" multi":""}" data-fa="${o[0]}" aria-pressed="${on(o[0])}">${o[1]}</button>`).join("")}</div>
-    <div class="fnav">${fEdit?'<button class="btn btn-ghost" id="fBack">Tillbaka till förslagen</button>':fs?'<button class="btn btn-ghost" id="fBack">Tillbaka</button>':""}${q.multi?`${q.need||fEdit?"":`<button class="btn btn-ghost" id="fSkip">${val.length?"Rensa och hoppa över":"Hoppa över"}</button>`}<button class="btn btn-primary" id="fNext" ${q.need&&!val.length?"disabled":""}>${fEdit?"Visa förslagen":"Nästa"}${val.length?" ("+val.length+")":""}</button>`:""}</div></div>`;
+    <div class="fnav">${fEdit?'<button class="btn btn-ghost" id="fBack">Tillbaka till förslagen</button>':fs?'<button class="btn btn-ghost" id="fBack">Tillbaka</button>':""}${q.multi?`${q.need||fEdit?"":`<button class="btn btn-ghost" id="fSkip">${val.length?"Rensa och hoppa över":"Hoppa över"}</button>`}<button class="btn btn-ink" id="fNext" ${q.need&&!val.length?"disabled":""}>${fEdit?"Visa förslagen":"Nästa"}${val.length?" ("+val.length+")":""}</button>`:""}</div></div>`;
     return;
   }
   fEdit=false;
@@ -285,7 +285,7 @@ function buildProfile(w){
 }
 function renderProfile(done){
   if(done&&!hasStyle(swW)){
-    $("#profile").innerHTML=`<span class="mono">Din stil</span><h2 class="pc-h">Ingen tydlig stil än.</h2><p class="lead" style="font-size:17px">Inget glas stack ut den här gången. Prova en runda till, eller börja med vad du ska dricka i Glasguiden.</p><div class="pdp-actions"><button class="btn btn-primary" id="swAgain">Igen med nya glas</button><a class="btn btn-ghost" href="glasguiden/">Glasguiden</a></div>`;
+    $("#profile").innerHTML=`<span class="mono">Din stil</span><h2 class="pc-h">Ingen tydlig stil än.</h2><p class="lead" style="font-size:17px">Inget glas stack ut den här gången. Prova en runda till, eller börja med vad du ska dricka i Glasguiden.</p><div class="pdp-actions"><button class="btn btn-ink" id="swAgain">Igen med nya glas</button><a class="btn btn-ghost" href="glasguiden/">Glasguiden</a></div>`;
     $("#swAgain").addEventListener("click",()=>swStart());return}
   const w=swW,keys=Object.keys(w).filter(k=>k.startsWith("s:")||k.startsWith("d:")).filter(k=>w[k]>0).sort((a,b)=>w[b]-w[a]).slice(0,4);
   const max=Math.max(1,...keys.map(k=>w[k]));
@@ -664,7 +664,7 @@ function renderArticle(slug){
   if(!S.read.includes(i)){S.read.push(i);save(true)}
   const rel=artRel(x),tool=ARTTOOL[x[0]]||["glasguiden/","Starta Glasguiden"],more=ART.filter(a=>a!==x&&a[0]!==x[0]).slice(i%5,i%5+3);
   $("#artV").innerHTML=`<article class="article art-page"><div class="art-side" id="artGlas">${artGlas(x,{from:0})}</div><div id="artText"><nav class="crumbs" aria-label="Brödsmulor"><a href="journal/">Glasjournalen</a></nav><span class="mono">${x[1]} läsning</span><h1>${x[2]}</h1><p class="lead">${x[3]}</p>${x[4].map(artP).join("")}</div>
-    <div class="pdp-actions"><a class="btn btn-primary" href="${tool[0]}">${tool[1]}</a><a class="btn btn-ghost" href="hitta/">Hitta ditt glas</a></div>
+    <div class="pdp-actions"><a class="btn btn-ink" href="${tool[0]}">${tool[1]}</a><a class="btn btn-ghost" href="hitta/">Hitta ditt glas</a></div>
     ${rel.length?`<section class="story"><h2>Glas som passar</h2><div class="complete">${rel.map(p=>`<a href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt=""><b style="display:block;font-weight:500">${esc(p.name)}</b><span style="color:var(--muted)">${kr(p.price)}</span></a>`).join("")}</div></section>`:""}
     <section class="story"><h2>Fler guider</h2><div class="journal">${more.map(artCard).join("")}</div></section></article>`;
   document.title=x[2]+" · SKÅL & CO";artRead();
@@ -779,7 +779,7 @@ function renderGame(){
     const n=GG.score,all=GG.R.length,best=Math.max(gameBest(),n);try{localStorage.setItem(GAME_KEY,best)}catch(e){}
     const msg=n===all?"Alla rätt. Du kan dina glas.":n>=all-1?"Nästan alla rätt. Bra öga.":n>=Math.ceil(all/2)?"Mer än hälften rätt. Glasguiden tar dig resten av vägen.":"Formen spelar större roll än man tror. Läs varför i korten nedan.";
     el.innerHTML=`<span class="mono">Gissa glaset</span><h2 class="game-h" tabindex="-1">${n} av ${all} rätt.</h2><p class="lead">${msg}</p>${best>n?`<p class="note">Ditt bästa: ${best} av ${all}.</p>`:""}
-      <div class="pdp-actions game-a"><button type="button" class="btn btn-primary" data-game>Spela igen</button><button type="button" class="btn btn-ghost" id="gChall">Utmana en vän</button></div>
+      <div class="pdp-actions game-a"><button type="button" class="btn btn-ink" data-game>Spela igen</button><button type="button" class="btn btn-ghost" id="gChall">Utmana en vän</button></div>
       <div class="game-sum">${GG.R.map(r=>`<button type="button" class="game-row" data-open="${r.p.id}">${useSil(r.p,0)}<span><span class="mono">${esc(r.tag)}</span><b>${esc(r.p.name)}</b><small>${esc(r.val?r.val(r.p):r.p.why)}</small></span><i class="${r.pick===r.right?"":"x"}" aria-hidden="true">${r.pick===r.right?"✓":"✕"}</i><span class="sr-only">${r.pick===r.right?"Rätt":"Fel"}</span></button>`).join("")}</div>
       <p><a class="small-btn" href="glasguiden/">Hitta dina glas med Glasguiden</a></p>`;
     $(".game-h",el).focus();track("tool_complete",{tool:"gissa-glaset",score:n});return;
@@ -790,7 +790,7 @@ function renderGame(){
     ${r.show?`<div class="game-show${done?" fill":""}">${gSil(r.show,done?r.d:"")}</div>`:""}
     <div class="game-opts${r.show?" txt":""}" role="group" aria-label="${r.show?"Tre drycker":"Tre glas"}">${r.opts.map((o,k)=>r.show?`<button type="button" class="game-opt${cls(o)}" data-gpick="${k}"${done?" disabled":""}><span>${esc(o[1])}</span></button>`
       :`<button type="button" class="game-opt${cls(o)}${done&&o===r.right?" fill":""}" data-gpick="${k}"${done?" disabled":""} aria-label="${done?esc(o.name):"Glas "+(k+1)}">${gSil(o,done&&o===r.right?r.d:"")}<span>${done?esc(o.name):"Glas "+(k+1)}</span>${done&&r.val?`<small>${r.val(o)}</small>`:""}</button>`).join("")}</div>
-    <div class="game-out" aria-live="polite">${done?`<p class="game-res"><b>${r.pick===r.right?"Rätt.":"Inte riktigt."}</b> ${r.res.map(x=>`<span>${esc(x)}</span>`).join(" ")}</p><button type="button" class="btn btn-primary" id="gNext">${GG.i+1<GG.R.length?"Nästa fråga":"Se resultatet"}</button>`:`<p class="note">${r.hint}</p>`}</div>`;
+    <div class="game-out" aria-live="polite">${done?`<p class="game-res"><b>${r.pick===r.right?"Rätt.":"Inte riktigt."}</b> ${r.res.map(x=>`<span>${esc(x)}</span>`).join(" ")}</p><button type="button" class="btn btn-ink" id="gNext">${GG.i+1<GG.R.length?"Nästa fråga":"Se resultatet"}</button>`:`<p class="note">${r.hint}</p>`}</div>`;
   if(done)$("#gNext",el).focus();
 }
 document.addEventListener("click",e=>{

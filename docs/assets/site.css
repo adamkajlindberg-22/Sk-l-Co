@@ -284,7 +284,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--acce
 .cats{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
 .cat{position:relative;border-radius:var(--r3);overflow:hidden;text-decoration:none;color:#f1e8da;aspect-ratio:3/4;background:#221c18;cursor:pointer}
 .cat:nth-child(1),.cat:nth-child(2){grid-column:span 6;aspect-ratio:16/10}
-.cat:nth-child(n+3){grid-column:span 3}
+.cat:nth-child(n+3){grid-column:span 3;justify-content:flex-start}
 .cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
 .cat:hover img{transform:scale(1.05)}
 .cat::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(14,11,10,.82) 0%,rgba(14,11,10,0) 55%)}
@@ -843,7 +843,7 @@ body.ov.ov .conc-btn{opacity:0!important;pointer-events:none}
 .mega-p img{width:48px;height:48px;border-radius:var(--r1);object-fit:cover}
 .mega-p b{display:block;font-weight:500;font-size:15px}
 .mega-p small{color:var(--muted)}
-.cat:nth-child(n+3){grid-column:span 3}
+.cat:nth-child(n+3){grid-column:span 3;justify-content:flex-start}
 .shop{display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px;align-items:start}
 .facets{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto;padding-right:6px;scrollbar-width:thin}
 .facets details{border-top:1px solid var(--line);padding:14px 0}
@@ -2090,7 +2090,7 @@ html.splash-quick.splash-out .splash{transition:opacity .45s ease,transform .55s
 @media (min-width:1081px),(max-width:640px){[data-view="handla"] .page-head{padding-bottom:16px}}
 .dcard,.scard{-webkit-tap-highlight-color:transparent}
 @media (pointer:coarse){.kbd-hint{display:none}}
-@media (max-width:900px){.wed-start{grid-template-columns:1fr}.wed-start img{min-height:0;aspect-ratio:16/10;order:-1}}
+@media (max-width:900px){.wed-start{grid-template-columns:1fr}.wed-start img{min-height:0;aspect-ratio:16/10}}
 @media (max-width:1080px){.stage-top{position:relative;z-index:6}}
 @media (max-width:900px){
   /* Efter sista kortet: rutan Klart blir låg, så att resultatet syns direkt under */
@@ -3090,7 +3090,7 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .gv-l{display:block;margin-bottom:8px;font-size:14px;color:var(--ink2)}
 /* Fyra glas i första raden och tre i den andra, så att båda blir hela */
 .gv-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
-.gv-g button{grid-column:span 3}
+.gv-g button{grid-column:span 3;justify-content:flex-start}
 .gv-g button:nth-child(n+5){grid-column:span 4}
 .gv-g button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-height:104px;padding:12px 6px 10px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--chip);color:var(--ink);font:inherit;font-size:14px;line-height:1.2;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
 .gv-g button span:last-child{min-height:2.4em;display:grid;place-items:center}
@@ -3123,7 +3123,7 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .lv-skal{margin:28px 0 0}
 .hs-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .hs-f>.btn{justify-self:start;margin-top:6px}
-.gv-g.g8 button:nth-child(n){grid-column:span 3}
+.gv-g.g8 button:nth-child(n){grid-column:span 3;justify-content:flex-start}
 .hs-inn #hsH{visibility:hidden}
 .hs-m{align-items:start;padding-top:clamp(96px,14vh,150px)}
 [data-view="skal"] .page-head{padding-top:clamp(96px,9vw,124px);padding-bottom:24px}
@@ -3199,3 +3199,24 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .gv-g.g5 button:nth-child(n){grid-column:auto}
 .gv-g.g5 button span:last-child{min-height:0}
 @media (max-width:640px){.gv-g.g5{gap:6px}.gv-g.g5 button{min-height:84px;padding:10px 2px 10px;font-size:13px}}
+
+/* Produktsidan: glas och summa när man tar fler än en */
+.q-sum{display:flex;gap:10px;align-items:baseline;margin:0 0 10px;font-size:15px;color:var(--ink2)}
+.q-sum[hidden]{display:none}
+.q-sum b{font-weight:500;color:var(--ink);font-size:17px}
+/* Filmen är mörk i båda lägena, så den ljusa knappen är ljus också i ljust läge */
+.band .btn-ink,.final .btn-ink{background:#eee5d6;color:#1b1613}
+/* Handla: rutan sist tar resten av raden, och finns bara när raden inte är full */
+.shop-tip{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;padding:clamp(18px,2.4vw,34px);border:1px solid var(--line);border-radius:var(--r3);background:var(--card)}
+.shop-tip h3{font-size:clamp(20px,2vw,28px)}
+.tip-g{position:absolute;right:clamp(20px,3vw,44px);bottom:clamp(20px,3vw,44px);height:38%;display:none;align-items:flex-end;gap:10px}
+.tip-g .gf{color:var(--ink)}
+.shop-tip p{margin:0 0 6px;color:var(--ink2);font-size:15px;max-width:34ch}
+@media (max-width:699px){.shop .products .shop-tip:nth-child(odd){display:none}}
+@media (min-width:700px) and (max-width:899px){.shop .products .shop-tip:nth-child(3n+1){display:none}.shop .products .shop-tip:nth-child(3n+2){grid-column:span 2;justify-content:flex-start}}
+@media (min-width:900px) and (max-width:1080px),(min-width:1240px){.shop .products .shop-tip:nth-child(4n+1){display:none}.shop .products .shop-tip:nth-child(4n+2){grid-column:span 3;justify-content:flex-start}.shop .products .shop-tip:nth-child(4n+3){grid-column:span 2;justify-content:flex-start}}
+@media (min-width:1081px) and (max-width:1239px){.shop .products .shop-tip:nth-child(3n+1){display:none}.shop .products .shop-tip:nth-child(3n+2){grid-column:span 2;justify-content:flex-start}}
+@media (min-width:700px) and (max-width:899px),(min-width:1081px) and (max-width:1239px){.shop .products .shop-tip:nth-child(3n+2) .tip-g{display:flex}}
+@media (min-width:900px) and (max-width:1080px),(min-width:1240px){.shop .products .shop-tip:is(:nth-child(4n+2),:nth-child(4n+3)) .tip-g{display:flex}}
+@media (max-width:480px){.shop-tip{padding:16px 14px}.shop-tip h3{font-size:20px}.shop-tip p{font-size:14px}.shop-tip .btn{padding-left:12px;padding-right:12px;white-space:normal;text-align:center;height:auto;min-height:42px;line-height:1.2}}
+.steps3[hidden]{display:none}

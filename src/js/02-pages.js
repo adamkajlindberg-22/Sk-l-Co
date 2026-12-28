@@ -204,7 +204,7 @@ const SEASONCAL=[
 const seasonNow=(d=new Date())=>{const n=(d.getMonth()+1)*100+d.getDate();return SEASONCAL.filter(s=>s[0]<=n).pop()};
 function renderSeason(){
   const [,tag,k,title,lead,pic]=seasonNow(),s=[tag,k,title,lead+" Gå runt bordet i 3D och byt det du vill.",pic];
-  $("#season").innerHTML=`<div class="ph"><img src="assets/${s[4]}.webp" alt="" loading="lazy"></div><div class="txt"><span class="mono">Säsongen · ${s[0]}</span><h2>${s[2]}.</h2><p class="lead">${s[3]}</p><div><a class="btn btn-primary" href="dukning/" data-season="${s[1]}">Gå till bordet</a></div></div>`;
+  $("#season").innerHTML=`<div class="ph"><img src="assets/${s[4]}.webp" alt="" loading="lazy"></div><div class="txt"><span class="mono">Säsongen · ${s[0]}</span><h2>${s[2]}.</h2><p class="lead">${s[3]}</p><div><a class="btn btn-ink" href="dukning/" data-season="${s[1]}">Gå till bordet</a></div></div>`;
 }
 document.addEventListener("click",e=>{const s=e.target.closest("[data-season]");if(s){pendingSeason=s.dataset.season;pendingGuests=+s.dataset.gaster||0}});
 let pendingSeason=null,pendingGuests=0;
@@ -272,7 +272,7 @@ function renderShop(){
   brandOpts();
   $("#facets").innerHTML=`<div class="f-top"><h2>Filter</h2><button type="button" class="icon-btn" data-fshow aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`+FACETS.filter(f=>f[2].length).map(([k,label,opts,get])=>{
     return `<details ${F[k].size||["dryck","tillfalle","niva"].includes(k)?"open":""}><summary>${label}${F[k].size?` · ${F[k].size}`:""}</summary><div class="fl">${opts.map(([v,l])=>{const n=P.filter(p=>matchF(p,k)&&get(p).includes(v)).length;return `<button data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${F[k].has(v)}" ${!n&&!F[k].has(v)?"disabled":""}><span${k==="marke"?" data-notr":""}>${esc(l)}</span><small>${n}</small></button>`}).join("")}</div></details>`}).join("")
-    +`<p class="note" style="margin-top:16px">Varumärken hittar du under <a href="varumarken/">Varumärken A till Ö</a>.</p><div class="f-foot"><button type="button" class="btn btn-primary f-show" data-fshow>Visa ${(n=>n+(n===1?" produkt":" produkter"))(P.filter(p=>matchF(p)).length)}</button></div>`;
+    +`<p class="note" style="margin-top:16px">Varumärken hittar du under <a href="varumarken/">Varumärken A till Ö</a>.</p><div class="f-foot"><button type="button" class="btn btn-ink f-show" data-fshow>Visa ${(n=>n+(n===1?" produkt":" produkter"))(P.filter(p=>matchF(p)).length)}</button></div>`;
   $("#facets").classList.toggle("open",facetsOpen);
   const act=[];FACETS.forEach(([k,,opts])=>F[k].forEach(v=>act.push([k,v,FLABEL(k,v)||(opts.find(o=>o[0]===v)||[,v])[1]])));
   $("#activeF").innerHTML=act.map(([k,v,l])=>`<span class="ichip"${k==="marke"?" data-notr":""}>${esc(l.split(",")[0])}<button data-fx="${k}~${esc(v)}" aria-label="Ta bort filtret: ${esc(l)}">×</button></span>`).join("")+(act.length>1?`<button class="small-btn" data-fclear>Rensa alla</button>`:"");
@@ -283,7 +283,8 @@ function renderShop(){
   const s={rek:(a,b)=>recScore[b.id]-recScore[a.id],pop:(a,b)=>b.pop-a.pop,new:(a,b)=>(b.isNew-a.isNew)||(b.pop-a.pop),low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,rate:(a,b)=>rate(b)-rate(a)||(b.reviews||0)-(a.reviews||0)}[sortBy];
   list=stockFirst([...list].sort(s));
   $("#count").textContent=list.length+(list.length===1?" produkt":" produkter");
-  $("#products").innerHTML=list.length?list.map((p,i)=>card(p,"",i<2)).join(""):`<div class="empty-grid">Inget glas matchar alla filter. Ta bort ett filter, eller fråga glassommelieren.</div>`;
+  $("#products").innerHTML=list.length?list.map((p,i)=>card(p,"",i<2)).join("")+shopTip():`<div class="empty-grid">Inget glas matchar alla filter. Ta bort ett filter, eller fråga glassommelieren.</div>`;
+  tipGlas();
   /* Få träffar är ingen återvändsgränd: visa våra par till dem och glas ur samma serier, eller favoriterna när inget matchar */
   const par=list.length&&list.length<4?[...new Set(list.flatMap(p=>PAIRS[p.cat]||[]).map(slot).filter(Boolean))]:[],
     near=(list.length?[...new Set([...par,...(par.length?P.filter(p=>[...list,...par].some(x=>sameSer(x,p))):[])])]:[...P].sort((a,b)=>b.pop-a.pop)).filter(p=>inStock(p)&&!list.includes(p)).slice(0,4);
