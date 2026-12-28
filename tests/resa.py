@@ -14,6 +14,7 @@ def ok(c, t):
 KARIN = {"uid": "karin", "displayName": "Karin", "email": "karin@x.se", "emailVerified": False, "providerData": [{"providerId": "password"}]}
 TOM = {"ts": 5, "favs": [], "lists": [{"id": "onske", "name": "Önskelista", "type": "onske", "items": []}], "owned": [], "saved": [], "watches": [], "dates": [], "orders": []}
 def ny(b, w=390, h=844, ls={}, lang="sv", ua=None):
+    if "__fuser" in ls: ls = {"skal-har-konto": "1", **ls}  # inloggningen hämtas bara vid start för den som har loggat in förut
     kw = dict(viewport={"width": w, "height": h}, service_workers="block", reduced_motion="reduce", is_mobile=w < 700, has_touch=w < 700)
     if ua: kw["user_agent"] = ua
     c = b.new_context(**kw)

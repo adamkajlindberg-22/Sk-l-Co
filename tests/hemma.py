@@ -67,7 +67,7 @@ with sync_playwright() as p:
     pg.goto(B + "glas/bourgogne/")
     k = pg.locator("#mstage .hemma-k")
     k.wait_for()
-    ok(pg.get_by_role("button", name="Se Kupa Bourgogne hemma i verklig storlek").count() == 1, "knappen har ett namn för skärmläsare")
+    ok(pg.get_by_role("button", name="Se hemma, Kupa Bourgogne i verklig storlek").count() == 1, "knappen har ett namn för skärmläsare")
     bild = pg.evaluate("()=>{const a=document.querySelector('#mstage').getBoundingClientRect(),b=document.querySelector('.hemma-k').getBoundingClientRect(),c=document.querySelector('#modal .x,#mClose,[data-close]')?.getBoundingClientRect();return [b.right<=a.right,b.top>=a.top,b.height]}")
     ok(all(bild[:2]) and bild[2] >= 40, f"knappen ligger på bilden ({bild})")
     k.click()

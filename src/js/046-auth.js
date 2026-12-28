@@ -8,6 +8,14 @@ const FIREBASE_DB="rtdb"; /* "firestore" eller "rtdb" */
 const FB_VER="13.4.0";
 const AUTH={user:null,ready:false,api:null,busy:false};
 const authOn=()=>!!FIREBASE_CONFIG&&!(window.claude&&typeof window.claude.use==="function");
+/* Googles inloggning (cirka 120 kB) hämtas först när den behövs: när någon har loggat in här förut, öppnar Mitt glasskåp,
+   en delad länk eller en grupp, eller trycker på Logga in. Alla andra besök går utan ett enda anrop till Google.
+   Anropa needAuth() före allt som läser AUTH.api eller AUTH.rt. Den ger true när inloggningen är hämtad */
+let authP=null;
+const needAuth=()=>{if(AUTH.api&&AUTH.ready)return Promise.resolve(true);if(!authOn())return Promise.resolve(false);
+  AUTH.failed=false;return authP=authP||initAuth().then(()=>{if(!AUTH.api)authP=null;return !!AUTH.api})};
+/* Vid start: bara för den som kan vara inloggad. Delade länkar och grupper ber om den själva */
+const startAuth=()=>{if(!authOn())return void initAuth();if(knownHere()||accGet())needAuth();else renderUserBtn()};
 async function initAuth(){
   if(!authOn()){AUTH.ready=true;renderUserBtn();return}
   try{
@@ -23,7 +31,8 @@ async function initAuth(){
     else{const db=dbm.getFirestore(a);const r=uid=>dbm.doc(db,"glasskap",uid);
       store={get:async uid=>{const s=await dbm.getDoc(r(uid));return s.exists()?s.data():null},set:(uid,v)=>dbm.setDoc(r(uid),v),del:uid=>dbm.deleteDoc(r(uid))};}
     AUTH.api={auth,au,store};
-    auth.onAuthStateChanged(au,u=>onUser(u));
+    /* Klart först när vi vet om någon är inloggad. Annars får den som redan har ett konto frågan om att logga in */
+    await new Promise(r=>auth.onAuthStateChanged(au,u=>{onUser(u);r()}));
   }catch(e){console.warn("Inloggningen kunde inte laddas",e);AUTH.ready=true;AUTH.failed=true;renderUserBtn();tell()}
 }
 async function onUser(u){
@@ -64,10 +73,15 @@ const INAPP=INAPPRE.test(navigator.userAgent);
 /* Har någon loggat in här förut börjar rutan på Logga in, annars på Skapa konto */
 const knownHere=()=>{try{return localStorage.getItem("skal-har-konto")==="1"}catch(e){return false}};
 const authMsg=e=>AUTHERR[e&&e.code]||"Något gick fel. Prova igen.";
+let loginN=0;
 function openLogin(mode,ctx){
   if(!mode)mode=knownHere()?"in":"up";
   if(!authOn()){toast(window.claude?"Här i Claude sparas glasskåpet på ditt Claude-konto.":"Inloggningen kopplas på snart. Ditt glasskåp sparas i webbläsaren så länge.");return}
-  if(!AUTH.api){toast(AUTH.failed?"Inloggningen kunde inte laddas. Prova att ladda om sidan.":"Ett ögonblick, inloggningen laddas.");return}
+  if(!AUTH.api){
+    /* Tar det mer än ett ögonblick säger vi det. Rutan öppnas av sig själv när inloggningen är hämtad, om man är kvar på samma sida */
+    const t=setTimeout(()=>toast("Ett ögonblick, inloggningen laddas."),500),v=curView,n=++loginN,m=modal.classList.contains("open");
+    needAuth().then(ok=>{clearTimeout(t);if(!ok)toast("Inloggningen kunde inte laddas. Kontrollera nätet och prova igen.");else if(n===loginN&&v===curView&&!AUTH.user&&modal.classList.contains("open")===m)openLogin(mode,ctx)});
+    return}
   const g=`<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
   $("#toast").classList.remove("on"); // beskedet om det man sparade täcker annars knapparna
   openModal(`<div class="co login"><span class="mono">Mitt glasskåp</span><h2 style="margin:8px 0 8px">${ctx?esc(ctx.h):mode==="up"?"Skapa ditt glasskåp.":"Logga in."}</h2><p class="lead" style="font-size:17px">${ctx?esc(ctx.p):"Din stil, dina favoriter, listor, glas och köp följer med på alla dina enheter."}</p>

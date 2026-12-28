@@ -4,7 +4,7 @@ import json
 import os
 os.makedirs("tests/out",exist_ok=True)
 FAKE=open(os.path.join(os.path.dirname(__file__),'fake-firebase.js')).read()
-U="window.__fuser={uid:'u1',displayName:'Adam Lindberg',email:'a@x.se',emailVerified:true,providerData:[{providerId:'google.com'}]};"
+U="localStorage.setItem('skal-har-konto','1');window.__fuser={uid:'u1',displayName:'Adam Lindberg',email:'a@x.se',emailVerified:true,providerData:[{providerId:'google.com'}]};"
 BASE="localStorage.setItem('skal-consent','{\"stat\":false,\"ts\":1}');navigator.share=undefined;"
 def ctx(b,init,w=1440,h=900):
     c=b.new_context(viewport={'width':w,'height':h});c.add_init_script(BASE+init)

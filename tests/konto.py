@@ -10,6 +10,7 @@ INIT="""localStorage.setItem('skal-consent','no');sessionStorage.setItem('skal-n
 try{Object.defineProperty(navigator,'share',{value:undefined,configurable:true})}catch(e){}
 Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.__clip=t}},configurable:true});"""
 def ctx(b,ls={},tz="Europe/Stockholm",fake=True,mobile=False):
+    if "__fuser" in ls: ls={"skal-har-konto":"1",**ls}  # inloggningen hämtas bara vid start för den som har loggat in förut
     kw=dict(viewport={"width":1280,"height":900},service_workers="block",timezone_id=tz)
     if mobile: kw.update(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
     c=b.new_context(**kw)

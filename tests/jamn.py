@@ -55,10 +55,10 @@ with sync_playwright() as p:
             c, pg = sida(b); pg.goto(B + u); pg.wait_for_timeout(1800)
             # En belastad dator kan fortfarande ladda sidan: en sida som arbetar jämt faller alla tre gångerna
             for _ in range(3):
-                n = sum(e.get("name") in ("Commit", "Paint", "AnimationFrame", "UpdateLayoutTree") for e in spar(c, pg, None, 1500))
+                arb = [e["name"] for e in spar(c, pg, None, 1500) if e.get("name") in ("Commit", "Paint", "AnimationFrame", "UpdateLayoutTree")]; n = len(arb)
                 if n <= 30:
                     break
-            check(n <= 30, f"{u} arbetar fast den står still: {n} steg på en och en halv sekund"); check(not pg.fel, pg.fel); c.close()
+            check(n <= 30, f"{u} arbetar fast den står still: {n} steg på en och en halv sekund. { {x: arb.count(x) for x in set(arb)} } Rör sig: {pg.evaluate("[...new Set(document.getAnimations().filter(a=>a.playState==='running').map(a=>(a.animationName||a.transitionProperty)+' '+(a.effect.target?.id||a.effect.target?.className||a.effect.target?.tagName)))].slice(0,8)")}"); check(not pg.fel, pg.fel); c.close()
         print("vila ok", flush=True)
     if vill("lager"):
         c, pg = sida(b); pg.goto(B + "handla/"); pg.wait_for_timeout(1500); T = lambda s: pg.evaluate("s=>document.querySelector(s).click()", s)

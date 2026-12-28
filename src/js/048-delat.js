@@ -59,7 +59,7 @@ function openList(id){
   if(LV&&LV.off)try{LV.off()}catch(e){}LV=null;
   if(!authOn()){el.innerHTML=`<div class="lv-empty"><h1>Listan kan inte visas här.</h1><p class="lead">Öppna länken på den publicerade sajten.</p></div>`;return}
   if(!AUTH.rt&&AUTH.failed){listPending=null;el.innerHTML=listFel();return}
-  if(!AUTH.rt){listPending=id;el.innerHTML=`<p class="ai-note" style="padding:40px 0"><i class="spin"></i>Hämtar listan</p>`;return}
+  if(!AUTH.rt){needAuth();listPending=id;el.innerHTML=`<p class="ai-note" style="padding:40px 0"><i class="spin"></i>Hämtar listan</p>`;return}
   listPending=null;LV={id,meta:null,kopt:{}};
   if(!el.innerHTML)el.innerHTML=`<p class="ai-note" style="padding:40px 0"><i class="spin"></i>Hämtar listan</p>`;
   /* Firebase försöker för alltid utan att säga till. Efter åtta sekunder får gästen veta det. Kommer listan sedan ritas den ändå */
@@ -112,7 +112,7 @@ function openBord(id){
   if(BV&&BV.id===id)return;
   if(BV&&BV.off)try{BV.off()}catch(e){}BV=null;
   if(!authOn()){el.innerHTML=`<p class="lead">Röstning fungerar på den publicerade sajten.</p>`;return}
-  if(!AUTH.user||!AUTH.rt){bordPending=id;el.innerHTML=`<div class="bv"><div><span class="mono">Rösta på dukningen</span><h2>Någon vill veta vad du tycker.</h2><p class="lead" style="font-size:17px">${tableLinked?"Bordet ser du här nedanför. Med ett gratis konto kan du rösta och kommentera.":"Med ett gratis konto ser du bordet och kan rösta och kommentera."}</p></div><div class="pdp-actions"><button class="btn btn-google" data-login="google">${GSVG} Fortsätt med Google</button><button class="btn btn-ghost" data-login>E-post</button></div></div>`;
+  if(!AUTH.user||!AUTH.rt){if(!AUTH.api)needAuth();bordPending=id;el.innerHTML=`<div class="bv"><div><span class="mono">Rösta på dukningen</span><h2>Någon vill veta vad du tycker.</h2><p class="lead" style="font-size:17px">${tableLinked?"Bordet ser du här nedanför. Med ett gratis konto kan du rösta och kommentera.":"Med ett gratis konto ser du bordet och kan rösta och kommentera."}</p></div><div class="pdp-actions"><button class="btn btn-google" data-login="google">${GSVG} Fortsätt med Google</button><button class="btn btn-ghost" data-login>E-post</button></div></div>`;
     if(AUTH.ready&&AUTH.api&&!AUTH.user&&!bordAsked&&!tableLinked){bordAsked=true;openLogin("",{h:"Vad tycker du om dukningen?",p:"Med ett gratis konto ser du bordet och kan rösta och kommentera."})}return}
   bordPending=null;bvPick=null;BV={id,meta:null,rost:{},loaded:false};
   BV.off=AUTH.rt.onValue(AUTH.rt.ref("bord/"+id),s=>{if(!BV||BV.id!==id)return;const v=s.val();

@@ -5,7 +5,7 @@ FAKE=open(os.path.join(os.path.dirname(__file__),"fake-firebase.js")).read()
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
     c=b.new_context(viewport={'width':1280,'height':860})
-    c.add_init_script("localStorage.setItem('skal-consent','{\"stat\":false,\"ts\":1}');window.__fuser={uid:'u1',displayName:'Test Testsson',email:'t@x.se',emailVerified:true,providerData:[{providerId:'google.com'}]};navigator.share=undefined")
+    c.add_init_script("localStorage.setItem('skal-consent','{\"stat\":false,\"ts\":1}');localStorage.setItem('skal-har-konto','1');window.__fuser={uid:'u1',displayName:'Test Testsson',email:'t@x.se',emailVerified:true,providerData:[{providerId:'google.com'}]};navigator.share=undefined")
     c.route("https://www.gstatic.com/**",lambda r:r.fulfill(status=200,content_type="application/javascript",body=FAKE))
     pg=c.new_page();errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8765/#tillsammans");pg.wait_for_timeout(1000)
