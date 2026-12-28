@@ -3164,3 +3164,38 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
   .hitta-card{display:grid;grid-template-columns:52px 1fr;column-gap:16px;align-items:center;padding:16px 18px}
   .hitta-g{grid-row:1/3;margin:0;justify-self:center}.hitta-g .gf{height:52px}
 }
+
+/* Dukningsstudion: glasen på bordet är glas att trycka på */
+:root{--pil2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2355504a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")}
+[data-skin="light"]{--pil2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23c4b8a5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")}
+.t-bord .ctrl-h{font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:22px 0 12px}
+#tRoles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.role{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:2px 10px;align-items:center;margin:0;padding:10px 12px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--chip);transition:background .25s,border-color .25s}
+.role input[type=checkbox]{position:absolute;inset:0 0 auto 0;z-index:1;width:100%;height:calc(100% - 42px);margin:0;opacity:0;cursor:pointer}
+.role:focus-within{border-color:var(--accent)}
+.role:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.ro-g{cursor:pointer;grid-row:1/3;justify-self:center;display:grid;align-items:end;height:56px}
+.ro-g .gf{height:56px}
+.role b{font-weight:500;font-size:16px;line-height:1.2;align-self:end}
+:root .role select{position:relative;z-index:2;width:100%;min-height:32px;padding:4px 26px 4px 0;border:0;background-color:transparent;background-position:right 6px center;color:var(--ink2);font-size:14px}
+:root .role select:disabled{background-image:none;opacity:1;padding-right:0;cursor:default;pointer-events:none}
+.role.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.role.on .gf{color:var(--bg)}
+:root .role.on select{color:var(--bg);background-image:var(--pil2)}
+.role.on select option{color:var(--ink);background:var(--surface)}
+@media (hover:hover){.role:not(.on):hover{border-color:var(--accent)}}
+@media (min-width:1081px){.stage-col{position:static!important}}
+@media (pointer:coarse){:root .role select{min-height:44px}.role input[type=checkbox]{height:calc(100% - 50px)}}
+@media (max-width:640px){
+  #tRoles{gap:8px}
+  .role{grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;padding:12px 8px 4px;text-align:center}
+  .ro-g{grid-row:auto}
+  .role b{font-size:15px}
+  :root .role select{padding:4px 20px 4px 6px;background-position:right 4px center;font-size:13px;text-align:center;text-align-last:center}
+  :root .role select:disabled{padding:4px 6px}
+}
+/* Glasguiden: tio drycker på tio glas */
+.gv-g.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.gv-g.g5 button:nth-child(n){grid-column:auto}
+.gv-g.g5 button span:last-child{min-height:0}
+@media (max-width:640px){.gv-g.g5{gap:6px}.gv-g.g5 button{min-height:84px;padding:10px 2px 10px;font-size:13px}}
