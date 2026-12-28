@@ -12,6 +12,7 @@
 - [Presentguiden](https://adamkajlindberg-22.github.io/Sk-l-Co/present/)
 - [Färdiga set](https://adamkajlindberg-22.github.io/Sk-l-Co/set/)
 - [Drinkboken](https://adamkajlindberg-22.github.io/Sk-l-Co/drinkar/)
+- [Skicka en skål](https://adamkajlindberg-22.github.io/Sk-l-Co/skal/)
 - [Bröllopslistan](https://adamkajlindberg-22.github.io/Sk-l-Co/brollop/)
 - [Glasjournalen](https://adamkajlindberg-22.github.io/Sk-l-Co/journal/)
 - [Om oss och kontakt](https://adamkajlindberg-22.github.io/Sk-l-Co/om/)

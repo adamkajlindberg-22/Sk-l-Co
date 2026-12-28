@@ -79,7 +79,7 @@ function drawListView(){
   <div class="lv-grid">${items.map(p=>{const b=k[p.id];return `<article class="lv-item${b?" bought":""}"><div class="lv-img" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="${esc(p.name)}" loading="lazy">${b?`<span class="lv-tag">${mine?"Köpt av "+esc(qn(b.name)):"Redan köpt"}</span>`:""}</div>
     <div class="lv-body"><b>${plink(p)}</b><small>${esc(p.mat)} · ${packTxt(p)}</small><span class="lv-p">${kr(p.price)}</span>
     <div class="pdp-actions">${b?(mine?`<button class="small-btn" data-lvundo="${p.id}">Ångra köpt</button>`:`<span class="note" style="margin:0">Tack, den är redan köpt.</span>`):`${inStock(p)?`<button class="small-btn" data-add="${p.id}">Lägg i varukorgen</button>`:`<span class="note" style="margin:0">Slut just nu</span>`}<button class="small-btn" data-lvbuy="${p.id}">Jag har köpt den</button>`}</div></div></article>`}).join("")||'<p class="lead">Listan är tom än så länge.</p>'}</div>
-  <p class="note" style="margin-top:24px">Visningsversion: inget köp görs på riktigt.</p>`;
+  ${mine?"":`<p class="lv-skal"><a class="small-btn" href="skal/" data-hs="bubbel" data-hstill="${esc(m.ownerName||"")}">${m.type==="brollop"?"Skicka en skål till paret":"Skicka en skål"}</a></p>`}<p class="note" style="margin-top:24px">Visningsversion: inget köp görs på riktigt.</p>`;
 }
 function markBought(pid){
   const p=byId[pid];if(!p||!LV)return;

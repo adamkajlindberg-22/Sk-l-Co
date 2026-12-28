@@ -124,6 +124,7 @@ async function setLang(l,quiet){
     try{await loadI18n()}catch(e){lang="sv";root.lang="sv";root.classList.remove("lang-wait");if(!quiet)toast("Översättningen kunde inte laddas.");return}
     tWalk(document.body);tTitle();
   }else{tRestore(document.body);if(tTitleEn&&document.title===tTitleEn)document.title=tTitleSv}
+  hsSprak(); /* förslaget till hälsning i Skicka en skål */
   root.classList.remove("lang-wait");
   if(!quiet)track("language",{language:lang});
 }

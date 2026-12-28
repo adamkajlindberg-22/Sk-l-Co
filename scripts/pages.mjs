@@ -34,7 +34,7 @@ const inCat = (p, [t, f]) => t === "dryck" ? [...p.drinks, p.cat].includes(f) : 
 
 const VIEWS = {
   handla: "Handla glas", hitta: "Hitta ditt glas", glasguiden: "Glasguiden", upptack: "Glas-swipe",
-  dukning: "Dukningsstudion", provladan: "Provlådan", present: "Presentguiden", set: "Färdiga set", drinkar: "Drinkboken", brollop: "Bröllopslistan",
+  dukning: "Dukningsstudion", provladan: "Provlådan", present: "Presentguiden", set: "Färdiga set", drinkar: "Drinkboken", skal: "Skicka en skål", brollop: "Bröllopslistan",
   glasskap: "Mitt glasskåp", journal: "Glasjournalen", om: "Om oss och kontakt",
   varumarken: "Varumärken A till Ö", villkor: "Villkor och integritet",
 };
@@ -65,15 +65,15 @@ function replaceTag(html, re, tag) {
   return html.replace(re, tag);
 }
 
-function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extraHead = "", noindex = false, base, shop, images = [], cards, chip, prod }) {
+function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extraHead = "", noindex = false, base, shop, images = [], cards, chip, prod, ogTitle, ogDesc }) {
   let h = tpl;
   const b = base || "../".repeat(depth);
   // <base> görs absolut direkt, så att den inte räknas om när adressen byts med pushState
   h = replaceTag(h, /<base href="\.\/">/, `<base href="${b}">\n<!-- Byggd av scripts/pages.mjs från docs/index.html. Ändra i docs/index.html, inte här. -->`);
   h = replaceTag(h, /<title>[^<]*<\/title>/, `<title>${attr(title)}</title>`);
   h = replaceTag(h, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${attr(desc)}">`);
-  h = replaceTag(h, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${attr(title)}">`);
-  h = replaceTag(h, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${attr(desc)}">`);
+  h = replaceTag(h, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${attr(ogTitle || title)}">`);
+  h = replaceTag(h, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${attr(ogDesc || desc)}">`);
   h = replaceTag(h, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`);
   h = replaceTag(h, /<link rel="canonical" href="[^"]*">/, noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" href="${url}">`);
   /* Startsidans scen länkar till exempelglas. Finns de inte kvar leder länken till butiken, och skriptet byter till rätt glas */
@@ -165,10 +165,12 @@ function write(rel, html) {
 }
 
 const urls = [SITE];
+// Den som får en skål ser en egen bild och rubrik i sms och chattar (bilden görs av npm run dela:drinkar)
+const EXTRA = { skal: { image: SITE + "assets/dela/skal.jpg", imageSize: [1200, 630], imageAlt: "Två champagneglas som skålar, med texten En skål till dig", ogTitle: "En skål till dig", ogDesc: "Öppna, häll upp och skåla tillbaka." } };
 for (const [v, name] of Object.entries(VIEWS)) {
   const url = SITE + v + "/";
   write(v + "/index.html", page({ depth: 1, title: `SKÅL & CO · ${name}`, desc: DESC[v] || lead(v) || name, url, show: v, noindex: NOT_IN_SITEMAP.has(v) && v !== "glasskap",
-    cards: v === "handla" ? P : null, extraHead: crumbs([["Start", SITE], [name, url]]) }));
+    cards: v === "handla" ? P : null, ...(EXTRA[v] || {}), extraHead: crumbs([["Start", SITE], [name, url]]) }));
   if (!NOT_IN_SITEMAP.has(v)) urls.push(url);
 }
 

@@ -152,6 +152,7 @@ const SITEIX=[
  ["Glasguiden","Ett glas för varje dryck, med skälen","glasguiden/",/glasguid|vilket glas|guide|välja glas/],
  ["Glas-swipe","Hitta din stil på en minut","upptack/",/swipe|svep|min stil/],
  ["Dukningsstudion","Duka bordet i 3D","dukning/",/duka|dukning|(?:^|\s)bord|(?:^|\s)3d(?![a-z])/],
+ ["Skicka en skål","Välj ett glas, skriv en rad och skicka länken","skal/",/(?:skicka|dela|ge).{0,12}skål|(?:^|\s)skåla(?![a-zåäö])|hälsning|gratul|grattis/],
  ["Drinkboken","Recept och rätt glas, steg för steg","drinkar/",/drink|(?:c|m)ocktail|recept/],
  ["Färdiga set","Glas som hör ihop, räknade efter antal gäster","set/",/(?:^|\s)set(?![a-zåäö]{3})|färdig|gäster|^\d+ glas$/],
  ["Placeringskort och meny","Skriv ut till kvällens bord","dukning/",/placeringskort|bordskort|namnkort|bordsplacer|(?:^|\s)meny(?:kort)?(?![a-zåäö])/,"kort"],

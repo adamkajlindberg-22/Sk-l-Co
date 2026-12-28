@@ -35,7 +35,7 @@ function keyOf(u){
 let linked=false;
 function route(){
   if(!linked){linked=true;toolLink()} // en delad länk till ett verktyg, med svaren i adressen
-  const h=decodeURIComponent(location.hash.slice(1));
+  let h="";try{h=decodeURIComponent(location.hash.slice(1))}catch(e){} // en avklippt länk kan sluta mitt i ett tecken
   if(/^rum-[A-Za-z0-9]{6}$/.test(h)){showView("upptack");gOpen(h.slice(4).toUpperCase());return}
   if(/^lista-[A-Za-z0-9]{10}$/.test(h)){showView("lista");openList(h.slice(6));return}
   if(/^bord-[A-Za-z0-9]{10}$/.test(h)){showView("dukning");openBord(h.slice(5));return}
@@ -68,7 +68,7 @@ function route(){
   }
   showView(k);
 }
-const TITLES={hem:"Rätt glas för varje skål",handla:"Handla glas",glasguiden:"Glasguiden",upptack:"Glas-swipe",dukning:"Dukningsstudion",provladan:"Provlådan",hitta:"Hitta ditt glas",brollop:"Bröllopslistan",artikel:"Glasjournalen",drinkar:"Drinkboken",drink:"Drinkboken",present:"Presentguiden",glasskap:"Mitt glasskåp",journal:"Glasjournalen",om:"Om oss och kontakt",varumarken:"Varumärken A till Ö",lista:"Önskelista",set:"Färdiga set",villkor:"Villkor och integritet"};
+const TITLES={hem:"Rätt glas för varje skål",handla:"Handla glas",glasguiden:"Glasguiden",upptack:"Glas-swipe",dukning:"Dukningsstudion",provladan:"Provlådan",hitta:"Hitta ditt glas",brollop:"Bröllopslistan",artikel:"Glasjournalen",skal:"Skicka en skål",drinkar:"Drinkboken",drink:"Drinkboken",present:"Presentguiden",glasskap:"Mitt glasskåp",journal:"Glasjournalen",om:"Om oss och kontakt",varumarken:"Varumärken A till Ö",lista:"Önskelista",set:"Färdiga set",villkor:"Villkor och integritet"};
 /* Sidans titel utan öppen produkt. I butiken följer den en ensam kategori. */
 function viewTitle(){const one=curView==="handla"&&shopOne();if(curView==="artikel"&&curArt)return curArt[2]+" · SKÅL & CO";if(curView==="drink"&&drD)return drD.n+" · Drinkboken · SKÅL & CO";return one?one[0]+" · SKÅL & CO":"SKÅL & CO · "+(TITLES[curView]||"")}
 let curSub="",nyT=0;
@@ -91,7 +91,7 @@ function showView(v,sub=""){
   if(viewHooks[v])viewHooks[v](sub);
   if(changed){window.scrollTo({top:0,behavior:"instant"});viewEnter(v)}
   if(changed&&back)requestAnimationFrame(()=>window.scrollTo({top:back,behavior:"instant"}));
-  if(changed)track("page_view",{page:v,page_location:location.href});
+  if(changed)track("page_view",{page:v,page_location:location.href.split("#")[0]});
   closeMenu();closeMega();onScroll();luxAfterView();
 }
 addEventListener("hashchange",route);
@@ -541,6 +541,8 @@ function svQuery(q){let t=String(q).toLowerCase();if(isEn()||ENGT.test(t)){EN2SV
 /* Fler vardagsord på engelska. Hela uttryck först, före de enskilda orden */
 EN2SV.unshift([/\bhow (?:do|can|should|would) (?:i|you|we|one) (?:make|mix|stir|shake|build)\b|\bhow (?:is|to) (?:make|mix|made)\b/g,"hur gör man"],[/\brecipes?\b/g,"recept"],[/\bwhat(?:'s| is) in an?\b/g,"vad är det i en"],[/\bmake with\b/g,"göra med"],[/\bwelcome drinks?\b/g,"välkomstdrink"],[/\bhow much\b(?! (?:does|do|is|are|should|would|can)\b)/g,"hur mycket"],[/\bpeople\b/g,"personer"],[/\bhow much ice\b/g,"hur mycket is"],[/\bboss\b/g,"chef"],[/\bdrinks? book\b/g,"drinkboken"],[/\b(?:put|wash|clean) crystal\b.{0,12}\bdishwasher\b|\bcrystal\b.{0,24}\bdishwasher\b/g,"kristall i diskmaskin"],[/\bdrink idea(s)?\b/g,"drinktips"],
  [/\b(which|what) glass(es)?\b/g,"vilket glas"],[/\bdo (i|we|you) (really )?need different glasses\b/g,"behöver man olika glas"],[/\btallest glass(es)?\b/g,"högsta glas"],[/\bvilket glas is (the )?tallest\b/g,"vilket glas är högst"],[/\b(arrive|come|get here) (safely|intact|unbroken|whole|in one piece)\b/g,"kommer hela"],[/\b(something hot|hot (drinks?|water|liquids?))\b/g,"varm dryck"],[/\bwhat should (i|we) (choose|pick|get|take)(?=[?!. ]*$)/g,"vad ska jag välja"],[/\b(talk|speak|chat) (to|with) (a |an |some ?)?(human|person|one|body|agent)\b/g,"prata med en människa"],[/\bmy (girlfriend|boyfriend|wife|husband|partner|mum|mom|mother|dad|father|sister|brother|friend|boss)\b/g,"till min vän"],[/\b(is turning|turns|turning)(?= \d)/g,"fyller"]);
+/* Version 65: Skicka en skål */
+EN2SV.unshift([/\b(?:send|share) (?:someone |somebody |a friend |my \w+ )?(?:a |the )?(?:virtual |digital )?toasts?\b/g,"skicka en skål"],[/\b(?:virtual|digital|online|remote) toasts?\b/g,"digital skål"],[/\bsend (?:a )?(?:greetings?|congratulations)\b/g,"skicka en hälsning"]);
 /* Version 64: drinkar, flaskor och koden till inbjudan */
 EN2SV.unshift([/\b(without|no|free of|free from) (?:any )?alcohol\b/g,"utan alkohol"],[/\b(?:what|which) drinks?\b/g,"vilka drinkar"],[/\b(how many|hur många) bottles of\b/g,"hur många flaskor"],[/\bqr.?codes?\b/g,"qr-kod"],[/\binvitations?\b/g,"inbjudan"],[/\bsave (?:my|the|a|some) drinks?\b/g,"spara drinkar"]);
 /* Frågor om verktygen */
