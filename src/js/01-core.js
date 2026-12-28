@@ -4,6 +4,8 @@
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* Stjärnorna fylls efter betyget: 4,6 ger inte fem hela stjärnor */
+/* Sist i Handla: fyller det som blir över på raden (site.css räknar ut hur mycket) */
+const shopTip=()=>`<aside class="shop-tip"><h3>Vet du inte vilket?</h3><p>Säg vad du ska dricka, så väljer vi glaset och berättar varför.</p><a class="btn btn-ink btn-sm" href="glasguiden/">Starta Glasguiden</a><i class="tip-g" aria-hidden="true"></i></aside>`;
 const starRow=r=>`<i class="st" aria-hidden="true" style="--r:${Math.min(100,parseFloat(String(r).replace(",","."))*20)}%">★★★★★</i>`;
 const kr=(f=>n=>f.format(Math.round(n))+" kr")(new Intl.NumberFormat("sv-SE"));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

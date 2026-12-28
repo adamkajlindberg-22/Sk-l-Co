@@ -113,7 +113,7 @@ with sync_playwright() as p:
     c.route("https://anger.test/**", ta_emot)
     g = page(c, "om/?angra=%231042"); g.wait_for_timeout(500)
     g.fill("#aName", "Maja Lind"); g.fill("#aMail", "maja@exempel.se")
-    g.click("#angerForm button.btn-primary"); g.click("#aYes"); g.wait_for_timeout(500)
+    g.click("#angerForm button.btn-ink"); g.click("#aYes"); g.wait_for_timeout(500)
     check("mottagen" not in g.inner_text("#mbody") and "kunde inte skickas" in g.inner_text(".toast"), "ångern sägs vara mottagen fast den inte kom fram")
     g.click("#aYes"); g.wait_for_timeout(500)
     check("Ångern är mottagen" in g.inner_text("#mbody") and "Visningsversion" not in g.inner_text("#mbody"), "kvittot saknas eller är märkt som visning")
@@ -135,7 +135,7 @@ with sync_playwright() as p:
     for w, h in ((844, 390), (667, 375), (932, 430)):
         c = ctx(b, w, h, mobil=True, reduced_motion="reduce")
         g = page(c, "")
-        r = g.evaluate("[document.querySelector('.band.settle h2').getBoundingClientRect().top,document.querySelector('header').getBoundingClientRect().bottom,document.querySelector('.band.settle .btn-primary').getBoundingClientRect().bottom]")
+        r = g.evaluate("[document.querySelector('.band.settle h2').getBoundingClientRect().top,document.querySelector('header').getBoundingClientRect().bottom,document.querySelector('.band.settle .btn-ink').getBoundingClientRect().bottom]")
         check(r[0] >= r[1] - 4 and r[2] <= h, f"{w}x{h}: startsidans text krockar, {r}")
         g.goto(B + "glas/bourgogne/", wait_until="load"); g.wait_for_timeout(500)
         r = g.evaluate("(()=>{const m=document.querySelector('.mstage').getBoundingClientRect(),a=document.querySelector('#pAdd').getBoundingClientRect();return [m.width,m.height,a.bottom]})()")

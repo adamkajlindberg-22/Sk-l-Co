@@ -34,7 +34,7 @@ function tKey(s){
   k=k.replace(DAY_RE,x=>{v.d=x;return "{d0}"}).replace(MONTH_RE,x=>{v.m=x;return "{m0}"});
   return [k,v];
 }
-const tFill=(t,v)=>t.replace(/\{([npqdm])(\d+)\}/g,(_,c,i)=>c==="n"?enNum(v.n[+i]||""):c==="p"?(v.p[+i]||""):c==="q"?(v.q[+i]||""):c==="d"?(DAYS[v.d]||v.d||""):(MONTHS[v.m]||v.m||"")).replace(/(^|\s)1 pcs\b/g,"$11 pc");
+const tFill=(t,v)=>t.replace(/\{([npqdm])(\d+)\}/g,(_,c,i)=>c==="n"?enNum(v.n[+i]||""):c==="p"?(v.p[+i]||""):c==="q"?(v.q[+i]||""):c==="d"?(DAYS[v.d]||v.d||""):(MONTHS[v.m]||v.m||"")).replace(/(^|\s)1 (pc|guest|drink|bottle)s\b/g,"$11 $2").replace(/(^|\s)1 glasses\b/g,"$11 glass");
 function tOne(s){
   const [k,v]=tKey(s);
   let hit=I18N.full[k]||I18N.parts[k];
@@ -124,6 +124,7 @@ async function setLang(l,quiet){
     try{await loadI18n()}catch(e){lang="sv";root.lang="sv";root.classList.remove("lang-wait");if(!quiet)toast("Översättningen kunde inte laddas.");return}
     tWalk(document.body);tTitle();
   }else{tRestore(document.body);if(tTitleEn&&document.title===tTitleEn)document.title=tTitleSv}
+  hsSprak(); /* förslaget till hälsning i Skicka en skål */
   root.classList.remove("lang-wait");
   if(!quiet)track("language",{language:lang});
 }

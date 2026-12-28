@@ -79,7 +79,7 @@ function openLogin(mode,ctx){
     <label class="note" for="lMail" style="margin:0">E-post</label><input class="field" id="lMail" type="email" autocomplete="email" required>
     <label class="note" for="lPass" style="margin:0">Lösenord${mode==="up"?", minst 6 tecken":""}</label><div class="pw"><input class="field" id="lPass" type="password" autocomplete="${mode==="up"?"new-password":"current-password"}" required minlength="6"><button type="button" id="lShow" aria-pressed="false">Visa</button></div>
     <p class="login-err" id="lErr" role="alert"></p>
-    <button class="btn btn-primary">${mode==="up"?"Skapa konto":"Logga in"}</button>
+    <button class="btn btn-ink">${mode==="up"?"Skapa konto":"Logga in"}</button>
     ${mode==="up"?"":`<button type="button" class="small-btn" id="lReset" style="justify-self:start">Glömt lösenordet?</button>`}
   </form>
   ${ctx?`<button type="button" class="linkbtn" data-mclose style="margin-top:14px">Inte nu, fortsätt utan konto</button>`:""}
@@ -94,7 +94,7 @@ function openLogin(mode,ctx){
   $("#loginForm",mb).addEventListener("submit",async e=>{e.preventDefault();
     const mail=$("#lMail",mb).value.trim(),pass=$("#lPass",mb).value,{auth,au}=AUTH.api;
     err("");if(!fieldErrs([["lMail",mailOk(mail),mail?"E-postadressen ser inte rätt ut.":"Skriv din e-post."],["lPass",pass.length>5,"Lösenordet behöver minst 6 tecken."]]))return;
-    const btn=$("#loginForm .btn-primary",mb);btn.disabled=true;
+    const btn=$("#loginForm .btn-ink",mb);btn.disabled=true;
     try{
       mailLang();
       if(mode==="up"){const c=await auth.createUserWithEmailAndPassword(au,mail,pass);const n=($("#lName",mb).value||"").trim();if(n)await auth.updateProfile(c.user,{displayName:n.slice(0,40)});try{await auth.sendEmailVerification(c.user)}catch(x){}renderUserBtn();cloud.name=n||cloud.name;toast("Kontot är skapat. Vi skickade en länk för att bekräfta e-posten.")}
@@ -116,7 +116,7 @@ async function logout(force){
   if(!AUTH.api||!AUTH.user)return;
   clearTimeout(cloud.t);
   if(!force&&!(cloud.on&&await flush())){
-    openModal(`<div class="co"><span class="mono">Logga ut</span><h2 style="margin:8px 0 12px">Det senaste är inte sparat än.</h2><p class="lead" style="font-size:17px">Vi når inte ditt konto just nu. Loggar du ut nu försvinner det du ändrat sedan sist. Vänta gärna tills du har nät.</p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-primary" data-mclose>Vänta</button><button class="btn btn-ghost" id="loForce">Logga ut ändå</button></div></div>`,"Logga ut","logout");
+    openModal(`<div class="co"><span class="mono">Logga ut</span><h2 style="margin:8px 0 12px">Det senaste är inte sparat än.</h2><p class="lead" style="font-size:17px">Vi når inte ditt konto just nu. Loggar du ut nu försvinner det du ändrat sedan sist. Vänta gärna tills du har nät.</p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-ink" data-mclose>Vänta</button><button class="btn btn-ghost" id="loForce">Logga ut ändå</button></div></div>`,"Logga ut","logout");
     $("#loForce").addEventListener("click",()=>{closeModal();logout(true)});return}
   try{await AUTH.api.auth.signOut(AUTH.api.au)}catch(e){toast(authMsg(e));return}
   wipeLocal();tell();toast("Du är utloggad. Ditt glasskåp finns kvar på kontot.");
@@ -142,7 +142,7 @@ function changeName(){const u=AUTH.user;if(!u)return;
 async function deleteAccount(){
   const u=AUTH.user;if(!u)return;const pw=u.providerData[0]?.providerId==="password";
   openModal(`<div class="co"><span class="mono">Radera konto</span><h2 style="margin:8px 0 12px">Radera kontot och glasskåpet?</h2><p class="lead" style="font-size:17px">Kontot, favoriter, listor, glas och sparade val${POINTS_ON?" och poäng":""} tas bort för gott, och länkar du har delat slutar fungera. Kvitton för köp sparar vi ändå i sju år, eftersom bokföringslagen kräver det.</p>
-  <form id="dForm" novalidate>${pw?`<label class="note" for="dPass" style="display:block;margin:16px 0 6px">Ditt lösenord</label><input class="field" id="dPass" type="password" autocomplete="current-password">`:`<p class="note" style="margin-top:14px">Google kan be dig att välja ditt konto igen.</p>`}<p class="login-err" id="dErr" role="alert"></p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-primary" id="dYes">Ja, radera kontot</button><button type="button" class="btn btn-ghost" data-mclose>Avbryt</button></div></form></div>`,"Radera konto","delacc");
+  <form id="dForm" novalidate>${pw?`<label class="note" for="dPass" style="display:block;margin:16px 0 6px">Ditt lösenord</label><input class="field" id="dPass" type="password" autocomplete="current-password">`:`<p class="note" style="margin-top:14px">Google kan be dig att välja ditt konto igen.</p>`}<p class="login-err" id="dErr" role="alert"></p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-ink" id="dYes">Ja, radera kontot</button><button type="button" class="btn btn-ghost" data-mclose>Avbryt</button></div></form></div>`,"Radera konto","delacc");
   $("#dForm").addEventListener("submit",async e=>{e.preventDefault();
     const {store,auth,au}=AUTH.api,b=$("#dYes"),err=m=>{const d=$("#dErr");if(d)d.textContent=m};
     if(pw&&!$("#dPass").value){err("Skriv ditt lösenord först.");$("#dPass").focus();return}

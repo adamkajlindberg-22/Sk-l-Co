@@ -34,7 +34,7 @@ const inCat = (p, [t, f]) => t === "dryck" ? [...p.drinks, p.cat].includes(f) : 
 
 const VIEWS = {
   handla: "Handla glas", hitta: "Hitta ditt glas", glasguiden: "Glasguiden", upptack: "Glas-swipe",
-  dukning: "Dukningsstudion", provladan: "Provlådan", present: "Presentguiden", set: "Färdiga set", drinkar: "Drinkboken", brollop: "Bröllopslistan",
+  dukning: "Dukningsstudion", provladan: "Provlådan", present: "Presentguiden", set: "Färdiga set", drinkar: "Drinkboken", skal: "Skicka en skål", brollop: "Bröllopslistan",
   glasskap: "Mitt glasskåp", journal: "Glasjournalen", om: "Om oss och kontakt",
   varumarken: "Varumärken A till Ö", villkor: "Villkor och integritet",
 };
@@ -65,15 +65,15 @@ function replaceTag(html, re, tag) {
   return html.replace(re, tag);
 }
 
-function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extraHead = "", noindex = false, base, shop, images = [], cards, chip, prod }) {
+function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extraHead = "", noindex = false, base, shop, images = [], cards, chip, prod, ogTitle, ogDesc }) {
   let h = tpl;
   const b = base || "../".repeat(depth);
   // <base> görs absolut direkt, så att den inte räknas om när adressen byts med pushState
   h = replaceTag(h, /<base href="\.\/">/, `<base href="${b}">\n<!-- Byggd av scripts/pages.mjs från docs/index.html. Ändra i docs/index.html, inte här. -->`);
   h = replaceTag(h, /<title>[^<]*<\/title>/, `<title>${attr(title)}</title>`);
   h = replaceTag(h, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${attr(desc)}">`);
-  h = replaceTag(h, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${attr(title)}">`);
-  h = replaceTag(h, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${attr(desc)}">`);
+  h = replaceTag(h, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${attr(ogTitle || title)}">`);
+  h = replaceTag(h, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${attr(ogDesc || desc)}">`);
   h = replaceTag(h, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`);
   h = replaceTag(h, /<link rel="canonical" href="[^"]*">/, noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" href="${url}">`);
   /* Startsidans scen länkar till exempelglas. Finns de inte kvar leder länken till butiken, och skriptet byter till rätt glas */
@@ -123,10 +123,10 @@ const coreLine = n => {
   const m = core.match(new RegExp(`^const ${n}=.*$`, "m")); if (!m) throw new Error(n + " saknas i 01-core.js"); return m[0];
 };
 const shopFilled = /const SHOPIFY=\{[^}]*domain:"[^"]/.test(core);
-const { card, pdpTop, pdpTabs } = new Function(`const light=()=>false,isFav=()=>false,shopOn=()=>${shopFilled};
-${["hasDay", "img", "esc", "cl", "kr", "per", "packTxt", "plink", "inStock", "STOCK", "stockTxt", "heartSvg", "starRow", "cmpSet", "cm", "dish"].map(coreLine).join("\n")}
+const { card, pdpTop, pdpTabs, shopTip } = new Function(`const light=()=>false,isFav=()=>false,shopOn=()=>${shopFilled};
+${["hasDay", "img", "esc", "cl", "kr", "per", "packTxt", "plink", "inStock", "STOCK", "stockTxt", "heartSvg", "starRow", "cmpSet", "cm", "dish", "shopTip"].map(coreLine).join("\n")}
 ${["card", "pdpTabs", "pdpTop"].map(n => core.slice(core.indexOf(`function ${n}(`), core.indexOf("\n}", core.indexOf(`function ${n}(`)) + 2)).join("\n")}
-return {card,pdpTop,pdpTabs}`)();
+return {card,pdpTop,pdpTabs,shopTip}`)();
 /* Produktens sida: rutan är öppen från början, med bild, namn, pris och mått. Skriptet fyller i resten (openProduct).
    Bilden skrivs av ett litet skript, så att ljust läge får dagsljusbilden och bara en av dem hämtas */
 function prodShell(h, p) {
@@ -145,7 +145,7 @@ const FIRST = 24; // resten kommer med skriptet, längre ner på sidan
 function shopCards(h, list, chip) {
   const L = [...list].sort((a, b) => (b.pop || 0) - (a.pop || 0));
   const S = [...L.filter(p => p.avail !== false), ...L.filter(p => p.avail === false)].slice(0, FIRST);
-  const html = S.map((p, i) => card(p, "", i < 4)).join(""); // de fyra första syns direkt, så deras bilder väntar inte
+  const html = S.map((p, i) => card(p, "", i < 4)).join("") + (list.length > FIRST ? "" : shopTip()); // de fyra första syns direkt, så deras bilder väntar inte
   /* Den som har en egen smak, sparade filter eller en sökning i adressen får sin egen ordning av skriptet i stället.
      Ljust läge får dagsljusbilderna */
   const one = S.filter(p => p.day === false).map(p => p.id);
@@ -165,10 +165,12 @@ function write(rel, html) {
 }
 
 const urls = [SITE];
+// Den som får en skål ser en egen bild och rubrik i sms och chattar (bilden görs av npm run dela:drinkar)
+const EXTRA = { skal: { image: SITE + "assets/dela/skal.jpg", imageSize: [1200, 630], imageAlt: "Två champagneglas som skålar, med texten En skål till dig", ogTitle: "En skål till dig", ogDesc: "Öppna, häll upp och skåla tillbaka." } };
 for (const [v, name] of Object.entries(VIEWS)) {
   const url = SITE + v + "/";
   write(v + "/index.html", page({ depth: 1, title: `SKÅL & CO · ${name}`, desc: DESC[v] || lead(v) || name, url, show: v, noindex: NOT_IN_SITEMAP.has(v) && v !== "glasskap",
-    cards: v === "handla" ? P : null, extraHead: crumbs([["Start", SITE], [name, url]]) }));
+    cards: v === "handla" ? P : null, ...(EXTRA[v] || {}), extraHead: crumbs([["Start", SITE], [name, url]]) }));
   if (!NOT_IN_SITEMAP.has(v)) urls.push(url);
 }
 

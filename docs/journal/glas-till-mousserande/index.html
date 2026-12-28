@@ -31,9 +31,9 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/fraunces-latin-0e9bf5.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/hanken-grotesk-latin-605034.woff2" crossorigin>
 <script>try{if(localStorage.getItem("skal-lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("lang-wait")}}catch(e){}</script>
-<script>try{var s=localStorage.getItem("skal-skin");if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
+<script>try{var s=localStorage.getItem("skal-skin");if(s)document.documentElement.dataset.skin=s}catch(e){}/^#s-/.test(location.hash)&&document.documentElement.classList.add("hs-inn")</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SKÅL & CO","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/","description":"Glas, koppar och karaffer från Europas glasbruk. Visningsversion."}</script>
-<link rel="stylesheet" href="assets/site.css?v=b91ae9cb">
+<link rel="stylesheet" href="assets/site.css?v=b9003c57">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Champagne, prosecco och cava: samma glas?","description":"Ja, samma glas fungerar. Välj efter vad du vill få ut av vinet.","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/journal/glas-till-mousserande/","inLanguage":"sv","publisher":{"@type":"Organization","name":"SKÅL & CO"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/"},{"@type":"ListItem","position":2,"name":"Glasjournalen","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/journal/"},{"@type":"ListItem","position":3,"name":"Champagne, prosecco och cava: samma glas?","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/journal/glas-till-mousserande/"}]}</script>
 </head>
@@ -81,7 +81,7 @@
 <div class="mmenu" id="mmenu" aria-hidden="true" inert>
   <div class="mm-tools"><button type="button" data-mm="search">Sök</button><a href="glasskap/" data-gtab="sparat">Favoriter</a><button type="button" data-mm="skin">Ljust eller mörkt</button><button type="button" data-install hidden>Hämta appen</button><button type="button" data-lang data-long data-notr lang="en">In English</button></div>
   <a href="handla/">Handla</a><a href="hitta/">Hitta ditt glas</a><a href="set/">Färdiga set</a><a href="brollop/">Bröllopslistan</a><a href="journal/">Glasjournalen</a>
-  <span class="mono mm-h" aria-hidden="true">Verktyg</span><div class="mm-sub" role="group" aria-label="Verktyg"><a href="glasguiden/">Glasguiden</a><a href="upptack/">Glas-swipe</a><a href="dukning/">Dukningsstudion</a><a href="drinkar/">Drinkboken</a><button type="button" data-ask>Glassommelieren</button><button type="button" data-game>Gissa glaset</button></div><div class="sep"></div><a href="glasskap/">Mitt glasskåp</a><a href="om/">Om oss och kontakt</a><a href="villkor/">Villkor och integritet</a>
+  <span class="mono mm-h" aria-hidden="true">Verktyg</span><div class="mm-sub" role="group" aria-label="Verktyg"><a href="glasguiden/">Glasguiden</a><a href="upptack/">Glas-swipe</a><a href="dukning/">Dukningsstudion</a><a href="drinkar/">Drinkboken</a><a href="skal/">Skicka en skål</a><button type="button" data-ask>Glassommelieren</button><button type="button" data-game>Gissa glaset</button></div><div class="sep"></div><a href="glasskap/">Mitt glasskåp</a><a href="om/">Om oss och kontakt</a><a href="villkor/">Villkor och integritet</a>
 </div>
 
 <main id="main">
@@ -102,7 +102,7 @@
       <div class="band settle" data-in=".7" data-out="2">
         <span class="logo-big">SKÅL &amp; CO</span>
         <h2>Rätt glas för varje skål.</h2>
-        <div class="ctas"><a class="btn btn-primary" href="glasguiden/">Hitta ditt glas <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="handla/">Se hela butiken</a><a class="btn btn-ghost" href="upptack/">Swipea fram din stil</a></div>
+        <div class="ctas"><a class="btn btn-ink" href="glasguiden/">Hitta ditt glas <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="handla/">Se hela butiken</a><a class="btn btn-ghost" href="upptack/">Swipea fram din stil</a></div>
       </div>
     </div>
     <div class="scroll-cue" id="cue">SCROLLA<i></i></div>
@@ -183,7 +183,7 @@
 </section>
 <section class="final">
   <img data-plx src="assets/fin.webp?v=2" srcset="assets/fin-800.webp?v=2 800w, assets/fin.webp?v=2 1600w, assets/fin-2560.webp?v=2 2560w, assets/fin-3840.webp?v=2 3840w" sizes="(max-aspect-ratio: 16/9) 171vh, 120vw" alt="" aria-hidden="true" loading="lazy" decoding="async">
-  <div class="wrap rv"><span class="mono">Glasguiden</span><h2>Rätt glas finns. Vi hittar det med dig.</h2><p>Välj drycker, stil och krav. Vi sätter ihop ett glas för varje.</p><div class="ctas"><a class="btn btn-primary" href="glasguiden/">Hitta ditt glas <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
+  <div class="wrap rv"><span class="mono">Glasguiden</span><h2>Rätt glas finns. Vi hittar det med dig.</h2><p>Välj drycker, stil och krav. Vi sätter ihop ett glas för varje.</p><div class="ctas"><a class="btn btn-ink" href="glasguiden/">Hitta ditt glas <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
 </section>
 </div>
 
@@ -273,7 +273,6 @@
         <div class="guests"><button class="round" id="gMinus" aria-label="Färre gäster">−</button><output id="gNum">6</output><button class="round" id="gPlus" aria-label="Fler gäster">+</button></div><p class="note" id="gNote" hidden></p>
         <h2 class="ctrl-h">Stil</h2><div class="chips" id="tStyle"></div>
         <h2 class="ctrl-h">Bordsskiva</h2><div class="chips" id="tTable"></div>
-        <h2 class="ctrl-h">På bordet</h2><div id="tRoles"></div>
       </div>
       <div class="stage-col">
         <div class="stage-top"><div class="vtoggle" id="tView"><button data-tv="side" aria-pressed="true">Från sidan</button><button data-tv="seat" data-3d aria-pressed="false" hidden>Från din stol</button><button data-tv="top" aria-pressed="false">Ovanifrån</button></div></div>
@@ -283,6 +282,7 @@
           <p class="t3-hint" id="t3Hint" hidden>Dra för att gå runt bordet. Tryck på ett glas.</p>
           <div class="t3-card" id="t3Card" aria-live="polite" hidden></div></div>
         <div class="scene-sum"><div><b id="tTotal"></b><small id="tDetail"></small><label class="note" id="tHaveL" hidden><input type="checkbox" id="tHave" checked> Räkna bort glasen jag redan har</label></div><button class="btn btn-primary" id="tAdd">Lägg hela dukningen i varukorgen</button></div>
+        <div class="t-bord"><h2 class="ctrl-h">På bordet</h2><div id="tRoles" role="group" aria-label="På bordet"></div></div>
         <div class="t-dryck" id="tDryck" hidden><p aria-live="polite"><b id="tDryckT"></b><small id="tDryckN"></small></p><div class="seg" role="group" aria-label="Glas per gäst"><button type="button" data-tg="1">1</button><button type="button" data-tg="2">2</button><button type="button" data-tg="3">3</button></div></div>
         <div class="pdp-actions stage-acts"><button class="small-btn" id="tShare">Dela och få röster</button><button class="small-btn" id="tSave">Spara dukning</button><button class="small-btn" id="tCopy">Skicka lista och länk</button><button class="small-btn" id="tPhoto" data-3d hidden>Skicka bild av bordet</button><button type="button" class="small-btn" data-lj="kort">Placeringskort och meny</button></div>
         <p class="note t3-note" data-3d hidden>Glasen i 3D är ritade efter form och mått. Fotot på produktsidan visar hur de ser ut.</p>
@@ -313,17 +313,18 @@
   <div class="wrap">
     <header class="page-head"><span class="mono">Hitta ditt glas</span><h1>Var vill du börja?</h1><p class="lead">Välj det som stämmer bäst. Varje väg slutar i glas som passar, med skälen utskrivna.</p></header>
     <div class="paths">
-      <article class="path pic"><div class="path-img"><img src="assets/h-dryck-800.webp" srcset="assets/h-dryck-800.webp 800w, assets/h-dryck.webp 1600w" sizes="(max-width:900px) 100vw, 33vw" alt="Vinglas, flöjt, tumbler och ölglas i rad på en bänk av sten" width="800" height="450" loading="lazy"></div><span class="mono">01</span><h2>Jag vet vad jag ska dricka.</h2><p>Välj drycker, stil och krav. Du får ett glas per dryck, och samma glas om det räcker till flera.</p><div class="pdp-actions"><a class="btn btn-primary" href="glasguiden/">Starta Glasguiden</a><a class="small-btn" href="handla/">Se alla glas</a></div></article>
-      <article class="path pic"><div class="path-img"><img src="assets/h-middag-800.webp" srcset="assets/h-middag-800.webp 800w, assets/h-middag.webp 1600w" sizes="(max-width:900px) 100vw, 33vw" alt="Vänner skålar med olika glas över ett dukat bord" width="800" height="450" loading="lazy"></div><span class="mono">02</span><h2>Vi ska ha middag eller fest.</h2><p>Duka bordet i 3D, gå runt det och skriv ut placeringskort. Eller börja med ett färdigt set.</p><div class="pdp-actions"><a class="btn btn-primary" href="dukning/">Duka bordet</a><a class="small-btn" href="set/">Färdiga set</a></div></article>
-      <article class="path pic"><div class="path-img"><img src="assets/h-present-800.webp" srcset="assets/h-present-800.webp 800w, assets/h-present.webp 1344w" sizes="(max-width:900px) 100vw, 33vw" alt="En ask med två glas räcks över ett bord" width="800" height="450" loading="lazy"></div><span class="mono">03</span><h2>Jag ska ge bort glas.</h2><p>Berätta om mottagaren och budgeten. Ska ni gifta er, samla önskningarna i en lista som gästerna kan bocka av.</p><div class="pdp-actions"><a class="btn btn-primary" href="present/">Hitta en present</a><a class="small-btn" href="brollop/">Bröllopslistan</a></div></article>
+      <article class="path pic"><div class="path-img"><img src="assets/h-dryck-800.webp" srcset="assets/h-dryck-800.webp 800w, assets/h-dryck.webp 1600w" sizes="(max-width:900px) 100vw, 33vw" alt="Vinglas, flöjt, tumbler och ölglas i rad på en bänk av sten" width="800" height="450" loading="lazy"></div><span class="mono">01</span><h2>Jag vet vad jag ska dricka.</h2><p>Välj drycker, stil och krav. Du får ett glas per dryck, och samma glas om det räcker till flera.</p><div class="pdp-actions"><a class="btn btn-ink" href="glasguiden/">Starta Glasguiden</a><a class="small-btn" href="handla/">Se alla glas</a></div></article>
+      <article class="path pic"><div class="path-img"><img src="assets/h-middag-800.webp" srcset="assets/h-middag-800.webp 800w, assets/h-middag.webp 1600w" sizes="(max-width:900px) 100vw, 33vw" alt="Vänner skålar med olika glas över ett dukat bord" width="800" height="450" loading="lazy"></div><span class="mono">02</span><h2>Vi ska ha middag eller fest.</h2><p>Duka bordet i 3D, gå runt det och skriv ut placeringskort. Eller börja med ett färdigt set.</p><div class="pdp-actions"><a class="btn btn-ink" href="dukning/">Duka bordet</a><a class="small-btn" href="set/">Färdiga set</a></div></article>
+      <article class="path pic"><div class="path-img"><img src="assets/h-present-800.webp" srcset="assets/h-present-800.webp 800w, assets/h-present.webp 1344w" sizes="(max-width:900px) 100vw, 33vw" alt="En ask med två glas räcks över ett bord" width="800" height="450" loading="lazy"></div><span class="mono">03</span><h2>Jag ska ge bort glas.</h2><p>Berätta om mottagaren och budgeten. Ska ni gifta er, samla önskningarna i en lista som gästerna kan bocka av.</p><div class="pdp-actions"><a class="btn btn-ink" href="present/">Hitta en present</a><a class="small-btn" href="brollop/">Bröllopslistan</a></div></article>
     </div>
     <section class="hitta-more" aria-labelledby="hittaMore"><h2 id="hittaMore">Eller börja här.</h2>
       <div class="hitta-row">
-        <a class="hitta-card" href="drinkar/"><b>Blanda en drink</b><span>Se vad du kan göra av det du har hemma, och häll i steg för steg.</span></a>
-        <a class="hitta-card" href="upptack/"><b>Swipea fram din stil</b><span>Dra åt höger på det du gillar. Gör det ensam eller med vänner.</span></a>
-        <button type="button" class="hitta-card" data-ask><b>Fråga glassommelieren</b><span>Skriv vad du ska dricka och vad du vill lägga.</span></button>
-        <button type="button" class="hitta-card" data-game><b>Gissa glaset</b><span>Fem frågor på en minut. Utmana någon när du är klar.</span></button>
-        <button type="button" class="hitta-card" data-skstart><b>Fyll ditt glasskåp</b><span>Tryck in glasen du har hemma. Se vilket du tar fram i kväll.</span></button>
+        <a class="hitta-card" href="drinkar/"><i class="hitta-g" data-gf="cocktail .72 #cfcbaa"></i><b>Blanda en drink</b><span>Se vad du kan göra av det du har hemma, och häll i steg för steg.</span></a>
+        <a class="hitta-card" href="skal/"><i class="hitta-g" data-gf="flojt .78 #dcbc6c"></i><b>Skicka en skål</b><span>Välj ett glas och skriv en rad. Den som får länken skålar med dig.</span></a>
+        <a class="hitta-card" href="upptack/"><i class="hitta-g" data-gf="rott .42 #8a2435"></i><b>Swipea fram din stil</b><span>Dra åt höger på det du gillar. Gör det ensam eller med vänner.</span></a>
+        <button type="button" class="hitta-card" data-ask><i class="hitta-g" data-gf="vitt .42 #d2b362"></i><b>Fråga glassommelieren</b><span>Skriv vad du ska dricka och vad du vill lägga.</span></button>
+        <button type="button" class="hitta-card" data-game><i class="hitta-g" data-gf="whisky .25 #b8722a"></i><b>Gissa glaset</b><span>Fem frågor på en minut. Utmana någon när du är klar.</span></button>
+        <button type="button" class="hitta-card" data-skstart><i class="hitta-g" data-gf="ol .8 #d6943a"></i><b>Fyll ditt glasskåp</b><span>Tryck in glasen du har hemma. Se vilket du tar fram i kväll.</span></button>
       </div>
     </section>
   </div>
@@ -343,16 +344,24 @@
   <div class="wrap" id="drV"></div>
 </div>
 
+<!-- ================= SKICKA EN SKÅL ================= -->
+<div class="view" data-view="skal" hidden>
+  <div class="wrap">
+    <header class="page-head" id="hsH"><span class="mono">Skicka en skål</span><h1>Skåla med någon du tycker om.</h1><p class="lead">Välj ett glas och skriv en rad. Den som får länken häller upp och skålar med dig, var ni än är.</p></header>
+    <div id="hsV"></div>
+  </div>
+</div>
+
 <!-- ================= BRÖLLOPSLISTAN ================= -->
 <div class="view" data-view="brollop" hidden>
   <div class="wrap">
     <header class="page-head"><span class="mono">Bröllopslistan</span><h1>Glasen ni önskar er, samlade på ett ställe.</h1><p class="lead">Välj glasen, dela en länk med gästerna och se vad som redan är köpt. Gästerna behöver inget konto, och ingen köper samma glas två gånger.</p></header>
-    <div class="steps3">
+    <div class="wed" id="wed"></div>
+    <div class="steps3" id="wedSteg">
       <div><span class="mono">Steg 1</span><b>Skapa listan</b><span>Skriv era namn och dagen. Listan sparas i Mitt glasskåp.</span></div>
       <div><span class="mono">Steg 2</span><b>Lägg till glas</b><span>Tryck på hjärtat eller Spara på ett glas, eller börja med ett färdigt set.</span></div>
       <div><span class="mono">Steg 3</span><b>Dela länken</b><span>Gästerna ser listan och markerar det de köpt. Bara ni kan ändra.</span></div>
     </div>
-    <div class="wed" id="wed"></div>
     <p class="note">Visningsversion: inget säljs ännu. Länken och markeringarna fungerar på riktigt.</p>
   </div>
 </div>
@@ -366,7 +375,7 @@
 <div class="view" data-view="provladan" hidden>
   <div class="wrap">
     <header class="page-head"><span class="mono">Provlådan</span><h1>Känn på glasen hemma först.</h1><p class="lead">Välj tre glas. Vi skickar ett av varje. Behåll det du gillar, skicka tillbaka resten. Köper du ett set dras lådans pris av.</p></header>
-    <div class="paused" id="trialPaused" hidden><h2>Provlådan är pausad.</h2><p>Glasen skickas från olika glasbruk, så tre glas hem och två tillbaka blir många paket. Vi öppnar Provlådan igen när leverantörerna är med på upplägget.</p><p>Tills dess: jämför glasen sida vid sida och i skala, eller låt Glasguiden välja.</p><div class="pdp-actions"><a class="btn btn-primary" href="glasguiden/">Starta Glasguiden</a><a class="btn btn-ghost" href="handla/">Jämför i butiken</a></div></div>
+    <div class="paused" id="trialPaused" hidden><h2>Provlådan är pausad.</h2><p>Glasen skickas från olika glasbruk, så tre glas hem och två tillbaka blir många paket. Vi öppnar Provlådan igen när leverantörerna är med på upplägget.</p><p>Tills dess: jämför glasen sida vid sida och i skala, eller låt Glasguiden välja.</p><div class="pdp-actions"><a class="btn btn-ink" href="glasguiden/">Starta Glasguiden</a><a class="btn btn-ghost" href="handla/">Jämför i butiken</a></div></div>
     <div class="steps3" id="trialOn">
       <div><span class="mono">Steg 1</span><b>Välj tre glas</b><span>Från olika serier eller samma dryck, så du kan jämföra.</span></div>
       <div><span class="mono">Steg 2</span><b>Prova i 14 dagar</b><span>Häll upp, håll i dem, diska dem. Se hur de fungerar hos dig.</span></div>
@@ -474,7 +483,7 @@
         </section>
         <section id="l-anger"><h2>Ångerrätt och öppet köp</h2>
           <p>Enligt lagen om distansavtal har du 14 dagars ångerrätt från den dag du tar emot varan. Hos oss har du dessutom 60 dagars öppet köp.</p><p class="note">Visningsversion: krossgaranti, öppet köp och returpris är exempel. De bestäms när leverantörsavtalen är klara.</p>
-          <div class="anger-box"><div><b>Ångra ett köp</b><p>Fyll i ditt namn och ordernummer och bekräfta. Du får ett kvitto med tidpunkten direkt.</p></div><button class="btn btn-primary" data-anger>Ångra avtalet här</button></div>
+          <div class="anger-box"><div><b>Ångra ett köp</b><p>Fyll i ditt namn och ordernummer och bekräfta. Du får ett kvitto med tidpunkten direkt.</p></div><button class="btn btn-ink" data-anger>Ångra avtalet här</button></div>
           <h3>Glas med gravyr</h3><p>Ett glas med gravyr görs efter din beställning. Sådana varor omfattas normalt inte av ångerrätten. Är det något fel på glaset kan du alltid reklamera.</p>
           <h3>Så går det till</h3><p>Använd knappen ovan, knappen i sidfoten eller knappen vid ditt köp i Mitt glasskåp. Du kan också skicka ångerblanketten nedan eller ett eget meddelande till hej@skalochco.se.</p>
           <h3>Retur och återbetalning</h3><p>Skicka tillbaka varan inom 14 dagar efter att du ångrat dig. Returen kostar 0 kr när ordern var över 799 kr, annars 59 kr. Vi betalar tillbaka inom 14 dagar från att vi fick veta att du ångrat dig, men vi får vänta tills varan kommit tillbaka. Har varan använts mer än vad som behövs för att pröva den kan vi göra ett avdrag för värdeminskningen.</p>
@@ -494,7 +503,7 @@
           <tr><th>Delade listor, röster och grupper</th><td>Namnet du visar, listan eller dukningen, köpta glas, röster och kommentarer sparas hos Google Firebase. Den som har länken kan se det. Listan och de köpta glasen tas bort när ägaren tar bort listan eller sitt konto. Din rad i en grupp tas bort med ditt konto. Röster på en dukning ligger kvar tills du ber oss ta bort dem.</td></tr>
           <tr><th>Frågor till glassommelieren och foton</th><td>Besvaras i din webbläsare i visningsversionen, och inget skickas vidare. Kopplar vi på en AI-tjänst säger vi det här först.</td></tr>
           <tr><th>Nyhetsbrev</th><td>Bara om du anmäler dig (samtycke). Du kan avsluta när du vill.</td></tr>
-          <tr><th>Statistik</th><td>Bara om du tillåter det (samtycke). Se Cookies nedan.</td></tr></table>
+          <tr><th>Statistik</th><td>Bara om du tillåter det (samtycke). Se Cookies nedan.</td></tr><tr><th>Skicka en skål</th><td>Hälsningen och namnen ligger bara i länken du skickar. De sparas inte hos oss, och webbläsaren skickar inte med dem till någon server.</td></tr></table>
           <p>Du har rätt att få veta vilka uppgifter vi har om dig, att få dem rättade eller raderade och att invända mot behandlingen. Kontakta hej@skalochco.se. Du kan också klaga hos Integritetsskyddsmyndigheten (IMY).</p>
         </section>
         <section id="l-cookies"><h2>Cookies och lagring</h2>
@@ -522,7 +531,7 @@
     <div class="foot">
       <div><a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M20 94 V44 A30 30 0 0 1 80 44 V94 Z" fill="none" stroke="currentColor" stroke-width="6"/><g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M35 36 C34 60 42 67 50 67 C58 67 66 60 65 36"/><path d="M50 67 V83"/><path d="M41 86 H59"/></g><path d="M35.4 49 H64.6 C63.5 60 57 65.5 50 65.5 C43 65.5 36.5 60 35.4 49 Z" fill="var(--accent)"/></svg><span class="logo-txt">SKÅL <span>&amp;</span> CO</span></a><p style="margin-top:12px;max-width:34ch">Glas, koppar och karaffer för varje skål. Valda från Europas glasbruk och förklarade på riktigt.</p><div class="pay"><span>Swish</span><span data-notr>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>Klarna</span></div></div>
       <div><h2 class="foot-h">Handla</h2><ul><li><a href="set/">Färdiga set</a></li><li><a href="handla/vinglas/" data-go="dryck:vin">Vinglas</a></li><li><a href="handla/champagneglas/" data-go="dryck:champagne">Champagneglas</a></li><li><a href="handla/whiskyglas/" data-go="dryck:whisky">Whiskyglas</a></li><li><a href="handla/cocktailglas/" data-go="dryck:cocktail">Cocktailglas</a></li><li><a href="handla/kaffeglas/" data-go="dryck:kaffe">Kaffe och te</a></li><li><a href="present/">Presenter</a></li><li><a href="brollop/">Bröllopslistan</a></li></ul></div>
-      <div><h2 class="foot-h">Hitta ditt glas</h2><ul><li><a href="hitta/">Var ska jag börja?</a></li><li><a href="glasguiden/">Glasguiden</a></li><li><a href="upptack/">Glas-swipe</a></li><li><a href="dukning/">Dukningsstudion</a></li><li><a href="drinkar/">Drinkboken</a></li></ul></div>
+      <div><h2 class="foot-h">Hitta ditt glas</h2><ul><li><a href="hitta/">Var ska jag börja?</a></li><li><a href="glasguiden/">Glasguiden</a></li><li><a href="upptack/">Glas-swipe</a></li><li><a href="dukning/">Dukningsstudion</a></li><li><a href="drinkar/">Drinkboken</a></li><li><a href="skal/">Skicka en skål</a></li></ul></div>
       <div><h2 class="foot-h">Hjälp</h2><ul><li><a href="glasskap/">Mitt glasskåp</a></li><li><a href="villkor/" data-lj="l-kop">Krossgaranti</a></li><li><a href="villkor/" data-lj="l-anger">Frakt och retur</a></li><li><a href="om/">Kontakt</a></li><li><a href="journal/">Glasjournalen</a></li><li><a href="varumarken/">Varumärken</a></li><li><button type="button" class="foot-app" data-install hidden>Hämta appen</button></li></ul></div>
     </div>
     <form class="news-form foot-news" data-news><label for="footMail">Nyhetsbrevet: ett glas i veckan</label><div class="news-row"><input id="footMail" type="email" autocomplete="email" placeholder="namn@exempel.se"><button class="btn btn-ghost">Prenumerera</button></div></form>
@@ -569,7 +578,7 @@
     <li>Tryck på ”Lägg till”. Appen ligger nu bland dina andra appar.</li>
   </ol>
   <p class="note">Appen öppnas utan adressfält och fungerar även utan nät för det du redan har öppnat.</p>
-  <button type="button" class="btn btn-primary" data-app-close>Okej</button>
+  <button type="button" class="btn btn-ink" data-app-close>Okej</button>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 <div class="consent" id="consent" role="dialog" aria-labelledby="consentT" hidden>
@@ -578,6 +587,6 @@
 </div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 
-<script src="assets/site.js?v=2551b644" defer></script>
+<script src="assets/site.js?v=f120dca6" defer></script>
 </body>
 </html>

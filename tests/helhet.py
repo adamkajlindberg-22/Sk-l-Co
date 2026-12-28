@@ -57,7 +57,7 @@ with sync_playwright() as pw:
         ok("Ingen tydlig stil" in t and not s.get("profile"),"bara nej ger ingen påhittad stil");c.close()
         U={"uid":"u1","displayName":"Adam L","email":"u1@x.se","emailVerified":True,"providerData":[{"providerId":"password"}]}
         c,p=ny(fake=True,ls={"__fuser":U});p.goto(B+"#tillsammans",wait_until="load");p.wait_for_timeout(900)
-        p.fill("#gName","Festen");p.evaluate("const b=document.querySelector('#gNew .btn-primary');b.click();b.click()");p.wait_for_timeout(1200)
+        p.fill("#gName","Festen");p.evaluate("const b=document.querySelector('#gNew .btn-ink');b.click();b.click()");p.wait_for_timeout(1200)
         d=json.loads(p.evaluate("localStorage.getItem('__fdb')"));ok(len(d["rum"])==1,"dubbelklick skapar bara en grupp")
         p.click('[data-sw="save"]');p.wait_for_timeout(500);p.click('[data-sw="undo"]');p.wait_for_timeout(300)
         ok(json.loads(p.evaluate("localStorage.getItem('skal-glasskap-v1')"))["favs"]==[],"ångra i gruppen tar bort hjärtat")
@@ -135,7 +135,7 @@ with sync_playwright() as pw:
         for i,v in (("aName","Eva Berg"),("aOrderTxt","SK-1234"),("aMail","eva@b.se")):
             if p.locator("#"+i).count():p.fill("#"+i,v)
         for _ in range(3):
-            b2=p.locator("#aYes" if p.locator("#aYes").count() else "#angerForm .btn-primary")
+            b2=p.locator("#aYes" if p.locator("#aYes").count() else "#angerForm .btn-ink")
             if not b2.count():break
             b2.first.click();p.wait_for_timeout(400);kv+=p.evaluate(SVT)
             if "received" in p.inner_text("#mbody"):break

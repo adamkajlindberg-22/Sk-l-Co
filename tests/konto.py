@@ -25,7 +25,7 @@ moln=lambda p,u="u1":json.loads(((db(p).get("glasskap") or {}).get(u) or {}).get
 USER=lambda i,n,prov="password":{"uid":i,"displayName":n,"email":i+"@x.se","emailVerified":True,"providerData":[{"providerId":prov}]}
 def login(p,uid="u1"):
     if not p.locator("#gk [data-login=in]").count(): p.goto(B+"glasskap/");p.wait_for_timeout(600)
-    p.locator("#gk [data-login=in]").first.click();p.fill("#lMail",uid+"@x.se");p.fill("#lPass","hemligt");p.click("#loginForm .btn-primary");p.wait_for_timeout(700)
+    p.locator("#gk [data-login=in]").first.click();p.fill("#lMail",uid+"@x.se");p.fill("#lPass","hemligt");p.click("#loginForm .btn-ink");p.wait_for_timeout(700)
 def logout(p):
     p.click('#gk [data-gtab="konto"]');p.click("[data-logout]");p.wait_for_timeout(500)
 TOM={"ts":1,"favs":[],"lists":[{"id":"onske","name":"Önskelista","type":"onske","items":[]}],"owned":[],"saved":[],"watches":[],"dates":[],"reviews":[],"orders":[],"points":0,"pointsLog":[],"profile":None,"recent":[],"finder":None,"read":[],"rooms":[]}
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
     m=moln(p2);ok(m["owned"][0]["count"]==7 and st(p2)["owned"][0]["count"]==7,"två enheter skriver inte över varandra");c1.close();c2.close()
     # 6. delad lista: inloggning mitt i, gästvy, borttagning
     c=ctx(b,{KEY:FULL});p=page(c,"brollop/");p.click("[data-lpub]");p.wait_for_timeout(300)
-    p.fill("#lMail","u1@x.se");p.fill("#lPass","hemligt");p.click("#loginForm .btn-primary");p.wait_for_timeout(1200)
+    p.fill("#lMail","u1@x.se");p.fill("#lPass","hemligt");p.click("#loginForm .btn-ink");p.wait_for_timeout(1200)
     ok(p.is_visible("#shGo"),"delningen görs klar efter inloggningen")
     p.click("#shGo");p.wait_for_timeout(300);url=(p.evaluate("window.__clip") or "").split("\n")[-1];ok("#lista-" in url,"länken kopieras")
     pub=url.split("#lista-")[-1];p.click("#mbody [data-mclose]");p.wait_for_timeout(300)

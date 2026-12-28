@@ -62,7 +62,7 @@ function openAnger(orderId){
       <label class="radio"><input type="radio" name="aForm" value="mail" checked> Med e-post</label>
       <label class="radio"><input type="radio" name="aForm" value="fil"> Som fil att spara</label></fieldset>
     <div class="f-w" id="aMailW"><label for="aMail">Din e-post</label><input class="field" id="aMail" type="email" autocomplete="email"></div>
-    <button class="btn btn-primary" style="justify-self:start">Fortsätt</button>
+    <button class="btn btn-ink" style="justify-self:start">Fortsätt</button>
   </form></div>`,"Ångra ett köp","anger");
   const mb=$("#mbody");
   $("#aOrder",mb)?.addEventListener("change",e=>{fieldErrs([["aOrderTxt",true]]);$("#aOrderTxt",mb).hidden=!!e.target.value});
@@ -70,7 +70,7 @@ function openAnger(orderId){
   $("#angerForm",mb).addEventListener("submit",e=>{e.preventDefault();
     const name=$("#aName",mb).value.trim(),oid=($("#aOrder",mb)?.value||$("#aOrderTxt",mb).value).trim(),form=$("[name=aForm]:checked",mb).value,mail=$("#aMail",mb).value.trim();
     if(!fieldErrs([["aName",!!name,"Skriv ditt namn."],["aOrderTxt",!!oid,"Skriv ordernumret. Det står i orderbekräftelsen."],["aMail",form!=="mail"||mailOk(mail),"Skriv en giltig e-postadress."]]))return;
-    $("#mbody").innerHTML=`<div class="co"><span class="mono">Bekräfta</span><h2 style="margin:8px 0 12px">Vill du ångra köpet ${esc(qn(oid))}?</h2><p class="lead" style="font-size:17px">${esc(qn(name))}, när du bekräftar har du frånträtt avtalet. Du får sedan instruktioner för returen.</p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-primary" id="aYes">Bekräfta ånger</button><button class="btn btn-ghost" data-mclose>Avbryt</button></div></div>`;
+    $("#mbody").innerHTML=`<div class="co"><span class="mono">Bekräfta</span><h2 style="margin:8px 0 12px">Vill du ångra köpet ${esc(qn(oid))}?</h2><p class="lead" style="font-size:17px">${esc(qn(name))}, när du bekräftar har du frånträtt avtalet. Du får sedan instruktioner för returen.</p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-ink" id="aYes">Bekräfta ånger</button><button class="btn btn-ghost" data-mclose>Avbryt</button></div></div>`;
     $("#aYes").addEventListener("click",async e=>{
       const at=new Date();
       if(ANGER_URL){
@@ -92,7 +92,7 @@ function openAnger(orderId){
       let link="";if(form==="fil"){try{link=URL.createObjectURL(new Blob([receipt],{type:"text/plain;charset=utf-8"}))}catch(err){}}
       $("#mbody").innerHTML=`<div class="co"><span class="mono">Kvitto</span><h2 style="margin:8px 0 12px">Ångern är mottagen.</h2><p class="lead" style="font-size:17px">Vi tog emot din ånger för order ${esc(qn(oid))} den ${esc(qn(stamp))}.</p><p style="color:var(--ink2);margin-top:10px">Skicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka.</p>
       <p class="note">${form==="mail"?`Bekräftelsen skickas till ${esc(qn(mail))}.${ANGER_URL?"":" Visningsversion: inget e-postmeddelande skickas."}`:"Spara kvittot som fil nedan."}</p>
-      <div class="pdp-actions" style="margin-top:16px">${link?`<a class="btn btn-primary" href="${link}" download="angerkvitto-${esc(oid)}.txt">Ladda ner kvittot</a>`:""}<button class="btn btn-ghost" data-mclose>Stäng</button></div></div>`;
+      <div class="pdp-actions" style="margin-top:16px">${link?`<a class="btn btn-ink" href="${link}" download="angerkvitto-${esc(oid)}.txt">Ladda ner kvittot</a>`:""}<button class="btn btn-ghost" data-mclose>Stäng</button></div></div>`;
     });
   });
 }
