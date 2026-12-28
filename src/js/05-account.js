@@ -177,10 +177,12 @@ document.addEventListener("click",e=>{
 const NUDGE={fav:["Spara dina favoriter.","Med ett gratis konto finns de kvar i Mitt glasskåp på alla dina enheter."],sparat:["Sparat i webbläsaren.","Med ett gratis konto följer det med dig till alla dina enheter."]};
 /* Bara när något är klart och sparat. Aldrig mitt i ett steg (en ny bröllopslista) eller ovanpå ett resultat (stilen i Glas-swipe) */
 function nudgeLogin(kind){
-  if(!authOn()||AUTH.user||!AUTH.api)return;
-  try{if(sessionStorage.getItem("skal-nudge"))return;sessionStorage.setItem("skal-nudge","1")}catch(e){}
+  if(!authOn()||AUTH.user)return;
+  try{if(sessionStorage.getItem("skal-nudge"))return}catch(e){}
   const [h,p]=NUDGE[kind]||NUDGE.sparat;
-  setTimeout(()=>{if(!modal.classList.contains("open"))openLogin("",{h,p})},300);
+  /* Når vi inte inloggningen frågar vi inte alls. Rutan kommer bara direkt efter trycket, aldrig långt senare */
+  const at=Date.now();needAuth().then(ok=>{if(!ok||AUTH.user||Date.now()-at>4000)return;try{sessionStorage.setItem("skal-nudge","1")}catch(e){}
+    setTimeout(()=>{if(!modal.classList.contains("open"))openLogin("",{h,p})},Math.max(0,300-(Date.now()-at)))});
 }
 onState(()=>{if(curView==="glasskap")keepForm($("#gk"),renderGlasskap)});
 /* Ett tryck till krävs för det som inte går att ångra */
@@ -317,7 +319,7 @@ function serviceAnswer(t){
   if((!broke||/ångra|ångerrätt/.test(t))&&/retur|lämna tillbaka|skicka tillbaka|ångra|ångerrätt|öppet köp|pengarna tillbaka/.test(t))return `${/grav(?:yr|er)|namn på/.test(t)?"<p>Ett glas med gravyr görs efter din beställning. Sådana varor omfattas normalt inte av ångerrätten, så läs texten en extra gång innan du beställer.</p>":""}<p>Du har 14 dagars ångerrätt enligt lag. Du ångrar med knappen Ångra avtalet här i sidfoten, eller vid köpet i Mitt glasskåp.</p><p class="note">60 dagars öppet köp är ett exempel i visningsversionen.</p>`+lnk("villkor/","Läs om ångerrätten","l-anger");
   if(/vad kostar (?:ett|era|de|dom|ert|glasen) ?(?:glas)?(?:en)?(?: ungefär| på ett ungefär| hos er)?(?:\?|$|\.)|samma pris|prisklass|(?:vad|var) ligger (?:priset|priserna|ni i pris)|hur dyra är (?:glasen|era glas|de|ni)/.test(t)){const L=P.filter(p=>p.cat!=="karaff").map(per);
     return `<p>Priset är olika för varje glas, från ${kr(Math.min(...L))} till ${kr(Math.max(...L))} per glas. Det står på varje kort, bredvid förpackningens pris.</p>`+lnk("handla/","Se alla glas")}
-  if(/bara ett|ett enda|enstaka|styckvis|per styck|lösa glas|lösglas|köpa ett glas/.test(t))return `<p>Glasen säljs i förpackningar. Hur många som ingår står vid priset på varje glas, tillsammans med priset per glas.</p>${broke?"<p>Har du glaset i Mitt glasskåp trycker du på det och väljer Ett gick sönder.</p>":""}`+(broke?lnk("glasskap/","Öppna Mitt glasskåp"):lnk("handla/","Se alla glas"));
+  if(/bara ett|ett enda|(?:köpa|beställa|ta) (?:till )?(?:bara|endast) (?:ett|en|två|tre|\d)|enstaka|styckvis|per styck|lösa glas|lösglas|köpa ett glas/.test(t))return `<p>Glasen säljs i förpackningar. Hur många som ingår står vid priset på varje glas, tillsammans med priset per glas.</p>${broke?"<p>Har du glaset i Mitt glasskåp trycker du på det och väljer Ett gick sönder.</p>":""}`+(broke?lnk("glasskap/","Öppna Mitt glasskåp"):lnk("handla/","Se alla glas"));
   if(broke)return `<p>Har du glaset i Mitt glasskåp trycker du på det och väljer Ett gick sönder. Kom glaset trasigt i paketet har du rätt att reklamera enligt lag.</p><p class="note">Krossgarantin är ett exempel i visningsversionen.</p>`+lnk("glasskap/","Öppna Mitt glasskåp")+lnk("villkor/","Läs om reklamation","l-reklamation");
   if(/leveranstid|hur snabbt|när kommer|hur lång tid|levereras|leverans/.test(t))return `<p>Leveranstiden står på varje glas sida, under köpknappen.</p><p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>`;
   if(/betal|klarna|swish|faktura/.test(t))return `<p>I kassan väljer du mellan kort, Swish och Klarna.</p><p class="note">Visningsversion: ingen betalning tas.</p>`;
@@ -334,7 +336,7 @@ const VOCAB_ART={...TN_ART,vin:"vinglas-till-vilka-viner"};
 function answer(raw){
   const t=svQuery(raw);
   const names=namedIn(t,raw),named=names[0];
-  const vt=drinkSvar(t)||verktygSvar(t,named)||vardagMer(t,named);if(vt)return vt;
+  const vt=saknarSvar(t)||drinkSvar(t)||verktygSvar(t,named)||vardagMer(t,named);if(vt)return vt;
   /* Det man inte tycker om ska inte föreslås */
   const no=/alkohol/.test(t)?null:t.match(/(?:hatar|gillar (?:verkligen )?inte|tycker inte om|dricker (?:aldrig|inte)|vill inte ha)\s+([a-zåäöé]+(?:\s[a-zåäöé]+)?)/);
   if(no){const bad=VOCAB.filter(([k,,r])=>k==="drink"&&r.test(no[1])).map(x=>x[1]),rest=t.replace(no[0]," ");
@@ -373,6 +375,8 @@ function answer(raw){
   /* En present med en dryck i frågan: glasen till drycken, inte det allmänna presentsvaret */
   if(!budget&&!cnt&&!(drinks.length&&/present|julklapp|gåva|fyller|(?:till|åt) (?:min|mitt|mina|en) /.test(t)&&!/hur |vad är|varför/.test(t))){const want=drinks.length&&/har ni|vilket glas|vilka glas|föreslå|letar|vill ha|behöver|köpa|tips på/.test(t)&&!/varför|skillnad|vad är|hur (?!många)|temperatur|grader/.test(t);
     const kb=kbAnswer(t,raw,want);if(kb)return kb}
+  /* Middag med mat och gäster: vad man brukar dricka till, glaset, och bordet för rätt antal */
+  if(gst&&!budget&&V(MATORD).test(t)){const kb=kbAnswer(t,raw,false);if(kb)return kb+(gst>1&&gst<=GMAX?`<p style="margin-top:8px"><a class="small-btn" href="dukning/" data-season="middag" data-gaster="${gst}">Öppna bordet</a></p>`:"")}
   const many=gst;
   if(!drinks.length&&!budget&&((many>=3)||(/bröllop/.test(t)&&/gäst|vi ska|gifta/.test(t))))return `<p>${many?`För ${many} gäster är Färdiga set enklast.`:"För många gäster är Färdiga set enklast."} Välj ett set och ställ in antalet gäster, så räknas förpackningarna om.</p>${/bröllop|gifta/.test(t)?"<p>Ska ni gifta er kan ni samla önskningarna i Bröllopslistan och dela länken med gästerna.</p>":"<p>Vill du se bordet först dukar du det i 3D i Dukningsstudion.</p>"}`+lnk("set/","Se färdiga set")+(/bröllop|gifta/.test(t)?lnk("brollop/","Öppna Bröllopslistan"):lnk("dukning/","Duka bordet"));
   const ask=/\?|skillnad|varför|hur(?![a-zåäö])|vad är|när ska|ska man|kan man|tips|guide/.test(t);
@@ -578,7 +582,7 @@ viewHooks.dukning=()=>{if(pendingSeason){applySeason(pendingSeason);if(pendingGu
 viewHooks.provladan=renderTrial;
 viewHooks.set=renderSets;
 viewHooks.present=renderGift;
-viewHooks.glasskap=renderGlasskap;
+viewHooks.glasskap=()=>{needAuth();renderGlasskap()};
 viewHooks.journal=renderJournal;
 viewHooks.varumarken=renderBrands;
 onState(()=>{if(curView==="hem"){renderForDig()}});
@@ -589,6 +593,6 @@ $$(".rv").forEach(el=>io.observe(el));
 loadGTM();
 route();
 connectCloud();
-initAuth();
+startAuth();
 setConcMode();
 /* Funktionen som omsluter allt stängs sist i 06-i18n.js */

@@ -129,5 +129,22 @@ with sync_playwright() as p:
     c.close()
     b.close()
 
+# Version 66: på dator visar kortet hela glaset (4:5), knapparna har namn och står bredvid, och allt ryms på första skärmen
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
+    for w, h, en in ((1366, 650, False), (1440, 900, False), (1100, 700, True), (1920, 1000, False)):
+        c = b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce", service_workers="block")
+        c.add_init_script("localStorage.setItem('skal-consent','no');localStorage.setItem('skal-lang','%s')" % ("en" if en else "sv")); pg = c.new_page(); pg.goto(B + "upptack/", wait_until="networkidle"); pg.wait_for_timeout(400)
+        s = pg.evaluate("""(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),d=r('#deck'),a=r('#profile'),k=[...document.querySelectorAll('#sbtns .sbtn')].map(e=>{const x=e.getBoundingClientRect(),t=document.createElement('canvas').getContext('2d');t.font='15px "Hanken Grotesk"';return {l:x.left,b:x.bottom,r:x.right+14+t.measureText(e.getAttribute('aria-label')).width,n:getComputedStyle(e,'::after').content}});return {kvot:d.width/d.height,botten:d.bottom,hojd:d.height,hoger:d.right,k,a:a.left,bredd:document.documentElement.scrollWidth}})()""")
+        check(abs(s["kvot"] - .8) < .01 and s["hojd"] >= 320, f"{w}x{h}: kortet ska visa hela glaset {s['kvot']:.2f} {s['hojd']}")
+        check(s["botten"] <= h and all(k["b"] <= h for k in s["k"]), f"{w}x{h}: kort och knappar ska rymmas {s['botten']}")
+        check(all(k["l"] > s["hoger"] and k["r"] < s["a"] and len(k["n"]) > 3 for k in s["k"]), f"{w}x{h}: knapparna med namn ska stå mellan kortet och rutan {s['k']} {s['a']}")
+        check(s["bredd"] <= w, f"{w}: sidan ska inte gå att dra i sidled")
+        pg.click('[data-swround="duell"]'); pg.wait_for_timeout(300)
+        d = pg.evaluate("[...document.querySelectorAll('.dcard')].map(e=>e.getBoundingClientRect()).map(r=>[r.width,r.bottom])")
+        check(all(x[0] >= 200 and x[1] <= h for x in d), f"{w}x{h}: båda glasen ska synas {d}")
+        c.close()
+    b.close()
+
 check(not errs, "fel i konsolen: " + " | ".join(errs[:5]))
 print("swipe ok")

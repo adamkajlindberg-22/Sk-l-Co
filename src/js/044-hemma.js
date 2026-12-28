@@ -11,7 +11,7 @@ const HEMMA=(()=>{
 const hemmaOk=p=>p.h>0&&p.d>0;
 const hemmaFil=(p,x)=>new URL(`assets/ar/${p.id}.${x}`,document.baseURI).href;
 /* Knappen ligger uppe till höger på bilden. Visas bara där den gör något */
-const hemmaKnapp=p=>HEMMA&&hemmaOk(p)?`<button type="button" class="hemma-k" data-hemma="${p.id}" aria-label="Se ${esc(p.name)} hemma i verklig storlek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M9 8h6l-.6 4.2a2.4 2.4 0 0 1-4.8 0zM12 14.6V17M10 17h4"/></svg><span>Se hemma</span></button>`:"";
+const hemmaKnapp=p=>HEMMA&&hemmaOk(p)?`<button type="button" class="hemma-k" data-hemma="${p.id}" aria-label="Se hemma, ${esc(p.name)} i verklig storlek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M9 8h6l-.6 4.2a2.4 2.4 0 0 1-4.8 0zM12 14.6V17M10 17h4"/></svg><span>Se hemma</span></button>`:"";
 /* iPhone: Apples visare. Knappen i den lägger glaset i varukorgen */
 function hemmaIos(p){
   const a=document.createElement("a"),kop=inStock(p),q=[["allowsContentScaling","0"],["canonicalWebPageURL",urlFor("p-"+p.id)],...(kop?[["callToAction",inLang("Lägg i varukorg")],["checkoutTitle",p.name],["checkoutSubtitle",inLang(packTxt(p))],["price",kr(p.price).replace(/\s/g," ")]]:[])];

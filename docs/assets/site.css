@@ -2274,6 +2274,8 @@ a.gk-item:hover{border-color:var(--accent)}
 /* Svep mellan produktbilderna fungerar med fingret, och rutan tar inte med sig sidan bakom */
 #mstage>img{touch-action:pan-y pinch-zoom}
 .modal .box{overscroll-behavior:contain}
+/* Rutan får fokus när någon kommer direkt till ett glas. Den behöver ingen ring, det är inget att trycka på */
+.modal .box:focus-visible{outline:none}
 /* ---------- Version 47: kontroll av allt ---------- */
 /* Glasskåpets rader: knappen hamnar under namnet på mobil, så att långa glasnamn inte bryts mitt i ett ord */
 .gk-date{display:flex;justify-content:space-between;gap:8px;align-items:center}
@@ -3221,3 +3223,24 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 @media (min-width:900px) and (max-width:1080px),(min-width:1240px){.shop .products .shop-tip:is(:nth-child(4n+2),:nth-child(4n+3)) .tip-g{display:flex}}
 @media (max-width:480px){.shop-tip{padding:16px 14px}.shop-tip h3{font-size:20px}.shop-tip p{font-size:14px}.shop-tip .btn{padding-left:12px;padding-right:12px;white-space:normal;text-align:center;height:auto;min-height:42px;line-height:1.2}}
 .steps3[hidden]{display:none}
+
+/* ---------- Version 66 ---------- */
+/* Glas-swipe på dator: rundorna bredvid rubriken, ett högt kort som visar hela glaset, och knapparna med namn bredvid kortet */
+@media (min-width:1081px){
+  [data-view="upptack"]>.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:14px;align-items:end}
+  [data-view="upptack"] :is(#swLobby,#swWrap){grid-column:1/-1}
+  [data-view="upptack"] .page-head{padding-bottom:22px}
+  [data-view="upptack"] .sw-mode,[data-view="upptack"] .sw-round:not([hidden]){margin:0 0 22px}
+  [data-view="upptack"] .sw-round:not([hidden]){grid-template-columns:auto auto;width:auto;max-width:none;gap:4px;padding:5px;border:1px solid var(--line);border-radius:999px;background:var(--chip)}
+  [data-view="upptack"] .sw-round button{padding:10px 20px;border:0;border-radius:999px}
+  [data-view="upptack"] .sw-round button[aria-pressed="false"] b{font-weight:400;color:var(--ink2)}
+  [data-view="upptack"] .sw-round button small{display:none}
+  #swWrap:not(.done)>div:first-child{display:grid;grid-template-columns:auto 190px;grid-template-rows:auto 1fr auto;column-gap:32px;justify-content:center;--dh:min(clamp(320px,calc(100svh - 240px),640px),calc((100vw - 790px)/.8))}
+  #swWrap:not(.done) .sprog-r{grid-column:1/-1}
+  [data-view="upptack"] #swWrap .deck:not(.fin):not(.duel-on){grid-row:2/4;height:var(--dh);width:calc(var(--dh)*.8);max-width:none;margin:0}
+  #swWrap .deck:is(.fin,.duel-on){grid-column:1/-1;width:min(600px,calc(100vw - 590px),calc((100svh - 340px)*1.7));margin:0 auto}
+  [data-view="upptack"] #swWrap .sbtns{grid-column:2;grid-row:2;align-self:end;flex-direction:column-reverse;align-items:flex-start;gap:14px;margin:0}
+  [data-view="upptack"] #swWrap .sbtn{position:relative;width:56px;height:56px;align-self:auto}
+  #swWrap .sbtn::after{content:attr(aria-label);position:absolute;left:calc(100% + 14px);white-space:nowrap;font:400 15px var(--sans);color:var(--ink2)}
+  #swWrap .kbd-hint{grid-column:2;grid-row:3;text-align:left!important;font-size:13px;margin:18px 0 0}
+}

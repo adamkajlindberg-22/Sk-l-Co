@@ -11,6 +11,7 @@ DEL=sys.argv[1:] or ["korg","verktyg","butik","guide","engelska"]
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ.get("CHROME") or None)
     def ny(w=1280,h=800,ls={},fake=False,rm="no-preference"):
+        if "__fuser" in ls: ls={"skal-har-konto":"1",**ls}  # inloggningen hämtas bara vid start för den som har loggat in förut
         c=b.new_context(viewport={"width":w,"height":h},service_workers="block",is_mobile=w<999,has_touch=w<999,reduced_motion=rm)
         c.add_init_script("sessionStorage.setItem('skal-nudge','1');try{Object.defineProperty(navigator,'share',{value:undefined,configurable:true})}catch(e){}"+"".join(f"localStorage.getItem({json.dumps(k)})===null&&localStorage.setItem({json.dumps(k)},{json.dumps(v if isinstance(v,str) else json.dumps(v))});" for k,v in {"skal-consent":"no",**ls}.items()))
         c.route("https://www.gstatic.com/**",(lambda r:r.fulfill(status=200,content_type="application/javascript",body=FAKE)) if fake else (lambda r:r.abort()))

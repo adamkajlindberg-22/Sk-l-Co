@@ -27,6 +27,7 @@ function drawLobby(){
   const el=$("#swLobby");if(!el)return;
   const steps=`<ol class="g-steps"><li><b>Skapa en grupp</b><span>Ge den ett namn och välj vilka glas ni ska swipea.</span></li><li><b>Skicka länken</b><span>Till familj, vänner eller den du ska gifta dig med.</span></li><li><b>Se era matchningar</b><span>Glasen alla gillar visas direkt, medan ni swipear.</span></li></ol>`;
   if(!gOn()){el.innerHTML=`<div class="g-lobby"><div><span class="mono">Swipea tillsammans</span><h2>Välj glas ihop med andra.</h2><p class="lead">${window.claude?"Grupper fungerar på den publicerade sajten, där man loggar in med Google eller e-post.":"Grupper kopplas på snart."}</p>${steps}</div></div>`;return}
+  if(!AUTH.api&&!AUTH.failed)needAuth();
   if(!AUTH.user){el.innerHTML=`<div class="g-lobby"><div><span class="mono">Swipea tillsammans</span><h2>Välj glas ihop med andra.</h2><p class="lead">Bjud in familj och vänner. Alla swipear samma glas i sin egen mobil, och ni ser direkt vilka ni alla gillar. Gruppen sparas på era konton.</p>${steps}</div>
     <div class="g-card"><h3>Logga in för att börja</h3><p class="note">Alla i gruppen behöver ett konto, så att era val sparas och syns för de andra.</p><button class="btn btn-google" data-login="google">${GSVG} Fortsätt med Google</button><button class="btn btn-ghost" data-login="in" style="margin-top:10px;width:100%">Logga in med e-post</button></div></div>`;return}
   const mine=(S.rooms||[]).slice(0,6);
@@ -53,7 +54,7 @@ async function gOpen(code,isNew){
   if(!gCodeOk(code)){toast("Koden ska vara sex tecken.");return}
   setSwMode("group");
   if(!gOn()){renderLobby();return}
-  if(!AUTH.user||!AUTH.rt){gPending=code;try{sessionStorage.setItem("skal-rum",code)}catch(e){}
+  if(!AUTH.user||!AUTH.rt){gPending=code;try{sessionStorage.setItem("skal-rum",code)}catch(e){}if(!AUTH.api)needAuth();
     if(AUTH.ready&&AUTH.api&&!AUTH.user)openLogin("",{h:"Du är inbjuden att swipea glas tillsammans.",p:"Med ett gratis konto är du med direkt. Ni ser vilka glas ni alla gillar."});
     return}
   gPending=null;try{sessionStorage.removeItem("skal-rum")}catch(e){}
