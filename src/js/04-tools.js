@@ -413,6 +413,7 @@ function renderTable(){
   $("#tDryckT").innerHTML=dr.map(([n,a,e])=>`<span>${n}: ${a} ${e}</span>`).join(" · ");
   $("#tDryckN").textContent=`Så mycket går åt med ${T.per} glas per gäst.`;
   $$("[data-tg]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.tg===T.per)));
+  if(koReady)koRita(); /* 0445-kort.js läses in senare */
 }
 /* Hur mycket dryck som går åt: samma hällningar som på produktsidan (POUR) och flaskor på 75 cl. Bara räkning, inga råd om hur mycket man ska dricka */
 function tableDrinks(){const n=T.guests*T.per,fl=a=>{const x=Math.ceil(n*a/75-1e-9);return [x,x===1?"flaska":"flaskor"]};
@@ -450,14 +451,14 @@ function topSvg(s,items){
   return svg;
 }
 $("#tAdd").addEventListener("click",()=>{track("tool_add_all",{tool:"dukning",guests:T.guests});const L=tableBuy(),out=L.filter(x=>!inStock(x.p)&&x.packs);const max=L.filter(x=>inStock(x.p)&&x.packs>24);L.filter(x=>inStock(x.p)&&x.packs).forEach(x=>addCart(x.p.id,Math.min(24,x.packs),true));toast(max.length?"Högst 24 förpackningar av samma glas per köp. Så många ligger i varukorgen nu.":out.length?`Dukningen ligger i varukorgen, utom ${qn(out.map(x=>x.p.name).join(" och "))} som är slut just nu`:"Hela dukningen ligger i varukorgen")});
-$("#tSave").addEventListener("click",()=>{if(!T.on.size)return;saveOnce({type:"dukning",title:`${SEASONS[T.season][0]} för ${T.guests}, ${STY[T.style][0].toLowerCase()}`,data:{season:T.season,style:T.style,guests:T.guests,on:[...T.on],pick:{...T.pick},table:T.table}},"Dukningen är sparad i Mitt glasskåp")});
-$("#tCopy").addEventListener("click",()=>{const all=tableBuy(),it=all.filter(x=>x.packs);if(!all.length)return;const txt=`Dukning från SKÅL & CO\n${SEASONS[T.season][0]} för ${T.guests}\n`+it.map(x=>`${x.packs} × ${x.p.name} (${packTxt(x.p)}) ${kr(x.packs*x.p.price)}`).join("\n")+`\nTotalt ${kr(it.reduce((a,x)=>a+x.packs*x.p.price,0))}`+(tableDrinks().length?"\n"+tableDrinks().map(([n,a,e])=>`${n}: ${a} ${e}`).join("\n"):""),url=tableUrl();
+$("#tSave").addEventListener("click",()=>{if(!T.on.size)return;saveOnce({type:"dukning",title:`${SEASONS[T.season][0]} för ${T.guests}, ${STY[T.style][0].toLowerCase()}`,data:{season:T.season,style:T.style,guests:T.guests,on:[...T.on],pick:{...T.pick},table:T.table,...(koNagot()?{kort:{...KO}}:{})}},"Dukningen är sparad i Mitt glasskåp")});
+$("#tCopy").addEventListener("click",()=>{const all=tableBuy(),it=all.filter(x=>x.packs);if(!all.length)return;const txt=`Dukning från SKÅL & CO\n${SEASONS[T.season][0]} för ${T.guests}\n`+it.map(x=>`${x.packs} × ${x.p.name} (${packTxt(x.p)}) ${kr(x.packs*x.p.price)}`).join("\n")+`\nTotalt ${kr(it.reduce((a,x)=>a+x.packs*x.p.price,0))}`+(tableDrinks().length?"\n"+tableDrinks().map(([n,a,e])=>`${n}: ${a} ${e}`).join("\n"):"")+koLista(),url=tableUrl();
   const pts=POINTS_ON&&!S.pointsLog.some(l=>l.why==="Delad dukning"&&Date.now()-l.ts<864e5);if(pts){addPoints(25,"Delad dukning");save(true)}
   shareOut("Dukning från SKÅL & CO",txt,url,pts?"Inköpslistan är kopierad. 25 skålpoäng för att du delar.":"Listan är kopierad. Länken öppnar samma bord.")});
 $("#tHave").addEventListener("change",e=>{useHave=e.target.checked;renderTable()});
 $("#menuEx").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("#menuIn").value=b.textContent.trim();$("#menuGo").click()});
 /* Sparade och delade dukningar kan vara gamla: okända val hoppas över */
-function loadDukning(d){d=d||{};T.season=SEASONS[d.season]?d.season:"middag";T.style=STY[d.style]?d.style:"lyx";T.guests=gCl(Math.round(+d.guests||6));T.on=new Set((Array.isArray(d.on)?d.on:Object.values(d.on||{})).filter(k=>ROLES.some(r=>r[0]===k)));Object.entries(d.pick||{}).forEach(([k,id])=>{if(byId[id])T.pick[k]=id});T.table=TABLES[d.table]?d.table:"stil";T.why="";renderTable()}
+function loadDukning(d){d=d||{};T.season=SEASONS[d.season]?d.season:"middag";T.style=STY[d.style]?d.style:"lyx";T.guests=gCl(Math.round(+d.guests||6));T.on=new Set((Array.isArray(d.on)?d.on:Object.values(d.on||{})).filter(k=>ROLES.some(r=>r[0]===k)));Object.entries(d.pick||{}).forEach(([k,id])=>{if(byId[id])T.pick[k]=id});T.table=TABLES[d.table]?d.table:"stil";T.why="";koLadda(d.kort);renderTable()}
 $("#menuGo").addEventListener("click",async()=>{
   const q=$("#menuIn").value.trim();if(q.length<6){toast("Beskriv middagen med några ord");return}
   const note=$("#menuNote"),btn=$("#menuGo");btn.disabled=true;note.innerHTML='<i class="spin"></i>Tänker';

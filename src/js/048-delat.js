@@ -144,6 +144,7 @@ document.addEventListener("click",e=>{
   const la=e.target.closest("#listaV [data-add]");if(la&&LV&&LV.meta&&!(AUTH.user&&AUTH.user.uid===LV.meta.owner)){const r=listKop(),o=r&&r.id===LV.id?r:{id:LV.id,ids:[],done:[]};o.name=String(LV.meta.name||"").slice(0,60);o.ts=Date.now();o.ids=[...new Set([...o.ids,la.dataset.add])];listKop(o)}
   const lb=e.target.closest("[data-lvbuy]");if(lb){markBought(lb.dataset.lvbuy);return}
   const lu=e.target.closest("[data-lvundo]");if(lu&&LV){AUTH.rt.remove(AUTH.rt.ref("listor/"+LV.id+"/kopt/"+lu.dataset.lvundo)).catch(gErr);return}
+  const lq=e.target.closest("[data-lqr]");if(lq){const L=S.lists.find(l=>l.id===lq.dataset.lqr);if(L&&L.pub)listaKod(L).catch(()=>toast("Bilden gick inte att göra. Försök igen."));return}
   const lp=e.target.closest("[data-lpub]");if(lp){const L=S.lists.find(l=>l.id===lp.dataset.lpub);if(L)pubList(L);return}
   if(e.target.closest("[data-glist]")&&G){const st=gStats(),ids=(st.matches.length?st.matches:st.ranked).slice(0,8).map(x=>x.p.id);if(!ids.length){toast("Swipea lite först, så finns det något att lägga i listan.");return}
     const name=(G.meta.name||"Vår lista").slice(0,40),had=S.lists.find(l=>l.rum===G.code),L=had||{id:"l"+Date.now(),name,type:/bröllop/i.test(name)?"brollop":"egen",items:[],rum:G.code};
@@ -194,6 +195,19 @@ onState(()=>{
 
 /* ---------- Bröllopslistan (brollop/): en delad lista av typen "brollop" ----------
    Samma lista som i Mitt glasskåp, med en egen sida för att skapa, fylla och dela den. */
+/* Ett kort med QR-kod att lägga i den tryckta inbjudan: gästen riktar kameran mot det och ser listan */
+async function listaKod(L){
+  const M=qrKod(shareLink("lista-"+L.pub)),W=1200,H=1500,c=document.createElement("canvas"),g=c.getContext("2d");c.width=W;c.height=H;
+  await Promise.all(["72px Fraunces","30px 'Hanken Grotesk'","26px 'IBM Plex Mono'"].map(f=>document.fonts.load(f)));
+  g.fillStyle="#fbf6ea";g.fillRect(0,0,W,H);g.strokeStyle="#c49a5e";g.lineWidth=4;g.strokeRect(50,50,W-100,H-100);g.textAlign="center";
+  g.fillStyle="#7a5a2a";g.font="26px 'IBM Plex Mono', monospace";g.fillText(inLang("Önskelista").toUpperCase(),W/2,190);
+  let q=92;do{g.font=`${q}px Fraunces, serif`;q-=4}while(g.measureText(L.name).width>W-200&&q>36);g.fillStyle="#2a211b";g.fillText(L.name,W/2,300);
+  if(L.date){g.fillStyle="#5d4f3f";g.font="32px 'Hanken Grotesk', sans-serif";g.fillText(dateTxt(L.date),W/2,362)}
+  /* Hela punkter i koden, så att den går att läsa också när den trycks litet */
+  const n=M.length,k=Math.floor(700/n),x0=Math.round((W-n*k)/2),y0=460;g.fillStyle="#1c1512";M.forEach((r,y)=>r.forEach((b,x)=>{if(b)g.fillRect(x0+x*k,y0+y*k,k,k)}));
+  g.fillStyle="#2a211b";g.font="34px 'Hanken Grotesk', sans-serif";g.fillText(inLang("Rikta kameran mot koden och se glasen vi önskar oss."),W/2,y0+n*k+96);
+  g.fillStyle="#7a5a2a";g.font="30px Fraunces, serif";g.fillText("SKÅL & CO",W/2,H-110);
+  track("share",{method:"qr",content_type:"lista"});await sendPic(c,"onskelista-kod.jpg",L.name,"Kortet med koden är sparat.")}
 const wedList=()=>(S.lists||[]).find(l=>l.type==="brollop");
 function renderWed(){keepForm($("#wed"),drawWed)}
 function drawWed(){
@@ -203,7 +217,7 @@ function drawWed(){
   const items=L.items.map(id=>byId[id]).filter(Boolean),sum=items.reduce((n,p)=>n+p.price,0),bought=L.pub?listBought(L.pub):null;
   
   el.innerHTML=`<section class="wed-head"><div><span class="mono">${L.date?dayTxt(daysTo(L.date),"Dagen har varit")+" · "+esc(dateTxt(L.date)):"Er lista"}</span><h2 data-notr>${esc(L.name)}</h2><p>${items.length?items.length+" glas på listan, "+kr(sum)+" totalt"+(bought!=null?". "+bought+" av "+items.length+" köpta.":"."):"Inga glas än. Välj nedan, eller börja med ett färdigt set."}</p></div>
-    <div class="pdp-actions">${items.length?`<button class="btn btn-primary" data-lpub="${esc(L.id)}">${L.pub?"Dela länken igen":"Dela med gästerna"}</button>`:""}${L.pub?`<a class="btn btn-ghost" href="#lista-${esc(L.pub)}">Se listan som gäst</a>`:""}<a class="small-btn" href="glasskap/" data-gtab="sparat">Ändra i Mitt glasskåp</a></div>
+    <div class="pdp-actions">${items.length?`<button class="btn btn-primary" data-lpub="${esc(L.id)}">${L.pub?"Dela länken igen":"Dela med gästerna"}</button>`:""}${L.pub?`<a class="btn btn-ghost" href="#lista-${esc(L.pub)}">Se listan som gäst</a><button type="button" class="small-btn" data-lqr="${esc(L.id)}">Kod till inbjudan</button>`:""}<a class="small-btn" href="glasskap/" data-gtab="sparat">Ändra i Mitt glasskåp</a></div>
     <details class="wed-edit"><summary>Ändra namn eller datum</summary><form class="inline-form" id="wedEdit" novalidate><input class="field" id="weName" maxlength="40" value="${esc(L.name)}" aria-label="Listans namn"><input class="field" id="weDate" type="date" value="${esc(L.date||"")}" aria-label="Bröllopsdagen"><button class="small-btn">Spara</button></form></details></section>
   <section class="wed-sets"><h2>Börja med ett set</h2><div class="wed-chips">${SETS.map((x,i)=>`<button type="button" class="chip" data-wedset="${i}">${esc(x.name)}</button>`).join("")}</div></section>
   <section><h2>Välj glasen</h2><div class="wed-grid">${P.filter(p=>p.avail!==false).map(p=>{const on=L.items.includes(p.id);return `<div class="wed-p"><a href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" loading="lazy"><b>${esc(p.name)}</b><small>${kr(p.price)}</small></a><button type="button" class="small-btn" data-wed="${p.id}" aria-pressed="${on}">${on?"På listan":"Lägg till"}<span class="sr-only"> ${esc(p.name)}</span></button></div>`}).join("")}</div></section>`;

@@ -28,7 +28,7 @@ const PAL3={
 const TOP3={ek:["tra","#8a6340"],marmor:["marmor","#e6e1d8"],linne:["linne","#d8d0bf"],kol:["tra","#211a16"]};
 const GREEN3={julbord:{leaf:"#2c4a2c",dots:["#9a1b22","#7c1420"],size:.72},midsommar:{leaf:"#5d8a3a",dots:["#f4efe2","#e8c04a","#6f86c4"],size:1},krafta:{leaf:"#74923a",dots:["#c23a1e"],size:.7},brollop:{leaf:"#7f9270",dots:["#f6f0e4","#eadfce"],size:1.05}};
 function state3(){const q=PAL3[T.style],top=TOP3[T.table]||[q[5],q[6]];
-  return {guests:Math.min(GBORD,T.guests),items:tableOrder().map(x=>spec3(x.p,x.role[0],Math.min(x.need,x.role[0]==="karaff"?2:GBORD))),light:light()?"dag":"kvall",top:top[0],topColor:top[1],
+  return {guests:Math.min(GBORD,T.guests),names:koNamn().slice(0,GBORD),items:tableOrder().map(x=>spec3(x.p,x.role[0],Math.min(x.need,x.role[0]==="karaff"?2:GBORD))),light:light()?"dag":"kvall",top:top[0],topColor:top[1],
     palette:{under:q[0],plate:q[1],napkin:q[2],candle:T.season==="julbord"?"#8c1c24":q[3],gold:!!q[4]},green:GREEN3[T.season]||(T.style==="naturlig"?{leaf:"#6d7d52",dots:["#f0e8d6"],size:.8}:null)}}
 
 let T3=null,t3Wait=false,t3Role=null;
@@ -66,7 +66,7 @@ $("#tPhoto").addEventListener("click",async e=>{
     const W=1600,H=1200,B=230,ph=await T3.photo(W,H-B),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),en=root.lang==="en";
     g.fillStyle="#141110";g.fillRect(0,0,W,H);g.drawImage(ph,0,0);
     await Promise.all(["72px Fraunces","30px 'Hanken Grotesk'"].map(f=>document.fonts.load(f)));
-    const head=en?`${tr3(SEASONS[T.season][0])} for ${T.guests}`:`${SEASONS[T.season][0]} för ${T.guests}`;
+    const head=KO.t.trim()||(en?`${tr3(SEASONS[T.season][0])} for ${T.guests}`:`${SEASONS[T.season][0]} för ${T.guests}`);
     g.fillStyle="#eee5d6";g.font="72px Fraunces, serif";g.fillText(head,72,H-B+112);g.fillStyle="#c49a5e";g.font="30px 'Hanken Grotesk', sans-serif";g.fillText(en?"The table is set. Welcome.":"Bordet är dukat. Välkommen.",74,H-B+168);
     g.textAlign="right";g.fillStyle="#eee5d6";g.font="40px Fraunces, serif";g.fillText("SKÅL & CO",W-72,H-B+112);
     track("share",{method:"bordsbild"});await sendPic(c,"dukning-skal-co.jpg",head,"Bilden av bordet är sparad.");

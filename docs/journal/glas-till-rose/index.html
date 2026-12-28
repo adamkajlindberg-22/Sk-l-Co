@@ -33,7 +33,7 @@
 <script>try{if(localStorage.getItem("skal-lang")==="en"){document.documentElement.lang="en";document.documentElement.classList.add("lang-wait")}}catch(e){}</script>
 <script>try{var s=localStorage.getItem("skal-skin");if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SKÅL & CO","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/","description":"Glas, koppar och karaffer från Europas glasbruk. Visningsversion."}</script>
-<link rel="stylesheet" href="assets/site.css?v=8b6f942c">
+<link rel="stylesheet" href="assets/site.css?v=ccb58785">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Vilket glas till rosévin?","description":"Ett mellanstort glas som håller vinet svalt.","url":"https://adamkajlindberg-22.github.io/Sk-l-Co/journal/glas-till-rose/","inLanguage":"sv","publisher":{"@type":"Organization","name":"SKÅL & CO"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/"},{"@type":"ListItem","position":2,"name":"Glasjournalen","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/journal/"},{"@type":"ListItem","position":3,"name":"Vilket glas till rosévin?","item":"https://adamkajlindberg-22.github.io/Sk-l-Co/journal/glas-till-rose/"}]}</script>
 </head>
@@ -284,11 +284,27 @@
           <div class="t3-card" id="t3Card" aria-live="polite" hidden></div></div>
         <div class="scene-sum"><div><b id="tTotal"></b><small id="tDetail"></small><label class="note" id="tHaveL" hidden><input type="checkbox" id="tHave" checked> Räkna bort glasen jag redan har</label></div><button class="btn btn-primary" id="tAdd">Lägg hela dukningen i varukorgen</button></div>
         <div class="t-dryck" id="tDryck" hidden><p aria-live="polite"><b id="tDryckT"></b><small id="tDryckN"></small></p><div class="seg" role="group" aria-label="Glas per gäst"><button type="button" data-tg="1">1</button><button type="button" data-tg="2">2</button><button type="button" data-tg="3">3</button></div></div>
-        <div class="pdp-actions stage-acts"><button class="small-btn" id="tShare">Dela och få röster</button><button class="small-btn" id="tSave">Spara dukning</button><button class="small-btn" id="tCopy">Skicka lista och länk</button><button class="small-btn" id="tPhoto" data-3d hidden>Skicka bild av bordet</button></div>
+        <div class="pdp-actions stage-acts"><button class="small-btn" id="tShare">Dela och få röster</button><button class="small-btn" id="tSave">Spara dukning</button><button class="small-btn" id="tCopy">Skicka lista och länk</button><button class="small-btn" id="tPhoto" data-3d hidden>Skicka bild av bordet</button><button type="button" class="small-btn" data-lj="kort">Placeringskort och meny</button></div>
         <p class="note t3-note" data-3d hidden>Glasen i 3D är ritade efter form och mått. Fotot på produktsidan visar hur de ser ut.</p>
         <p class="note" id="tWhy"></p>
       </div>
     </div>
+    <section class="kort" id="kort" aria-labelledby="koH">
+      <div class="ko-f">
+        <h2 id="koH">Placeringskort och meny</h2>
+        <p class="lead">Skriv namnen, så ställer vi korten på bordet. Skriv ut dem och menyn på vanligt papper.</p>
+        <div class="f-w"><label for="koN">Gästernas namn</label><textarea class="field" id="koN" rows="4" maxlength="1600" autocomplete="off" placeholder="Ett namn per rad"></textarea></div>
+        <p class="ko-a note" id="koAntal" aria-live="polite"></p>
+        <div class="ko-k"><button type="button" class="small-btn" id="koBlanda" hidden>Blanda platserna</button><button type="button" class="small-btn" id="koSe" hidden>Se korten på bordet</button></div>
+        <div class="f-w"><label for="koT">Kvällens namn</label><input class="field" id="koT" maxlength="60" autocomplete="off" placeholder="Middag hos oss"></div>
+        <div class="f-w"><label for="koM">Meny, en rätt per rad</label><textarea class="field" id="koM" rows="4" maxlength="1400" autocomplete="off" aria-describedby="koMn" placeholder="Löjrom på toast, champagne"></textarea></div>
+        <p class="note" id="koMn">Skriv drycken efter rätten, så ritas rätt glas bredvid.</p>
+        <div class="f-w"><label for="koD">Välkomstdrink</label><select class="field" id="koD"></select></div>
+        <div id="koDrink" aria-live="polite"></div>
+        <div class="ko-ut"><button type="button" class="btn btn-ink" id="koSkriv">Skriv ut</button><span class="note" id="koSidor"></span></div>
+      </div>
+      <div class="ko-p" id="koP" role="group" aria-label="Så blir korten och menyn"></div>
+    </section>
   </div>
 </div>
 
@@ -474,7 +490,7 @@
           <table class="spectable legal-table"><tr><th>Vad</th><td><b>Varför och hur länge</b></td></tr>
           <tr><th>Namn, adress, e-post, telefon vid köp</th><td>För att leverera och hantera ditt köp (avtal). Bokföringsunderlag sparas i sju år enligt bokföringslagen.</td></tr>
           <tr><th>Leveransuppgifter till glasbruket</th><td>Glasbruket eller deras lager får namn och adress för att kunna skicka just din order.</td></tr>
-          <tr><th>Konto och Mitt glasskåp</th><td>Utan konto sparas favoriter, listor och val bara i din webbläsare. Med konto sparas namn, e-post och ditt glasskåp hos Google Firebase (servrar i EU) så länge du har kontot. Loggar du in med Google får vi ditt namn och din e-post från Google. Du kan radera kontot med en knapp i Mitt glasskåp. Sparar du födelsedagar eller årsdagar ligger de också i ditt glasskåp. De delas inte med någon.</td></tr>
+          <tr><th>Konto och Mitt glasskåp</th><td>Utan konto sparas favoriter, listor, val och det du kryssar i som hemma i Drinkboken bara i din webbläsare. Med konto sparas namn, e-post och ditt glasskåp hos Google Firebase (servrar i EU) så länge du har kontot. Loggar du in med Google får vi ditt namn och din e-post från Google. Du kan radera kontot med en knapp i Mitt glasskåp. Sparar du födelsedagar, årsdagar eller en dukning med gästernas namn ligger de också i ditt glasskåp. Annars finns namnen på placeringskorten bara kvar tills du stänger fliken. De delas inte med någon.</td></tr>
           <tr><th>Delade listor, röster och grupper</th><td>Namnet du visar, listan eller dukningen, köpta glas, röster och kommentarer sparas hos Google Firebase. Den som har länken kan se det. Listan och de köpta glasen tas bort när ägaren tar bort listan eller sitt konto. Din rad i en grupp tas bort med ditt konto. Röster på en dukning ligger kvar tills du ber oss ta bort dem.</td></tr>
           <tr><th>Frågor till glassommelieren och foton</th><td>Besvaras i din webbläsare i visningsversionen, och inget skickas vidare. Kopplar vi på en AI-tjänst säger vi det här först.</td></tr>
           <tr><th>Nyhetsbrev</th><td>Bara om du anmäler dig (samtycke). Du kan avsluta när du vill.</td></tr>
@@ -562,6 +578,6 @@
 </div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 
-<script src="assets/site.js?v=89cacb4a" defer></script>
+<script src="assets/site.js?v=8321463a" defer></script>
 </body>
 </html>

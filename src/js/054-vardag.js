@@ -96,7 +96,7 @@ KB.push(
 );
 
 /* Frågor om våra egna verktyg: vad de gör och hur man kommer dit. Där det går räknas svaret ut ur produktdatan och Mitt glasskåp */
-function verktygSvar(t){
+function verktygSvar(t,named){
   const P1=x=>`<p>${x}</p>`,go=(...L)=>`<p style="margin-top:8px">${L.map(([h,l])=>lnk(h,l)).join(" ")}</p>`;
   const cmIn=t.match(/(\d{1,2}(?:[.,]\d)?)\s*(?:cm|centimeter)/);
   if(/hyll|skåp|(?:ryms|får plats|passar in)/.test(t)&&(cmIn||/(?:ryms|får plats|passar) .{0,24}(?:hyll|skåp)|hyllhöjd/.test(t))){
@@ -104,6 +104,16 @@ function verktygSvar(t){
     const h=+cmIn[1].replace(",","."),L=P.filter(p=>p.cat!=="karaff"),fit=L.filter(p=>p.h<=h-.5).sort((a,b)=>b.pop-a.pop),no=L.filter(p=>p.h>h-.5).sort((a,b)=>b.h-a.h);
     return P1(fit.length===L.length?`Alla glas får plats på en hylla som är ${cm(h)} hög.`:fit.length?`${fit.length} av ${L.length} glas får plats på en hylla som är ${cm(h)} hög. Till exempel:`:`Inget av glasen får plats på en hylla som är ${cm(h)} hög.`)+fit.slice(0,3).map(p=>prodMini(p)).join("")
       +(no.length?`<p><span>För höga:</span> ${no.slice(0,5).map(p=>`<span>${esc(p.name)}, ${cm(p.h)}</span>`).join(" · ")}</p>`:"")+`<p class="note">Måtten är exempel i visningsversionen.</p>`}
+  if(/placeringskort|bordskort|namnkort|bordsplacer|namn .{0,16}(?:på|vid) (?:bordet|platserna)|(?:skriva? ut|göra|trycka|egen|en) .{0,12}meny(?![a-zåäö])|menykort/.test(t))
+    return P1("Ja, i Dukningsstudion. Skriv gästernas namn, så står korten på bordet i 3D. Skriver du menyn ritas rätt glas vid varje rätt.")+P1("Sedan skriver du ut allt på vanligt A4-papper, klipper och viker.")+`<p style="margin-top:8px"><a class="small-btn" href="dukning/" data-lj="kort">Skriv placeringskort</a></p>`;
+  /* Glaset på det egna bordet, genom kameran */
+  if(/(?:^|\s)ar(?:[?!. -]|$)|augmented|(?:se|see|visa|prova|testa|ställa?) .{0,30}(?:hemma|hos mig|i (?:mitt|vårt|rummet)|på (?:mitt|vårt) (?:bord|eget))|(?:verklig(?:a|t)?|riktig|naturlig) storlek|(?:hur (?:stort?|stora|högt?|höga)|storlek|mått).{0,30}(?:verkligheten|på riktigt|egentligen)|passar .{0,24}på (?:mitt|vårt) bord|(?:se|visa|öppna) .{0,24}(?:genom |i |med )(?:kameran|mobilkameran)|see at home/.test(t)&&!/fotografera|känn(?:a|er) igen/.test(t)){
+    const p=named||P.filter(hemmaOk).sort((a,b)=>b.pop-a.pop)[0];
+    return P1("Ja. Öppna ett glas och tryck på Se hemma på bilden. Då ställer mobilens kamera glaset på ditt bord i verklig storlek.")+P1(HEMMA==="dator"?"På datorn får du en kod att rikta mobilen mot.":"Det fungerar i Safari på iPhone och i Chrome på de flesta nyare Android.")+P1("Vill du bara jämföra storleken visar Form och storlek glaset bredvid en hand.")+(p?go(["glas/"+p.id+"/","Prova med "+qn(p.name)]):"")}
+  /* Mått utan att något glas är nämnt vid namn: alla glas till den drycken */
+  if(!named&&/hur (?:hög|stor|bred|lång)(?:t|a)? (?:är|blir)|(?:vilken|vad har .{0,20}för) (?:höjd|storlek|diameter)|(?:höjden|måtten|diametern) på/.test(t)&&drinkKeys(t).length){
+    const K=drinkKeys(t),L=P.filter(p=>K.some(k=>p.drinks.includes(k)||p.cat===k)&&p.cat!=="karaff").sort((a,b)=>b.pop-a.pop).slice(0,5);
+    if(L.length)return P1("Det skiljer mellan glasen:")+`<ul class="dr-re">${L.map(p=>`<li><span>${qn(p.name)}</span><span>: </span><span>${cm(p.h)} hög</span> · <span>Ø ${cm(p.d)}</span></li>`).join("")}</ul><p class="note">Måtten är exempel i visningsversionen.</p>`}
   if(/(?:^|[^a-zåäö\d])3\s?-?d(?![a-zåäö\d])/.test(t))return P1("Ja. I Dukningsstudion dukar du bordet i 3D, går runt det och trycker på ett glas för att byta det. Glasen är ritade efter form och mått. Fotot visar hur de ser ut.")+go(["dukning/","Duka bordet"]);
   if(/matchprocent|procent.{0,14}(?:match|glasguide)|(?:vad betyder|hur räknas|varför).{0,24}(?:procent|(?:^|\s)%)/.test(t))return P1("Procenten visar hur väl glaset stämmer med dina svar i Glasguiden. Drycken väger tyngst, sedan stil, tillfälle, krav och pris.")+P1("Det är vår egen uträkning, inte ett omdöme från kunder.");
   if(/(?:bild|foto).{0,24}(?:min |av )(?:min )?(?:glas)?stil|(?:min )?stil.{0,24}(?:som )?bild/.test(t))return P1("Ja. När du har svept klart i Glas-swipe trycker du på Gör en bild av min stil. Bilden visar stilens namn och tre av glasen, och går att skicka vidare.")+go(["upptack/","Öppna Glas-swipe"]);

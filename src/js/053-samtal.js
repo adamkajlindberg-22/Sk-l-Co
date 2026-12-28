@@ -122,6 +122,7 @@ function talk(raw){
   const t=svQuery(raw).trim().replace(/\s+/g," ");
   const ks=drinkKeys(t),know=/skillnad|varför|behöver (?:man|jag|vi) (?:verkligen )?(?:olika|flera)|måste|(?:^|\s)hur(?! många)|vad är|ska man|kan man|samma glas|(?:ett|vilket) (?:vin)?glas .{0,20}både|temperatur|grader|(?:^|\s)eller(?:\s|$)|hatar|inte /.test(t);
   let h=followUp(t,raw);
+  if(h===null)h=blandaSvar(t,raw)||null;
   if(h===null&&ks.length>1&&!know&&!namedIn(t,raw).length&&/,|(?:^|\s)(?:och|samt|plus|sedan|sen)(?:\s|$)|&/.test(t))h=manyDrinks(t,ks)||null;
   if(h===null)h=answer(raw);
   /* Glas till en drink vi har receptet på: länken till receptet följer med */
@@ -153,6 +154,7 @@ const SITEIX=[
  ["Dukningsstudion","Duka bordet i 3D","dukning/",/duka|dukning|(?:^|\s)bord|(?:^|\s)3d(?![a-z])/],
  ["Drinkboken","Recept och rätt glas, steg för steg","drinkar/",/drink|(?:c|m)ocktail|recept/],
  ["Färdiga set","Glas som hör ihop, räknade efter antal gäster","set/",/(?:^|\s)set(?![a-zåäö]{3})|färdig|gäster|^\d+ glas$/],
+ ["Placeringskort och meny","Skriv ut till kvällens bord","dukning/",/placeringskort|bordskort|namnkort|bordsplacer|(?:^|\s)meny(?:kort)?(?![a-zåäö])/,"kort"],
  ["Bröllopslistan","Önska glas och dela länken","brollop/",/bröllop|gifta|önskelist/],
  ["Presentguiden","En present efter mottagare och budget","present/",/present|gåva|julklapp|ge bort/],
  ["Mitt glasskåp","Dina glas, listor och köp","glasskap/",/logga|konto|glasskåp|min(?:a|)? (?:köp|glas|ordrar|order|beställning)|mitt köp|kvitto|(?:^|\s)order(?![a-zåäö])|(?:^|\s)beställning(?![a-zåäö])|orderhist|favorit|lösenord/],

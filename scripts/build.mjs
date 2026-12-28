@@ -1,7 +1,7 @@
 // Slår ihop delarna i src/js till docs/assets/site.js i rätt ordning.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
-const parts = ["01-core.js", "02-pages.js", "025-glas.js", "03-product.js", "04-tools.js", "041-verktyg.js", "042-3d.js", "043-drinkar.js", "045-legal.js", "046-auth.js","047-tillsammans.js","048-delat.js", "049-shopify.js", "050-skap.js", "05-account.js", "052-kunskap.js", "053-samtal.js", "054-vardag.js", "055-lux.js", "056-motion.js", "057-app.js", "06-i18n.js"];
+const parts = ["01-core.js", "02-pages.js", "025-glas.js", "03-product.js", "04-tools.js", "041-verktyg.js", "042-3d.js", "043-drinkar.js", "044-hemma.js", "0445-kort.js", "045-legal.js", "046-auth.js","047-tillsammans.js","048-delat.js", "049-shopify.js", "050-skap.js", "05-account.js", "052-kunskap.js", "053-samtal.js", "054-vardag.js", "055-lux.js", "056-motion.js", "057-app.js", "06-i18n.js"];
 let out = parts.map(p => readFileSync(new URL(`../src/js/${p}`, import.meta.url), "utf8")).join("");
 // Alla filer delar samma rum. Två funktioner med samma namn betyder att den första tyst slutar fungera, så då stannar bygget.
 {
@@ -54,6 +54,7 @@ console.log(`docs/assets/site.js byggd (${(min.length / 1024).toFixed(0)} kB)`);
   writeFileSync(new URL("../docs/sw.js", import.meta.url), sw);
   console.log(`docs/sw.js byggd (version ${ver}, ${pre.length} filer i förlistan)`);
 }
+await import("./ar.mjs");
 await import("./pages.mjs");
 await import("./mejl.mjs");
 await import("./shopify-csv.mjs");

@@ -155,7 +155,7 @@ function openProduct(id){
   renderStage();
   if(forst){const n=$("#mstage>img");if(n&&n.getAttribute("src")===forst.getAttribute("src")){forst.classList.add("ok");n.replaceWith(forst)}setTimeout(()=>modal.classList.remove("forst"),900)}
   setTimeout(()=>{const d=$(".pdp.ny",modal);if(d)d.classList.remove("ny")},reduce?60:620);
-  const mb=$("#mbody");
+  const mb=$("#mbody");hemmaLank(p);
   /* Raden längst ner på mobil vilar när den stora köpknappen syns, så att det bara finns en */
   const bar=$(".buybar",mb),big=$("#pAdd",mb);
   if(bar&&big&&"IntersectionObserver" in window)new IntersectionObserver(E=>bar.classList.toggle("off",E[E.length-1].isIntersecting),{threshold:.6}).observe(big);
@@ -207,9 +207,9 @@ function drawStage(){
     const src=pState.shot===0?img(p):(pShots(p)[pState.shot]||pShots(p)[0])[0];
     /* Den förra bilden ligger kvar under tills den nya är framme, så att bytet blir en mjuk toning och aldrig en svart ruta */
     const old=$(":scope>img",st),under=old&&old.naturalWidth&&old.getAttribute("src")!==src?old.getAttribute("src"):"";
-    st.innerHTML=`${under?`<div class="was" aria-hidden="true"><img src="${esc(under)}" alt=""></div>`:""}<img src="${src}" alt="${esc(p.name)}">`;
+    st.innerHTML=`${under?`<div class="was" aria-hidden="true"><img src="${esc(under)}" alt=""></div>`:""}<img src="${src}" alt="${esc(p.name)}">`+hemmaKnapp(p);
     if(under)wasOut(st);
-  } else if(pState.tab==="form"){
+  } else if(pState.tab==="hemma"){st.innerHTML=hemmaRuta(p)} else if(pState.tab==="form"){
     const pl=pours(p),[lab,cl]=pl[pState.pour]||pl[0];
     const frac=Math.min(1,cl/p.vol);
     const lvl=fillY(p.shape,frac),was=pState.lvl??0;pState.lvl=lvl;
@@ -224,7 +224,7 @@ function drawStage(){
         <text x="${cx}" y="${400-gh-14}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="#c49a5e" letter-spacing="1">${esc(cm(p.h).toUpperCase())} · Ø ${esc(cm(p.d).toUpperCase())}</text>
         <text x="200" y="452" text-anchor="middle" font-family="Hanken Grotesk,sans-serif" font-size="15" fill="#d9cfbf">${pourTxt(p,lab,cl)}</text>
       </svg></div>
-      <div class="pourbar" role="group" aria-label="Häll upp">${pl.map((x,i)=>`<button data-pour="${i}" aria-pressed="${i===pState.pour}">${esc(x[0])}</button>`).join("")}</div>`;
+      <div class="pourbar" role="group" aria-label="Häll upp">${pl.map((x,i)=>`<button data-pour="${i}" aria-pressed="${i===pState.pour}">${esc(x[0])}</button>`).join("")}</div>`+hemmaKnapp(p);
     /* Drycken stiger eller sjunker till den nya nivån */
     const lq=$("#pLiq",st),t0=performance.now(),D=reduce?1:900;
     (function up(t){if(!lq.isConnected)return;const k=Math.min(1,Math.max(0,(t-t0)/D)),e=1-Math.pow(1-k,3);lq.setAttribute("d",liquid(p.shape,was+(lvl-was)*e));if(k<1)requestAnimationFrame(up)})(reduce?t0+1:t0);
