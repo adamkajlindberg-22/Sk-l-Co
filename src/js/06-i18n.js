@@ -55,13 +55,22 @@ function tList(s){
   if(s.includes(", ")){const a=s.split(", ").map(tAnd);if(a.every(x=>x!=null))return a.join(", ")}
   return null;
 }
-// Hela texten först, annars delarna vid " · ", vid meningsslut och vid kolon
+// Hela texten först, annars delarna: först vid " · " (sidans titel), sedan vid meningsslut och kolon
 function translate(s){
   const t=tList(s);if(t!=null)return t;
+  let any=false;
+  if(s.includes(" · ")){const o=s.split(" · ").map(x=>{const y=x.trim()?translate(x):null;if(y==null)return x;any=true;return y});return any?o.join(" · "):null}
   // Ingen lookbehind i regexen: den saknas i Safari före 16.4
-  const seg=s.split(/( · |\. |: )/);
-  if(seg.length>1){let any=false;const out=seg.map(x=>{if(x===" · "||x===". "||x===": "||!x.trim())return x;const end=x.endsWith("."),z=end?x.slice(0,-1):x;let y=tList(z);/* Meningen kan stå med punkt i ordlistan */if(y==null){y=tList(z+".");if(y!=null)y=y.replace(/\.$/,"")}if(y!=null){any=true;return y+(end?".":"")}return x});if(any)return out.join("")}
-  return null;
+  const seg=s.split(/([.!?] |: )/);if(seg.length<2)return null;
+  let out="";
+  for(let i=0;i<seg.length;i+=2){
+    const x=seg[i],sep=seg[i+1]||"",last=!sep&&/[.!?:]$/.test(x)?x.slice(-1):"",core=last?x.slice(0,-1):x,mark=last||sep.trim();
+    let y=null;
+    if(core.trim()){y=tList(core+mark);if(y!=null&&mark&&y.endsWith(mark))y=y.slice(0,-1);else if(y==null)y=tList(core)}
+    if(y!=null)any=true;
+    out+=(y!=null?y+(/[.!?:]$/.test(y)&&mark?"":mark):core+mark)+(sep?" ":"");
+  }
+  return any?out:null;
 }
 function tText(n){
   const cur=n.nodeValue;

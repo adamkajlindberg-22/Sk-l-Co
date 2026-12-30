@@ -167,7 +167,7 @@ const KB=[
  {n:/temperatur|hur (?:varmt|kallt)|grader|serveringstemperatur|kyla vinet|rumstemperatur/,
   p:["Fylliga röda viner mår bäst vid 16 till 18 grader, och lätta röda lite svalare. Vita viner och rosé passar vid 8 till 12 grader, och mousserande vid 6 till 8 grader.","Glasets storlek spelar också roll: en mindre kupa håller vitt vin svalt längre."],
   g:"vinglas-till-vilka-viner"},
- {n:/dekanter|lufta(?:s|r|d)?(?:$|[^a-zåäö])|luftning|andas(?:$|[^a-zåäö])|karaff/,
+ {n:/dekanter|lufta(?:s|r|d)?(?:$|[^a-zåäö])|luftning|andas(?:$|[^a-zåäö])|(?:varför|när|hur länge|behöver|måste|ska|vad är|vad gör|nytta|poäng).{0,30}karaff|karaff(?:en)?[?!. ]*$/,
   p:["Unga, fylliga röda viner blir ofta mjukare av en stund i karaff, gärna en halvtimme eller mer.","Gamla viner dekanteras mest för att skilja vinet från fällningen, och då strax före servering. Lätta röda och de flesta vita behöver ingen luftning."],
   g:"karaff-och-luftning",d:"karaff"},
  {n:/hur mycket (?:vin |ska man |ska jag )?häll|hälla upp|hur fullt|hur mycket i glaset|fylla (?:vin)?glaset/,
@@ -275,7 +275,10 @@ function kbHtml(e,t){
 }
 /* Vanliga kundfrågor som kräver en titt i produktdatan: jämförelser, tunnast, stapla, ett glas till allt,
    hinner det fram till fredag, lyxigt men inte för dyrt. Allt som sägs om ett glas kommer ur P. */
-const guestsIn=t=>{const N="(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")",m=t.match(new RegExp("(?:^|[^a-zåäö\\d])"+N+"\\s*(?:st\\s)?(?:gäst|person|kuvert|vuxna|vänner|kompisar|pers"+Z+")"))||t.match(new RegExp("(?:^|\\s)vi (?:är|blir|ska bli|blir nog|är nog)(?: ungefär| cirka| ca| runt)? "+N+"(?: st| stycken)?(?=[.,!?]|$| (?:som|till|på|i|och|ikväll|och))"));if(m)return +m[1]||NUMSV[m[1]]||0;
+const guestsIn=t=>{
+  /* "6 vuxna och 4 barn" är tio vid bordet */
+  {const N="(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")",s=t.match(new RegExp("(?:^|[^a-zåäö\\d])"+N+"\\s*(?:st\\s)?(?:vuxna|personer|pers|gäster)?\\s*(?:och|\\+|plus|samt)\\s*"+N+"\\s*(?:barn|ungar|småbarn)(?![a-zåäö])"));if(s)return (+s[1]||NUMSV[s[1]])+(+s[2]||NUMSV[s[2]])}
+  const N="(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")",m=t.match(new RegExp("(?:^|[^a-zåäö\\d])"+N+"\\s*(?:st\\s)?(?:gäst|person|kuvert|vuxna|vänner|kompisar|pers"+Z+")"))||t.match(new RegExp("(?:^|\\s)vi (?:är|blir|ska bli|blir nog|är nog)(?: ungefär| cirka| ca| runt)? "+N+"(?: st| stycken)?(?=[.,!?]|$| (?:som|till|på|i|och|ikväll|och))"));if(m)return +m[1]||NUMSV[m[1]]||0;
   /* "En provning för 8, vad behöver jag?": ett ensamt antal sist i en sats, aldrig ett belopp */
   const e=t.match(new RegExp("(?:provning|middag|fest|kalas|bjudning|kväll|glas|kräftskiva|julbord|bröllop|vin|rött|vitt|öl|whisky|bubbel|champagne|drinkar|kaffe|te) (?:för|till) "+N+"(?=[.,!?]|$)")),x=e?+e[1]||NUMSV[e[1]]||0:0;return x>1&&x<=GMAX?x:0};
 const VDAG=["söndag","måndag","tisdag","onsdag","torsdag","fredag","lördag"];
@@ -294,8 +297,17 @@ function namedIn(t,raw){let s=" "+t+" ";const f=new Set();
   /* "vinova bordeaux" är Vinova 11 Bordeaux: alla ord i namnet finns med, men inte siffran */
   {const W=new Set(s.split(/[^a-zåäöéü]+/));P.forEach(p=>{const n=p.name.toLowerCase().split(/[^a-zåäöéü]+/).filter(w=>w.length>2);if(!f.has(p)&&n.length>1&&/\d/.test(p.name)&&n.every(w=>W.has(w)))f.add(p)})}
   nicks().m.forEach(([p,common],n)=>{if(f.has(p))return;const re=new RegExp("(?:^|[^a-zåäöé0-9])"+n+"(?:s|n|t)?(?:$|[^a-zåäöé0-9])");
-    if(re.test(s)&&(!common||new RegExp("[a-zåäö,] "+n[0].toUpperCase()+n.slice(1)+"(?![a-zåäö])").test(String(raw||""))))f.add(p)});
+    if(re.test(s)&&(!common||new RegExp("(?:^|\\s)(?:är|väger|kostar|paket|förpackning(?:ar)?|st|stycken|tål|klarar|rymmer|köpa|i|pack) "+n+"(?![a-zåäö])(?! (?:glas|vin|dryck|öl|och))").test(s)&&!/med mycket|smak|doft/.test(s)||new RegExp("[a-zåäö,] "+n[0].toUpperCase()+n.slice(1)+"(?![a-zåäö])").test(String(raw||""))))f.add(p)});
   return P.filter(p=>f.has(p))}
+/* "Bourgogne eller vitvin?": glasen nämns med ett ord ur namnet som bara det glaset har. Används bara när något jämförs, och aldrig när orden
+   bara är former ("flöjt eller coupe"), för då vill man veta skillnaden mellan formerna */
+function jmfNamn(t,raw){
+  if(/bourgogne.{0,18}bordeaux|bordeaux.{0,18}bourgogne/.test(t)||!/(?:^|\s)(?:eller|jämför|och|mot|än|mellan)(?![a-zåäö])/.test(t)||!/eller|skillnad|jämför|bäst|bättre|högst|störst|minst|lägst/.test(t))return [];
+  const w=x=>x.toLowerCase().split(/[^a-zåäöé]+/).filter(y=>y.length>3),c={};P.forEach(p=>new Set(w(p.name)).forEach(x=>c[x]=(c[x]||0)+1));
+  const F=new Set(Object.values(SHNAME).flatMap(w).concat("flöjt","coupe","tumbler","highball","champagneflöjt")),T=new Set(w(t).map(x=>x.replace(/s$/,""))),L=new Map();
+  P.forEach(p=>w(p.name).forEach(x=>{if(c[x]===1&&(T.has(x)||T.has(x+"et")||T.has(x.replace(/s$/,""))))L.set(p,(L.get(p)||false)||!F.has(x))}));
+  namedIn(t,raw).forEach(p=>L.set(p,true));
+  return L.size>1&&L.size<4&&([...L.values()].some(Boolean)||drNamnd(t)&&/eller/.test(t))?[...L.keys()]:[]}
 /* Två eller tre glas mot varandra, med det som står i produktdatan */
 function jmfSvar(L){
     const row=p=>`<p><b>${esc(p.name)}</b><br><span>${cl(p.vol)}</span>, <span>${cm(p.h)} hög</span>, <span>${cm(p.d)} bred</span>. <span>${p.cat==="karaff"?kr(p.price):kr(per(p))+" per glas"}</span>.</p>${p.why?`<p>${esc(p.why)}</p>`:""}<p class="note"><span>Passar till:</span> ${drinkList(p).map(d=>`<span>${esc(d)}</span>`).join(", ")}. <span>${careTxt(p)}</span></p>${prodMini(p)}`;
@@ -313,15 +325,19 @@ function smartAnswer(t,raw){
     const v=stockFirst(P.filter(p=>p.cat==="vin")).sort((a,b)=>b.drinks.length-a.drinks.length)[0],w=stockFirst(P.filter(p=>p.cat==="vatten"))[0];
     return `<p>Ett vinglas med rundad kupa som smalnar av upptill klarar rött, vitt och bubbel. Det är det närmaste man kommer ett glas till allt.</p>`+(v?prodMini(v):"")+(w?`<p style="margin-top:8px">Vill du lägga till ett enda glas till, ta ett lågt glas till vatten och drinkar:</p>`+prodMini(w):"")}
   const dag=t.match(/(söndag|måndag|tisdag|onsdag|torsdag|fredag|lördag|helgen|i ?morgon)/);
+  /* "Till 14 februari" och "före påsk" räknas mot kalendern, som en veckodag */
+  const MAN=["januari","februari","mars","april","maj","juni","juli","augusti","september","oktober","november","december"],dm=!dag&&t.match(new RegExp("(\\d{1,2})(?::?e|:a)? ("+MAN.join("|")+")"))||!dag&&t.match(/(?:till|den|före|innan|senast) (\d{1,2})\/(\d{1,2})(?!\d)/),
+    datum=dm&&(MAN.indexOf(dm[2])>=0||(+dm[2]>0&&+dm[2]<13))&&+dm[1]>0&&+dm[1]<32?y=>new Date(y,MAN.indexOf(dm[2])>=0?MAN.indexOf(dm[2]):+dm[2]-1,+dm[1]):null;
   /* "Kommer glasen före nyår?": samma räkning mot nyårsafton, julafton eller midsommarafton */
-  const hogtid=!dag&&/hinn|levere|leverans|framme|fram till|hemma innan|kommer (?:de|den|det|glasen|paketet|beställningen)|få (?:glasen|dem|det|hem)/.test(t)&&t.match(/(?:före|innan|till|i tid till)\s+(nyår|jul|midsommar)/);
+  const hogtid=!dag&&/hinn|levere|leverans|framme|fram till|hemma innan|kommer (?:de|den|det|glasen|paketet|beställningen)|få (?:glasen|dem|det|hem)/.test(t)&&t.match(/(?:före|innan|till|i tid till)\s+(nyår|jul|midsommar|påsk|alla hjärtans dag)/);
   const dryck=VOCAB.some(([k,,r])=>k==="drink"&&r.test(t));
   /* Redan beställt, ångrat, öppettider och erbjudanden är andra frågor, även när en veckodag nämns */
   const annat=/i (?:sön|mån|tis|ons|tors|fre|lör)dags|beställde|ångra|retur|lämna tillbaka|öppet|öppettid|förbi|besök|erbjudand|(?:^|\s)rea(?![a-zåäö])/.test(t);
-  if(!annat&&(hogtid||dag&&(/hinn|levere|leverans|skicka|fram till/.test(t)||(!dryck&&/(?:till|innan|före|senast)\s+(?:på\s+)?(?:söndag|måndag|tisdag|onsdag|torsdag|fredag|lördag|helgen|i ?morgon)|få (?:glas|dem|det|hem|paket)|kommer (?:de|den|det|glasen|paketet) (?:på|till|i)/.test(t))))){
+  if(!annat&&(hogtid||datum&&!/bröllop|gifter|fyller|skål|duka/.test(t)&&/hinn|levere|leverans|skicka|vill ha|behöver|få |kommer|framme|hemma/.test(t)||dag&&(/hinn|levere|leverans|skicka|fram till/.test(t)||(!dryck&&/(?:till|innan|före|senast)\s+(?:på\s+)?(?:söndag|måndag|tisdag|onsdag|torsdag|fredag|lördag|helgen|i ?morgon)|få (?:glas|dem|det|hem|paket)|kommer (?:de|den|det|glasen|paketet) (?:på|till|i)/.test(t))))){
     const goal=new Date();goal.setHours(0,0,0,0);
-    if(hogtid){const h=hogtid[1],sa=y=>{if(h==="nyår")return new Date(y,11,31);if(h==="jul")return new Date(y,11,24);const d=new Date(y,5,19);while(d.getDay()!==5)d.setDate(d.getDate()+1);return d};
+    if(hogtid){const h=hogtid[1],sa=y=>{if(h==="nyår")return new Date(y,11,31);if(h==="jul")return new Date(y,11,24);if(h==="alla hjärtans dag")return new Date(y,1,14);if(h==="påsk"){const L=[...holidays(y)].map(x=>new Date(x)).filter(x=>x.getDay()===5&&x.getMonth()>1&&x.getMonth()<4);return L[0]||new Date(y,3,1)}const d=new Date(y,5,19);while(d.getDay()!==5)d.setDate(d.getDate()+1);return d};
       const i=+goal;goal.setTime(+sa(goal.getFullYear()));if(+goal<=i)goal.setTime(+sa(goal.getFullYear()+1))}
+    else if(datum){const i=+goal;goal.setTime(+datum(goal.getFullYear()));if(+goal<=i)goal.setTime(+datum(goal.getFullYear()+1))}
     else if(/morgon/.test(dag[1]))goal.setDate(goal.getDate()+1);else{const w=dag[1]==="helgen"?6:VDAG.indexOf(dag[1]);do goal.setDate(goal.getDate()+1);while(goal.getDay()!==w);if(/nästa vecka/.test(t)&&(goal-new Date())/864e5<(8-(new Date().getDay()||7)))goal.setDate(goal.getDate()+7)}
     /* Räknar med den längre leveranstiden, så att svaret håller. En vardag är inte en röd dag */
     let n=0;const d=new Date();d.setHours(0,0,0,0);while(d<goal){d.setDate(d.getDate()+1);if(workday(d))n++}
@@ -336,6 +352,7 @@ function smartAnswer(t,raw){
 KB.push(
  {n:/sushi|sashimi|maki(?:rullar)?/,p:["Till sushi passar friskt vitt vin, bubbel, en lätt öl eller sake. Ett vinglas med smal kupa klarar alla fyra."],d:"vitt",g:"vinglas-till-vilka-viner"},
  {n:/skaldjur|ostron|räkor|hummer|musslor|(?:till|ät(?:a|er)|med|serverar?|bjud(?:a|er) på|har|blir det|for|with) fisk|lax(?:en)?(?![a-zåäö])/,p:["Till fisk och skaldjur är friskt vitt vin eller bubbel vanligast. Då passar ett smalare vinglas eller en flöjt, som håller drycken sval."],d:"vitt",g:"vinglas-till-vilka-viner"},
+ {n:/kräft(?:or|orna|a)(?![a-zåäö])/,p:["Till kräftor är öl och snaps vanligast. Ett friskt vitt vin eller bubbel fungerar också."],d:"ol",g:"glas-till-ol"},
  {n:/(?:till|äta|med|for|with) (?:kött|biff|lamm|vilt|gryta|grillat)|biff|entrecote|lammstek/,p:["Till kött och grytor väljer många ett fylligt rött vin. Det mår bra av en bred kupa, som ger vinet luft."],d:"rott",g:"vinglas-till-vilka-viner"},
  {n:/ostbricka|(?:till|äta|med|for|with) ost(?:ar|en)?(?![a-zåäö])/,p:["Till ost passar både rött vin, vitt vin, portvin och öl. Till portvin tar du ett litet vinglas som smalnar av upptill."],d:"vitt",g:"vinglas-till-vilka-viner"},
  {n:/(?:till|äta|med|for|with) pasta|pastarätt|spagetti|spaghetti|köttbullar/,p:["Till pasta passar ett rött vin, eller ett friskt vitt om såsen är ljus. Välj glasen efter drycken, så blir vardagsmaten lite mer middag."],d:"rott"}

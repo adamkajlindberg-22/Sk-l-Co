@@ -131,7 +131,7 @@ const CATSLUG=Object.fromEntries(Object.entries(CATPAGE).map(([s,[t,f]])=>[t+":"
 function shopHref(g){return CATSLUG[g]?"handla/"+CATSLUG[g]+"/":"handla/"}
 
 /* ---------- Kategorier, kollektioner, verktyg ---------- */
-const CATS=[["vin","Vinglas","Bourgogne, Bordeaux, vitt","assets/c-vin.webp"],["whisky","Whisky och sprit","Provglas, tumbler, cognac","assets/c-whisky.webp"],["champagne","Champagneglas","Flöjt, coupe, tulpan","assets/c-champagne-800.webp"],["cocktail","Cocktail och drink","Nick & Nora, highball","assets/c-cocktail-800.webp"],["vatten","Vardagsglas","Vatten, tumbler, färgat","assets/c-vardag-800.webp"],["kaffe","Kaffe","Espresso, latte, koppar","assets/c-kaffe-800.webp"],["te","Te","Teglas, koppar och fat","assets/c-te-800.webp"],["dessert","Dessertglas","Skålar och coupes","assets/c-dessert-800.webp"],["ol","Ölglas","IPA, provning, pilsner","assets/c-ol-800.webp"],["karaff","Karaffer","Vin och vatten","assets/c-karaff-800.webp"]];
+const CATS=[["vin","Vinglas","Rött, vitt och rosé","assets/c-vin.webp"],["whisky","Whisky och sprit","Whisky, cognac och rom","assets/c-whisky.webp"],["champagne","Champagneglas","Champagne, cava och prosecco","assets/c-champagne-800.webp"],["cocktail","Cocktail och drink","Med is eller på fot","assets/c-cocktail-800.webp"],["vatten","Vardagsglas","Vatten, juice och läsk","assets/c-vardag-800.webp"],["kaffe","Kaffe","Espresso, latte och bryggkaffe","assets/c-kaffe-800.webp"],["te","Te","Svart, grönt och örtte","assets/c-te-800.webp"],["dessert","Dessertglas","Glass, mousse och bär","assets/c-dessert-800.webp"],["ol","Ölglas","IPA, lager och veteöl","assets/c-ol-800.webp"],["karaff","Karaffer","Vin och vatten","assets/c-karaff-800.webp"]];
 const COLL=[["Whiskysamlingen","Hemmabar","assets/k-whisky-800.webp","dryck:whisky"],["Skandinavisk glasdesign","Stil","assets/k-skandi-800.webp","stil:skandinavisk"],["Konsten att dricka vin","Vin","assets/k-vin-800.webp","dryck:vin"],["Vardagsfavoriter","Vardag","assets/k-vardag-800.webp","tillfalle:vardag"],["Modern cocktailkultur","Cocktail","assets/k-cocktail-800.webp","dryck:cocktail"],["Kristallurvalet","Egenskap","assets/k-kristall-800.webp","egenskap:kristall"]];
 const I={
  guide:'<svg viewBox="0 0 48 48"><path d="M16 44h16M24 44V30M24 30c-8 0-11-6-11-12 0-5 1-9 2-12h18c1 3 2 7 2 12 0 6-3 12-11 12z"/><path d="M14 20h20"/></svg>',
@@ -193,8 +193,8 @@ const tier=p=>per(p)<170?"low":per(p)<300?"mid":"high";
 const SEASONCAL=[
  [101,"Vinter","middag","Vinterns middagar","Vin, vatten och bubbel per kuvert, och karaffen mitt på bordet.","sa-vinter","en vintermiddag"],
  [215,"Påsk och vår","middag","Vårens middagar","Ljusa viner och färgade vattenglas.","sa-var","en vårmiddag"],
- [601,"Midsommar","midsommar","Midsommarbordet","Tumblers i färg, bubbel och snapsglas.","sa-midsommar","midsommar"],
- [627,"Sommar","midsommar","Sommarens långbord","Tumblers i färg, bubbel och snapsglas.","sa-midsommar","ett långbord"],
+ [601,"Midsommar","midsommar","Midsommarbordet","Tumblers i färg, bubbel och små glas till snapsen.","sa-midsommar","midsommar"],
+ [627,"Sommar","midsommar","Sommarens långbord","Tumblers i färg, bubbel och små glas till snapsen.","sa-midsommar","ett långbord"],
  [801,"Kräftskiva","krafta","Kräftskivan","Öl, snaps och vatten i tåliga glas.","sa-krafta","en kräftskiva"],
  [1001,"Höst","middag","Höstens middagar","Rött vin i stora kupor, vatten bredvid och en karaff mitt på bordet.","sa-host","en höstmiddag"],
  [1101,"Julbord","julbord","Ett julbord för tolv","Vin, bubbel och vatten per kuvert, och karaffen mitt på bordet.","sa-jul","ett julbord"],
@@ -269,7 +269,7 @@ const CATINTRO={
  rea:["Erbjudanden","Glas till sänkt pris.","Det överstrukna priset är det lägsta under de 30 dagarna före sänkningen.[[v: Priserna är exempel i visningsversionen.|]]"],
  karaff:["Karaffer och kannor","Ge vinet luft.","En bred botten låter vinet andas. En karaff på bordet gör vatten till en del av dukningen."]
 };
-function matchF(p,skip){return FACETS.every(([k,,,get])=>k===skip||!F[k].size||get(p).some(v=>F[k].has(v)))}
+function matchF(p,skip){return FACETS.every(([k,,,get])=>k===skip||!F[k].size||(k==="egenskap"?[...F[k]].every(v=>get(p).includes(v)):get(p).some(v=>F[k].has(v))))}
 function activeCount(){return FACETS.reduce((a,f)=>a+F[f[0]].size,0)}
 function shopSlug(){const only=activeCount()===1?FACETS.map(f=>[f[0],[...F[f[0]]][0]]).find(x=>x[1]):null;return only&&CATSLUG[only[0]+":"+only[1]]?[CATSLUG[only[0]+":"+only[1]],only[1]]:null}
 function shopOne(){const x=shopSlug();return x?CATINTRO[x[1]]:null}
@@ -292,7 +292,7 @@ function renderShop(){
     +`<p class="note" style="margin-top:16px">Varumärken hittar du under <a href="varumarken/">Varumärken A till Ö</a>.</p><div class="f-foot"><button type="button" class="btn btn-ink f-show" data-fshow>Visa ${(n=>n+(n===1?" produkt":" produkter"))(P.filter(p=>matchF(p)).length)}</button></div>`;
   $("#facets").classList.toggle("open",facetsOpen);
   const act=[];FACETS.forEach(([k,,opts])=>F[k].forEach(v=>act.push([k,v,FLABEL(k,v)||(opts.find(o=>o[0]===v)||[,v])[1]])));
-  $("#activeF").innerHTML=act.map(([k,v,l])=>`<span class="ichip"${k==="marke"?" data-notr":""}>${esc(l.split(",")[0])}<button data-fx="${k}~${esc(v)}" aria-label="Ta bort filtret: ${esc(l)}">×</button></span>`).join("")+(act.length>1?`<button class="small-btn" data-fclear>Rensa alla</button>`:"");
+  $("#activeF").innerHTML=act.map(([k,v,l])=>`<span class="ichip"${k==="marke"?" data-notr":""}>${esc(l)}<button data-fx="${k}~${esc(v)}" aria-label="Ta bort filtret: ${esc(l)}">×</button></span>`).join("")+(act.length>1?`<button class="small-btn" data-fclear>Rensa alla</button>`:"");
   $("#fToggle").textContent="Filter"+(act.length?` (${act.length})`:"");
   let list=P.filter(p=>matchF(p));
   const recScore=Object.fromEntries(recommend(P.length).map((r,i)=>[r.p.id,P.length-i]));
@@ -523,8 +523,8 @@ const Z="(?![a-zåäöé])",V=src=>new RegExp("(?:^|[^a-zåäöé])(?:"+src+")")
 const REDW="rött|röda|rödvin|bourgogne|bordeaux|pinot(?! gri)|barolo|barbaresco|nebbiolo|chianti|sangiovese|cabernet|merlot|syrah|shiraz|malbec|rioja|tempranillo|zinfandel|primitivo|amarone|ripasso|valpolicella|beaujolais|gamay";
 const WHITEW="vitt"+Z+"|vita"+Z+"|vitvin|rosé|rosevin|riesling|chablis|chardonnay|(?:^sauvignon|sauvignon blanc)|sancerre|pinot gri|gewürz|grüner|albariño|soave|viognier|moscato";
 const VOCAB=[
- ["drink","vin",V("vin(?:älskare|nörd|kännare|intresserad)|vin(?:er|et|glas|glasen|glaset)?"+Z+"|"+REDW)],["drink","vin",V(WHITEW)],["drink","champagne",V("champagne|bubbel|mousserande|prosecco|cava"+Z+"|sekt"+Z+"|spumante|crémant|cremant|lambrusco|skumpa|nyår")],["drink","whisky",V("shot(?:s|glas)?"+Z+"|whisk|cognac|konjak|bourbon|calvados|armagnac|grappa|tequila|mezcal|snaps|nubbe|rom"+Z+"|sprit"+Z+"|spriten"+Z)],["drink","cocktail",V("cocktail|drink|martini|gin"+Z+"|sour"+Z+"|spritz|aperol|negroni|mojito|tonic|highball|old fashioned|manhattan|margarita|daiquiri|cosmopolitan|paloma|moscow mule|bloody mary")],["drink","kaffe",V("kaffe|espresso|latte|cappuccino|cortado|macchiato|irish coffee|varm choklad|mugg|kopp(?:ar|en)?"+Z)],["drink","te",V("te"+Z+"|teglas|tekopp")],["drink","vatten",V("bägar(?:e|en|na)"+Z+"|vatten|vardag|dricks?glas|juice|saft"+Z+"|läsk|must"+Z+"|julmust|mjölk"+Z+"|barn")],["drink","karaff",V("karaff|kanna|kannor")],["drink","ol",V("öl"+Z+"|öl(?:älskare|nörd|kännare|intresserad)|ölglas|ölsejd|ölkrus|sejd(?:el|lar)|ölen"+Z+"|ipa"+Z+"|pilsner|stout|porter"+Z+"|lager"+Z+"|veteöl|ale"+Z+"")],["drink","dessert",V("dessert|glass"+Z+"|panna cotta|efterrätt")],
- ["prop","diskmaskin",V("diskmaskin")],["prop","kristall",V("kristall|tunn|tunt"+Z+"|elegant|lätt")],["prop","munblast",V("munblås|handblås|handgjor")],["prop","fargat",V("färg|grön|bärnsten|blå"+Z+"|blåa|blått|rosa|gul(?:a|t)?"+Z+"|turkos|lila|svart|orange")],["prop","stapelbart",V("stapel|stapla")],["prop","dubbelvaggat",V("dubbelvägg|varm")],
+ ["drink","vin",V("naturvin|orangevin|vin(?:älskare|nörd|kännare|intresserad)|vin(?:er|et|glas|glasen|glaset)?"+Z+"|"+REDW)],["drink","vin",V(WHITEW)],["drink","champagne",V("champagne|bubbel|mousserande|prosecco|cava"+Z+"|sekt"+Z+"|spumante|crémant|cremant|lambrusco|skumpa|nyår|pet ?-?nat")],["drink","whisky",V("shot(?:s|glas)?"+Z+"|whisk|cognac|konjak|bourbon|calvados|armagnac|grappa|tequila|mezcal|snaps|nubbe|rom"+Z+"|sprit"+Z+"|spriten"+Z)],["drink","cocktail",V("cocktail|drink|martini|gin"+Z+"|sour"+Z+"|spritz|aperol|negroni|mojito|tonic|highball|old fashioned|manhattan|margarita|daiquiri|cosmopolitan|paloma|moscow mule|bloody mary")],["drink","kaffe",V("kaffe|espresso|latte|cappuccino|cortado|macchiato|irish coffee|varm choklad|mugg|kopp(?:ar|en)?"+Z)],["drink","te",V("te"+Z+"|teglas|tekopp|temugg|matcha(?= latte| te(?![a-zåäö])|[?!. ]*$)")],["drink","vatten",V("bägar(?:e|en|na)"+Z+"|vatten|vardag|dricks?glas|juice|saft"+Z+"|läsk|must"+Z+"|julmust|campingglas|mjölk"+Z+"|barn")],["drink","karaff",V("karaff|kanna|kannor")],["drink","ol",V("öl"+Z+"|öl(?:älskare|nörd|kännare|intresserad)|ölglas|ölsejd|ölkrus|sejd(?:el|lar)|ölen"+Z+"|ipa"+Z+"|pilsner|stout|porter"+Z+"|lager"+Z+"|veteöl|pint"+Z+"|ale"+Z)],["drink","dessert",V("dessert|glass"+Z+"|glasskål|panna cotta|efterrätt|mousse|tiramisu|räkcocktail")],
+ ["prop","diskmaskin",V("diskmaskin")],["prop","kristall",V("kristall|tunn|tunt"+Z+"|elegant|lätt")],["prop","munblast",V("munblås|handblås|handgjor")],["prop","fargat",V("färg|grön|bärnsten|blå"+Z+"|blåa|blått|rosa|gul(?:a|t)?"+Z+"|turkos|lila|svart|orange")],["prop","stapelbart",V("stapel|stapla")],["prop","dubbelvaggat",V("dubbelvägg|håll(?:a|er) (?:\\S+ )?varm|håll(?:a|er) värmen")],
  ["style","skandinavisk",V("skandinav|nordisk")],["style","vintage",V("vintage|retro|1920")],["style","lyx",V("lyx|exklusiv")],["style","rustik",V("rustik")],["style","modern",V("modern")],
  ["occ","present",V("present|gåva|gåvor|julklapp|bröllop|födelsedag|jubileum|jubilar|(?:till|åt) (?:min |mina |mitt |en |vår |våra )?(?:svärmor|svärfar|svärföräldrar|mamma|pappa|mor|far|föräldrar|syster|bror|mormor|morfar|farmor|farfar|moster|faster|dotter|son|vän|vänner|väninna|granne|kollega|chef|fru|man|flickvän|pojkvän|sambo|värdinna|värd)"+Z)],["occ","fest",V("fest|kalas")],["occ","hemmabar",V("hemmabar|bar"+Z)],["occ","frukost",V("frukost|morgon")]
 ];
@@ -574,7 +574,9 @@ const EN2SV=[
  [/\blead\b/g,"bly"],[/\b(origin|made in|which country)\b/g,"ursprung"],[/\b(weigh[st]?|weight)\b/g,"vikt"],[/\b(care|wash|clean)\b/g,"sköt"],[/\bmy (set|style)\b/g,"mitt set"],[/\b(i have|i own|my glas)\b/g,"mina glas"],[/\b(how (tall|high|big)|size|height|holds?|volume)\b/g,"mått"],[/\b(price|cost|costs)\b/g,"pris"],[/\bhow\b/g,"hur"],[/\bflutes?\b/g,"flöjt"],[/\bbetween\b/g,"mellan"],[/\band\b/g,"och"],[/\bor\b/g,"eller"]];
 /* Den som skriver engelska på den svenska sajten ska också bli förstådd */
 const ENGT=/\b(?:with|the|what|which|how|glasses|dinner|does|wine|people)\b/;
-function svQuery(q){let t=String(q).toLowerCase().replace(/dubbel[ -]v[äa]gg/g,"dubbelvägg");if(isEn()||ENGT.test(t)){EN2SV.forEach(([r,v])=>{t=t.replace(r,v)});t=t.replace(/\btable\b/g,"dukning")}return t}
+/* Vardagliga ord för pengar och drycker, så att sökrutan och glassommelieren läser dem lika */
+const NORM=[[/(?:^|\s)(vin|rödvins?|vitvins?|öl|champagne|whisky|cocktail|martini|drink|vatten) ?glass(?![a-zåäö])/g," $1glas"],[/(?:^|\s)mkt(?![a-zåäö])/g," mycket"],[/(\d)\s*(?:spänn|bagis|riksdaler|kronor)(?![a-zåäö])/g,"$1 kr"],[/(?:^|\s)(?:en |runt |cirka |ca )*tusenlapp(?:en|ar)?(?![a-zåäö])/g," 1000 kr"],[/(?:^|\s)(?:en |runt )*femhundring(?:en)?(?![a-zåäö])/g," 500 kr"],[/(\d)\s?k(?=\s|$|[?.!,])/g,"$1000 kr"],[/(?:^|\s)g ?& ?t(?![a-zåäö])|(?:^|\s)gt(?![a-zåäö0-9])/g," gin och tonic"],[/budget(?:en)?(?: är| på|:)? (\d{3,6})(?!\s*(?:kr|\d))/g,"under $1 kr"],[/(?:^|\s)(?:fars|farsans) ?dag(?:s)?(?=present|\s|$)/g," present till pappa"],[/(?:^|\s)(?:mors|morsans) ?dag(?:s)?(?=present|\s|$)/g," present till mamma"]];
+function svQuery(q){let t=String(q).toLowerCase().replace(/dubbel[ -]v[äa]gg/g,"dubbelvägg");NORM.forEach(([r,v])=>{t=t.replace(r,v)});if(isEn()||ENGT.test(t)){EN2SV.forEach(([r,v])=>{t=t.replace(r,v)});t=t.replace(/\btable\b/g,"dukning")}return t}
 /* Fler vardagsord på engelska. Hela uttryck först, före de enskilda orden */
 EN2SV.unshift([/\bhow (?:do|can|should|would) (?:i|you|we|one) (?:make|mix|stir|shake|build)\b|\bhow (?:is|to) (?:make|mix|made)\b/g,"hur gör man"],[/\brecipes?\b/g,"recept"],[/\bwhat(?:'s| is) in an?\b/g,"vad är det i en"],[/\bmake with\b/g,"göra med"],[/\bwelcome drinks?\b/g,"välkomstdrink"],[/\bhow much\b(?! (?:does|do|is|are|should|would|can)\b)/g,"hur mycket"],[/\bpeople\b/g,"personer"],[/\bhow much ice\b/g,"hur mycket is"],[/\bboss\b/g,"chef"],[/\bdrinks? book\b/g,"drinkboken"],[/\b(?:put|wash|clean) crystal\b.{0,12}\bdishwasher\b|\bcrystal\b.{0,24}\bdishwasher\b/g,"kristall i diskmaskin"],[/\bdrink idea(s)?\b/g,"drinktips"],
  [/\b(which|what) glass(es)?\b/g,"vilket glas"],[/\bdo (i|we|you) (really )?need different glasses\b/g,"behöver man olika glas"],[/\btallest glass(es)?\b/g,"högsta glas"],[/\bvilket glas is (the )?tallest\b/g,"vilket glas är högst"],[/\b(arrive|come|get here) (safely|intact|unbroken|whole|in one piece)\b/g,"kommer hela"],[/\b(something hot|hot (drinks?|water|liquids?))\b/g,"varm dryck"],[/\bwhat should (i|we) (choose|pick|get|take)(?=[?!. ]*$)/g,"vad ska jag välja"],[/\b(talk|speak|chat) (to|with) (a |an |some ?)?(human|person|one|body|agent)\b/g,"prata med en människa"],[/\bmy (girlfriend|boyfriend|wife|husband|partner|mum|mom|mother|dad|father|sister|brother|friend|boss)\b/g,"till min vän"],[/\b(is turning|turns|turning)(?= \d)/g,"fyller"]);
@@ -602,7 +604,7 @@ const NUMSV={två:2,tre:3,fyra:4,fem:5,sex:6,sju:7,åtta:8,nio:9,tio:10,elva:11,
 /* Antal glas i en mening: "6 champagneglas", "sex vinglas", "4 st" */
 const UNIT="(?:st"+Z+"|(?:[a-zåäö]+\\s)?[a-zåäö]*glas"+Z+"|[a-zåäö]*koppar)";
 function countIn(t){const c=t.match(new RegExp("(?:^|[^\\d])(\\d{1,2})\\s*"+UNIT));if(c)return +c[1];const w=t.match(new RegExp("(?:^|[^a-zåäö])("+Object.keys(NUMSV).join("|")+")\\s+"+UNIT));return w?NUMSV[w[1]]:0}
-const FNAME=(k,v)=>k==="shape"?SHNAME[v]:k==="max"?"Max "+kr(v)+" per glas":k==="min"?"Minst "+kr(v)+" per glas":k==="vol"?"Cirka "+cl(v):k==="pack"?v+"-pack":k==="brand"?qn(v):k==="drink"?DRINKN[v]||v:k==="prop"?PROPS[v]||v:k==="style"?STYLEN[v]||v:k==="occ"?{present:"Present",fest:"Fest",hemmabar:"Hemmabar",frukost:"Frukost",middag:"Middag",vardag:"Vardag"}[v]||v:v;
+const FNAME=(k,v)=>k==="shape"?SHNAME[v]:k==="recept"?(DRINKAR.find(d=>d.id===v)||{}).n||v:k==="tot"?"Max "+kr(v)+" per förpackning":k==="max"?"Max "+kr(v)+" per glas":k==="min"?"Minst "+kr(v)+" per glas":k==="vol"?"Cirka "+cl(v):k==="pack"?v+"-pack":k==="brand"?qn(v):k==="drink"?DRINKN[v]||v:k==="prop"?PROPS[v]||v:k==="style"?STYLEN[v]||v:k==="occ"?{present:"Present",fest:"Fest",hemmabar:"Hemmabar",frukost:"Frukost",middag:"Middag",vardag:"Vardag"}[v]||v:v;
 /* Priset i en mening: "300 kr", eller "under 300" utan kr */
 const priceIn=t=>t.match(/(\d{1,3}(?:\s?\d{3})+|\d{1,5})\s*(?:kr(?![a-zåäö])|kronor|:-)/)||(x=>x&&+x[1].replace(/\s/g,"")>=50?x:null)(t.match(/(?:under|max|högst|upp till|billigare än)\s+(\d{1,3}(?:\s\d{3})+|\d{1,5})(?![\d]|\s*(?:cl|ml|cm|mm|g|gram|glas|st|personer|gäster)(?![a-zåäö]))/));
 /* Märken vi säljer, i en mening: hela namnet, eller ett ord som bara det märket har ("kosta", "glashütte") */
@@ -612,7 +614,13 @@ function brandsIn(q){const t=" "+normN(q)+" ",own=[...new Set(P.map(p=>p.brand).
   return own.filter(b=>har(normN(b))||normN(b).split(" ").some(w=>w.length>4&&!MARKORD.test(w)&&!VOCAB.some(([,,r])=>r.test(w))&&har(w)&&own.filter(x=>normN(x).split(" ").includes(w)).length===1))}
 function parseQuery(q){
   const t=svQuery(q).replace(/i lager/g," "), out=[];
-  VOCAB.forEach(([k,v,r])=>{if(r.test(t)&&!out.some(f=>f.k===k&&f.v===v))out.push({k,v})});
+  const farg=fargOrd(t),dn=drNamnd(t);
+  VOCAB.forEach(([k,v,r])=>{if(r.test(t)&&!out.some(f=>f.k===k&&f.v===v)&&!(v==="vin"&&farg&&!/vin/.test(t)))out.push({k,v})});
+  /* "röda glas" är en färg, inte rött vin. Och tekopp är te, inte kaffe */
+  if(farg&&P.some(p=>p.props.includes("fargat"))&&!out.some(f=>f.v==="fargat"))out.push({k:"prop",v:"fargat"});
+  if(out.some(f=>f.v==="te")&&out.some(f=>f.v==="kaffe")&&/(?:^|\s)te (?:kopp|mugg)/.test(t)&&!/kaffe|espresso|latte/.test(t))out.splice(out.findIndex(f=>f.v==="kaffe"),1);
+  /* En drink vid namn: glasen som receptet får plats i, inte allt till kaffe och cocktail */
+  if(dn&&drGlas(dn,true)){for(let i=out.length-1;i>=0;i--)if(out[i].k==="drink")out.splice(i,1);out.push({k:"recept",v:dn.id})}
   /* En form som nämns med namn: "tumbler max 100 kr" */
   [["tumbler",/tumbler/],["coupe",/(?:^|[^a-zåäö])coupe|champagneskål/],["flojt",/flöjt/],["highball",/highball/],["dubbel",/dubbelvägg/]].forEach(([v,r])=>{if(r.test(t)&&P.some(p=>p.shape===v))out.push({k:"shape",v})});
   /* Förpackningens storlek: "6-pack", "set om fyra" */
@@ -625,17 +633,27 @@ function parseQuery(q){
   const vo=t.match(/(?:^|\s)(\d{1,3})(?:[.,]\d)?\s?cl(?![a-zåäö])/);if(vo&&+vo[1]>0&&!/hur (?:många|mycket)/.test(t))out.push({k:"vol",v:+vo[1]});
   const m=priceIn(t),mel=t.match(/(\d{2,5})\s?(?:-|–|till|och)\s?(\d{2,5})\s?(?:kr(?![a-zåäö])|kronor|:-)/);
   if(mel&&+mel[1]<+mel[2]){out.push({k:"min",v:+mel[1]},{k:"max",v:+mel[2]});return out}
-  if(m){let n=+m[1].replace(/\s/g,"");const cnt=countIn(t.replace(m[0]," "));if(cnt>1&&!/per glas|styck/.test(t))n=n/cnt;out.push({k:"max",v:Math.round(n)})}
+  if(m){let n=+m[1].replace(/\s/g,"");const rest=t.replace(m[0]," "),cnt=countIn(rest)||+(rest.match(/(?:till|för) (\d{1,2})(?!\d| ?cl)(?: (?:pers|gäst|st)\S*)?[?!. ]*$/)||[])[1]||0;
+    if(cnt>1&&!/per glas|styck/.test(t))n=n/cnt;
+    /* En present: priset gäller hela förpackningen man ger bort */
+    else if(!cnt&&out.some(f=>f.v==="present")&&!/per glas|styck/.test(t)){out.push({k:"tot",v:n});return out}
+    out.push({k:"max",v:Math.round(n)})}
   return out;
 }
+/* Kristall och munblåst står ibland bara i materialet */
+const harProp=(p,v)=>p.props.includes(v)||v==="kristall"&&/kristall/i.test(p.mat)||v==="munblast"&&/munblås/i.test(p.mat);
+/* Flera drycker i samma sökning: glaset ska passa till någon av dem. vikt säger hur nära ett glas är när inget matchar allt:
+   rätt sorts glas väger tyngst, sedan priset */
 function applyFilters(fl){
-  return P.map(p=>{let ok=0,miss=0;
-    fl.forEach(f=>{const hit=f.k==="drink"?(p.drinks.includes(f.v)||p.cat===f.v):f.k==="prop"?p.props.includes(f.v):f.k==="style"?p.style.includes(f.v):f.k==="occ"?p.occ.includes(f.v):f.k==="max"?per(p)<=f.v:f.k==="min"?per(p)>=f.v:f.k==="vol"?Math.abs(p.vol-f.v)<=Math.max(2,f.v*.15):f.k==="shape"?p.shape===f.v:f.k==="pack"?p.pack===f.v:f.k==="brand"?p.brand===f.v:false;hit?ok++:miss++});
-    if(!fl.some(f=>f.k==="drink"&&f.v==="karaff")&&p.cat==="karaff"&&fl.length)miss+=.5;
-    return {p,ok,miss};
+  const dr=fl.filter(f=>f.k==="drink").map(f=>f.v);
+  return P.map(p=>{let ok=0,miss=0,vikt=0,sort=true;
+    fl.forEach(f=>{if(f.k==="drink"&&f.v!==dr[0])return;const hit=f.k==="drink"?dr.some(v=>p.drinks.includes(v)||p.cat===v):f.k==="recept"?(d=>!!d&&d.g.includes(p.shape)&&p.cat!=="karaff"&&+p.vol*.96>=drRum(d))(DRINKAR.find(d=>d.id===f.v)):f.k==="tot"?p.price<=f.v:f.k==="prop"?harProp(p,f.v):f.k==="style"?p.style.includes(f.v):f.k==="occ"?p.occ.includes(f.v):f.k==="max"?per(p)<=f.v:f.k==="min"?per(p)>=f.v:f.k==="vol"?Math.abs(p.vol-f.v)<=Math.max(2,f.v*.15):f.k==="shape"?p.shape===f.v:f.k==="pack"?p.pack===f.v:f.k==="brand"?p.brand===f.v:false;hit?ok++:miss++;if(!hit&&/^(?:drink|recept|shape|brand)$/.test(f.k))sort=false;
+      vikt+=hit?(/^(?:drink|recept|shape|brand)$/.test(f.k)?10:f.k==="prop"?3:2):f.k==="max"?-Math.min(4,per(p)/f.v-1):f.k==="tot"?-Math.min(4,p.price/f.v-1):f.k==="vol"?-Math.min(4,Math.abs(p.vol-f.v)/f.v):0});
+    if(!dr.includes("karaff")&&p.cat==="karaff"&&fl.length){miss+=.5;vikt-=20;sort=false}
+    return {p,ok,miss,vikt,sort};
   });
 }
-function textHits(q){const t=q.toLowerCase().trim();if(t.length<2)return[];
+function textHits(q){const t=(isEn()?svQuery(q):q).toLowerCase().trim();if(t.length<2)return[];
   /* Streckkod eller artikelnummer: just det glaset */
   const kod=t.replace(/[\s-]/g,"");if(kod.length>3&&/\d/.test(kod)){const K=P.filter(p=>[p.ean,p.sku].some(x=>x&&String(x).toLowerCase().replace(/[\s-]/g,"")===kod));if(K.length)return K}
   const txt=p=>(p.name+" "+p.mat+" "+(p.series||"")+" "+SHNAME[p.shape]).toLowerCase(),re=V(t.replace(/[^a-zåäöé0-9 ]/g,"")),start=p=>re.test(txt(p));
@@ -655,6 +673,9 @@ function renderSearch(note){
   const df=sFilters.filter(f=>f.k==="drink").map(f=>f.v);
   if(df.length){const rk=p=>Math.min(...df.map(d=>{const i=p.drinks.indexOf(d);return i<0?9:i})),fo=formTill(svQuery(q))||(df[0]==="champagne"&&!/coupe|skål/.test(q.toLowerCase())?["flojt"]:null);
     exact=[...exact].sort((a,b)=>txt.includes(b.id)-txt.includes(a.id)||(fo?fo.includes(b.shape)-fo.includes(a.shape):0)||rk(a)-rk(b))}
+  {const d=(f=>f&&DRINKAR.find(x=>x.id===f.v))(sFilters.find(f=>f.k==="recept"));if(d)exact=[...exact].sort((a,b)=>(d.g.indexOf(a.shape)+9)%9-(d.g.indexOf(b.shape)+9)%9)}
+  /* En färg: bara glasen där den står. Står den inte på något sägs det */
+  const ko=fargOrd(svQuery(q)),fa=ko?exact.filter(p=>fargHar(p,ko)):[];if(fa.length)exact=fa;
   /* Rött eller vitt i sökningen: glaset som är gjort för just det kommer först */
   const vq=svQuery(q),rw=V(REDW).test(vq)!==V(WHITEW).test(vq)?(V(REDW).test(vq)?"rott":"vitt"):"";
   if(rw)exact=[...exact].sort((a,b)=>b.drinks.includes(rw)-a.drinks.includes(rw));
@@ -665,18 +686,20 @@ function renderSearch(note){
   if(!exact.length&&!sFilters.length&&q)exact=wordHits(vq);
   const so=q?sortOf(vq):null;
   if(so){if(!exact.length&&!sFilters.length)exact=P.filter(p=>p.cat!=="karaff");exact=[...exact].sort(so[2])}
-  const near=exact.length?[]:scored.filter(r=>r.ok>0).sort((a,b)=>(b.ok-b.miss)-(a.ok-a.miss)).slice(0,3).map(r=>r.p);
+  const nara=exact.length||!sFilters.length?[]:scored.filter(r=>(r.p.cat!=="karaff"||sFilters.some(f=>f.v==="karaff"))&&(r.ok>0||sFilters.length===1&&/^(?:vol|max|tot)$/.test(sFilters[0].k))).sort((a,b)=>b.vikt-a.vikt),
+    /* Finns rätt sorts glas visas bara det, inte andra glas som råkar ha rätt pris */
+    ratt=sFilters.some(f=>/^(?:drink|recept|shape|brand)$/.test(f.k))&&nara.some(r=>r.sort),near=nara.filter(r=>!ratt||r.sort).slice(0,3).map(r=>r.p);
   const tq=q.toLowerCase();
   const catHits=tq.length>=2?catsNow().filter(c=>c[1].toLowerCase().includes(tq)||c[0].startsWith(tq)||sFilters.some(f=>f.k==="drink"&&f.v===c[0])):[];
   const more=q?siteHits(q,exact.length>0||near.length>0):{};
   box.innerHTML=`${more.first||""}${fixed?`<p class="note" style="margin:0 0 10px">Visar resultat för <b>${esc(fixed)}</b>. <button class="small-btn" data-sfix="${esc(fixed)}">Sök på det i stället</button></p>`:""}${catHits.length?`<div class="sugg2" style="margin-bottom:14px">${catHits.slice(0,4).map(c=>`<button class="chip" data-scat="${c[0]}">${c[1]} <span aria-hidden="true">→</span></button>`).join("")}</div>`:""}${sFilters.length?`<div class="chips">${sFilters.map((f,i)=>`<span class="ichip">${esc(FNAME(f.k,f.v))}<button data-sx="${i}" aria-label="Ta bort filtret">×</button></span>`).join("")}</div>`:""}
-  ${exact.length?`<span class="mono">${exact.length===1?"1 träff":exact.length+" träffar"}</span>${so&&exact.length>1?`<p class="note" style="margin:6px 0 0">${so[1]}</p>`:""}${sFilters.some(f=>f.v==="fargat")&&KULOR.test(vq)?`<p class="note" style="margin:6px 0 0">Vilka färger som finns ser du på varje glas.</p>`:""}<div style="margin-top:8px">${exact.slice(0,24).map(hit).join("")}</div>${exact.length>24?`<p class="note" style="margin:10px 0 0">Här är de 24 första.</p>`:""}`:near.length?`<p class="note" style="margin:0 0 8px">Inget matchar allt. Närmast är:</p>${near.map(hit).join("")}`:(()=>{const br=tq.length>=3&&BRANDS.find(b=>b[0].toLowerCase().includes(tq));
+  ${exact.length?`<span class="mono">${exact.length===1?"1 träff":exact.length+" träffar"}</span>${so&&exact.length>1?`<p class="note" style="margin:6px 0 0">${so[1]}</p>`:""}${ko&&!fa.length?`<p class="note" style="margin:6px 0 0">Den färgen står inte på något av glasen.${fargAlla(exact)?` I färg har vi glas i <span>${esc(fargAlla(exact))}</span>.`:" De här finns i färg."}</p>`:/snapsglas|nubbeglas|shot(?:s|glas)?(?![a-zåäö])/.test(vq)?`<p class="note" style="margin:6px 0 0">Snapsglas finns inte i sortimentet än. Närmast är ett litet glas som smalnar av upptill.</p>`:""}<div style="margin-top:8px">${exact.slice(0,24).map(hit).join("")}</div>${exact.length>24?`<p class="note" style="margin:10px 0 0">Här är de 24 första.</p>`:""}`:near.length?`<p class="note" style="margin:0 0 8px">Inget matchar allt. Närmast är:</p>${near.map(hit).join("")}`:(()=>{const br=tq.length>=3&&BRANDS.find(b=>b[0].toLowerCase().includes(tq));
     /* Inga träffar: glassommelierens svar är bättre än en tom ruta ("glas utan fot", "shotglas") */
-    if(!br&&tq.length>3&&!more.first){const a=answer(tolka(q));if(a&&!a.startsWith(FORSTAR0))return `<div class="s-ans">${a}</div>`}
+    if(!br&&tq.length>3&&!more.first){let a=answer(tolka(q));if((!a||a.startsWith(FORSTAR0))&&tq.split(/\s+/).length<3)a=answer("glas till "+tolka(q));if(a&&!a.startsWith(FORSTAR0))return `<div class="s-ans msg bot">${a}</div>`}
     return br?`<p class="note">${esc(qn(br[0]))} finns inte i sortimentet än. Bevaka märket, så sparas det i Mitt glasskåp.</p><a class="small-btn" href="varumarken/" data-sclose>Öppna Varumärken</a>`:more.any?"":`<p class="note">Vi hittar inget som matchar. Prova att beskriva drycken, eller fråga glassommelieren.</p>`})()}
   ${note?`<div class="ai-note">${note}</div>`:""}
   ${more.rest||""}
-  ${exact.length||near.length?`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${exact.length&&sFilters.length&&!sFilters.some(f=>/^(?:pack|min|vol)$/.test(f.k))?'<button class="small-btn" data-sall>Visa i butiken</button>':""}<button class="small-btn" data-sask>Fråga glassommelieren om detta</button></div>`:`<div style="margin-top:14px"><button class="small-btn" data-sask>Fråga glassommelieren</button></div>`}`;
+  ${exact.length||near.length?`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${exact.length&&sFilters.length&&!sFilters.some(f=>/^(?:pack|min|vol|tot|recept)$/.test(f.k))?'<button class="small-btn" data-sall>Visa i butiken</button>':""}<button class="small-btn" data-sask>Fråga glassommelieren om detta</button></div>`:`<div style="margin-top:14px"><button class="small-btn" data-sask>Fråga glassommelieren</button></div>`}`;
 }
 function logSearch(q){q=String(q||"").trim();if(q.length<2)return;track("search",{search_term:q});S.searches=[q,...(S.searches||[]).filter(x=>x!==q)].slice(0,8);writeLocal()}
 function hit(p){return `<a class="hit" href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" loading="lazy"><div><b>${esc(p.name)}</b><small>${esc(p.mat)} · ${cl(p.vol)}${p.cat==="karaff"?"":" · "+kr(per(p))+" per glas"}</small></div><span>${kr(p.price)}</span></a>`}
