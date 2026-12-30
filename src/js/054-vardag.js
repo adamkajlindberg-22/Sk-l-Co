@@ -2,10 +2,10 @@
 /* ---------- Vardagsspråk ----------
    Folk stavar fel, skriver som de pratar och frågar om sådant som inte är en dryck. stava() rättar ord som liknar våra sökord,
    och används av både sökrutan och glassommelieren. vardag() svarar på frågorna som annars fick standardsvaret. */
-const STAVORD="spritz daiquiri cosmopolitan paloma mojito manhattan recept drinkboken drinkar alkoholfri ingefära tranbär fläder tequila bourbon vermouth snaps snapsglas jubileum vinglas vitvin rödvin rosévin champagne champagneglas bubbel flöjt coupe whisky whiskey whiskyglas cognac konjak cocktail cocktailglas martini margarita negroni tumbler highball vattenglas dricksglas drinkglas kaffe kaffekopp espresso cappuccino latte teglas tekopp ölglas dessert dessertglas karaff karaffer dekanter kristall kristallglas diskmaskin munblåst present presentkort bröllop färgat färgade stapelbart frakt leverans retur ångra ångerrätt dekantera glasguiden glögg dukning kontakt glasskåp bröllopslista riesling chardonnay bourgogne bordeaux prosecco beställning rabatt gravyr".split(" ");
+const STAVORD="kopp koppar mugg muggar shotglas martiniglas latteglas kristallkaraff dubbelväggat dubbelväggade handgjort spritz daiquiri cosmopolitan paloma mojito manhattan recept drinkboken drinkar alkoholfri ingefära tranbär fläder tequila bourbon vermouth snaps snapsglas jubileum vinglas vitvin rödvin rosévin champagne champagneglas bubbel flöjt coupe whisky whiskey whiskyglas cognac konjak cocktail cocktailglas martini margarita negroni tumbler highball vattenglas dricksglas drinkglas kaffe kaffekopp espresso cappuccino latte teglas tekopp ölglas dessert dessertglas karaff karaffer dekanter kristall kristallglas diskmaskin munblåst present presentkort bröllop färgat färgade stapelbart frakt leverans retur ångra ångerrätt dekantera glasguiden glögg dukning kontakt glasskåp bröllopslista riesling chardonnay bourgogne bordeaux prosecco beställning rabatt gravyr".split(" ");
 const STAVEN="champagne whisky whiskey cocktail cocktails coffee espresso cappuccino crystal decanter carafe dishwasher delivery shipping returns wedding present dessert bourgogne riesling chardonnay prosecco discount engraving glasses".split(" ");
 /* Riktiga ord som liknar sökorden men betyder något annat. De rättas aldrig */
-const STAVSTOPP=new Set("martin martina kontant frukt procent dubbel dubbla diskning matte platte skaffa klass natur retro krakt kaka vinna vinnas leverera leverar presens fladder kristen kristin konkret coop dessa clean toffee office glass classes classic gripping griping clipping dripping tipping hopping stopping".split(" "));
+const STAVSTOPP=new Set("väggade väggad väggat väggiga martin martina kontant frukt procent dubbel dubbla diskning matte platte skaffa klass natur retro krakt kaka vinna vinnas leverera leverar presens fladder kristen kristin konkret coop dessa clean toffee office glass classes classic gripping griping clipping dripping tipping hopping stopping".split(" "));
 let KANDA=null;
 /* Alla ord som redan står på sajten är rättstavade */
 function kanda(){if(KANDA&&KANDA.n===P.length)return KANDA.s;const s=new Set([...STAVORD,...STAVEN,...STAVSTOPP]),add=x=>String(x||"").toLowerCase().split(/[^a-zåäöéü]+/).forEach(w=>w.length>3&&s.add(w));
@@ -19,10 +19,11 @@ function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;const 
 function stava(q,names){
   const K=kanda(),D=[...(isEn()?STAVEN:STAVORD),...P.flatMap(p=>(p.name+" "+(p.series||"")).toLowerCase().split(/\s+/)).filter(w=>w.length>(names?3:6))];let changed=false;
   const out=String(q).replace(/[A-Za-zÅÄÖåäöéÉ]+/g,x=>{let w=x.toLowerCase();
-    if(/^[vw]h?isk(?:e?y|i|ie)$/.test(w)&&w!=="whisky"&&w!=="whiskey"){changed=true;return "whisky"}
+    /* Också först i ett längre ord: wiskyglas, viskiälskare */
+    const wh=/^[vw]h?isk(?:e?y|ie|i)(?=$|glas|p|ä|s|v|t|k|f|d|b)/.exec(w);if(wh&&wh[0]!=="whisky"&&w!=="whiskey"){changed=true;return "whisky"+w.slice(wh[0].length)}
     if(w.length<4||K.has(w)||VOCAB.some(([,,r])=>r.test(w)))return x;
     let best=null,bd=9;D.forEach(d=>{const n=lev(w,d);if(n<bd){bd=n;best=d}});
-    if(best&&bd<=(w.length>6?2:1)){changed=true;return best}return x});
+    if(best&&bd<=(w.length>10?3:w.length>6?2:1)){changed=true;return best}return x});
   return changed?out:null}
 /* Talspråk i chatten: "ja vill ha nåt", "va kostar" */
 const TAL=[[/(^|\s)ja (?=(?:vill|ska|behöver|har|letar|söker|undrar|tänkte)(?:\s|$))/gi,"$1jag "],[/(kan|ska|får|vill|om) ja (?=[a-zåäö])/gi,"$1 jag "],[/(^|\s)(?:nåt|nå)(?=\s|$)/gi,"$1något"],[/(^|\s)va (?=(?:kostar|är|ska|har|gör|kan|rekommenderar)(?:\s|$))/gi,"$1vad "],[/(^|\s)me (?=[a-zåäö])/gi,"$1med "],[/(^|\s)(?:oxå|åxå)(?=\W|$)/gi,"$1också"],[/(^|\s)(?:öl|vin|whisky|cocktail|champagne|drink|kaffe|te) glas(?=\W|$)/gi,(m)=>m.replace(/ glas$/i,"glas")]];
@@ -68,7 +69,7 @@ const KULOR=/(?:^|[^a-zåäö])(?:blåa?|blått|rosa|gul(?:a|t)?|turkos|lila|sva
 const VALDRYCK=[["Rött vin","Glas till rött vin"],["Vitt vin","Glas till vitt vin"],["Bubbel","Glas till bubbel"],["Whisky","Glas till whisky"],["Drinkar","Glas till cocktails"],["Öl","Glas till öl"],["Kaffe","Glas till kaffe"]];
 const valjDryck=()=>`<div class="conc-val">${VALDRYCK.map(([b,q])=>`<button type="button" class="small-btn" data-cq="${esc(q)}">${esc(b)}</button>`).join("")}</div>`;
 /* När frågan inte går att tolka: säg det, och ge en väg vidare med ett tryck */
-const forstarInte=()=>`<p>Jag är inte säker på att jag förstod. Vad ska du dricka?</p>`+valjDryck()+`<p class="note">Du kan också skriva hela önskan, till exempel: sex champagneglas till nyår för 1 500 kr. Jag svarar på frågor om glas, dryck, frakt och våra verktyg.</p>`;
+const FORSTAR0="<p>Jag är inte säker på att jag förstod.",forstarInte=()=>`${FORSTAR0} Vad ska du dricka?</p>`+valjDryck()+`<p class="note">Du kan också skriva hela önskan, till exempel: sex champagneglas till nyår för 1 500 kr. Jag svarar på frågor om glas, dryck, frakt och våra verktyg.</p>`;
 /* Frågor om glasen utan dryck */
 function vardagGlas(t){
   if(/behöver (?:man|jag|vi) (?:verkligen )?(?:olika|flera|många)|måste man ha olika/.test(t))return kbAnswer(t,"?",false);

@@ -129,6 +129,14 @@ const KEY="skal-glasskap-v1";
 const DEF=()=>({ts:0,favs:[],lists:[{id:"onske",name:"Önskelista",type:"onske",items:[]}],owned:[],saved:[],watches:[],dates:[],reviews:[],orders:[],points:0,pointsLog:[],profile:null,recent:[],finder:null,read:[],rooms:[],bar:[]});
 /* Sparad data kan vara gammal eller trasig. Fält med fel typ byts mot tomma, så att sidan alltid går att öppna */
 const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+/* Svaren i Glasguiden: en dryck, stil eller ett krav som inte finns längre faller bort i stället för att stoppa sidan */
+const FORD={drinks:["rott","vitt","champagne","whisky","cocktail","ol","vatten","kaffe","te","dessert"],occs:["vardag","frukost","middag","fest","hemmabar","present"],must:["diskmaskin","munblast","kristall","stapelbart","fargat","klart"]};
+const arrOf=(x,L)=>Array.isArray(x)?x.filter(v=>typeof v==="string"&&(!L||L.includes(v))):[];
+function cleanFinder(f){if(!isObj(f))return null;
+  const o={...f,drinks:arrOf(f.drinks||[f.drink],[...FORD.drinks,"vin"]),occs:arrOf(f.occs||[f.occ],FORD.occs),styles:arrOf(f.styles||[f.style],Object.keys(STYLEN)),must:arrOf(f.must,FORD.must),picks:arrOf(f.picks),swap:isObj(f.swap)?f.swap:{}};
+  if(!o.drinks.length)return null;o.drink=DRINKN[f.drink]?f.drink:/rott|vitt/.test(o.drinks[0])?"vin":o.drinks[0];o.occ=o.occs[0]||"";o.style=o.styles[0]||"";
+  if(!isFinite(o.budget))delete o.budget;if(!(+o.count>0))delete o.count;return o}
+const str=(x,n=60)=>typeof x==="string"?x.slice(0,n):"",num=x=>isFinite(+x)&&typeof x!=="boolean"&&x!=null?+x:0;
 function cleanState(o){
   const d=DEF(),out=Object.assign(DEF(),isObj(o)?o:{}),txt=new Set(["favs","recent","bar"]);
   for(const k in d){
@@ -138,8 +146,13 @@ function cleanState(o){
   }
   out.lists=out.lists.filter(l=>isObj(l)&&l.id).map(l=>Array.isArray(l.items)?l:{...l,items:[]});
   if(!out.lists.length)out.lists=d.lists;
-  out.owned=out.owned.filter(isObj).map(o=>o.count>0&&isFinite(o.count)?o:{...o,count:1});
-  out.orders=out.orders.filter(x=>isObj(x)&&x.id&&Array.isArray(x.lines));
+  out.lists=out.lists.map(l=>({...l,id:String(l.id),name:str(l.name)||"Lista"}));
+  out.owned=out.owned.filter(isObj).map(o=>({...o,name:str(o.name)||"Glas",count:o.count>0&&isFinite(o.count)?Math.min(999,Math.round(o.count)||1):1}));
+  out.orders=out.orders.filter(x=>isObj(x)&&x.id&&Array.isArray(x.lines)).map(x=>({...x,id:String(x.id),total:num(x.total),ship:num(x.ship),lines:x.lines.filter(isObj).map(l=>({...l,id:str(l.id),q:num(l.q)||1,kr:num(l.kr),pk:num(l.pk),n:str(l.n,120),grav:str(l.grav)}))}));
+  out.saved=out.saved.filter(x=>isObj(x)&&typeof x.title==="string");out.dates=out.dates.filter(x=>isObj(x)&&typeof x.name==="string"&&!isNaN(new Date(x.date)));
+  out.watches=out.watches.filter(x=>isObj(x)&&typeof x.series==="string");out.reviews=out.reviews.filter(x=>isObj(x)&&typeof x.text==="string");out.rooms=out.rooms.filter(x=>isObj(x)&&/^[A-Z0-9]{6}$/.test(x.code));
+  out.read=out.read.filter(Number.isInteger);out.finder=cleanFinder(out.finder);
+  const pr=out.profile;out.profile=isObj(pr)&&typeof pr.name==="string"&&typeof pr.summary==="string"&&isObj(pr.w)?pr:null;
   return out;
 }
 let S=DEF(),rawS=null;

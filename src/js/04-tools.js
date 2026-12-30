@@ -136,7 +136,7 @@ const fNow=()=>({drinks:fa.drinks,count:fa.count,styles:fa.styles});
 $("#fq").addEventListener("change",e=>{if(e.target.id==="fHave"){useHave=e.target.checked;renderFinder(true)}});
 /* Visa senaste förslagen direkt om de finns sparade */
 if(S.finder&&(S.finder.drinks||[]).length&&S.finder.count){fa.drinks=[...S.finder.drinks];fa.occ=[...(S.finder.occs||(S.finder.occ?[S.finder.occ]:[]))];fSwap={...(S.finder.swap||{})};fa.styles=[...(S.finder.styles||[])];fa.must=[...(S.finder.must||[])];fa.budget=S.finder.budget;fa.count=S.finder.count;fs=FQ.length}
-try{const g=JSON.parse(sessionStorage.getItem("skal-guide")||"null");if(isObj(g)&&isObj(g.fa)&&Array.isArray(g.fa.drinks)&&FQ[g.fs]){for(const q of FQ)if(q.multi?Array.isArray(g.fa[q.k]):typeof g.fa[q.k]==="string")fa[q.k]=g.fa[q.k];fs=fa.drinks.length?g.fs:0}}catch(e){}
+try{const g=JSON.parse(sessionStorage.getItem("skal-guide")||"null");if(isObj(g)&&isObj(g.fa)&&Array.isArray(g.fa.drinks)&&FQ[g.fs]){for(const q of FQ){const ok=v=>q.o.some(o=>o[0]===v),v=g.fa[q.k];if(q.multi?Array.isArray(v):ok(v))fa[q.k]=q.multi?v.filter(ok):v}fs=fa.drinks.length?g.fs:0}}catch(e){}
 $("#fq").addEventListener("click",e=>{
   const step=()=>{if(fEdit)fs=FQ.length;else{fs++;if(fs===FQ.length)fDone=true;fPush()}fOld=null;fSwap={};renderFinder()};
   const a=e.target.closest("[data-fa]");
@@ -212,6 +212,7 @@ function renderDeck(){
   const el=$('.scard[data-top="true"]',deck);if(el)bindDrag(el);
   /* En stämningsbild går inte att spara som favorit. Då vilar knappen, och uppåt räknas som gillar */
   const sv=$('#sbtns [data-sw="save"]');if(sv)sv.disabled=!D[i].p;
+  const un=$('#sbtns [data-sw="undo"]');if(un)un.disabled=grp?i<=0:!swLog.length;
   grp?renderGroupPanel():renderProfile(false);
 }
 function bindDrag(el){

@@ -1877,8 +1877,8 @@ html.splash-out .splash{opacity:0;transform:scale(1.04);transition:opacity .6s e
 /* Journalens ämnen */
 .jtopics{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.jtopics small{color:var(--muted);font-size:12px;margin-left:4px}
 .jtopics .chip[aria-pressed="true"] small{color:inherit;opacity:.7}
-@media (max-width:640px){.jtopics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px 18px;padding:0 18px}.jtopics::-webkit-scrollbar{display:none}.jtopics .chip{flex:none;font-size:14px;padding:9px 14px}}
-@media (max-width:640px){.bidx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px 22px;padding:8px 18px}.bidx::-webkit-scrollbar{display:none}.bidx span{display:none}.bidx a{flex:none}}
+@media (max-width:640px){.jtopics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--kant)) 18px;padding:0 var(--kant)}.jtopics::-webkit-scrollbar{display:none}.jtopics .chip{flex:none;font-size:14px;padding:9px 14px}}
+@media (max-width:640px){.bidx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--kant)) 22px;padding:8px var(--kant)}.bidx::-webkit-scrollbar{display:none}.bidx span{display:none}.bidx a{flex:none}}
 
 /* Färdiga set: vad ingår kan fällas ihop */
 .setc-d>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;padding:10px 0;border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
@@ -2195,7 +2195,7 @@ html.splash-quick.splash-out .splash{transition:opacity .45s ease,transform .55s
   .band{justify-content:flex-end;padding-bottom:17vh;max-width:min(520px,39vw)}
   .band h1,.band h2{font-size:clamp(40px,min(4.8vw,8.2vh),70px)}
 }
-@media (max-width:640px){#journalHome{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 6px;scrollbar-width:none}#journalHome::-webkit-scrollbar{display:none}#journalHome>*{flex:0 0 78%;scroll-snap-align:center}}
+@media (max-width:640px){#journalHome{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*var(--kant));padding:0 var(--kant) 6px;scrollbar-width:none}#journalHome::-webkit-scrollbar{display:none}#journalHome>*{flex:0 0 78%;scroll-snap-align:center}}
 .shop-coll{margin-top:clamp(56px,8vw,96px)}
 /* Glasguiden: en fråga, två vägar */
 .ways-w{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:22px}
@@ -2958,7 +2958,7 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 @media (max-width:640px){
   .hitta-row{grid-template-columns:1fr}
   .dr-top{flex-direction:column;gap:0}
-  .dr-top .jtopics{width:calc(100% + 36px)}
+  .dr-top .jtopics{width:calc(100% + 2*var(--kant))}
   .dr-top .small-btn{margin-bottom:16px}
   .dr-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .dr-mer .dr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -3262,3 +3262,15 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .gk.wat-ny{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-block:16px}.wat-ny p{margin:0}
 .wat>.small-btn{margin-top:12px}
 .toast.rich{border-radius:var(--r3)}
+/* Sidans kant på mobil. Rader som sveps i sidled går ut till skärmens kant med samma mått, annars blir sidan för bred */
+:root{--kant:18px}
+@media (max-width:380px){:root{--kant:14px}}
+/* De minsta mobilerna */
+@media (max-width:340px){
+  .gkd-head h1{font-size:34px}.gkd-tabs button{font-size:12px;padding:9px 3px}
+  .pdp .buy{gap:6px}.pdp .buy .pq button{width:30px}.pdp .buy [data-fav]{width:44px;height:44px}.pdp .buy .btn{padding-left:6px;padding-right:6px;font-size:13px}
+}
+@media (pointer:coarse){
+  .qty .line-del{min-height:44px;padding:0 8px}
+  #coBack{min-height:44px;padding-left:10px}
+}

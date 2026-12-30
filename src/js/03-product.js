@@ -104,6 +104,7 @@ function openProduct(id){
   const complete=stockFirst(P.filter(x=>x.id!==id&&!sameSer(x,p)&&x.occ.some(o=>p.occ.includes(o))&&FAMILY[x.shape]!==fam)).slice(0,4);
   const specs=[["Glastyp",p.mat],["Volym",cl(p.vol)+" ("+Math.round(p.vol*10)+" ml)"],["Prisnivå",TIERN[tier(p)]],["Vikt",weightTxt(p)||"Uppgift saknas än. Vi gissar aldrig."],["Tillverkningsland",p.origin||"Visas när uppgiften är verifierad"],["Bly",leadTxt(p)],["Höjd",cm(p.h)],["Diameter",cm(p.d)],["Förpackning",packTxt(p)],["Diskmaskin",dishTxt(p)],["Tillverkning",p.props.includes("munblast")?"Munblåst":"Uppgift saknas än"],["Serie",p.series],["Produkt-ID",p.sku||"SK-"+p.id.toUpperCase()],["EAN",p.ean],["Varning",p.warn],["Tillverkare",p.maker||"Visas när avtalet med glasbruket är klart"],["Ansvarig i EU",p.eu]].filter(s=>s[1]);
   const mine=S.reviews.filter(r=>r.id===id);
+  const revRow=r=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><span style="color:var(--accent)" role="img" aria-label="${r.stars} av 5">${"★".repeat(r.stars)}</span> <b>Ditt omdöme</b><p style="color:var(--ink2)">${esc(r.text)}</p><small class="note">Bara du ser det.</small></div>`;
   const bought=S.orders.some(o=>!o.withdrawn&&(o.lines||[]).some(l=>l.id===id));
   const watching=S.watches.some(w=>!w.brand&&p.series&&(w.series===serK(p)||w.series===p.series));
   const owned=S.owned.some(o=>o.id===id);
@@ -146,7 +147,7 @@ function openProduct(id){
   ${series.length?`<div class="story"><h3>Hela serien ${esc(p.series)}</h3><div class="complete">${series.slice(0,4).map(x=>`<button data-open="${x.id}"><img src="${img(x,true)}" alt=""><b style="display:block;font-weight:500">${esc(x.name)}</b><span style="color:var(--muted)">${inStock(x)?kr(x.price):"Slut just nu"}</span></button>`).join("")}</div><div class="ser-go">${inStock(p)&&serBuy.length>1&&serBuy.length<7?`<button class="small-btn" id="pSeries">${serBuy.length===series.length+1?"Köp hela serien":"Köp de som finns i lager"}, ${kr(serBuy.reduce((a,x)=>a+x.price,0))}</button>`:""}${series.length>4?`<a class="small-btn" href="handla/" data-go="serie:${esc(serK(p))}">Se hela serien (${series.length+1})</a>`:""}</div></div>`:""}
   ${complete.length?`<div class="story"><h3>Komplettera samlingen</h3><div class="complete">${complete.map(x=>`<button data-open="${x.id}"><img src="${img(x,true)}" alt=""><b style="display:block;font-weight:500">${esc(x.name)}</b><span style="color:var(--muted)">${kr(x.price)}</span></button>`).join("")}</div></div>`:""}
   <div class="reviews"><h3 style="font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)">Omdömen</h3>
-    <div id="pRevs">${mine.length?mine.map(r=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><span style="color:var(--accent)">${"★".repeat(r.stars)}</span> <b>Ditt omdöme</b><p style="color:var(--ink2)">${esc(r.text)}</p><small class="note">Bara du ser det.</small></div>`).join(""):`<p class="note">Inga omdömen än. Här visar vi bara omdömen från verifierade köp.</p>`}</div>
+    <div id="pRevs">${mine.length?mine.map(revRow).join(""):`<p class="note">Inga omdömen än. Här visar vi bara omdömen från verifierade köp.</p>`}</div>
     ${bought?`<form class="revform" id="revForm"><div class="stars-in" role="radiogroup" aria-label="Betyg">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${!!mine[0]&&mine[0].stars===n}" tabindex="${n===(mine[0]?mine[0].stars:1)?0:-1}" class="${mine[0]&&n<=mine[0].stars?"on":""}" data-star="${n}" aria-label="${n} av 5">★</button>`).join("")}</div><textarea id="revTxt" rows="3" maxlength="600" placeholder="Hur fungerar glaset hos dig?" aria-label="Ditt omdöme">${mine[0]?esc(mine[0].text):""}</textarea><p class="note" style="margin:0">Omdömet sparas i Mitt glasskåp, så att du minns vad du tyckte.</p><button class="btn btn-ink" style="justify-self:start;padding:11px 18px">${mine.length?"Spara ändringen":POINTS_ON?"Spara omdömet, +50 skålpoäng":"Spara omdömet"}</button></form>`:`<p class="note">Du kan skriva ett omdöme när du har köpt glaset här.</p>`}
   </div>
   <div class="story"><h3>Frågor och svar</h3><div class="faq qa">${qa(p).map(([q,a])=>`<details><summary>${q}<i></i></summary><div class="a">${a}</div></details>`).join("")}</div><button class="small-btn" id="pQ" style="margin-top:10px">Ställ en egen fråga</button></div>
@@ -171,7 +172,7 @@ function openProduct(id){
   $("#pTable",mb).addEventListener("click",()=>{const role=ROLEOF[p.cat];if(role){T.pick[role]=p.id;T.on.add(role)}pendingSeason=null;if(!role)T.why="";
     /* Adressen till glaset byts mot sidan under, annars backar webbläsaren förbi studion */
     history.replaceState(null,"",openedByUs&&underHref?underHref:urlFor(curView));openedByUs=false;closeModal(true);goto("dukning")});
-  $("#pQ",mb).addEventListener("click",()=>openConc(null,`Jag har en fråga om ${p.name}: `));
+  $("#pQ",mb).addEventListener("click",()=>openConc(null,inLang(`Jag har en fråga om ${p.name}:`)+" "));
   $("#pSeries",mb)?.addEventListener("click",()=>{if(!addMain(1))return;serBuy.filter(x=>x!==p).forEach(x=>addCart(x.id,1,true));openCart(true)});
   /* Summan för glaset och de man har valt står på knappen, så att inget kommer som en överraskning i varukorgen */
   const parT=()=>{const b=$("#pPairs",mb);if(!b)return;const L=$$("[data-pair]",mb).filter(c=>c.checked).map(c=>byId[c.dataset.pair]),ett=p.price+($("#oGrav",mb)?.checked?ADDP.grav:0)+($("#oWrap",mb)?.checked?ADDP.wrap:0);
@@ -198,7 +199,9 @@ function openProduct(id){
     b.addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();const n=Math.max(1,Math.min(5,(stars||1)+(stars?d:0)));starS(n);$(`[data-star="${n}"]`,mb).focus()})});
   $("#revForm",mb)?.addEventListener("submit",e=>{e.preventDefault();const t=$("#revTxt",mb).value.trim();if(!stars||t.length<5){toast("Välj betyg och skriv några ord");return}
     const first=!S.reviews.some(r=>r.id===p.id)&&!S.pointsLog.some(l=>l.why==="Recension av "+p.name);
-    S.reviews=S.reviews.filter(r=>r.id!==p.id);S.reviews.push({id:p.id,stars,text:t.slice(0,600),ts:Date.now()});if(first)addPoints(50,"Recension av "+p.name);save();toast(first&&POINTS_ON?"Tack! 50 skålpoäng tillagda":first?"Omdömet är sparat":"Omdömet är ändrat");openProduct(p.id)});
+    S.reviews=S.reviews.filter(r=>r.id!==p.id);S.reviews.push({id:p.id,stars,text:t.slice(0,600),ts:Date.now()});if(first)addPoints(50,"Recension av "+p.name);save();toast(first&&POINTS_ON?"Tack! 50 skålpoäng tillagda":first?"Omdömet är sparat":"Omdömet är ändrat");
+    /* Bara omdömet ritas om, så att man stannar där man är på sidan */
+    $("#pRevs",mb).innerHTML=revRow(S.reviews.find(r=>r.id===p.id));$("#revForm .btn",mb).textContent="Spara ändringen"});
 }
 function renderStage(){const s=$("#mstage");if(s)refocus(s,drawStage)}
 /* Bilden som ligger under tas bort först när den nya har tonat in */
