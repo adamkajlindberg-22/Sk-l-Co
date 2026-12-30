@@ -588,6 +588,10 @@
 </div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 
-<script src="assets/site.js?v=c3f127e6" defer></script>
+<noscript data-notr><p class="nojs">Varukorgen och verktygen behöver JavaScript. Slå på det i webbläsaren och ladda om sidan. <span lang="en">The cart and the tools need JavaScript.</span></p></noscript>
+<div class="nojs" id="nojs" role="alert" hidden data-notr><span></span><button type="button" class="small-btn" onclick="location.reload()"></button></div>
+<script>function skFel(){var e=0;try{e=localStorage.getItem("skal-lang")==="en"}catch(x){}var n=document.getElementById("nojs");n.firstElementChild.textContent=e?"The page did not load fully. If reloading does not help, try a newer browser.":"Sidan laddades inte klart. Hjälper det inte att ladda om, prova en nyare webbläsare.";n.lastElementChild.textContent=e?"Reload":"Ladda om";n.hidden=false}
+addEventListener("load",function(){if(!document.documentElement.classList.contains("lux"))skFel()})</script>
+<script src="assets/site.js?v=c3f127e6" defer onerror="skFel()"></script>
 </body>
 </html>

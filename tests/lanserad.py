@@ -106,6 +106,7 @@ r = kor("node", "scripts/build.mjs"); ok(r.returncode == 1 and "Organisationsnum
 bj.update(adress="https://skalbutiken.test/", ta_emot_anger="https://tjanst.test/anger", ta_emot_nyhetsbrev="https://tjanst.test/brev", shopify={"domain": "test.myshopify.com", "token": "publik-test", "version": "2026-10"}, betalsatt=["Kort", "Swish", "Apple Pay"])
 bj["foretag"] = {"namn": "Skålbutiken Sverige AB", "orgnr": "556677-8899", "moms": "SE556677889901", "gata": "Glasvägen 12", "ort": "361 30 Emmaboda", "epost": "kund@skalbutiken.test", "telefon": "0471-123 45", "oppettider": "Vardagar 10 till 16"}
 bj["loften"] = {"krossgaranti": KROSS, "oppetKopDagar": 30 if KROSS else 0, "returavgift": 79, "returFriFran": 1500 if KROSS else 0}
+if KROSS: bj["google_tag_manager"] = "GTM-PROV12"  # och en butik som mäter besöken
 json.dump(bj, open(K + "/butik.json", "w", encoding="utf8"), ensure_ascii=False)
 # EU:s meddelande om reklamationsrätten: finns filerna visas de av sig själva (här en låtsasbild)
 ok("eu-rek" not in open(K + "/docs/villkor/index.html", encoding="utf8").read(), "utan EU:s fil ska ingen tom ruta visas")
@@ -153,12 +154,12 @@ fa = lambda pre, n: [s for s in SIDOR if s.startswith(pre) and s != pre][n:]
 SIDOR = [s for s in SIDOR if s not in fa("drinkar/", 4) and s not in fa("journal/", 5)]
 
 
-def ny(b, lang="sv", **o):
+def ny(b, lang="sv", samtycke=True, **o):
     c = b.new_context(viewport=o.pop("viewport", {"width": 1366, "height": 800}), reduced_motion="reduce", service_workers="block", **o)
     c.route("https://test.myshopify.com/api/**", api); c.route("https://tjanst.test/**", ta)
     c.route("https://test.myshopify.com/cart/**", lambda r: r.fulfill(status=200, content_type="text/html", body="<title>Shopify kassa</title>"))
     c.route(re.compile(r"https://(www\.gstatic|.*firebase|.*google).*"), lambda r: r.abort())
-    c.add_init_script(f"try{{localStorage.setItem('skal-lang','{lang}');sessionStorage.setItem('skal-splash','1')}}catch(e){{}}")
+    c.add_init_script(f"try{{localStorage.setItem('skal-lang','{lang}');sessionStorage.setItem('skal-splash','1');{"localStorage.getItem('skal-consent')||localStorage.setItem('skal-consent','no')" if KROSS and samtycke else ""}}}catch(e){{}}")
     pg = c.new_page(); pg.fel = []; pg.set_default_timeout(9000); pg.on("pageerror", lambda e: pg.fel.append(str(e)[:200])); return c, pg
 
 
@@ -238,6 +239,25 @@ def kund():
         b.close()
 
 
+def statistik():
+    """Med Google Tag Manager: rutan frågar först, inget mäts utan ja, och ett fel i webbläsaren räknas utan kunddata"""
+    if not KROSS: return
+    with sync_playwright() as p:
+        b = start(p)
+        for svar in ("nej", "ja"):
+            c, pg = ny(b, samtycke=False); gtm = []; pg.on("request", lambda r: "googletagmanager" in r.url and gtm.append(r.url))
+            pg.goto(B + "handla/", wait_until="load"); pg.wait_for_selector("#consent:not([hidden])"); pg.fill("#newsMail", "hemlig@kund.test") if pg.locator("#newsMail").count() else None
+            pg.evaluate("setTimeout(()=>{throw new Error('prov ett')},0)"); pg.wait_for_timeout(150)
+            ok(not gtm and not pg.evaluate("(window.dataLayer||[]).length"), "inget får mätas innan kunden har svarat")
+            pg.click("#consent .btn:has-text('Tillåt statistik')" if svar == "ja" else "#consent .btn:has-text('Bara nödvändiga')"); pg.wait_for_timeout(200)
+            pg.goto(B + f"glas/{IDS[0]}/", wait_until="load"); pg.evaluate("setTimeout(()=>{throw new Error('prov två')},0)"); pg.wait_for_timeout(250)
+            L = pg.evaluate("(window.dataLayer||[]).map(x=>x.event||(x[0]?[...x].slice(0,3):x))"); D = pg.evaluate("JSON.stringify(window.dataLayer||[])")
+            if svar == "nej": ok(not gtm and not L, f"efter nej får inget mätas: {gtm} {L}")
+            else: ok(len(gtm) >= 1 and "GTM-PROV12" in gtm[0] and "view_item" in L and "exception" in L and "prov två" in D and "hemlig@" not in D and '"ad_storage":"denied"' in D, f"efter ja: {gtm} {L}")
+            ok(pg.locator("#consent:visible").count() == 0, "rutan ska inte komma tillbaka")
+        pg.goto(B + "villkor/", wait_until="load"); ok("Google Analytics" in pg.inner_text("#l-cookies") and pg.locator("#l-cookies [data-consent-open]:visible").count() == 1, "villkoren ska beskriva statistiken"); b.close()
+
+
 def mobil():
     with sync_playwright() as p:
         b = start(p)
@@ -254,7 +274,7 @@ def kor_del(f, *a):
     except Exception as e: ok(False, f"{f.__name__} {a}: {str(e)[:300]}")
 
 
-T = [threading.Thread(target=kor_del, args=x) for x in ((sidor, "sv"), (sidor, "en"), (kund,), (mobil,))]
+T = [threading.Thread(target=kor_del, args=x) for x in ((sidor, "sv"), (sidor, "en"), (kund,), (mobil,), (statistik,))]
 [t.start() for t in T]; [t.join() for t in T]
 srv.shutdown()
 print("KLART" if not fel else f"{len(fel)} FEL"); sys.exit(bool(fel))

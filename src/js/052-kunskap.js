@@ -341,4 +341,5 @@ KB.push(
  {n:/(?:till|äta|med|for|with) pasta|pastarätt|spagetti|spaghetti|köttbullar/,p:["Till pasta passar ett rött vin, eller ett friskt vitt om såsen är ljus. Välj glasen efter drycken, så blir vardagsmaten lite mer middag."],d:"rott"}
 );
 /* Samma kunskap för glassommelieren när den drivs av Claude */
-const kbText=()=>KB.map(e=>({om:e.s?"sajten":"glas och dryck",svar:e.p.map(x=>typeof x==="function"?x():x).join(" "),guide:e.g||null}));
+/* Svar som räknar på en viss fråga (t=>...) hör inte hemma i listan */
+const kbText=()=>KB.map(e=>({om:e.s?"sajten":"glas och dryck",svar:e.p.map(x=>typeof x==="function"?(x.length?"":x()):x).filter(Boolean).join(" "),guide:e.g||null})).filter(x=>x.svar);

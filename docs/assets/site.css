@@ -2420,6 +2420,17 @@ a.gk-item:hover{border-color:var(--accent)}
 .rc-gava{max-width:560px;margin:26px auto 0}
 @media (max-width:640px){body.dock-on.dock-on .notis{bottom:92px}}
 /* Utskrift: kvitton, villkor, guider och inköpslistor i svart på vitt, utan menyer */
+/* Dubbelt så stor text på mobil (aA i Safari): namnet och ordet på knappen får ge plats, varukorgen och menyn ligger kvar i bild */
+@media (max-width:1080px){.nav-tools{min-width:0;flex:0 1 auto}.nav-tools .icon-btn,.gk-ico{flex:none}.nav-in>.logo{flex:0 1 auto;min-width:1.7em;overflow:hidden}.gk-btn{flex:0 1 auto;min-width:46px}.gk-txt{min-width:0;overflow:hidden}
+  .dock a,.dock button{min-width:0}.dock a>span:not(.badge),.dock button>span:not(.badge){max-width:100%;overflow:hidden;white-space:nowrap}
+  .card,.trust li,.trust li>*{min-width:0}.card .info,h1,h2,h3{overflow-wrap:break-word}.trust li,.gkl-perks li,.hitta-card{overflow-wrap:anywhere}.head>div,.hitta-card>*{min-width:0}#tAdd,.wed-new .btn,.dr-val .small-btn{white-space:normal;height:auto;max-width:100%}.card .add{max-width:calc(100% - 24px)}
+  [data-view="handla"] .gridbar{flex-wrap:wrap}.gridbar select{min-width:0}}
+/* Högkontrast i Windows: färgerna försvinner där, så det valda får en ram och knapparna en kant */
+@media (forced-colors:active){.btn,.small-btn,.card .add,.conc-btn{border:1px solid ButtonText}
+  :is(button,a,label,[role=tab],[role=radio],[role=option]):is([aria-pressed=true],[aria-selected=true],[aria-checked=true],[aria-current=page],[aria-current=true],[aria-current=step]),label:has(>input:checked){outline:3px solid Highlight;outline-offset:-3px}
+  .deliv i,.stock i{border:4px solid CanvasText}}
+/* Besked när skriptet saknas eller inte gick att hämta */
+.nojs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:200;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:0 auto;max-width:640px;padding:14px 20px;border-radius:var(--r2);background:var(--ink);color:var(--bg);font-size:15px}.nojs[hidden]{display:none}.nojs .small-btn{color:inherit;border-color:currentColor;background:none}
 /* EU:s meddelande om reklamationsrätten: hela bilden vid första trycket, i sina egna färger */
 .eu-rek{margin:12px 0 0;font-size:14px;color:var(--muted)}.eu-rek summary{cursor:pointer;padding:10px 0;text-decoration:underline;text-underline-offset:4px}.eu-rek img{display:block;width:100%;max-width:560px;height:auto;background:#fff;border-radius:var(--r1)}.eu-rek a{display:inline-block;padding:12px 0}
 html:not([lang=en]) .eu-rek .eu-en,html[lang=en] .eu-rek .eu-sv{display:none}
@@ -3029,7 +3040,7 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .dr-del h2{font-size:24px;margin-bottom:16px}
 .dr-hem{margin-top:12px}
 @media (max-width:640px){
-  .dr-val{flex-wrap:wrap}
+  .dr-val{flex-wrap:wrap;flex:0 1 auto;min-width:0}
   .dr-bar{padding:20px 16px 18px;margin-bottom:26px}
 }
 @media print{.dr-bar,.dr-hem a{display:none!important}}
