@@ -67,8 +67,8 @@ $("#koD").value=KO.d;$("#koD").addEventListener("change",e=>{KO.d=e.target.value
 function koLadda(o){if(!o)return;koIn(o);["t","n","m"].forEach(k=>{$("#ko"+k.toUpperCase()).value=KO[k]});$("#koD").value=KO.d;koKeep()}
 
 $("#kort").addEventListener("click",e=>{const t=e.target;
-  if(t.closest("[data-koduka]")){T.guests=gCl(koNamn().length);renderTable();$("#koN").focus({preventScroll:true})}
-  const g=t.closest("[data-koglas]");if(g){const fram=g.closest("#koFram"),p=byId[g.dataset.koglas],r=ROLEOF[p.cat];T.on.add(r);T.pick[r]=p.id;renderTable();toast(`${qn(p.name)} står på bordet`);(fram?$("#koFram button")||$("#koM"):$("#koD")).focus({preventScroll:true})}
+  if(t.closest("[data-koduka]")){T.guests=gCl(koNamn().length);tNytt();renderTable();$("#koN").focus({preventScroll:true})}
+  const g=t.closest("[data-koglas]");if(g){const fram=g.closest("#koFram"),p=byId[g.dataset.koglas],r=ROLEOF[p.cat];T.on.add(r);T.pick[r]=p.id;if(r==="bubbel")T.vitt=false;tNytt();renderTable();toast(`${qn(p.name)} står på bordet`);(fram?$("#koFram button")||$("#koM"):$("#koD")).focus({preventScroll:true})}
   if(t.closest("#koBlanda")){const N=koNamn();let M=N;for(let i=0;i<6&&M.join()===N.join();i++)M=shuffle(N);KO.n=M.join("\n");$("#koN").value=KO.n;koAndrat(true);toast("Platserna är blandade")}
   if(t.closest("#koSe")&&T3){T.view="seat";renderTable();T3.view("seat");$("#scene").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"})}
   if(t.closest("#koSkriv"))koSkriv()});

@@ -210,6 +210,7 @@ with sync_playwright() as p:
     for vag, knapp in (("glasguiden/", "#fShare"), ("dukning/", "#tCopy"), ("present/", "#gSend")):
         oppna(g, vag)
         if knapp == "#fShare":
+            if g.locator("#fRestart").count(): g.click("#fRestart")  # förslagen från den delade länken ligger kvar i fliken
             g.click('[data-fa="rott"]'); g.click("#fNext"); g.click("#fSkip"); g.click("#fSkip"); g.click("#fSkip"); g.click('[data-fa="0"]'); g.click('[data-fa="6"]')
         g.click(knapp); g.wait_for_timeout(300); delat.append(klipp(g))
     t += "\n".join(delat)

@@ -18,7 +18,7 @@ async function shareOut(title,text,url,msg){
    Okända värden hoppas över, så gamla länkar går att öppna även när sortimentet har ändrats. */
 const linkOf=(k,o)=>{const q=Object.entries(o).filter(([,v])=>v!==""&&v!=null).map(([n,v])=>n+"="+encodeURIComponent(v));return urlFor(k)+(q.length?"?"+q.join("&"):"")};
 const guideUrl=()=>linkOf("glasguiden",{dryck:fa.drinks.join("."),nar:fa.occ.join("."),stil:fa.styles.join("."),krav:fa.must.join("."),pris:fa.budget,antal:fa.count,glas:finderSet().map(r=>r.pick?r.pick.p.id:"0").join(".")});
-const tableUrl=(d=T)=>{const on=new Set(d.on instanceof Set||Array.isArray(d.on)?d.on:Object.values(d.on||{}));return linkOf("dukning",{tillfalle:d.season,stil:d.style,gaster:d.guests,bord:d.table==="stil"?"":d.table,glas:ROLES.filter(r=>on.has(r[0])).map(r=>r[0]+"."+(d.pick||{})[r[0]]).join("_")})};
+const tableUrl=(d=T)=>{const on=new Set(d.on instanceof Set||Array.isArray(d.on)?d.on:Object.values(d.on||{}));return linkOf("dukning",{tillfalle:d.season,stil:d.style,gaster:d.guests,bord:d.table==="stil"?"":d.table,vitt:d.vitt||(d.pick||{}).vitt?1:"",glas:ROLES.filter(r=>on.has(r[0])).map(r=>r[0]+"."+(d.pick||{})[r[0]]).join("_")})};
 /* Kom någon hit med ett bord i länken? Då syns det direkt, även för den som ska rösta men inte har något konto */
 let tableLinked=false;
 const GIFTQ={vem:"gWho",for:"gFor",till:"gOcc",pris:"gBud",stil:"gStyle",set:"gSet"};
@@ -34,8 +34,9 @@ function toolLink(){
     clean(["dryck","nar","stil","krav","pris","antal","glas"]);
   }else if(k==="dukning"&&q.has("glas")){
     const on=[],pick={};q.get("glas").split("_").forEach(x=>{const [r,id]=x.split(".");if(ROLES.some(y=>y[0]===r)){on.push(r);if(byId[id])pick[r]=id}});
+    if(q.has("vitt"))pick.vitt="bubbel";
     if(on.length){tableLinked=true;loadDukning({season:q.get("tillfalle"),style:q.get("stil"),guests:q.get("gaster"),table:q.get("bord"),on,pick});T.why="Dukningen är delad med dig. Ändra det du vill."}
-    clean(["tillfalle","stil","gaster","bord","glas"]);
+    clean(["tillfalle","stil","gaster","bord","vitt","glas"]);
   }else if(k==="present"&&q.has("vem")){
     Object.entries(GIFTQ).forEach(([n,id])=>{const s=$("#"+id),v=q.get(n);if(v!=null&&[...s.options].some(o=>o.value===v))s.value=v});
     clean(Object.keys(GIFTQ));setTimeout(()=>toast("Förslagen är delade med dig. Ändra det du vill."),400);

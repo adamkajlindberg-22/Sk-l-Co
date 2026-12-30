@@ -2427,6 +2427,7 @@ a.gk-item:hover{border-color:var(--accent)}
 .eu-rek{margin:12px 0 0;font-size:14px;color:var(--muted)}.eu-rek summary{cursor:pointer;padding:10px 0;text-decoration:underline;text-underline-offset:4px}.eu-rek img{display:block;width:100%;max-width:560px;height:auto;background:#fff;border-radius:var(--r1)}.eu-rek a{display:inline-block;padding:12px 0}
 html:not([lang=en]) .eu-rek .eu-en,html[lang=en] .eu-rek .eu-sv{display:none}
 @media print{
+  :root,html[data-skin]{color-scheme:light!important;background:#fff!important}
   :root,[data-skin]{--bg:#fff;--surface:#fff;--card:#fff;--ink:#000;--ink2:#222;--muted:#444;--accent:#000;--bg-r:255,255,255;--ink-r:0,0,0;--accent-r:0,0,0;--acc20:#eee;--acc62:#888;--line:#bbb;--line2:#999;--chip:#fff}
   html,body{background:#fff!important;color:#000!important;overflow:visible!important;height:auto!important}
   body::before,body::after,.nav,.dock,.conc-btn,.conc,.toast,.notis,.cmpbar,.sbar,.splash,.drawer,.search,.mmenu,.modal .shade,.modal .x,.buybar,.legal-toc,body>footer,.btn,.small-btn,video,canvas{display:none!important}
@@ -3087,8 +3088,8 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .kp .kc,.kp .km{background:#fff;outline:.2mm dashed #b9ad98;outline-offset:-.1mm;break-inside:avoid}
 .kp .kc-s+.kc-s::after{content:"";position:absolute;left:0;right:0;top:0;border-top:.2mm dotted #cfc4b0}
 .kp>p{grid-column:1/-1;margin:3mm 0 0;font:8pt "Hanken Grotesk",sans-serif;color:#666;text-align:center}
-.kp .km{min-height:262mm;justify-content:center;gap:calc(11mm*var(--k,1))}
-.kp .km-t{font-size:11mm;margin:calc(-6mm*var(--k,1)) 0 calc(3mm*var(--k,1))}
+.kp .km{min-height:262mm;justify-content:center;padding-block:calc(14mm*var(--k,1));gap:calc(11mm*var(--k,1))}
+.kp .km-t{font-size:calc(11mm*max(.55,var(--k,1)));margin:calc(-6mm*var(--k,1)) 0 calc(3mm*var(--k,1))}
 .kp .km-r{gap:calc(3mm*var(--k,1))}
 .kp .km-r span{font-size:calc(5.6mm*var(--k,1))}
 .kp .km .ko-g{height:calc(17mm*var(--k,1));max-width:30mm}
@@ -3123,11 +3124,11 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .hs-v>*{width:100%}.hs-v>.small-btn{width:auto}
 .hs-scen{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:clamp(40px,8vw,120px);height:clamp(300px,50vh,460px);padding:56px 20px 64px;border:1px solid var(--line);border-radius:var(--r3);background:radial-gradient(110% 90% at 50% 8%,var(--acc20),var(--surface) 72%);overflow:hidden}
 .hs-scen::after{content:"";position:absolute;left:0;right:0;bottom:0;height:78px;background:rgba(var(--bg-r),0.55);border-top:1px solid var(--line)}
-.hs-k{position:relative;z-index:1;height:100%;display:flex;align-items:flex-end}
+.hs-k{position:relative;z-index:1;height:100%;min-width:112px;display:flex;align-items:flex-end;justify-content:center}
 .hs-g{height:calc(var(--hh,1)*100%);transform-origin:50% 100%}
 .hs-g .gf{height:100%}
 .hs-g .gf-o path{stroke-width:2}
-.hs-n{position:absolute;top:calc(100% + 16px);left:50%;width:150px;margin-left:-75px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:15px;color:var(--ink2)}
+.hs-n{position:absolute;top:calc(100% + 12px);left:50%;width:150px;margin-left:-75px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance;text-align:center;font-size:15px;line-height:1.2;color:var(--ink2)}
 .hs-stj{position:absolute;z-index:2;top:14px;left:50%;width:84px;margin-left:-42px;fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;opacity:0}
 .hs-ord{display:grid;gap:6px}
 .hs-t{margin:0;font-family:var(--serif);font-size:clamp(24px,2.4vw,34px);line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
@@ -3157,7 +3158,7 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
   .hs{grid-template-columns:minmax(0,1fr);gap:24px}
   .hs-v{position:static;gap:14px}
   .hs-scen{height:clamp(230px,36vh,320px);padding:40px 14px 58px}
-  .hs-scen::after{height:66px}.hs-n{top:calc(100% + 14px);width:130px;margin-left:-65px}
+  .hs-scen::after{height:66px}.hs-n{top:calc(100% + 10px);width:140px;margin-left:-70px}
   [data-view="skal"] .page-head{padding-top:86px;padding-bottom:16px}
   [data-view="skal"] .page-head .mono{display:none}
   [data-view="skal"] .page-head h1{font-size:32px}

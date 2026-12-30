@@ -44,10 +44,10 @@ function tonightOut(){
         <div class="pdp-actions">${p?`<button type="button" class="small-btn" data-open="${p.id}">Se glaset</button>`:""}${artBtn(TN_ART[tnDrink])}</div></div></div>`;
     }else{
       const has=new Set(own.map(x=>x.o.id)),ser=b=>own.some(x=>sameSer(x.p,b));
-      const sug=P.filter(p=>p.cat!=="karaff"&&p.drinks.includes(tnDrink)&&!has.has(p.id)).sort((a,b)=>ser(b)-ser(a)||b.pop-a.pop)[0];
+      const sug=P.filter(p=>p.cat!=="karaff"&&p.drinks.includes(tnDrink)&&!has.has(p.id)).sort((a,b)=>inStock(b)-inStock(a)||ser(b)-ser(a)||b.pop-a.pop)[0];
       out=`<div class="tn-res none"><div class="tn-b"><h3 class="gk-h">${own.length?"Inget av dina glas är gjort för det.":"Lägg in glasen du har först."}</h3>
         <p>${own.length?"Det här glaset i butiken är gjort för drycken.":"Då letar vi bland dem. Det här glaset i butiken är gjort för drycken."}</p>
-        ${sug?`<div class="gk-list"><div class="gk-item"><img src="${img(sug,true)}" data-pimg="${sug.id}" alt=""><div><b>${esc(sug.name)}</b><small>${esc(sug.why||"")}</small></div><button type="button" class="small-btn" data-open="${sug.id}">Se glaset</button></div></div>`:""}
+        ${sug?`<div class="gk-list"><div class="gk-item"><img src="${img(sug,true)}" data-pimg="${sug.id}" alt=""><div><b>${esc(sug.name)}</b>${inStock(sug)?"":"<small>Slut just nu</small>"}<small>${esc(sug.why||"")}</small></div><button type="button" class="small-btn" data-open="${sug.id}">Se glaset</button></div></div>`:""}
         <div class="pdp-actions">${own.length?"":`<a class="small-btn" href="glasskap/" data-gtab="glas">Lägg till glas</a>`}${artBtn(TN_ART[tnDrink])}</div></div></div>`;
     }
   }
@@ -207,7 +207,7 @@ $("#gk").addEventListener("click",e=>{
     S.lists=S.lists.filter(l=>l.id!==ld.dataset.ldel);save();toast("Listan är borttagen");return}
   const lr=t.closest("[data-lrm]");if(lr){const [lid,pid]=lr.dataset.lrm.split("~");const L=S.lists.find(l=>l.id===lid);takeAway("lists","Borttaget ur listan",()=>{L.items=L.items.filter(x=>x!==pid)});return}
   const so=t.closest("[data-sopen]");if(so){const s=S.saved[+so.dataset.sopen];
-    if(s.type==="dukning"){goto("dukning");setTimeout(()=>loadDukning(s.data),0)}
+    if(s.type==="dukning"){goto("dukning");/* utan egna kort öppnas bordet utan namn, inte med förra middagens */setTimeout(()=>loadDukning({...s.data,kort:(s.data||{}).kort||{}}),0)}
     else if(s.type==="kit"){const k=KITSET[s.data.kit];if(k){goto("set");const c=$(`#setList [data-set="${k}"]`);if(c)c.scrollIntoView({block:"start"})}else goto("set")}
     else if(s.type==="guide"){openModal(`<div class="co"><span class="mono">Sparade förslag</span><h2 style="margin:8px 0 16px">${esc(s.title)}</h2><div class="gk-list">${s.data.ids.map(id=>byId[id]).filter(Boolean).map(p=>{const packs=Math.ceil(s.data.count/p.pack);return `<div class="gk-item"><img src="${img(p,true)}" alt=""><div><b>${esc(p.name)}</b><small>${packs} × ${packTxt(p)}</small></div><button class="small-btn" data-add="${p.id}" data-qty="${packs}">Köp</button></div>`}).join("")}</div></div>`,"Sparade förslag","saved")}
     else if(s.type==="grupp"&&s.data&&s.data.code)goto("rum-"+s.data.code);
@@ -239,12 +239,14 @@ $("#gk").addEventListener("submit",e=>{e.preventDefault();
 });
 function breakFlow(i){
   const o=S.owned[i],p=byId[o.id];
+  /* Glas med samma form först. Finns ingen visas glas ur samma familj, och då sägs det */
+  const samma=p?[]:P.filter(x=>x.shape===o.shape),lik=samma.length?samma:p?[]:P.filter(x=>FAMILY[x.shape]===FAMILY[o.shape]);
   const bought=p&&S.orders.some(ord=>!ord.withdrawn&&ord.lines.some(l=>l.id===p.id&&kvarAv(l)));
   openModal(`<div class="co"><span class="mono">Ersätt ett glas</span><h2 style="margin:8px 0 12px">Tråkigt med ${esc(p?p.name:qn(o.name))}.</h2>
   ${bought&&KROSS?`<p class="lead">Glaset är köpt hos oss. Med krossgarantin skickar du en bild och får ett nytt glas utan kostnad.</p><div class="pdp-actions" style="margin-top:18px">${LIVE?`<a class="btn btn-ink" id="brMail" href="mailto:${esc(EPOST)}?subject=${encodeURIComponent("Ett glas gick sönder: "+p.name)}&body=${encodeURIComponent("Hej!\n\nEtt glas av "+p.name+" har gått sönder.\nOrdernummer: \n\nJag bifogar en bild.")}">Mejla en bild till oss</a>`:`<button class="btn btn-ink" id="brClaim">Skicka bild och beställ ersättning</button>`}</div>`
   :p&&!inStock(p)?`<p class="lead"><span>${esc(p.name)} är slut just nu.</span> <span>Spara glaset, så ligger det kvar i Mitt glasskåp.</span></p><div class="pdp-actions" style="margin-top:18px"><button class="small-btn" data-fav="${p.id}" aria-pressed="${isFav(p.id)}">${heartSvg} Spara</button></div>`
   :p?`<p class="lead">${esc(p.name)} finns i butiken. ${p.pack===1?"Lägg ett nytt i varukorgen":"Glasen säljs i "+packTxt(p)+". Lägg en förpackning i varukorgen"}, så blir setet helt igen.</p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-primary" id="brBuy">Lägg i varukorgen, ${kr(p.price)}</button></div>`
-  :`<p class="lead">Det här glaset finns inte i vårt sortiment. Här är glas med samma form.</p><div class="gk-list">${P.filter(x=>FAMILY[x.shape]===FAMILY[o.shape]).slice(0,3).map(x=>`<a class="gk-item" href="glas/${x.id}/" data-open="${x.id}"><img src="${img(x,true)}" alt=""><div><b>${esc(x.name)}</b><small>${kr(per(x))} per glas</small></div></a>`).join("")}</div>`}
+  :`<p class="lead"><span>Det här glaset finns inte i vårt sortiment.</span>${lik.length?` <span>${samma.length?"Här är glas med samma form.":"Här är glas med liknande form."}</span>`:""}</p><div class="gk-list">${stockFirst([...lik].sort((a,b)=>b.pop-a.pop)).slice(0,3).map(x=>`<a class="gk-item" href="glas/${x.id}/" data-open="${x.id}"><img src="${img(x,true)}" alt=""><div><b>${esc(x.name)}</b><small><span>${kr(per(x))} per glas</span>${inStock(x)?"":" · <span>Slut just nu</span>"}</small></div></a>`).join("")}</div>`}
   <p style="margin-top:14px"><button type="button" class="linkbtn" id="brLess">Räkna bara bort det från Mina glas</button></p>
   ${bought?`<p class="note" style="margin-top:14px">Var glaset trasigt redan när det kom? Då har du rätt att reklamera enligt lag. <a href="villkor/" data-lj="l-reklamation" data-mclose>Läs om reklamation</a></p>`:""}${LIVE?"":`<p class="note" style="margin-top:14px">${bought?"Visningsversion: krossgarantin är ett exempel och ingen beställning skickas.":"Visningsversion: ingen beställning skickas."}</p>`}</div>`,"Ersätt ett glas","break");
   $("#brClaim")?.addEventListener("click",()=>{$("#mbody").innerHTML=`<div class="co" style="text-align:center"><h2 style="margin:12px 0">Ersättningen är beställd.</h2><p class="lead" style="margin:0 auto">Skärvorna behöver vi inte.</p>[[v:<p class="note" style="margin-top:12px">Visningsversion: inget skickas.</p>|]]<div class="pdp-actions" style="justify-content:center;margin-top:20px"><button class="btn btn-ghost" data-mclose>Stäng</button></div></div>`;save()});

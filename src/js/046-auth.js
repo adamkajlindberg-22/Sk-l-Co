@@ -127,7 +127,7 @@ async function googleLogin(err){
   catch(e){(err||toast)(authMsg(e))}finally{AUTH.nyss=false;tell()}
 }
 /* Det som ligger utanför glasskåpet: gästernas namn, en påbörjad runda, svar och resultat. allt: också det som hör till webbläsaren, som spelets bästa */
-function glomResten(allt){[[sessionStorage,["skal-svep",KOKEY,"skal-guide","skal-filter"]],[localStorage,allt?[LISTK,GAME_KEY]:[LISTK]]].forEach(([l,K])=>K.forEach(k=>{try{l.removeItem(k)}catch(e){}}));koLadda({});koRita()}
+function glomResten(allt){[[sessionStorage,["skal-svep",KOKEY,"skal-guide","skal-filter",VALK]],[localStorage,allt?[LISTK,GAME_KEY]:[LISTK]]].forEach(([l,K])=>K.forEach(k=>{try{l.removeItem(k)}catch(e){}}));VAL={};koLadda({});koRita()}
 function wipeLocal(){cloud.on=false;cloud.doc=null;cloud.dirty=false;clearTimeout(cloud.t);S=DEF();accSet(null);writeLocal();glomResten()}
 async function logout(force){
   if(!AUTH.api||!AUTH.user)return;

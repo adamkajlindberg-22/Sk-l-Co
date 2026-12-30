@@ -135,7 +135,7 @@ const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
 const FORD={drinks:["rott","vitt","champagne","whisky","cocktail","ol","vatten","kaffe","te","dessert"],occs:["vardag","frukost","middag","fest","hemmabar","present"],must:["diskmaskin","munblast","kristall","stapelbart","fargat","klart"]};
 const arrOf=(x,L)=>Array.isArray(x)?x.filter(v=>typeof v==="string"&&(!L||L.includes(v))):[];
 function cleanFinder(f){if(!isObj(f))return null;
-  const o={...f,drinks:arrOf(f.drinks||[f.drink],[...FORD.drinks,"vin"]),occs:arrOf(f.occs||[f.occ],FORD.occs),styles:arrOf(f.styles||[f.style],Object.keys(STYLEN)),must:arrOf(f.must,FORD.must),picks:arrOf(f.picks),swap:isObj(f.swap)?f.swap:{}};
+  const o={...f,drinks:[...new Set(arrOf(f.drinks||[f.drink],[...FORD.drinks,"vin"]).map(d=>d==="vin"?"rott":d))],occs:arrOf(f.occs||[f.occ],FORD.occs),styles:arrOf(f.styles||[f.style],Object.keys(STYLEN)),must:arrOf(f.must,FORD.must),picks:arrOf(f.picks),swap:isObj(f.swap)?f.swap:{}};
   if(!o.drinks.length)return null;o.drink=DRINKN[f.drink]?f.drink:/rott|vitt/.test(o.drinks[0])?"vin":o.drinks[0];o.occ=o.occs[0]||"";o.style=o.styles[0]||"";
   if(!isFinite(o.budget))delete o.budget;if(!(+o.count>0))delete o.count;return o}
 const str=(x,n=60)=>typeof x==="string"?x.slice(0,n):"",num=x=>isFinite(+x)&&typeof x!=="boolean"&&x!=null?+x:0;

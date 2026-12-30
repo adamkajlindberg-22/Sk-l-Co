@@ -100,7 +100,7 @@ let bordBusy=false;
 const bordLink=(id,d)=>(d?tableUrl(d):BASE)+"#bord-"+id;
 async function shareBord(late){
   if(needLogin("Dela dukningen.","Med ett gratis konto kan familj och vänner rösta och kommentera, och du ser svaren i Mitt glasskåp.",()=>shareBord(true))||bordBusy||needName(()=>shareBord(true)))return;bordBusy=true;
-  const id=id10(),title=`${SEASONS[T.season][0]} för ${T.guests}, ${STY[T.style][0].toLowerCase()}`,data={season:T.season,style:T.style,guests:T.guests,on:[...T.on],pick:{...T.pick},table:T.table};
+  const id=id10(),title=`${SEASONS[T.season][0]} för ${T.guests}, ${STY[T.style][0].toLowerCase()}`,data=bordData();
   try{await AUTH.rt.set(AUTH.rt.ref("bord/"+id+"/meta"),{owner:AUTH.user.uid,ownerName:firstName(),title,data,ts:Date.now()});
     S.saved.unshift({type:"dukning",title,data,bord:id,ts:Date.now()});save();
     track("share",{method:"lank",content_type:"dukning"});

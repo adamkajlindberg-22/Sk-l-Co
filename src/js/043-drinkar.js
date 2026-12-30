@@ -147,7 +147,7 @@ const drIng=x=>x[0]==="x"?(x[1].split("|")[x[2]*drA>1?1:0]||x[1].split("|")[0]):
 function drText(d,x){return {is:"Lägg is i glaset",salt:"Doppa halva kanten i salt",skaka:"Skaka med is och sila",ror:"Rör med is och sila"}[x.k]||(x.k==="mix"?x.txt||"Rör om":x.k==="dek"?"Lägg på "+d.dek[1]:"")}
 function renderDrink(id){
   const d=drOf(id||curSub);if(!d)return;const ny=!drD||drD.id!==d.id;drStopp();drD=d;
-  const st=drLage(d,99);if(ny){drN=st.L.length;drA=1;const q=+new URLSearchParams(location.search).get("antal");if(q>0){drA=Math.min(24,Math.round(q)||1);history.replaceState(history.state,"",location.pathname+location.hash)}}
+  const st=drLage(d,99);if(ny){drN=st.L.length;drA=Array.isArray(VAL.drink)&&VAL.drink[0]===d.id?Math.max(1,Math.min(24,Math.round(+VAL.drink[1])||1)):1;const q=+new URLSearchParams(location.search).get("antal");if(q>0){drA=Math.min(24,Math.round(q)||1);history.replaceState(history.state,"",location.pathname+location.hash)}}
   const p=drGlas(d),har=drHar(d),mer=DRINKAR.filter(x=>x!==d).sort((a,b)=>b.g.includes(d.g[0])-a.g.includes(d.g[0])||(b.bas[0]===d.bas[0])-(a.bas[0]===d.bas[0])).slice(0,6);
   $("#drV").innerHTML=`<div class="dr"><header class="dr-h"><nav class="crumbs" aria-label="Brödsmulor"><a href="drinkar/">Drinkboken</a></nav><h1 tabindex="-1">${esc(d.n)}</h1><p class="lead">${esc(d.t)}</p></header>
     <div class="dr-s" id="drS"><div class="dr-scen">${st.sil>=0?drShaker(d):""}${drSvg(d)}</div><p class="dr-cl" id="drCl" aria-live="polite"></p><div class="pdp-actions dr-k"><button type="button" class="btn btn-ink" id="drNext"></button><button type="button" class="small-btn" id="drBack" aria-label="Ett steg tillbaka">Bakåt</button></div></div>
@@ -195,7 +195,7 @@ document.addEventListener("click",e=>{
   if(t.closest("#drNext")){const L=drSteg(drD).length;if(drN>=L){drGa(0);track("tool_use",{tool:"drinkboken",drink:drD.id})}else drFram();return}
   if(t.closest("#drBack")){drGa(drN-1);const x=$("#drBack");if(x.hidden)$("#drNext").focus({preventScroll:true});return}
   const s=t.closest("[data-drs]");if(s){const i=+s.dataset.drs,L=drSteg(drD).length;drGa(drN<L&&i===drN-1?i:i+1);return}
-  const a=t.closest("[data-dra]");if(a){drA=Math.max(1,Math.min(24,drA+ +a.dataset.dra));drRita();return}
+  const a=t.closest("[data-dra]");if(a){drA=Math.max(1,Math.min(24,drA+ +a.dataset.dra));valSpar("drink",[drD.id,drA]);drRita();return}
   if(t.closest("#drShare")){const d=drD,L=drSteg(d);shareOut(d.n+" från Drinkboken",`${d.n}\n${drA>1?drA+" drinkar\n":""}`+L.map(x=>x.k==="v"||x.k==="x"?`${drMatt(x.x)} ${drIng(x.x)}`:drText(d,x)).join("\n")+`\n${d.r}`,linkOf("drinkar/"+d.id,{antal:drA>1?drA:""}),"Receptet är kopierat. Länken öppnar samma drink.");return}
 });
 /* Länkar till Drinkboken från ett glas eller från skåpet. Körs före länkens egen lyssnare */
