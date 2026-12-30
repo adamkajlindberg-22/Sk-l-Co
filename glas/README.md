@@ -22,4 +22,4 @@ Har du leverantörens egen prislista? Be Claude Code att göra om den till kolum
 - **Tillverkare** krävs. Enligt EU:s regler om produktsäkerhet ska den som säljer på nätet visa tillverkarens namn, postadress och e-post eller webbadress. Finns tillverkaren utanför EU krävs också en ansvarig i EU.
 - **Vikt, bly och ursprung** visas bara när de är ifyllda. Annars säger sajten att uppgiften saknas.
 - **Lägsta pris 30 dagar** fylls bara i vid ett sänkt pris.
-- **Shopify:** `shopify/produkter.csv` görs om av bygget med samma glas, artikelnummer, EAN och vikt. När Shopify är påslaget gäller priset och lagret där.
+- **Shopify:** `shopify/produkter.csv` görs om av bygget med samma glas, artikelnummer, EAN och vikt. När Shopify är påslaget gäller priset och lagret där. Kör då `npm run priser` efter `npm run glas`.

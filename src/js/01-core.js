@@ -98,7 +98,7 @@ const TRIAL_ON={{js_prov}};
 /* Skålpoängen är gömda tills det finns en butik och regler för vad poängen är värda. true slår på allt igen. */
 const POINTS_ON={{js_poang}};
 const STOCK=shopOn()?{}:{nora:"Få kvar",svala:"Få kvar"};
-const stockTxt=p=>p.avail===false?"Slut just nu":STOCK[p.id]||"I lager hos glasbruket";
+const stockTxt=p=>p.avail===false?"Slut just nu":STOCK[p.id]||"[[v:I lager hos glasbruket|I lager]]";
 const inStock=p=>p.avail!==false;
 /* Samma serie: båda har en serie och samma märke. Två glas utan serie hör inte ihop, och "Classic" finns hos flera märken */
 const sameSer=(a,b)=>!!(a&&b&&a.series&&a.series===b.series&&(a.brand||"")===(b.brand||""));

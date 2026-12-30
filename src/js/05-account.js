@@ -201,7 +201,6 @@ $("#gk").addEventListener("click",e=>{
   const oc=t.closest("[data-ocount]");if(oc){const [i,d]=oc.dataset.ocount.split("~").map(Number),o=S.owned[i];if(!o)return;
     if(o.count+d<=0){takeAway("owned","Borttaget ur skåpet",()=>S.owned.splice(i,1));return}
     o.count+=d;save();return}
-  const ls=t.closest("[data-lshare]");if(ls){const L=S.lists.find(l=>l.id===ls.dataset.lshare);copy(`${L.name} hos SKÅL & CO:\n`+L.items.map(id=>byId[id]).filter(Boolean).map(p=>`${p.name}, ${kr(p.price)}`).join("\n"),"Listan är kopierad");return}
   const ld=t.closest("[data-ldel]");if(ld){const L=S.lists.find(l=>l.id===ld.dataset.ldel);
     if(L&&L.items.length&&!ld.dataset.sure){sure(ld,L.pub?"Länken slutar fungera. Ta bort?":"Tryck igen för att ta bort");return}
     if(L&&L.pub)unshareList(L.pub).catch(e=>console.warn("Den delade listan",e));

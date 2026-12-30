@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { B, P as glas, fyll, hinder } from "./butik.mjs";
-// Butiken får inte öppnas med exempel kvar. LANSERA_TEST används bara av tests/lanserad.py
+// Butiken får inte öppnas med exempel kvar (hinder i butik.mjs)
 if (B.lanserad) {
   const h = hinder();
   if (h.length) { console.error("Butiken kan inte öppnas än (\"lanserad\": true i butik.json):\n" + h.map(x => "- " + x.namn + ". " + x.gor).join("\n")); process.exit(1); }
