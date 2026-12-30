@@ -3,7 +3,7 @@ Samma regler finns i src/js/06-i18n.js (keyOf för text). Läser i18n/samlat.jso
 med de nycklar som ännu saknas i i18n/en.json. Kör: python3 scripts/i18n-keys.py"""
 import json, re, os, subprocess
 
-core = open("src/js/01-core.js").read()
+core = open("src/glas.js", encoding="utf8").read()
 start = core.index("const P=[")
 names = json.loads(subprocess.check_output(["node", "-e",
     "const P=" + core[start + 8:core.index("\n];", start) + 2] + ";console.log(JSON.stringify(P.map(p=>p.name)))"]))

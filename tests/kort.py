@@ -66,10 +66,10 @@ with sync_playwright() as p:
     pg.select_option("#koD", "dry-martini")
     t = pg.inner_text("#koDrink")
     ok("48 cl gin" in t and "8 cl torr vermouth" in t and "till 8 gäster" in t, "drinken räknas om: " + t)
-    ok(pg.locator("[data-koglas]").count() == 1, "glaset till drinken erbjuds när det inte står på bordet")
+    ok(pg.locator("#koDrink [data-koglas]").count() == 1, "glaset till drinken erbjuds när det inte står på bordet")
     fore = pg.inner_text("#tTotal")
-    pg.click("[data-koglas]")
-    ok(pg.is_checked("#tr-drink") and pg.inner_text("#tTotal") != fore and pg.locator("[data-koglas]").count() == 0, "glaset ställs på bordet")
+    pg.click("#koDrink [data-koglas]")
+    ok(pg.is_checked("#tr-drink") and pg.inner_text("#tTotal") != fore and pg.locator("#koDrink [data-koglas]").count() == 0, "glaset ställs på bordet")
     ok("3 sidor på A4" in pg.inner_text("#koSidor"), pg.inner_text("#koSidor"))
     foto(pg, "kort-dator", "#kort")
 
@@ -155,6 +155,19 @@ with sync_playwright() as p:
     ok(not re.search(r"[åäö]", re.sub(r"[A-ZÅÄÖ][a-zåäö]+ (?:Tumbler|Champagneflöjt|Highball|Cocktailglas)", "", t)), "svensk text på engelska: " + str(re.findall(r".{0,30}[åäö].{0,30}", t)[:3]))
     ok([x[1] for x in glasen(pg)] == ["#b0392a", "#dcbc6c", "#8a2435"], "rätt glas på engelska: " + json.dumps(glasen(pg)))
     foto(pg, "kort-mobil", "#kort")
+    b.close()
+
+    # ---------- Version 67: glasen menyn behöver, whisky (förr åts den upp av regeln för "sky") och karaffen med samma vin som glasen ----------
+    b, pg = sida(p)
+    ga(pg, "dukning/"); pg.fill("#menuIn", "fisk och vitt vin för fyra"); pg.click("#menuGo"); pg.wait_for_timeout(300)
+    pg.fill("#koM", "Löjrom, champagne\nTorsk, vitt vin\nTryffel, whisky\nEntrecote med rödvinssky"); pg.wait_for_timeout(300)
+    ok([x[1] is not None for x in glasen(pg)] == [True, True, True, False], "whisky ska få ett glas och en sky inget: " + json.dumps(glasen(pg)))
+    ok(pg.locator("#koFram button").count() == 2, "bubbel och whisky saknar glas på bordet: " + pg.inner_text("#koFram"))
+    pg.locator("#koFram button").first.click(); pg.wait_for_timeout(200)
+    ok(pg.evaluate("!!document.activeElement.closest('#koFram')"), "markören ska stå på nästa knapp"); pg.locator("#koFram button").first.click(); pg.wait_for_timeout(200)
+    ok(pg.locator("#koFram button").count() == 0 and pg.evaluate("document.activeElement.id") == "koM", "alla glas framme: markören till menyn")
+    on = pg.evaluate("[...document.querySelectorAll('[data-tr]')].filter(x=>x.checked).map(x=>x.dataset.tr)")
+    ok({"bubbel", "avec"} <= set(on) and "karaff" not in on, f"glasen ska stå på bordet: {on}")
     b.close()
 
     # ---------- Kortet med QR-kod till inbjudan ----------

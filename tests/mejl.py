@@ -7,7 +7,7 @@ subprocess.run(["node", "scripts/mejl.mjs"], cwd=R, check=True, capture_output=T
 fel = []
 
 shop = {
-    "orderbekraftelse.liquid": ["{{ order_name }}", "subtotal_line_items", "{{ total_price | money }}", "{{ order_status_url }}", "?angra=", "14 dagars ångerrätt"],
+    "orderbekraftelse.liquid": ["{{ order_name }}", "subtotal_line_items", "{{ total_price | money }}", "{{ order_status_url }}", "?angra=", "14 dagars ångerrätt", "reklamera i tre år", "frånträder mitt avtal", "Returen kostar", "organisationsnummer", "www.arn.se"],
     "leveransbesked.liquid": ["fulfillment.fulfillment_line_items", "fulfillment.tracking_urls"],
     "order-avbruten.liquid": ["{{ order_name }}"],
     "aterbetalning.liquid": ["{{ amount | money }}", "refund_line_items"],
@@ -21,6 +21,9 @@ for f, need in shop.items():
     for n in need:
         if n not in s:
             fel.append(f"{f}: saknar {n}")
+for f in os.listdir(M):
+    if f.endswith((".liquid", ".html")) and re.search(r"\[\[\w+:", open(os.path.join(M, f), encoding="utf8").read()):
+        fel.append(f"{f}: en växel ur butik.json blev kvar")
 for f in news:
     s = open(os.path.join(M, f), encoding="utf8").read()
     if "{% unsubscribe_url %}" not in s:

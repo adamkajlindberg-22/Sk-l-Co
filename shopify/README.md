@@ -1,6 +1,6 @@
 # Shopify
 
-Sajten är förberedd för Shopify som handelsmotor (headless). Så länge `SHOPIFY` i `src/js/01-core.js` är tomt körs visningsversionen med priserna i `P`. När den är ifylld hämtas pris, jämförpris och lagerstatus från Shopify, och kassan är Shopifys egen.
+Sajten är förberedd för Shopify som handelsmotor (headless). Allt ställs in i `butik.json` i roten. Så länge `shopify.domain` är tomt gäller priserna i `src/glas.js` och kassan är en visning. När den är ifylld hämtas pris, jämförpris och lagerstatus från Shopify, och kassan är Shopifys egen.
 
 ## Vilken sorts butik
 
@@ -13,7 +13,7 @@ Sajten är förberedd för Shopify som handelsmotor (headless). Så länge `SHOP
 
 Att ställa in i den riktiga butiken innan den öppnar:
 
-- **Frakt:** sajten säger 39 kr till paketskåp, 49 kr till ombud, 89 kr hem och fri frakt från 799 kr (`SHIP` i 01-core.js). Butiken har i dag Normal 65 kr och Express 99 kr. Kassans priser gäller, så de måste vara lika.
+- **Frakt:** sajten säger 39 kr till paketskåp, 49 kr till ombud, 89 kr hem och fri frakt från 799 kr (`frakt` i `butik.json`). Butiken har i dag Normal 65 kr och Express 99 kr. Kassans priser gäller, så de måste vara lika.
 - **Moms:** ingen moms räknas i butiken än. Ställ in svensk moms när företaget är momsregistrerat. Priserna är redan inklusive moms.
 - **Betalning, lösenord:** slå på betalning och ta bort lösenordet.
  Ta bort allt med taggen `exempel` innan riktiga glas säljs.
@@ -24,21 +24,22 @@ Att ställa in i den riktiga butiken innan den öppnar:
 2. Lägg in exempelglasen: Produkter, Importera, filen `shopify/produkter.csv`. De kommer som utkast. Sätt dem till aktiva.
 3. Slå på testbetalningen under Inställningar, Betalningar.
 4. Installera kanalen Headless, skapa en storefront och publicera produkterna dit. Kopiera den publika token (public access token), aldrig den privata. Den behövs, eftersom en butik med lösenord är låst för frågor utan token.
-5. Fyll i `SHOPTEST` i `src/js/01-core.js` med adressen och den publika token. Bygg och publicera.
+5. Fyll i `testbutik` i `butik.json` med adressen och den publika token. Bygg och publicera. `npm run priser -- --test` säger direkt om glasen når fram.
 6. Öppna sajten med `?testbutik` sist i adressen. Då gäller testbutikens priser, lager och kassa i den fliken. Vanliga besökare märker inget. `?testbutik=av` stänger av.
 
 ## Koppla på den riktiga butiken
 
 1. Skapa butiken och lägg in de riktiga glasen. Metafälten finns under Inställningar, Anpassade data, Produkter, med namnrymden `skal` (volym, hojd, diameter, antal, material med flera). Saknas de hoppar importen över dem.
 2. Installera kanalen Headless, skapa en storefront och kopiera den publika token.
-3. Fyll i `SHOPIFY` i `src/js/01-core.js`:
-   ```js
-   const SHOPIFY={domain:"skal-co.myshopify.com",token:"<publik storefront-token>",version:"2026-10"};
+3. Fyll i `shopify` i `butik.json`:
+   ```json
+   "shopify": { "domain": "skal-co.myshopify.com", "token": "<publik storefront-token>", "version": "2026-10" }
    ```
    Shopify ger ut en ny version varje kvartal och stöder varje version i minst ett år. Byt till den senaste ungefär en gång om året.
    Storefront-token är publik och får ligga i koden. Privata token och Admin-nycklar får aldrig ligga i det här repot.
 4. Publicera produkterna till kanalen Headless. Ett glas som inte finns där visas som "Slut just nu" och går inte att köpa.
-5. Kör `npm run build`, `npm run test:all` och `npm run lansering`.
+5. Kör `npm run priser`, `npm run build`, `npm run test:all` och `npm run lansering`.
+6. När allt under Måste göras är klart: sätt `"lanserad": true` i `butik.json`. Då försvinner allt som säger visningsversion, och bygget stannar om något exempel är kvar.
 
 ## Så hänger det ihop
 
@@ -46,13 +47,18 @@ Att ställa in i den riktiga butiken innan den öppnar:
 - Gravyr och presentinslagning säljs som egna produkter med handle `gravyr` och `presentinslagning`. Provlådan heter `provlada`. Gravyrtexten följer med som radattribut.
 - Saknas en produkt i Shopify stoppas kassan med ett tydligt meddelande. Varukorgen finns kvar.
 - Betalning, moms, frakt och orderbekräftelse sköts av Shopify. Kontrollera vilka betalsätt som finns för Sverige (kort, Klarna, Apple Pay, Google Pay, Swish via app) när butiken skapas.
-- Fraktpriserna som sajten visar i varukorgen och som glassommelieren svarar med står i `SHIP` i `src/js/01-core.js`. Sätt dem till samma priser som i Shopify.
+- Fraktpriserna som sajten visar i varukorgen och som glassommelieren svarar med står under `frakt` i `butik.json`. Sätt dem till samma priser som i Shopify.
+- **Priserna på två ställen.** Besökaren ser alltid Shopifys pris, men Google och delade länkar läser sidan som den byggdes. Kör `npm run priser` och `npm run build` när du har ändrat priser eller lager i Shopify. `npm run priser -- --prova` visar bara vad som skiljer. Kommandot säger också till om ett glas saknas i Shopify eller om gravyren kostar olika.
 - Efter köpet frågar sajten Shopify om varukorgen är betald. Då töms varukorgen här, och glasen och köpet läggs i Mitt glasskåp. Ordernumret finns bara i Shopifys orderbekräftelse.
 - `tests/shopify.py` testar kopplingen mot en låtsasbutik.
 
 ## Innan något säljs
 
-Exempelglasen ska bytas mot leverantörens verifierade produktdata. Vikt, bly, ursprung och diskmaskinstålighet gissas aldrig. Diskmaskin anges som egenskapen `diskmaskin` (ja) eller `handdisk` (nej). Saknas båda visar sajten att uppgiften saknas.
+Exempelglasen ska bytas mot leverantörens verifierade produktdata (`npm run glas`, se `glas/README.md`). Vikt, bly, ursprung och diskmaskinstålighet gissas aldrig. Diskmaskin anges som egenskapen `diskmaskin` (ja) eller `handdisk` (nej). Saknas båda visar sajten att uppgiften saknas.
+
+## EU:s meddelande om reklamationsrätten
+
+Regeringen har föreslagit att butiker ska visa EU:s färdiga meddelande från den 1 maj 2027. Filerna finns hos EU-kommissionen (sök på "EU notice on legal guarantee", vektorfiler). Lägg den svenska som `docs/assets/eu/reklamation-sv.svg` och den engelska som `reklamation-en.svg`, i färg och utan att ändra något. Då visas de av sig själva på produktsidan, i kassan och i villkoren.
 
 ## Mejl
 

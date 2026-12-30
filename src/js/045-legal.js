@@ -21,10 +21,10 @@ function track(name,params={}){
 
 /* Google Tag Manager. Lämnas tomt tills ett konto finns. Fyll i till exempel "GTM-ABC1234".
    GTM laddas bara efter ja i samtyckesrutan. Annonslagring är alltid nekad (Consent Mode v2). */
-const GTM_ID="";
+const GTM_ID={{js_gtm}};
 /* Adressen som tar emot en ånger (namn, order, e-post, tidpunkt) och mejlar kunden ett kvitto. Tom i visningsversionen:
    då visas kvittot men inget skickas. Får bara vara en https-adress som svarar med 2xx när ångern är sparad. */
-const ANGER_URL="";
+const ANGER_URL={{js_anger}};
 let gtmLoaded=false;
 function gtag(){window.dataLayer=window.dataLayer||[];window.dataLayer.push(arguments)}
 function loadGTM(){
@@ -51,12 +51,12 @@ document.addEventListener("click",e=>{
 
 /* ---------- Ångerfunktion ---------- */
 function openAnger(orderId){
-  const open=S.orders.filter(o=>!o.withdrawn&&Date.now()-o.ts<60*864e5);
-  openModal(`<div class="co"><span class="mono">Ångerrätt</span><h2 style="margin:8px 0 10px">Ångra ett köp.</h2><p class="lead" style="font-size:17px">Du har 14 dagars ångerrätt enligt lag. 60 dagars öppet köp är ett exempel i visningsversionen. Fyll i uppgifterna, så får du ett kvitto direkt.</p>
+  const open=S.orders.filter(o=>!o.withdrawn&&Date.now()-o.ts<Math.max(60,OPPET+14)*864e5);
+  openModal(`<div class="co"><span class="mono">Ångerrätt</span><h2 style="margin:8px 0 10px">Ångra ett köp.</h2><p class="lead" style="font-size:17px">Du har 14 dagars ångerrätt enligt lag. [[v:60 dagars öppet köp är ett exempel i visningsversionen. |[[oppet:Hos oss har du {{oppetdagar}} dagars öppet köp. |]]]]Fyll i uppgifterna, så får du ett kvitto direkt.</p>
   <form id="angerForm" novalidate style="display:grid;gap:10px;margin-top:16px;max-width:520px">
     <label class="note" style="margin:0" for="aName">Ditt namn</label><input class="field" id="aName" autocomplete="name" required>
     <label class="note" style="margin:0" for="${open.length?"aOrder":"aOrderTxt"}">Vilket köp</label>
-    ${open.length?`<select class="field" id="aOrder">${open.map(o=>`<option value="${esc(o.id)}" ${o.id===orderId?"selected":""}>${esc(o.id)}, ${fmtDate(o.ts)}, ${kr(o.total)}</option>`).join("")}<option value="">Annat ordernummer</option></select>`:""}
+    ${open.length?`<select class="field" id="aOrder" data-notr>${open.map(o=>`<option value="${esc(o.id)}" ${o.id===orderId?"selected":""}>${esc(o.id)}, ${inLang(fmtDate(o.ts))}, ${inLang(kr(o.total))}</option>`).join("")}<option value="">${inLang("Annat ordernummer")}</option></select>`:""}
     <input class="field" id="aOrderTxt" placeholder="Ordernummer, till exempel SK123456" ${open.length?"hidden":""} aria-label="Ordernummer">
     <fieldset style="border:0;display:grid;gap:6px"><legend class="note" style="margin:0 0 6px">Hur vill du få bekräftelsen?</legend>
       <label class="radio"><input type="radio" name="aForm" value="mail" checked> Med e-post</label>
@@ -88,7 +88,7 @@ function openAnger(orderId){
         const pts=Math.min(S.points||0,o.pts!=null?o.pts:Math.floor((o.total-(o.ship||0))/10));if(pts>0)addPoints(-pts,"Ångrat köp "+o.id);
         save()}
       track("refund_request",{transaction_id:oid});
-      const receipt=`Bekräftelse på ånger\nSKÅL & CO AB\n\nNamn: ${name}\nOrder: ${oid}\nÅngern mottogs: ${stamp}\n\nSkicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka.\n\n${ANGER_URL?"":"(Visningsversion. Inget köp har gjorts.)"}`;
+      const receipt=`Bekräftelse på ånger\n${FNAMN}\n\nNamn: ${name}\nOrder: ${oid}\nÅngern mottogs: ${stamp}\n\nSkicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka.\n\n${ANGER_URL?"":"(Visningsversion. Inget köp har gjorts.)"}`;
       let link="";if(form==="fil"){try{link=URL.createObjectURL(new Blob([receipt],{type:"text/plain;charset=utf-8"}))}catch(err){}}
       $("#mbody").innerHTML=`<div class="co"><span class="mono">Kvitto</span><h2 style="margin:8px 0 12px">Ångern är mottagen.</h2><p class="lead" style="font-size:17px">Vi tog emot din ånger för order ${esc(qn(oid))} den ${esc(qn(stamp))}.</p><p style="color:var(--ink2);margin-top:10px">Skicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka.</p>
       <p class="note">${form==="mail"?`Bekräftelsen skickas till ${esc(qn(mail))}.${ANGER_URL?"":" Visningsversion: inget e-postmeddelande skickas."}`:"Spara kvittot som fil nedan."}</p>

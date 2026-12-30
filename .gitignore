@@ -7,3 +7,8 @@ __pycache__/
 # Skapas av scripts/brand-social.py
 brand/*.zip
 
+
+# Leverantörens fil och bilder. Repot är publikt
+glas/*
+!glas/README.md
+!glas/mall.csv

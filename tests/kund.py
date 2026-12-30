@@ -71,17 +71,17 @@ def journey(b, name, vp, lang="sv"):
     q = round(tot / price)
     check(tot == q * price, f"{tag}: summan ska följa antalet ({q} x {price}), gav {tot}")
     check(tot >= FREE and num(pg.inner_text("#ship")) is None, f"{tag}: över {FREE} kr ska det stå fri frakt, gav {pg.inner_text('#ship')!r}")
-    # Högst 24 av samma vara, även när man lägger till från produktsidan igen
+    # Högst 48 av samma vara, även när man lägger till från produktsidan igen
     pg.keyboard.press("Escape")
     pg.wait_for_timeout(300)
     if pg.evaluate("document.querySelector('#modal').classList.contains('open')"):
-        for _ in range(24):
+        for _ in range(48):
             pg.click("#qPlus")
         pg.click("#pAdd")
         pg.wait_for_timeout(400)
         qn = pg.evaluate("JSON.parse(localStorage.getItem('skal-cart')||'[]')[0]?.q")
-        check(qn == 24, f"{tag}: högst 24 av samma glas i varukorgen, gav {qn}")
-        for _ in range(24 - q):
+        check(qn == 48, f"{tag}: högst 48 av samma glas i varukorgen, gav {qn}")
+        for _ in range(48 - q):
             pg.locator("#lines [data-q$='~-1']").first.click()
             pg.wait_for_timeout(60)
         check(num(pg.inner_text("#total")) == q * price, f"{tag}: minus ska räkna ner summan")

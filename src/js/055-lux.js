@@ -126,7 +126,7 @@ const LB=(()=>{
 function productShots(p){return [
   {src:imgBig(p),low:img(p),thumb:img(p,true),alt:p.name},
   ...(p.gallery||[]).map((u,i)=>({src:u,thumb:u,alt:p.name+", bild "+(i+2)})),
-  {src:"assets/s-ask-2200.webp",thumb:"assets/s-ask-800.webp",alt:"Så packas det"}]}
+  ...(LIVE?[]:[{src:"assets/s-ask-2200.webp",thumb:"assets/s-ask-800.webp",alt:"Så packas det"}])]}
 function shotIndex(){return pState.shot}
 function luxStage(){
   const st=$("#mstage"),p=byId[pState.id];if(!st||!p||pState.tab!=="foto")return;

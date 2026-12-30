@@ -1,0 +1,26 @@
+{
+  "lanserad": false,
+  "adress": "https://adamkajlindberg-22.github.io/Sk-l-Co/",
+  "foretag": {
+    "namn": "SKÅL & CO AB",
+    "orgnr": "559000-0000",
+    "moms": "SE559000000001",
+    "gata": "Exempelgatan 1",
+    "ort": "111 11 Stockholm",
+    "epost": "hej@skalochco.se",
+    "telefon": "08 000 00 00",
+    "oppettider": "Vardagar 9 till 17"
+  },
+  "frakt": { "paketskap": 39, "ombud": 49, "hem": 89, "frittFran": 799 },
+  "leveransdagar": { "A": [2, 4], "B": [3, 5], "C": [4, 7] },
+  "tillval": { "gravyr": 149, "inslagning": 49 },
+  "betalsatt": ["Kort", "Apple Pay", "Google Pay", "Swish", "Klarna"],
+  "loften": { "krossgaranti": null, "oppetKopDagar": null, "returavgift": null, "returFriFran": null },
+  "shopify": { "domain": "", "token": "", "version": "2026-10" },
+  "testbutik": { "domain": "m1gd4x-4v.myshopify.com", "token": "" },
+  "ta_emot_anger": "",
+  "ta_emot_nyhetsbrev": "",
+  "google_tag_manager": "",
+  "provlada": false,
+  "skalpoang": false
+}

@@ -1,10 +1,11 @@
 // Bygger mejlen i shopify/mejl/: Liquid-mallar för Shopifys aviseringar,
 // HTML för utskick (Klaviyo) och förhandsvisningar med exempeldata.
 // Kör: node scripts/mejl.mjs   (SITE=https://... byter domän för länkar och bilder)
+import { B, fyll } from "./butik.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
-const SITE = (process.env.SITE || "https://adamkajlindberg-22.github.io/Sk-l-Co/").replace(/\/?$/, "/");
+const SITE = B.adress;
 const OUT = "shopify/mejl";
 const PREV = OUT + "/forhandsvisning";
 fs.mkdirSync(PREV, { recursive: true });
@@ -148,6 +149,14 @@ const sampleItems = list => list.map(x => item(asset(x.img), x.t, x.m, x.pr)).jo
 /* ---------- Mejl som Shopify skickar ---------- */
 const T = {};
 
+// Efter ett köp på nätet ska kunden få villkoren i en form som går att spara, inte bara som länk (distansavtalslagen 2 kap. 4 §). Returpriset kommer ur butik.json
+const koptext = () => boxTitle("Det här gäller för köpet") + [
+  "<b>Skicka tillbaka.</b> Skicka glasen inom 14 dagar efter att du ångrat dig. [[returfri:Returen kostar 0 kr när ordern var över {{returfri}}, annars {{returavgift}}.|Returen kostar {{returavgift}}.]] Vi betalar tillbaka inom 14 dagar från att vi fick veta det, men får vänta tills glasen har kommit tillbaka. Ångrar du hela köpet får du också tillbaka frakten, räknad som vårt billigaste leveranssätt. Har glasen använts mer än vad som behövs för att pröva dem kan vi göra ett avdrag. Glas med gravyr omfattas normalt inte av ångerrätten.",
+  "<b>Om något är fel.</b> Du har rätt att reklamera i tre år från att du fick glasen. Svara på det här mejlet, gärna med en bild. Blir vi inte överens kan du vända dig till Allmänna reklamationsnämnden, www.arn.se.",
+  "<b>Ångerblankett.</b> Vill du hellre skriva själv, svara på det här mejlet med: Jag meddelar härmed att jag frånträder mitt avtal om köp av följande varor. Skriv varorna, dagen du beställde eller fick dem, ordernummer, namn och adress.",
+  "<b>Säljare.</b> {{namn}}, organisationsnummer {{orgnr}}, {{gata}}, {{ort}}. {{epost}}, {{telefon}}.",
+].map((t, i, L) => small(fyll(t, "scripts/mejl.mjs"), `color:${C.ink}` + (i === L.length - 1 ? ";margin:0" : ""))).join("");
+
 T["orderbekraftelse"] = {
   kind: "shopify", name: "Orderbekräftelse", shopify: "Orderbekräftelse",
   subject: "Tack för din beställning {{ order_name }}",
@@ -171,6 +180,7 @@ ${sums(
 ${v(`{% if shipping_address %}${rule("32px 0 24px")}${eyebrow("Levereras till")}${p("{{ shipping_address.name }}<br>{{ shipping_address.address1 }}{% if shipping_address.address2 != blank %}<br>{{ shipping_address.address2 }}{% endif %}<br>{{ shipping_address.zip }} {{ shipping_address.city }}", "margin:0")}{% endif %}`,
   `${rule("32px 0 24px")}${eyebrow("Levereras till")}${p("Maja Lind<br>Exempelvägen 4<br>123 45 Stockholm", "margin:0")}`)}
 ${box(`${boxTitle("Ångra köpet")}${small("Du har 14 dagars ångerrätt från dagen du tar emot glasen. Vill du ångra köpet gör du det enklast med länken nedan, så får du ett kvitto direkt.", "color:" + C.ink)}${small(`${a("Ångra avtalet här", link("?angra=") + v("{{ order_name | url_encode }}", "%231042"))}&nbsp;&nbsp;·&nbsp;&nbsp;${a("Köpvillkor", link("villkor/"))}`, "margin:0")}`)}
+${box(koptext())}
 ${space(28)}
 ${small(`Medan du väntar: ${a("så tar du hand om dina glas", link("journal/skota-glas/"))}.`, "margin:0")}
 `,
@@ -262,7 +272,7 @@ ${p(hejShop())}
 ${p("Nu sparas det du gör hos oss på ett ställe, så att du hittar det igen på telefonen och datorn.")}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 28px;border-bottom:1px solid ${C.line}">
 ${row("Mitt glasskåp", "Spara glas du gillar, listor och dukningar.")}
-${row("Dina köp", "Följ beställningar och ångra ett köp direkt.")}
+${row("Dina köp", "Se vad du har köpt och ångra ett köp direkt. Spårningen kommer i ett eget mejl.")}
 ${row("I kväll", "Lägg in glasen du har, så säger vi vilket du tar fram till drycken.")}
 </table>
 ${button("Till Mitt glasskåp", link("glasskap/"))}

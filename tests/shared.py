@@ -24,6 +24,11 @@ with sync_playwright() as p:
     st=json.loads(pg.evaluate("localStorage.getItem('skal-glasskap-v1')"));L=[l for l in st['lists'] if l.get('pub')][0];print("lista",L)
     pg.evaluate(f"window.__fset('listor/{L['pub']}/kopt/vitvin',{{name:'Moster Eva',ts:1}})")
     pg.goto(f"http://localhost:8765/#lista-{L['pub']}");pg.wait_for_timeout(800);pg.screenshot(path='tests/out/shared-lista.png',full_page=True)
+    # ägaren kan ta bort en markering, och dela från listan
+    pg.evaluate(f"window.__fset('listor/{L['pub']}/kopt/{L['items'][0]}',{{name:'Fel person',ts:1}})");pg.wait_for_timeout(300)
+    n0=pg.locator("[data-lvundo]").count();assert n0>=1,"ägaren ska kunna ångra ett köpt glas"
+    pg.click("[data-lvundo]");pg.wait_for_timeout(400);assert pg.locator("[data-lvundo]").count()==n0-1 and not pg.evaluate(f"(window.__fdb.data.listor['{L['pub']}'].kopt||{{}})['{L['items'][0]}']"),"markeringen ska vara borta"
+    pg.evaluate("navigator.clipboard.writeText=t=>{window.__kop=t;return Promise.resolve()}");pg.click("[data-lvshare]");pg.wait_for_timeout(300);assert L['pub'] in (pg.evaluate("window.__kop")or""),"Dela listan ska ge länken"
     pg.evaluate("location.hash='dukning'");pg.wait_for_timeout(600);pg.click('#tShare');pg.wait_for_timeout(800)
     bid=pg.evaluate("location.hash")[6:];print("bord",bid)
     pg.evaluate(f"window.__fset('bord/{bid}/rost/u2',{{name:'Sara',v:-1,c:'Ta coupe i stället för flöjt',ts:2}})");pg.wait_for_timeout(300)

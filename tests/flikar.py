@@ -65,7 +65,7 @@ with sync_playwright() as p:
         g = page(c, "handla/")
         check(g.locator("#products .card").count() > 5, f"{namn}: butiken är tom")
         if namn == "tomma delar":
-            check(g.inner_text("#badge") == "26", f"{namn}: varukorgen ska ha 1 + 1 + 24 varor, har {g.inner_text('#badge')}")
+            check(g.inner_text("#badge") == "50", f"{namn}: varukorgen ska ha 1 + 1 + 48 varor, har {g.inner_text('#badge')}")
         for u in ("glasskap/", "glasguiden/", "present/", "upptack/", "brollop/", ""):
             g.goto(B + u, wait_until="load"); g.wait_for_timeout(200)
         g.goto(B + "glas/humle/", wait_until="load"); g.wait_for_timeout(400); g.click("#pAdd"); g.wait_for_timeout(200)
