@@ -113,6 +113,12 @@ with sync_playwright() as p:
         pg.click("#cartBtn"); pg.wait_for_timeout(400); check(pg.locator("[data-shipadd]").count() == 1, pg.inner_text("#ship"))
         pg.click("[data-shipadd]"); pg.wait_for_timeout(400)
         check(("fri frakt till ombud" if sv else "free") in pg.inner_text("#ship").lower() and len(korg(pg)) == 2, pg.inner_text("#ship"))
+        # Gravyr och inslagning i varukorgen och ångern, på sidans språk
+        pg.evaluate("localStorage.setItem('skal-cart',JSON.stringify([{id:'coupe',q:1,grav:'Till Eva',wrap:true}]))"); pg.goto(B + "om/"); pg.wait_for_timeout(400); pg.click("#cartBtn"); pg.wait_for_timeout(300)
+        t = pg.inner_text("#lines"); check(("gravyr" in t and "presentinslagning" in t) if sv else ("engraving" in t and "gift wrapping" in t and "gravyr" not in t), t)
+        pg.goto(B + "glasskap/"); pg.wait_for_timeout(400); pg.click(".gkd-tabs [data-gtab=kop]"); pg.wait_for_timeout(200); pg.click(".ord [data-anger]"); pg.wait_for_timeout(300)
+        t = pg.evaluate("document.querySelector('#aOrder').selectedOptions[0].textContent"); check("SK1042" in t and "699" in t, t)
+        t = pg.evaluate("[...document.querySelector('#aOrder').options].pop().textContent"); check(t == ("Annat ordernummer" if sv else "Another order number"), t)
         miss = pg.evaluate("[...(window.__i18nMiss||[])].filter(x=>/[åäö]| (?:och|du|att|en|med|glas) /i.test(x.replace(/SKÅL/g,'')))") if mobil else []
         check(not miss, f"saknar engelska: {miss}")
         check(not fel, fel); c.close(); print(namn, "ok")

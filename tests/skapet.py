@@ -151,7 +151,7 @@ with sync_playwright() as p:
     t = g.inner_text("#gkTn")
     check("Your cabinet." in t and "Coffee cup" in t and "Mormors glas" in t and "9 GLASSES" in t.upper(), "engelska: " + t[:400])
     g.click("[data-sk^='eget:Mormors']"); g.wait_for_timeout(300)
-    check("The shape suits whisky." in g.inner_text(".sk-kort"), "engelska kortet: " + g.inner_text(".sk-kort"))
+    check("The shape suits: whisky." in g.inner_text(".sk-kort"), "engelska kortet: " + g.inner_text(".sk-kort"))
     g.click("[data-skopen]"); g.wait_for_timeout(300)
     check("What do you have at home?" in g.inner_text("#gkTn") and g.get_attribute("[data-skadd='flojt']", "aria-label").startswith("Add "), "engelska formerna")
     c.close()

@@ -73,6 +73,8 @@ async function gOpen(code,isNew){
     G={code,meta,folk:{},deck:(meta.deck||[]).map(id=>byId[id]).filter(Boolean).map(p=>({p})),i:0,ready:false,hearts:new Set()};
     S.rooms=[{code,name:meta.name,theme:meta.theme,ts:Date.now()},...(S.rooms||[]).filter(r=>r.code!==code)].slice(0,10);save();
     history.replaceState(null,"",urlFor("rum-"+code));
+    /* Formuläret låg långt ner på mobil. Korten ligger överst */
+    scrollTo({top:0,behavior:"instant"});
     G.off=rt.onValue(rt.ref("rum/"+code),snap=>{
       if(!G||G.code!==code)return;const v=snap.val()||{};G.meta=v.meta||G.meta;G.folk=v.folk||{};
       if(!G.ready){const mv=(G.folk[uid]&&G.folk[uid].votes)||{};G.i=G.deck.findIndex(c=>mv[c.p.id]==null);if(G.i<0)G.i=G.deck.length;G.ready=true;setSwMode("group")}
@@ -120,7 +122,7 @@ function drawGroupPanel(){
 }
 function gDone(){
   if(!G)return;const st=gStats(),wait=st.people.filter(f=>!f.me&&G.deck.some(c=>f.votes[c.p.id]==null));
-  $("#sprog").style.width="100%";
+  $("#sprog").style.width="100%";$("#deck").classList.add("fin","g-fin");
   $("#deck").innerHTML=`<div class="scard g-done" style="cursor:default"><div><span class="mono">Du är klar</span><h3>${st.matches.length?(st.matches.length===1?"Ni matchar på ett glas.":"Ni matchar på "+st.matches.length+" glas."):st.n<2?"Nu väntar vi på fler.":"Inga gemensamma favoriter än."}</h3><p>${wait.length?esc(wait.map(f=>qn(f.name.split(" ")[0])).join(", "))+" swipear fortfarande. Listan uppdateras direkt.":st.n<2?"Bjud in någon så ser ni vad ni har gemensamt.":"Alla är klara. Se listan bredvid."}</p>${st.n<2?'<button class="btn btn-ink" data-ginvite>Bjud in</button>':""}</div></div>`;
   renderGroupPanel();
 }

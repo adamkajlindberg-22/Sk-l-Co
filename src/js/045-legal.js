@@ -56,7 +56,7 @@ function openAnger(orderId){
   <form id="angerForm" novalidate style="display:grid;gap:10px;margin-top:16px;max-width:520px">
     <label class="note" style="margin:0" for="aName">Ditt namn</label><input class="field" id="aName" autocomplete="name" required>
     <label class="note" style="margin:0" for="${open.length?"aOrder":"aOrderTxt"}">Vilket köp</label>
-    ${open.length?`<select class="field" id="aOrder">${open.map(o=>`<option value="${esc(o.id)}" ${o.id===orderId?"selected":""}>${esc(o.id)}, ${fmtDate(o.ts)}, ${kr(o.total)}</option>`).join("")}<option value="">Annat ordernummer</option></select>`:""}
+    ${open.length?`<select class="field" id="aOrder" data-notr>${open.map(o=>`<option value="${esc(o.id)}" ${o.id===orderId?"selected":""}>${esc(o.id)}, ${inLang(fmtDate(o.ts))}, ${inLang(kr(o.total))}</option>`).join("")}<option value="">${inLang("Annat ordernummer")}</option></select>`:""}
     <input class="field" id="aOrderTxt" placeholder="Ordernummer, till exempel SK123456" ${open.length?"hidden":""} aria-label="Ordernummer">
     <fieldset style="border:0;display:grid;gap:6px"><legend class="note" style="margin:0 0 6px">Hur vill du få bekräftelsen?</legend>
       <label class="radio"><input type="radio" name="aForm" value="mail" checked> Med e-post</label>

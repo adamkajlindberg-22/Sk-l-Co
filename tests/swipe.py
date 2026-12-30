@@ -146,5 +146,24 @@ with sync_playwright() as p:
         c.close()
     b.close()
 
+# Version 67: ett snabbt snärt räcker, ett långsamt kort drag gör det inte, och rundan ligger kvar när sidan laddas om
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
+    c = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, service_workers="block"); pg = c.new_page()
+    pg.goto(B + "upptack/", wait_until="networkidle"); pg.wait_for_timeout(700)
+    kort = '.scard[data-top="true"]'; antal = lambda: pg.evaluate("JSON.parse(sessionStorage.getItem('skal-svep')||'{\"l\":[]}').l.length")
+
+    def dra(dx, dy, ms):
+        r = pg.locator(kort).bounding_box(); x, y = r["x"] + r["width"] / 2, r["y"] + r["height"] / 2
+        pg.mouse.move(x, y); pg.mouse.down()
+        for k in (1, 2, 3): pg.mouse.move(x + dx * k / 3, y + dy * k / 3); pg.wait_for_timeout(ms / 3)
+        pg.mouse.up(); pg.wait_for_timeout(450)
+    dra(70, 4, 15); check(antal() == 1, "ett snabbt snärt ska räknas")
+    dra(50, 4, 700); check(antal() == 1, "ett kort och långsamt drag ska inte räknas")
+    dra(-160, 0, 300); check(antal() == 2, "ett långt drag ska räknas")
+    n = pg.get_attribute(kort, "aria-label"); pg.reload(wait_until="networkidle"); pg.wait_for_timeout(500)
+    check(pg.get_attribute(kort, "aria-label") == n and antal() == 2, "rundan ska ligga kvar när sidan laddas om")
+    c.close(); b.close()
+
 check(not errs, "fel i konsolen: " + " | ".join(errs[:5]))
 print("swipe ok")

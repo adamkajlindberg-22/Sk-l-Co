@@ -348,7 +348,7 @@ $("#checkout").addEventListener("click",()=>{
     ${/* Betaltjänstlagen 7 a kap: ett sätt att betala på kredit får inte ligga först eller vara förvalt */[["kort","Kort, Apple Pay eller Google Pay"],["swish","Swish"],["klarna","Klarna, betala senare"]].map((o,i)=>`<label class="radio"><input type="radio" name="pay" value="${o[0]}" ${i===0?"checked":""}> ${o[1]}</label>`).join("")}
   </div><div>
     <div class="co-ord"><h3>Din order</h3><button type="button" class="linkbtn" id="coBack">Ändra varukorgen</button></div>
-    ${cart.map(l=>`<div class="co-row"><span>${l.q} × ${l.id==="provlada"?"Provlåda":esc(byId[l.id].name)}</span><span>${kr(unit(l)*l.q)}</span></div>`).join("")}
+    ${cart.map(l=>`<div class="co-row"><span><span>${l.q} × ${l.id==="provlada"?"Provlåda":esc(byId[l.id].name)}</span>${l.grav?`<small>gravyr: ”${esc(qn(l.grav))}”</small>`:""}${l.wrap?"<small>presentinslagning</small>":""}</span><span>${kr(unit(l)*l.q)}</span></div>`).join("")}
     <div class="co-row"><span>Frakt</span><span id="coShip">${DEL[0][2]?kr(DEL[0][2]):"Fri frakt"}</span></div>
     <div class="co-row co-sum" aria-live="polite"><b>Totalt</b><b id="coTotal">${kr(t+DEL[0][2])}</b></div>
     ${sups.size>1?`<p class="split" style="margin:0 0 12px">Kommer i ${sups.size} paket, med spårning för varje.</p>`:""}
@@ -362,7 +362,8 @@ $("#checkout").addEventListener("click",()=>{
   $$("#coAddr input").forEach(i=>i.disabled=true);
   /* Det man skrivit ligger kvar om man råkar stänga kassan. Det sparas bara så länge fliken är öppen */
   $$("#coForm .field").forEach(i=>{if(coKeep[i.id])i.value=coKeep[i.id]});
-  $("#coForm").addEventListener("input",e=>{if(e.target.id)coKeep[e.target.id]=e.target.value});
+  $("#coForm").addEventListener("input",e=>{if(e.target.id)coKeep[e.target.id]=e.target.value;else if(e.target.type==="radio")coKeep[e.target.name]=e.target.value});
+  ["del","pay"].forEach(n=>{const x=coKeep[n]&&$(`#coForm input[name="${n}"][value="${coKeep[n]}"]`);if(x&&!x.checked){x.checked=true;x.dispatchEvent(new Event("change",{bubbles:true}))}});
   $("#coForm").addEventListener("submit",e=>{e.preventDefault();
     const ok=fieldErrs([["coName",v=>v.length>1,"Skriv ditt namn."],["coMail",v=>mailOk(v),"Skriv en giltig e-postadress."],["coStreet",v=>v.length>2,"Skriv din gatuadress."],["coZip",v=>/^\d{3}\s?\d{2}$/.test(v),"Postnumret ska ha fem siffror."],["coCity",v=>v.length>1,"Skriv din ort."]].map(([id,f,m])=>{const x=$("#"+id);x.value=x.value.trim();return [id,x.disabled||f(x.value),m]}));
     if(!ok)return;

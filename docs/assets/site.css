@@ -2347,7 +2347,7 @@ a.gk-item:hover{border-color:var(--accent)}
 .ord header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
 .ord h3{font-size:18px;margin:0}
 .ord small{color:var(--muted);font-size:13px}
-.ord .co-row small{display:block}
+.ord .co-row small,.co-grid .co-row small{display:block;color:var(--muted)}
 .ord .co-row:last-of-type{border:0}
 /* Glas-swipe på en vanlig laptop: kortet och knapparna ryms utan att scrolla */
 @media (min-width:641px) and (max-height:940px){
@@ -3274,3 +3274,6 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
   .qty .line-del{min-height:44px;padding:0 8px}
   #coBack{min-height:44px;padding-left:10px}
 }
+/* Tillsammans: slutkortet är en ruta med text, inte ett foto. Samma i mörkt och ljust läge */
+[data-view="upptack"] .deck.fin.g-fin{height:auto;min-height:0}
+[data-view="upptack"] .deck.g-fin .g-done{position:static;padding:30px 24px}

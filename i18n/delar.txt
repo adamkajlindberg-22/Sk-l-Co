@@ -373,3 +373,14 @@ Kräftskiva för {n0}	Crayfish party for {n0}
 Bröllop för {n0}	Wedding for {n0}
 {n0} av varje	{n0} of each
 Totalt {n0} kr	Total SEK {n0}
+Ni gillar enkel nordisk form	You like simple Nordic shapes
+Ni gillar tidlös kristall	You like timeless crystal
+Ni gillar moderna linjer	You like modern lines
+Ni gillar glas med färg	You like glasses with colour
+Ni gillar vintage och 1920-tal	You like vintage and the 1920s
+Ni gillar lyx och tyngd	You like luxury and weight
+Ni gillar hantverk och struktur	You like craftsmanship and texture
+Ni gillar vintage	You like vintage
+Ni gillar lyx	You like luxury
+Ni gillar hantverk	You like craftsmanship
+Ni gillar öppen för det mesta	You are open to most things
