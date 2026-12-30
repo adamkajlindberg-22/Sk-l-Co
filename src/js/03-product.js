@@ -105,7 +105,7 @@ function openProduct(id){
   const specs=[["Glastyp",p.mat],["Volym",cl(p.vol)+" ("+Math.round(p.vol*10)+" ml)"],["Prisnivå",TIERN[tier(p)]],["Vikt",weightTxt(p)||"Uppgift saknas än. Vi gissar aldrig."],["Tillverkningsland",p.origin||"Visas när uppgiften är verifierad"],["Bly",leadTxt(p)],["Höjd",cm(p.h)],["Diameter",cm(p.d)],["Förpackning",packTxt(p)],["Diskmaskin",dishTxt(p)],["Tillverkning",p.props.includes("munblast")?"Munblåst":"Uppgift saknas än"],["Serie",p.series],["Produkt-ID",p.sku||"SK-"+p.id.toUpperCase()],["EAN",p.ean],["Varning",p.warn],["Tillverkare",p.maker||"Visas när avtalet med glasbruket är klart"],["Ansvarig i EU",p.eu]].filter(s=>s[1]);
   const mine=S.reviews.filter(r=>r.id===id);
   const revRow=r=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><span style="color:var(--accent)" role="img" aria-label="${r.stars} av 5">${"★".repeat(r.stars)}</span> <b>Ditt omdöme</b><p style="color:var(--ink2)">${esc(r.text)}</p><small class="note">Bara du ser det.</small></div>`;
-  const bought=S.orders.some(o=>!o.withdrawn&&(o.lines||[]).some(l=>l.id===id));
+  const bought=S.orders.some(o=>!o.withdrawn&&(o.lines||[]).some(l=>l.id===id&&kvarAv(l)));
   const watching=S.watches.some(w=>!w.brand&&p.series&&(w.series===serK(p)||w.series===p.series));
   const owned=S.owned.some(o=>o.id===id);
   const canEngrave=p.props.includes("kristall")&&p.cat!=="karaff",engraveOn=fam==="stjalk"?"foten":"glaset";

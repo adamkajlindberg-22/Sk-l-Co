@@ -150,7 +150,7 @@ function cleanState(o){
   if(!out.lists.length)out.lists=d.lists;
   out.lists=out.lists.map(l=>({...l,id:String(l.id),name:str(l.name)||"Lista"}));
   out.owned=out.owned.filter(isObj).map(o=>({...o,name:str(o.name)||"Glas",count:o.count>0&&isFinite(o.count)?Math.min(999,Math.round(o.count)||1):1}));
-  out.orders=out.orders.filter(x=>isObj(x)&&x.id&&Array.isArray(x.lines)).map(x=>({...x,id:String(x.id),total:num(x.total),ship:num(x.ship),lines:x.lines.filter(isObj).map(l=>({...l,id:str(l.id),q:num(l.q)||1,kr:num(l.kr),pk:num(l.pk),n:str(l.n,120),grav:str(l.grav)}))}));
+  out.orders=out.orders.filter(x=>isObj(x)&&x.id&&Array.isArray(x.lines)).map(x=>({...x,id:String(x.id),total:num(x.total),ship:num(x.ship),lines:x.lines.filter(isObj).map(l=>({...l,id:str(l.id),q:num(l.q)||1,bk:Math.min(Math.max(0,num(l.bk)),num(l.q)||1),kr:num(l.kr),pk:num(l.pk),n:str(l.n,120),grav:str(l.grav)}))}));
   out.saved=out.saved.filter(x=>isObj(x)&&typeof x.title==="string");out.dates=out.dates.filter(x=>isObj(x)&&typeof x.name==="string"&&!isNaN(new Date(x.date)));
   out.watches=out.watches.filter(x=>isObj(x)&&typeof x.series==="string");out.reviews=out.reviews.filter(x=>isObj(x)&&typeof x.text==="string");out.rooms=out.rooms.filter(x=>isObj(x)&&/^[A-Z0-9]{6}$/.test(x.code));
   out.read=out.read.filter(Number.isInteger);out.finder=cleanFinder(out.finder);
@@ -205,7 +205,9 @@ function joinState(a,b){
   const [n,o]=(a.ts||0)>=(b.ts||0)?[a,b]:[b,a],out={...o,...n};
   const uni=(k,key)=>{const seen=new Set();out[k]=[...n[k],...o[k]].filter(x=>{const id=key(x);if(seen.has(id))return false;seen.add(id);return true})},me=x=>x,all=x=>JSON.stringify(x);
   uni("favs",me);uni("recent",me);out.recent=out.recent.slice(0,12);uni("read",me);uni("bar",me);
-  uni("orders",x=>x.id);uni("saved",x=>x.type+x.ts+x.title);uni("watches",x=>(x.brand?"m":"s")+x.series);uni("dates",x=>x.name+x.date);uni("reviews",x=>x.id);uni("rooms",x=>x.code);uni("pointsLog",all);
+  uni("orders",x=>x.id);
+  /* Är ett köp ångrat på en enhet är det ångrat på alla */
+  out.orders=out.orders.map(x=>{const y=o.orders.find(z=>z.id===x.id);return y&&y!==x?{...x,withdrawn:x.withdrawn||y.withdrawn,lines:x.lines.map((l,i)=>({...l,bk:Math.max(l.bk||0,y.lines[i]?.bk||0)}))}:x});uni("saved",x=>x.type+x.ts+x.title);uni("watches",x=>(x.brand?"m":"s")+x.series);uni("dates",x=>x.name+x.date);uni("reviews",x=>x.id);uni("rooms",x=>x.code);uni("pointsLog",all);
   out.rooms=out.rooms.slice(0,10);out.orders.sort((x,y)=>(y.ts||0)-(x.ts||0));out.saved.sort((x,y)=>(y.ts||0)-(x.ts||0));
   out.lists=n.lists.map(l=>{const m=o.lists.find(x=>x.id===l.id);return m?{...m,...l,items:[...new Set([...l.items,...m.items])]}:l}).concat(o.lists.filter(l=>!n.lists.some(x=>x.id===l.id)));
   const gk=x=>x.id||"eget:"+x.name+x.shape,own=new Map();[...n.owned,...o.owned].forEach(x=>{const h=own.get(gk(x));own.set(gk(x),h?{...h,count:Math.max(h.count||1,x.count||1)}:{...x})});out.owned=[...own.values()];

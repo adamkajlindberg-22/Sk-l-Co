@@ -374,9 +374,13 @@ mega.addEventListener("click",e=>{if(e.target.closest("a"))closeMega()});
 document.addEventListener("submit",e=>{const f=e.target.closest("[data-news]");if(!f)return;e.preventDefault();const em=$("input",f).value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast("Skriv en giltig e-postadress");$("input",f).focus();return}newsSend(f,em)});
 /* Anmälan till nyhetsbrevet. Säg aldrig att någon är anmäld förrän tjänsten har svarat */
 const NEWS_URL={{js_brev}};
+/* Skickar till mottagaren (mottagare/README.md). Bara ett svar med ok:true räknas som mottaget. text/plain gör att webbläsaren skickar direkt utan att fråga först, vilket Google Apps Script inte kan svara på.
+   nej:true ger också svaret när mottagaren säger nej */
+async function sendTo(url,d,nej){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+  try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...d,sprak:isEn()?"en":"sv"}),signal:c.signal}),j=r.ok?await r.json():null;return j&&(j.ok===true||nej&&j.fel==="nyckel")?j:null}catch(e){return null}finally{clearTimeout(t)}}
 async function newsSend(f,em){const b=$("button",f);
-  if(NEWS_URL){b.disabled=true;let ok=false;try{ok=(await fetch(NEWS_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({epost:em,sprak:isEn()?"en":"sv"})})).ok}catch(e){}b.disabled=false;if(!ok){toast("Anmälan kunde inte skickas. Försök igen om en stund.");return}}
-  S.newsletter=true;save(true);track("sign_up",{method:"nyhetsbrev"});$("input",f).value="";toast(NEWS_URL?"Tack! Titta i din mejl och bekräfta.":"Tack! Visningsversion, så inget utskick görs.")}
+  if(NEWS_URL){b.disabled=true;const ok=await sendTo(NEWS_URL,{typ:"brev",epost:em});b.disabled=false;if(!ok){toast("Anmälan kunde inte skickas. Försök igen om en stund.");return}}
+  if(!NEWS_URL)S.newsletter=true;save(true);track("sign_up",{method:"nyhetsbrev"});$("input",f).value="";toast(NEWS_URL?"Tack! Titta i din mejl och bekräfta.":"Tack! Visningsversion, så inget utskick görs.")}
 
 /* ---------- Glass Match: jämför upp till fyra glas ----------
    Allt som visas räknas fram ur produktdatan. Saknas en uppgift står det så. */

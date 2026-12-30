@@ -144,7 +144,7 @@ def api(route):
 
 
 def ta(route):
-    skickat.append((route.request.url.rsplit("/", 1)[1], json.loads(route.request.post_data))); route.fulfill(status=200, headers={"access-control-allow-origin": "*"}, body="ok")
+    skickat.append((route.request.url.rsplit("/", 1)[1], json.loads(route.request.post_data))); route.fulfill(status=200, headers={"access-control-allow-origin": "*"}, body='{"ok": true, "nr": "A-0001", "mejl": true}')
 
 
 DOLT = re.compile(r"visningsversion|demo version|(?<!till )(?<!Till )\bexempel(?!vis)|(?<!for )(?<!For )\bexample\b|\{\{|\[\[|undefined|\bNaN\b|\bnull\b", re.I)
@@ -234,7 +234,7 @@ def kund():
         # Ångern och nyhetsbrevet
         pg.goto(B + "villkor/", wait_until="load"); pg.wait_for_timeout(400); pg.click(".anger-box [data-anger]"); pg.fill("#aName", "Maja Ek"); pg.fill("#aOrderTxt", "#1042"); pg.fill("#aMail", "maja@test.se"); pg.click("#angerForm button"); pg.click("#aYes"); pg.wait_for_timeout(500)
         ok(skickat[-1][0] == "anger" and skickat[-1][1]["order"] == "#1042" and "mottagen" in pg.inner_text("#mbody"), "ångern ska skickas till tjänsten"); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
-        pg.fill("#footMail", "maja@test.se"); pg.click(".foot-news button"); pg.wait_for_timeout(400); ok(skickat[-1] == ("brev", {"epost": "maja@test.se", "sprak": "sv"}) and "bekräfta" in pg.inner_text("#toast"), "nyhetsbrevet ska skickas till tjänsten")
+        pg.fill("#footMail", "maja@test.se"); pg.click(".foot-news button"); pg.wait_for_timeout(400); ok(skickat[-1] == ("brev", {"typ": "brev", "epost": "maja@test.se", "sprak": "sv"}) and "bekräfta" in pg.inner_text("#toast"), "nyhetsbrevet ska skickas till tjänsten")
         ok(not pg.fel, f"fel i webbläsaren: {pg.fel[:3]}"); c.close()
         b.close()
 

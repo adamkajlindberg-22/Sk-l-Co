@@ -20,10 +20,17 @@ n(B.lanserad, "Fyra saker som ingen kontroll kan se", 'Gör dem för hand och s�
 L = lista(p => !existsSync(new URL(`../docs/assets/dela/${p.id}.jpg`, import.meta.url)));
 sen(!L.length, `Glas utan delningsbild (${L.length})`, "Kör npm run dela.", L);
 sen(EU.sv || new Date() >= new Date("2027-05-01"), "EU:s meddelande om reklamationsrätten saknas", EUGOR);
-sen(B.ta_emot_nyhetsbrev, "Nyhetsbrevet tar inte emot anmälningar", "ta_emot_nyhetsbrev i butik.json. Tomt betyder att rutan inte visas när butiken är öppen.");
+sen(B.ta_emot_nyhetsbrev, "Nyhetsbrevet tar inte emot anmälningar", "ta_emot_nyhetsbrev i butik.json, se mottagare/README.md. Tomt betyder att rutan inte visas när butiken är öppen.");
 sen(B.google_tag_manager, "Statistik är inte kopplad", "google_tag_manager i butik.json. Då visas samtyckesrutan, och cookietexten ändras av sig själv.");
 sen(B.provlada, "Provlådan är pausad", "provlada i butik.json. Bara om en leverantör går med på prov och returer.");
 sen(B.skalpoang, "Skålpoängen är gömda", "skalpoang i butik.json. Bara när det finns regler för vad poängen är värda.");
+
+// Svarar mottagaren? Bara en fråga, ingenting sparas och inget mejl skickas
+for (const u of new Set([B.ta_emot_anger, B.ta_emot_nyhetsbrev].filter(u => /^https?:/.test(u)))) {
+  let j = null; try { j = await (await fetch(u, { method: "POST", headers: { "Content-Type": "text/plain" }, body: '{"typ":"prov"}', signal: AbortSignal.timeout(20000) })).json(); } catch (e) { }
+  n(j && j.ok === true, "Mottagaren svarar inte", u + " svarade inte som väntat. Kontrollera att den är implementerad som webbapp för alla, se mottagare/README.md.");
+  if (j && j.ok) { n(!j.butik || j.butik === B.foretag.namn, "Mottagaren har ett annat företagsnamn", `Den skickar mejl som ${j.butik}. Klistra in mottagare/Kod.gs igen och välj Ny version.`); console.log(`Mottagaren svarar${j.mejlKvar !== undefined ? `, ${j.mejlKvar} mejl kvar i dag` : ""}.`); }
+}
 
 const alla = process.argv.includes("--alla"), visa = (X, rubrik) => {
   if (!X.length) return;

@@ -102,22 +102,22 @@ with sync_playwright() as p:
     src = open("tests/out/site.src.js", encoding="utf-8").read().replace('const ANGER_URL="";', 'const ANGER_URL="https://anger.test/ta-emot";', 1)
     check("anger.test" in src, "ANGER_URL har ändrats, uppdatera testet")
     c = ctx(b)
-    svar = [500, 200]; fick = []
+    svar = [500, 0, 200]; fick = []
     c.route("**/assets/site.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=src))
     kors = {"access-control-allow-origin": "*", "access-control-allow-headers": "*"}
 
     def ta_emot(r):
-        if r.request.method == "OPTIONS":
-            r.fulfill(status=204, headers=kors); return
-        fick.append(json.loads(r.request.post_data)); r.fulfill(status=svar.pop(0), headers=kors, body="")
+        # Ett svar som inte säger ok (till exempel en felsida) är inte ett kvitto, fast det är 200
+        fick.append(json.loads(r.request.post_data)); k = svar.pop(0); r.fulfill(status=k or 200, headers=kors, body='{"ok": true}' if k == 200 else "<html>fel</html>" if not k else '{"ok": true}')
     c.route("https://anger.test/**", ta_emot)
     g = page(c, "om/?angra=%231042"); g.wait_for_timeout(500)
     g.fill("#aName", "Maja Lind"); g.fill("#aMail", "maja@exempel.se")
     g.click("#angerForm button.btn-ink"); g.click("#aYes"); g.wait_for_timeout(500)
     check("mottagen" not in g.inner_text("#mbody") and "kunde inte skickas" in g.inner_text(".toast"), "ångern sägs vara mottagen fast den inte kom fram")
+    g.click("#aYes"); g.wait_for_timeout(500); check("mottagen" not in g.inner_text("#mbody"), "en felsida räknas som mottagen")
     g.click("#aYes"); g.wait_for_timeout(500)
     check("Ångern är mottagen" in g.inner_text("#mbody") and "Visningsversion" not in g.inner_text("#mbody"), "kvittot saknas eller är märkt som visning")
-    check(fick[1]["order"] == "#1042" and fick[1]["namn"] == "Maja Lind" and fick[1]["epost"] == "maja@exempel.se", str(fick))
+    check(fick[2]["order"] == "#1042" and fick[2]["namn"] == "Maja Lind" and fick[2]["epost"] == "maja@exempel.se", str(fick))
     c.close()
 
     # Direkt till ett glas (sök, annons): butiken ligger under, och startsidans bilder hämtas inte
