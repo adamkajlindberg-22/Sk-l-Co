@@ -128,7 +128,7 @@ function openProduct(id){
   <output class="q-sum" id="qSum" for="qN" hidden></output>
   ${inStock(p)?`<p class="deliv"><i${STOCK[p.id]?' style="background:#d9a55a"':""}></i>${stockTxt(p)}. Beställ i dag, hemma senast ${deliveryDate(SUP[p.sup][1])}.</p>${xmasLine(p)}`
     :`<p class="deliv out"><i></i>Slut just nu hos glasbruket. Spara glaset, så ligger det kvar i Mitt glasskåp.</p>${(alt=>alt.length?`<div class="pdp-alt"><span class="mono">Liknande glas i lager</span>${alt.map(x=>`<a href="glas/${x.id}/" class="pdp-alt-i"><img src="${img(x,true)}" alt="" width="48" height="60"><span><b>${esc(x.name)}</b><small>${kr(x.price)}</small></span></a>`).join("")}</div>`:"")(P.filter(x=>x.id!==p.id&&inStock(x)&&(x.cat===p.cat||FAMILY[x.shape]===FAMILY[p.shape])).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat)||b.pop-a.pop).slice(0,3))}`}
-  <details class="pdp-more"><summary>Mer med glaset</summary>
+  ${EUREK}<details class="pdp-more"><summary>Mer med glaset</summary>
   <div class="pdp-tools" role="group" aria-label="Mer med glaset">
     ${TRIAL_ON?'<button type="button" class="pt" id="pTrial">Lägg i provlådan</button>':""}
     <button type="button" class="pt" id="pTable">Se i en dukning</button>
@@ -352,7 +352,7 @@ $("#checkout").addEventListener("click",()=>{
     <div class="co-row"><span>Frakt</span><span id="coShip">${DEL[0][2]?kr(DEL[0][2]):"Fri frakt"}</span></div>
     <div class="co-row co-sum" aria-live="polite"><b>Totalt</b><b id="coTotal">${kr(t+DEL[0][2])}</b></div>
     ${sups.size>1?`<p class="split" style="margin:0 0 12px">Kommer i ${sups.size} paket, med spårning för varje.</p>`:""}
-    ${POINTS_ON?`<p class="note">Du får ${Math.floor(t/10)} skålpoäng för köpet.</p>`:""}<p class="note">Du har 14 dagars ångerrätt enligt lag. Ångra med knappen Ångra avtalet här i sidfoten eller vid köpet i Mitt glasskåp. 60 dagars öppet köp är ett exempel i visningsversionen. Läs <a href="villkor/" data-lj="l-kop">köpvillkoren</a>.</p>
+    ${POINTS_ON?`<p class="note">Du får ${Math.floor(t/10)} skålpoäng för köpet.</p>`:""}<p class="note">Du har 14 dagars ångerrätt enligt lag. Ångra med knappen Ångra avtalet här i sidfoten eller vid köpet i Mitt glasskåp. 60 dagars öppet köp är ett exempel i visningsversionen. Läs <a href="villkor/" data-lj="l-kop">köpvillkoren</a>.</p>${EUREK}
     <button class="btn btn-primary" style="width:100%;margin-top:10px">Köp och betala (visning)</button>
   </div></form></div>`,"Kassa","co");
   const fee=()=>+($('#coForm input[name="del"]:checked')?.dataset.fee||0);

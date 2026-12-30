@@ -2420,6 +2420,9 @@ a.gk-item:hover{border-color:var(--accent)}
 .rc-gava{max-width:560px;margin:26px auto 0}
 @media (max-width:640px){body.dock-on.dock-on .notis{bottom:92px}}
 /* Utskrift: kvitton, villkor, guider och inköpslistor i svart på vitt, utan menyer */
+/* EU:s meddelande om reklamationsrätten: hela bilden vid första trycket, i sina egna färger */
+.eu-rek{margin:12px 0 0;font-size:14px;color:var(--muted)}.eu-rek summary{cursor:pointer;padding:10px 0;text-decoration:underline;text-underline-offset:4px}.eu-rek img{display:block;width:100%;max-width:560px;height:auto;background:#fff;border-radius:var(--r1)}.eu-rek a{display:inline-block;padding:12px 0}
+html:not([lang=en]) .eu-rek .eu-en,html[lang=en] .eu-rek .eu-sv{display:none}
 @media print{
   :root,[data-skin]{--bg:#fff;--surface:#fff;--card:#fff;--ink:#000;--ink2:#222;--muted:#444;--accent:#000;--bg-r:255,255,255;--ink-r:0,0,0;--accent-r:0,0,0;--acc20:#eee;--acc62:#888;--line:#bbb;--line2:#999;--chip:#fff}
   html,body{background:#fff!important;color:#000!important;overflow:visible!important;height:auto!important}

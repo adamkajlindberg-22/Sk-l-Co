@@ -121,6 +121,8 @@ const weightTxt=p=>p.weight?p.weight+" g per "+(p.cat==="karaff"?"st":"glas"):""
 const leadTxt=p=>p.lead==="fritt"?"Blyfritt enligt tillverkaren":p.lead==="innehaller"?"Innehåller bly enligt tillverkaren":"";
 const care=p=>[dish(p)===1?"Tål diskmaskin enligt tillverkaren. Ställ glasen så att de inte slår i varandra.":dish(p)===0?"Diska för hand i ljummet vatten med lite diskmedel.":"Diska för hand tills vi vet vad tillverkaren säger om diskmaskin.","Torka direkt med en luddfri linneduk, så blir glaset blankt.",p.shape==="rott"||p.shape==="vitt"||p.shape==="flojt"||p.shape==="coupe"||p.shape==="cocktail"?"Håll i kupan, inte i foten, när du torkar.":"Undvik snabba temperaturskiften."];
 /* Frakten (exempel i visningsversionen). Används av varukorgen, kassan och glassommelieren. */
+/* EU:s meddelande om reklamationsrätten, när filen finns (scripts/butik.mjs). Hela bilden visas vid första trycket */
+const EUREK=`[[eu:<details class="eu-rek"><summary>Dina rättigheter om något är fel</summary><div>{{eu_bild}}</div></details>|]]`;
 const SHIP={{js_frakt}};
 const packTxt=p=>p.pack===1?"1 st":p.pack+"-pack";
 

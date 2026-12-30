@@ -3,10 +3,10 @@
 //
 //   {{epost}}                 en uppgift ur butik.json (se VARDEN)
 //   [[v:A|B]]                 A i visningsversionen, B när butiken är öppen ("lanserad": true)
-//   [[kross:A|B]]             A om krossgarantin gäller, annars B. Finns också oppet, retur, returfri, brev, shop och stat
+//   [[kross:A|B]]             A om krossgarantin gäller, annars B. Finns också oppet, retur, returfri, brev, shop, stat och eu
 //
 // En annan fil än butik.json: BUTIK=sökväg npm run build (används av tests/lanserad.py)
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 export const B = JSON.parse(readFileSync(process.env.BUTIK || new URL("../butik.json", import.meta.url), "utf8"));
 if (process.env.SITE) B.adress = process.env.SITE;
@@ -16,9 +16,13 @@ const F = B.foretag, L = B.loften, open = !!B.lanserad;
 const ex = (v, demo) => v === null && !open ? demo : v;
 const kross = ex(L.krossgaranti, true), dagar = ex(L.oppetKopDagar, 60), avgift = ex(L.returavgift, 59), fri = ex(L.returFriFran, 799);
 
+// EU:s färdiga meddelande om reklamationsrätten (genomförandeförordning 2025/1960). Kommissionens egna filer i färg, som inte får ändras:
+// docs/assets/eu/reklamation-sv och reklamation-en, som svg eller png. Finns den svenska visas den på produktsidan, i kassan och i villkoren
+const euFil = s => ["svg", "png"].map(e => `assets/eu/reklamation-${s}.${e}`).find(f => existsSync(new URL("../docs/" + f, import.meta.url))) || "";
+export const EU = { sv: euFil("sv"), en: euFil("en") || euFil("sv") };
 const h = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const kr = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " kr", krh = n => kr(n).replace(/ /g, "&nbsp;");
-export const FLAGGA = { v: !open, kross: !!kross, oppet: +dagar > 14, retur: avgift !== null && avgift !== undefined, returfri: +fri > 0, brev: !open || !!B.ta_emot_nyhetsbrev, shop: !!B.shopify.domain, stat: !!B.google_tag_manager };
+export const FLAGGA = { v: !open, kross: !!kross, oppet: +dagar > 14, retur: avgift !== null && avgift !== undefined, returfri: +fri > 0, brev: !open || !!B.ta_emot_nyhetsbrev, shop: !!B.shopify.domain, stat: !!B.google_tag_manager, eu: !!EU.sv };
 export const GLAS = readFileSync(process.env.GLAS || new URL("../src/glas.js", import.meta.url), "utf8").trimEnd();
 export const VARDEN = {
   glas: GLAS.slice(GLAS.indexOf("const P=[")),
@@ -30,6 +34,7 @@ export const VARDEN = {
   betalbrickor: B.betalsatt.flatMap(x => /^kort$/i.test(x) ? ["Visa", "Mastercard"] : [x]).map(x => `<span${/^(faktura|delbetalning|bank)/i.test(x) ? "" : " data-notr"}>${h(x)}</span>`).join(""),
   levfran: Math.min(...Object.values(B.leveransdagar).flat()), levtill: Math.max(...Object.values(B.leveransdagar).flat()),
   oppetdagar: dagar, returavgift: krh(avgift ?? 0), returfri: krh(fri ?? 0), frittfran: krh(B.frakt.frittFran),
+  eu_bild: `<img class="eu-sv" src="${EU.sv}" loading="lazy" alt="EU:s meddelande om reklamationsrätten: minst två år när du köper varor i EU"><img class="eu-en" src="${EU.en}" loading="lazy" alt="EU:s meddelande om reklamationsrätten: minst två år när du köper varor i EU"><a class="eu-sv" href="https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_sv.htm" target="_blank" rel="noopener">Läs mer på Ditt Europa</a><a class="eu-en" href="https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm" target="_blank" rel="noopener">Läs mer på Ditt Europa</a>`,
   js_namn: JSON.stringify(F.namn), js_orgnr: JSON.stringify(F.orgnr), js_epost: JSON.stringify(F.epost),
   js_betal: JSON.stringify(B.betalsatt.join(", ").replace(/, ([^,]*)$/, " och $1")),
   js_retur: `{avg:${+avgift || 0},fri:${+fri || 0}}`,
@@ -48,14 +53,15 @@ export const kod = f => fyll(readFileSync(new URL("../src/js/" + f, import.meta.
 export const P = new Function(VARDEN.glas + ";return P")();
 
 export function fyll(t, fil = "") {
-  const inre = /\[\[(v|kross|oppet|returfri|retur|brev|shop|stat):((?:(?!\[\[|\]\])[^|])*)\|((?:(?!\[\[|\]\])[\s\S])*)\]\]/g;
+  const inre = /\[\[(v|kross|oppet|returfri|retur|brev|shop|stat|eu):((?:(?!\[\[|\]\])[^|])*)\|((?:(?!\[\[|\]\])[\s\S])*)\]\]/g;
   for (let i = 0; i < 4 && inre.test(t); i++) { inre.lastIndex = 0; t = t.replace(inre, (m, f, a, b) => FLAGGA[f] ? a : b); }
   t = t.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in VARDEN)) throw new Error(`${fil}: ${m} finns inte i scripts/butik.mjs`); return VARDEN[k]; });
-  const kvar = t.match(/\[\[(?:v|kross|oppet|returfri|retur|brev|shop|stat):.{0,80}/);
+  const kvar = t.match(/\[\[(?:v|kross|oppet|returfri|retur|brev|shop|stat|eu):.{0,80}/);
   if (kvar) throw new Error(`${fil}: går inte att läsa ${kvar[0]}`);
   return t;
 }
 
+export const EUGOR = "Hämta kommissionens zip-fil med SVG: https://commission.europa.eu/publications/practical-guidelines-and-high-resolution-vector-files-eu-notice-and-label-product-guarantees_en. Lägg de svenska och engelska färgfilerna som docs/assets/eu/reklamation-sv.svg och reklamation-en.svg, utan att ändra dem. Lagen föreslås gälla från 1 maj 2027.";
 // Det som måste stämma innan butiken får öppnas. Tom lista = klart. Används av bygget och npm run lansering
 export function hinder() {
   const H = [], n = (ok, namn, gor) => { if (!ok) H.push({ namn, gor }); };
@@ -72,5 +78,6 @@ export function hinder() {
   n(L.oppetKopDagar !== null, "Öppet köp är inte bestämt", "loften.oppetKopDagar i butik.json: antal dagar, eller 0 för bara lagens 14 dagars ångerrätt.");
   n(L.returavgift !== null, "Returen är inte bestämd", "loften.returavgift i butik.json: vad kunden betalar för returen i kronor, 0 för fri retur. returFriFran är summan som ger fri retur, 0 för aldrig.");
   n(/^https:\/\//.test(B.ta_emot_anger), "Ångerfunktionen når er inte", "ta_emot_anger i butik.json: en tjänst som sparar ångern och mejlar kunden ett kvitto. Krävs enligt distansavtalslagen.");
+  n(EU.sv || nu < new Date("2027-05-01"), "EU:s meddelande om reklamationsrätten saknas", EUGOR);
   return H;
 }

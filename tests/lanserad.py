@@ -7,7 +7,8 @@ from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-K = os.path.join(ROT, "tests/out/lanserad")
+KROSS = os.environ.get("KROSS") == "1"  # KROSS=1 provar en butik som lovar krossgaranti, öppet köp och fri retur
+K = os.path.join(ROT, "tests/out/lanserad" + ("-kross" if KROSS else ""))
 FOTO = os.environ.get("FOTO")
 fel = []
 
@@ -102,18 +103,22 @@ im = Image.open(f"{K}/docs/assets/p-{IDS[0]}-1200.webp"); hor = im.getpixel((5, 
 # ---------- Butiken går inte att öppna med exempel kvar ----------
 bj = json.load(open(K + "/butik.json", encoding="utf8")); bj["lanserad"] = True; json.dump(bj, open(K + "/butik.json", "w", encoding="utf8"))
 r = kor("node", "scripts/build.mjs"); ok(r.returncode == 1 and "Organisationsnumret är ett exempel" in r.stderr and "Ångerfunktionen når er inte" in r.stderr, "bygget ska stoppa en lansering med exempel kvar: " + r.stderr[-300:])
-KROSS = os.environ.get("KROSS") == "1"
 bj.update(adress="https://skalbutiken.test/", ta_emot_anger="https://tjanst.test/anger", ta_emot_nyhetsbrev="https://tjanst.test/brev", shopify={"domain": "test.myshopify.com", "token": "publik-test", "version": "2026-10"}, betalsatt=["Kort", "Swish", "Apple Pay"])
 bj["foretag"] = {"namn": "Skålbutiken Sverige AB", "orgnr": "556677-8899", "moms": "SE556677889901", "gata": "Glasvägen 12", "ort": "361 30 Emmaboda", "epost": "kund@skalbutiken.test", "telefon": "0471-123 45", "oppettider": "Vardagar 10 till 16"}
 bj["loften"] = {"krossgaranti": KROSS, "oppetKopDagar": 30 if KROSS else 0, "returavgift": 79, "returFriFran": 1500 if KROSS else 0}
 json.dump(bj, open(K + "/butik.json", "w", encoding="utf8"), ensure_ascii=False)
+# EU:s meddelande om reklamationsrätten: finns filerna visas de av sig själva (här en låtsasbild)
+ok("eu-rek" not in open(K + "/docs/villkor/index.html", encoding="utf8").read(), "utan EU:s fil ska ingen tom ruta visas")
+ok("EU:s meddelande" in kor("node", "scripts/lansering.mjs").stdout, "npm run lansering ska säga att EU:s meddelande saknas")
+os.makedirs(K + "/docs/assets/eu", exist_ok=True)
+for s in ("sv", "en"): open(K + f"/docs/assets/eu/reklamation-{s}.svg", "w").write("<svg xmlns='http://www.w3.org/2000/svg' width='210' height='297'><rect width='210' height='297' fill='#039'/></svg>")
 r = kor("node", "scripts/build.mjs"); ok(r.returncode == 0, "bygget av den öppna butiken: " + r.stderr[-900:])
 if r.returncode: sys.exit(1)
 
 DOCS = K + "/docs/"
 for f in ["index.html", "villkor/index.html", "om/index.html", "llms.txt", "sitemap.xml", "handla/index.html", f"glas/{IDS[0]}/index.html", "assets/site.js"]:
     t = open(DOCS + f, encoding="utf8").read(); ok("{{" not in re.sub(r"\$\{\{", "", t) or f.endswith(".js"), f"{f}: ofyllda uppgifter"); ok("github.io" not in t, f"{f}: gammal adress"); ok("skalochco" not in t and "559000" not in t and "Exempelgatan" not in t, f"{f}: exempeluppgifter")
-    ok(not re.search(r"\[\[(v|kross|oppet|retur|returfri|brev|shop|stat):", t), f"{f}: en växel blev kvar")
+    ok(not re.search(r"\[\[(v|kross|oppet|retur|returfri|brev|shop|stat|eu):", t), f"{f}: en växel blev kvar")
 h = open(DOCS + f"glas/{IDS[0]}/index.html", encoding="utf8").read(); ok('"gtin":"' + ean(1) + '"' in h and '"name":"Glashütte Nord"' in h and '"countryOfOrigin":"Tyskland"' in h, "strukturerad data ska ha EAN, märke och land")
 c = list(csv.DictReader(open(K + "/shopify/produkter.csv", encoding="utf8"))); f0 = next(x for x in c if x["Handle"] == IDS[0])
 ok(f0["Vendor"] == "Glashütte Nord" and f0["Variant Barcode"] == ean(1) and f0["Variant SKU"] == "GN-1101" and f0["Variant Grams"] == "990" and "xempel" not in f0["Body (HTML)"] + f0["Tags"], f"Shopifys fil: {f0['Vendor']} {f0['Variant Barcode']} {f0['Variant SKU']} {f0['Variant Grams']} {f0['Tags']}")
@@ -199,6 +204,8 @@ def kund():
         for x in ("Skålbutiken Sverige AB", "556677-8899", "Glasvägen 12, 361 30 Emmaboda", "kund@skalbutiken.test", "0471-123 45", "SE556677889901", "Kort, Swish och Apple Pay", "Shopifys kassa"): ok(x in t, "villkoren ska ha " + x)
         ok(("30 dagars öppet köp" in t) == KROSS and ("rossgaranti" in t) == KROSS, "villkoren ska bara lova det som står i butik.json")
         ok("Returen kostar 0 kr när ordern var över 1 500 kr, annars 79 kr." in t.replace("\u00a0", " ") if KROSS else "Returen kostar 79 kr." in t.replace("\u00a0", " "), "returpriset i villkoren")
+        ok(pg.locator("#l-reklamation .eu-rek img.eu-sv").evaluate("i=>{i.scrollIntoView();return i.decode().then(()=>i.naturalWidth)}") == 210, "EU:s meddelande i villkoren")
+        pg.goto(B + f"glas/{IDS[0]}/", wait_until="load"); pg.wait_for_selector(".pdp:not(.ny) .eu-rek"); pg.click(".pdp .eu-rek summary"); pg.wait_for_function("document.querySelector('.pdp .eu-rek .eu-sv').naturalWidth===210"); ok(pg.locator(".pdp .eu-rek a:visible").count() == 1 and pg.locator(".pdp .eu-rek .eu-en:visible").count() == 0, "EU:s meddelande på produktsidan, bara på svenska"); spara(pg, "eu")
         pg.goto(B + "om/", wait_until="load"); ok(pg.locator('a[href="mailto:kund@skalbutiken.test"]').count() >= 1 and pg.locator('a[href="tel:047112345"]').count() >= 1, "mejl och telefon ska vara länkar"); spara(pg, "om")
         pg.goto(B, wait_until="load"); t = pg.inner_text(".trust"); ok(("rossgaranti" in t) == KROSS and "14 dagars ångerrätt" in t or KROSS, "löftena på startsidan: " + t.replace("\n", " "))
         pg.goto(B + "varumarken/", wait_until="load"); t = pg.inner_text("#brandList"); ok("Glashütte Nord" in t and "O'Neill & Söner" in t and "Baccarat" not in t, "bara märken som säljs: " + t[:200])
@@ -221,7 +228,7 @@ def kund():
             t = pg.locator(".msg:not(.me)").last.inner_text().replace("\u00a0", " "); svar[q] = t
             if DOLT.search(t): ok(False, f"svaret på {q!r}: {t[:200]}")
         if os.environ.get("VISA"): [print("?", q, "\n ", t.replace("\n", " ")[:420]) for q, t in svar.items()]
-        for q, x in (("Vad väger glasen?", "enligt tillverkaren"), ("Hur mycket väger Pilsnerglas?", "inte verifierad"), ("Har ni svenska glas?", "Småland"), ("Var tillverkas glasen?", "Tyskland"), ("Är glasen blyfria?", "blyfria"), ("Hur kan jag betala?", "Swish"), ("Skickar ni till Norge?", "Sverige"), ("Är sajten säker?", "Shopify"), ("Är glasen riktiga?", "Ja"), ("Vilka märken har ni?", "Terma"), ("Har ni Terma?", "Dubbelväggat"), ("Vad kostar returen?", "79 kr"), ("Hur är glasen packade?", "reklamera"), ("Vad är krossgarantin?", "reklamera" if not KROSS else "skärvorna"), ("Hur länge har jag öppet köp?", "14 dagar")): ok(x in svar[q], f"{q} ska svara med {x!r}, gav {svar[q][:200]!r}")
+        for q, x in (("Vad väger glasen?", "enligt tillverkaren"), ("Hur mycket väger Pilsnerglas?", "inte verifierad"), ("Har ni svenska glas?", "Småland"), ("Var tillverkas glasen?", "Tyskland"), ("Är glasen blyfria?", "blyfria"), ("Hur kan jag betala?", "Swish"), ("Skickar ni till Norge?", "Sverige"), ("Är sajten säker?", "Shopify"), ("Är glasen riktiga?", "Ja"), ("Vilka märken har ni?", "Terma"), ("Har ni Terma?", "Dubbelväggat"), ("Vad kostar returen?", "79 kr"), ("Hur är glasen packade?", "reklamera"), ("Vad är krossgarantin?", "reklamera" if not KROSS else "kärvorna"), ("Hur länge har jag öppet köp?", "14 dagar")): ok(x in svar[q], f"{q} ska svara med {x!r}, gav {svar[q][:200]!r}")
 
         # Ångern och nyhetsbrevet
         pg.goto(B + "villkor/", wait_until="load"); pg.wait_for_timeout(400); pg.click(".anger-box [data-anger]"); pg.fill("#aName", "Maja Ek"); pg.fill("#aOrderTxt", "#1042"); pg.fill("#aMail", "maja@test.se"); pg.click("#angerForm button"); pg.click("#aYes"); pg.wait_for_timeout(500)
