@@ -117,7 +117,7 @@ const KB=[
   l:[["present/", "Öppna Presentguiden"]]},
  {s:1,n:/instagram|facebook|tiktok|sociala medier|pinterest/,
   p:["Sajten länkar inte till några sociala medier än. Nyheter får du i nyhetsbrevet längst ner på sidan."]},
- {s:1,n:/fysisk butik|besöka er|komma förbi|har ni öppet|öppettid|när öppnar|var ligger ni|(?:har|finns) ni (?:en )?(?:butik )?i (?!lager|butik)[a-zåäö]+[?!. ]*$/,
+ {s:1,n:/fysisk butik|besöka er|komma förbi|har ni öppet(?! köp)|öppettid|när öppnar|var ligger ni|(?:har|finns) ni (?:en )?(?:butik )?i (?!lager|butik)[a-zåäö]+[?!. ]*$/,
   p:["Vi finns bara här på nätet, dygnet runt. I Jämför ser du glasen i skala mot en hand, en flaska eller en mobil, så att du får en känsla för storleken."],
   l:[["handla/", "Till butiken"]]},
  {s:1,n:/gravyr|gravera|graverat|inskription/,
@@ -275,7 +275,9 @@ function kbHtml(e,t){
 }
 /* Vanliga kundfrågor som kräver en titt i produktdatan: jämförelser, tunnast, stapla, ett glas till allt,
    hinner det fram till fredag, lyxigt men inte för dyrt. Allt som sägs om ett glas kommer ur P. */
-const guestsIn=t=>{const N="(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")",m=t.match(new RegExp("(?:^|[^a-zåäö\\d])"+N+"\\s*(?:st\\s)?(?:gäst|person|kuvert|vuxna|vänner|kompisar|pers"+Z+")"))||t.match(new RegExp("(?:^|\\s)vi (?:är|blir|ska bli|blir nog|är nog)(?: ungefär| cirka| ca| runt)? "+N+"(?: st| stycken)?(?=[.,!?]|$| (?:som|till|på|i|och|ikväll|och))"));return m?(+m[1]||NUMSV[m[1]]||0):0};
+const guestsIn=t=>{const N="(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")",m=t.match(new RegExp("(?:^|[^a-zåäö\\d])"+N+"\\s*(?:st\\s)?(?:gäst|person|kuvert|vuxna|vänner|kompisar|pers"+Z+")"))||t.match(new RegExp("(?:^|\\s)vi (?:är|blir|ska bli|blir nog|är nog)(?: ungefär| cirka| ca| runt)? "+N+"(?: st| stycken)?(?=[.,!?]|$| (?:som|till|på|i|och|ikväll|och))"));if(m)return +m[1]||NUMSV[m[1]]||0;
+  /* "En provning för 8, vad behöver jag?": ett ensamt antal sist i en sats, aldrig ett belopp */
+  const e=t.match(new RegExp("(?:provning|middag|fest|kalas|bjudning|kväll|glas|kräftskiva|julbord|bröllop|vin|rött|vitt|öl|whisky|bubbel|champagne|drinkar|kaffe|te) (?:för|till) "+N+"(?=[.,!?]|$)")),x=e?+e[1]||NUMSV[e[1]]||0:0;return x>1&&x<=GMAX?x:0};
 const VDAG=["söndag","måndag","tisdag","onsdag","torsdag","fredag","lördag"];
 /* Glas som nämns med namn. Längsta namnet först, så att "Serie Bistro" inte också räknas som "Serie" */
 /* Ett glas kan också nämnas med första ordet: "Tål Nora diskmaskin?". Bara om ordet är ensamt om sitt namn, och inte är ett vanligt ord i våra texter
@@ -294,11 +296,13 @@ function namedIn(t,raw){let s=" "+t+" ";const f=new Set();
   nicks().m.forEach(([p,common],n)=>{if(f.has(p))return;const re=new RegExp("(?:^|[^a-zåäöé0-9])"+n+"(?:s|n|t)?(?:$|[^a-zåäöé0-9])");
     if(re.test(s)&&(!common||new RegExp("[a-zåäö,] "+n[0].toUpperCase()+n.slice(1)+"(?![a-zåäö])").test(String(raw||""))))f.add(p)});
   return P.filter(p=>f.has(p))}
-function smartAnswer(t,raw){
-  const L=namedIn(t,raw),cup=p=>p.cat!=="karaff";
-  if(L.length>1){
+/* Två eller tre glas mot varandra, med det som står i produktdatan */
+function jmfSvar(L){
     const row=p=>`<p><b>${esc(p.name)}</b><br><span>${cl(p.vol)}</span>, <span>${cm(p.h)} hög</span>, <span>${cm(p.d)} bred</span>. <span>${p.cat==="karaff"?kr(p.price):kr(per(p))+" per glas"}</span>.</p>${p.why?`<p>${esc(p.why)}</p>`:""}<p class="note"><span>Passar till:</span> ${drinkList(p).map(d=>`<span>${esc(d)}</span>`).join(", ")}. <span>${careTxt(p)}</span></p>${prodMini(p)}`;
     return `<p>Här är skillnaden:</p>`+L.slice(0,3).map(row).join("")}
+function smartAnswer(t,raw){
+  const L=namedIn(t,raw),cup=p=>p.cat!=="karaff";
+  if(L.length>1)return jmfSvar(L);
   if(/tunnast|tunnare än|hur tunn|väggtjocklek/.test(t)){
     const m=stockFirst(P.filter(p=>cup(p)&&p.props.includes("munblast"))).slice(0,3);
     return `<p>Hur tunna glasen är står inte i produktdatan än, så jag vill inte peka ut det tunnaste.</p>`+(m.length?`<p>De här är munblåsta, och munblåst glas är ofta tunnare än maskingjort:</p>`+m.map(p=>prodMini(p)).join(""):"")}
