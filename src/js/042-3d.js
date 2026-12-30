@@ -15,6 +15,8 @@ const still3d=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 /* Dryck och nivå i glaset. Hällningen är den man serverar, inte fullt glas */
 const KIND3={vatten:"vatten",bubbel:"bubbel",drink:"drink",ol:"ol",avec:"whisky",dessert:"dessert",karaff:"rott"};
 const CL3={vatten:20,rott:15,vitt:12,bubbel:12,drink:14,whisky:4,ol:32,te:18,kaffe:15};
+/* Karaffen har samma vin som glasen */
+const vitBord=()=>{const v=byId[T.pick.vin];return !!v&&T.on.has("vin")&&v.drinks.includes("vitt")&&!v.drinks.includes("rott")};
 function spec3(p,role,need,as){
   const kind=as||(role==="vin"?(p.drinks.includes("rott")||!p.drinks.includes("vitt")?"rott":"vitt"):role==="kaffe"?(p.shape==="te"?"te":"kaffe"):KIND3[role]||role);
   const cl=role==="karaff"?75:kind==="dessert"?p.vol*.6:kind==="kaffe"&&p.vol<12?p.vol*.6:Math.min(CL3[kind]||p.vol/2,p.vol*.82);
@@ -28,7 +30,7 @@ const PAL3={
 const TOP3={ek:["tra","#8a6340"],marmor:["marmor","#e6e1d8"],linne:["linne","#d8d0bf"],kol:["tra","#211a16"]};
 const GREEN3={julbord:{leaf:"#2c4a2c",dots:["#9a1b22","#7c1420"],size:.72},midsommar:{leaf:"#5d8a3a",dots:["#f4efe2","#e8c04a","#6f86c4"],size:1},krafta:{leaf:"#74923a",dots:["#c23a1e"],size:.7},brollop:{leaf:"#7f9270",dots:["#f6f0e4","#eadfce"],size:1.05}};
 function state3(){const q=PAL3[T.style],top=TOP3[T.table]||[q[5],q[6]];
-  return {guests:Math.min(GBORD,T.guests),names:koNamn().slice(0,GBORD),items:tableOrder().map(x=>spec3(x.p,x.role[0],Math.min(x.need,x.role[0]==="karaff"?2:GBORD))),light:light()?"dag":"kvall",top:top[0],topColor:top[1],
+  return {guests:Math.min(GBORD,T.guests),names:koNamn().slice(0,GBORD),items:tableOrder().map(x=>spec3(x.p,x.role[0],Math.min(x.need,x.role[0]==="karaff"?2:GBORD),x.role[0]==="karaff"&&vitBord()?"vitt":"")),light:light()?"dag":"kvall",top:top[0],topColor:top[1],
     palette:{under:q[0],plate:q[1],napkin:q[2],candle:T.season==="julbord"?"#8c1c24":q[3],gold:!!q[4]},green:GREEN3[T.season]||(T.style==="naturlig"?{leaf:"#6d7d52",dots:["#f0e8d6"],size:.8}:null)}}
 
 let T3=null,t3Wait=false,t3Role=null;

@@ -468,7 +468,7 @@ function topSvg(s,items){
     glasses.forEach((x,j)=>{const c=two?j>>1:j,row=two?j%2:0,r=Math.max(5,Math.min(x.p.d*1.3,sp/2-1)),gx=cx-dir*((c-(cols-1)/2)*sp+(cols<3?16:0)),gy=cy+dir*(50+row*Math.min(22,sp));
       svg+=`<circle cx="${gx}" cy="${gy}" r="${r}" fill="${LIQ[x.p.drinks[0]]||"#9fb7bd"}" fill-opacity=".55" stroke="${s[4]}" stroke-opacity=".7" stroke-width="1.2"/>`});
   }
-  items.filter(x=>x.role[0]==="karaff").forEach(x=>{const m=Math.min(3,x.need);for(let k=0;k<m;k++){const cx=tx+tw*(k+.5)/m;svg+=`<circle cx="${cx}" cy="${ty+th/2}" r="22" fill="#7a1f2b" fill-opacity=".5" stroke="${s[4]}" stroke-opacity=".8"/>`}});
+  items.filter(x=>x.role[0]==="karaff").forEach(x=>{const m=Math.min(3,x.need);for(let k=0;k<m;k++){const cx=tx+tw*(k+.5)/m;svg+=`<circle cx="${cx}" cy="${ty+th/2}" r="22" fill="${vitBord()?"#d2b362":"#7a1f2b"}" fill-opacity=".5" stroke="${s[4]}" stroke-opacity=".8"/>`}});
   svg+=`<text x="500" y="${ty+th+70}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" letter-spacing="2" fill="${s[4]}" opacity=".7">${n} KUVERT OVANIFRÅN</text>`;
   return svg;
 }
@@ -537,10 +537,12 @@ function menuRules(q){
   }
   const season=(MSEASON.find(([,re])=>re1(re).test(" "+raw+" "))||[])[0]||null,known=roles.length>1;
   if(season&&!known&&!dry)SEASONS[season][1].on.forEach(r=>{if(!roles.includes(r)&&ROLES.some(x=>x[0]===r))roles.push(r)});
-  if(roles.includes("vin")&&(+g||6)>=4&&!roles.includes("karaff"))roles.push("karaff");
+  /* Karaff till rött vin när man är flera, eller när den nämns. Vitt vin står i kylen */
+  const val=menuPick(raw,roles),vitt=val.vin&&tnMain(byId[val.vin].drinks,"vitt");
+  if(has("karaff"+W+"|dekanter"+W+"|dekantera")||roles.includes("vin")&&(+g||6)>=4&&!vitt)roles.push("karaff");
   const style=has("jul"+W+"|christmas|elegant"+W+"|fin|fint|fina|lyx"+W)?"lyx":has("sommar"+W+"|midsommar"+W+"|färg"+W)?"fargstark":has("vintage|20-tal")?"vintage":has("enkel|enkelt|simple|vardag"+W)?"skandinavisk":season?SEASONS[season][1].style:T.style;
   const txt=[why.length?"Vi lade till "+why.join(", ")+".":"",g>GMAX?`Studion räknar på högst ${GMAX} gäster.`:""].filter(Boolean).join(" ");
-  return {guests:gCl(g||(season?SEASONS[season][1].guests:6)),roles,style,season:season||"middag",why:txt,none:!known&&!season&&!dry&&!has("vatten"+W),many:g>GMAX,pick:menuPick(raw,roles)};
+  return {guests:gCl(g||(season?SEASONS[season][1].guests:6)),roles,style,season:season||"middag",why:txt,none:!known&&!season&&!dry&&!has("vatten"+W),many:g>GMAX,pick:val};
 }
 
 /* Barstudion ligger nu i Färdiga set. Sparade barkit öppnar setet som motsvarar kitet */

@@ -125,7 +125,9 @@ async function googleLogin(err){
   try{await auth.signInWithPopup(au,p);if(modal.classList.contains("open")&&modal.dataset.kind==="login")closeModal();toast("Välkommen! Ditt glasskåp sparas nu på kontot.")}
   catch(e){(err||toast)(authMsg(e))}
 }
-function wipeLocal(){cloud.on=false;cloud.doc=null;cloud.dirty=false;clearTimeout(cloud.t);S=DEF();accSet(null);writeLocal()}
+/* Det som ligger utanför glasskåpet: gästernas namn, en påbörjad runda, svar och resultat. allt: också det som hör till webbläsaren, som spelets bästa */
+function glomResten(allt){[[sessionStorage,["skal-svep",KOKEY,"skal-guide","skal-filter"]],[localStorage,allt?[LISTK,GAME_KEY]:[LISTK]]].forEach(([l,K])=>K.forEach(k=>{try{l.removeItem(k)}catch(e){}}));koLadda({});koRita()}
+function wipeLocal(){cloud.on=false;cloud.doc=null;cloud.dirty=false;clearTimeout(cloud.t);S=DEF();accSet(null);writeLocal();glomResten()}
 async function logout(force){
   if(!AUTH.api||!AUTH.user)return;
   clearTimeout(cloud.t);

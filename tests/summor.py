@@ -1,6 +1,7 @@
 """Version 67: räknar efter verktygen mot glasens riktiga uppgifter, oavsett vilka glas som säljs.
 present: varje kombination av svar i Presentguiden. guide: slumpade svar i Glasguiden. bord: slumpade dukningar.
-text: Beskriv middagen ger rätt antal, roller och glas. python3 tests/summor.py [present|guide|bord|text]"""
+text: Beskriv middagen ger rätt antal, roller och glas. set: varje set för 2 till 40 gäster. drinkar: varje mått för 1 till 24 drinkar och Vad har du hemma.
+spel: Gissa glaset har alltid ett rätt svar. python3 tests/summor.py [present|guide|bord|text|set|drinkar|spel]"""
 import json, os, random, re, subprocess, sys, time
 from playwright.sync_api import sync_playwright
 
@@ -10,7 +11,7 @@ FIL = os.environ.get("GLAS") or os.path.join(ROT, "src/glas.js")
 P = json.loads(subprocess.check_output(["node", "-e", "console.log(JSON.stringify(new Function(require('fs').readFileSync(process.argv[1],'utf8')+';return P')()))", FIL]))
 NAMN = {p["name"]: p for p in P}; ID = {p["id"]: p for p in P}
 SKRAP = re.compile("undefined|NaN|null")
-VAL = sys.argv[1:] or ["present", "guide", "bord", "text"]
+VAL = sys.argv[1:] or ["present", "guide", "bord", "text", "set", "drinkar", "spel"]
 random.seed(67)
 
 
@@ -87,7 +88,7 @@ def bord(g):
 
 
 # (texten, antal gäster, roller utöver vatten, dryck som glaset i en roll främst ska vara gjort för)
-TEXT = [("fisk och vitt vin för fyra", 4, {"vin", "karaff"}, ("vin", "vitt")), ("lamm och rödvin för 6", 6, {"vin", "karaff"}, ("vin", "rott")), ("sushi för två", 2, {"vin"}, ("vin", "vitt")),
+TEXT = [("fisk och vitt vin för fyra", 4, {"vin"}, ("vin", "vitt")), ("vitt vin i karaff för 4", 4, {"vin", "karaff"}, ("vin", "vitt")), ("lamm och rödvin för 6", 6, {"vin", "karaff"}, ("vin", "rott")), ("sushi för två", 2, {"vin"}, ("vin", "vitt")),
         ("te med farmor", 2, {"kaffe"}, ("kaffe", "te")), ("pizza och film för fem", 5, {"ol"}, None), ("mingel för trettio", 30, {"bubbel"}, None), ("bara vatten, 5 personer", 5, set(), None),
         ("inget vin, öl för 7", 7, {"ol"}, None), ("2 vuxna och 3 barn, ingen alkohol", 5, set(), None), ("fest för 60 personer med bubbel", 40, {"bubbel"}, None), ("dinner for eight with red wine", 8, {"vin", "karaff"}, ("vin", "rott"))]
 
@@ -105,12 +106,66 @@ def text(g):
     return len(TEXT), fel
 
 
+def set_(g):
+    g.goto(B + "set/"); g.wait_for_selector("#setList [data-set]"); g.wait_for_timeout(500); fel = []
+    R = g.evaluate("""()=>{const out=[];for(const k of [...document.querySelectorAll('#setList [data-set]')].map(x=>x.dataset.set)){const K=()=>document.querySelector(`#setList [data-set="${k}"]`),ner=()=>K().querySelector(`[data-sg="${k}~-1"]`),upp=()=>K().querySelector(`[data-sg="${k}~1"]`);
+      while(!ner().disabled)ner().click();for(;;){const c=K();out.push([k,+c.querySelector('output').textContent,[...c.querySelectorAll('.setc-l [data-open]')].map(b=>[b.dataset.open,b.querySelector('small').textContent]),c.querySelector('.setc-sum b').textContent,c.querySelector('.setc-sum small').textContent]);if(upp().disabled)break;upp().click()}}return out}""")
+    for k, n, rader, su, per in R:
+        s = 0
+        for i, t in rader:
+            p = ID[i]; m = re.match(r"(\d+) ×", t); packs = int(m[1]) if m else tal(re.sub(r"\D.*", "", t) or "1"); s += packs * p["price"]
+            if p["cat"] != "karaff" and packs != upp(n, p["pack"]): fel.append(("fel antal förpackningar", k, n, i, t))
+        if s != tal(su): fel.append(("fel summa", k, n, s, su))
+        if abs(tal(per) - tal(su) / n) > .51: fel.append(("fel per gäst", k, n, su, per))
+    if {x[1] for x in R} != set(range(2, 41)): fel.append(("ska gå från 2 till 40", sorted({x[1] for x in R})))
+    return len(R), fel
+
+
+def drinkar(g):
+    K = open(os.path.join(ROT, "src/js/043-drinkar.js"), encoding="utf8").read(); a = K.index("const DRINKAR=["); D = json.loads(subprocess.check_output(["node", "-e", "console.log(JSON.stringify(new Function(process.argv[1]+';return DRINKAR')()))", K[a:K.index("\n];", a) + 3]]))
+    fel = []; n = 0; dec = lambda x: ("%.1f" % x).rstrip("0").rstrip(".").replace(".", ",")
+    for d in D:
+        for antal in (1, 2, 7, 24):
+            g.goto(B + f"drinkar/{d['id']}/?antal={antal}"); g.wait_for_selector("#drI li"); n += 1; L = [x.replace("\xa0", " ") for x in g.locator("#drI li").all_inner_texts()]
+            t = " | ".join(re.sub(r"\s+", " ", x) for x in L)
+            if g.inner_text("#drAn") != str(antal): fel.append((d["id"], antal, "fel antal"))
+            for x in d["s"]:
+                if isinstance(x, list) and x[0] != "x" and f"{dec(x[1] * antal)} cl {x[0]}" not in t: fel.append((d["id"], antal, x, t))
+                if isinstance(x, list) and x[0] == "x" and not re.search(rf"\b{x[2] * antal}\b", t): fel.append((d["id"], antal, x, t))
+            if SKRAP.search(t): fel.append((d["id"], "skräp", t))
+    g.goto(B + "drinkar/"); g.wait_for_selector(".dr-card"); g.click("[data-drbar]") if g.locator("[data-drbar]").count() else None; g.wait_for_selector("[data-drvara]"); V = g.evaluate("[...new Set([...document.querySelectorAll('.dr-bar-g [data-drvara]')].map(x=>x.dataset.drvara))]"); val = set()
+    for _ in range(60):
+        v = random.choice(V); val ^= {v}; g.evaluate("v=>document.querySelector(`.dr-bar-g [data-drvara=\"${v}\"]`).click()", v); n += 1
+        r = g.evaluate("()=>({s:document.querySelector('.dr-bar-s').innerText,del:[...document.querySelectorAll('.dr-del')].map(x=>[x.querySelector('h2').textContent,x.querySelectorAll('.dr-card').length,[...x.querySelectorAll('.dr-sak')].map(y=>y.textContent)])})")
+        A = {x[0]: x for x in r["del"]}; nu = A.get("Går att göra nu", [0, 0])[1]; m = re.search(r"göra (\d+|en) ", r["s"])
+        if val and (1 if m and m[1] == "en" else int(m[1]) if m else 0) != nu: fel.append(("rubriken stämmer inte", sorted(val), r["s"], nu))
+        if val and sum(x[1] for x in r["del"]) != len(D): fel.append(("alla drinkar ska synas", r["del"]))
+        fel += [("har redan varan", x) for x in A.get("En sak saknas", [0, 0, []])[2] if x.replace("Saknas: ", "") in val]
+    return n, fel
+
+
+def spel(g):
+    g.goto(B + "hitta/?spel"); g.wait_for_selector("#game .game-opt"); fel = []; n = 0; t0 = time.time(); huvud = lambda p: next((d for d in p["drinks"] if d != "vin"), p["cat"])
+    while time.time() - t0 < 12:
+        g.evaluate("i=>document.querySelectorAll('#game .game-opt')[i].click()", random.randint(0, 2)); n += 1
+        r = g.evaluate("""()=>({q:document.querySelector('.game-h').textContent,ratt:document.querySelectorAll('.game-opt.right').length,o:[...document.querySelectorAll('.game-opt')].map(x=>[x.classList.contains('right'),x.innerText]),res:document.querySelector('.game-res').innerText})""")
+        if r["ratt"] != 1 or SKRAP.search(json.dumps(r)): fel.append(r)
+        if re.search("rymmer mest|högst", r["q"]):
+            f = "vol" if "mest" in r["q"] else "h"; v = [(NAMN[t.split("\n")[0]].get(f, 0), ok) for ok, t in r["o"]]
+            if max(v)[1] is not True: fel.append(("fel svar", r))
+        g.click("#gNext"); g.wait_for_timeout(20)
+        if g.locator("#game .game-sum").count():
+            if g.locator("#game .game-row").count() != 5: fel.append("fem frågor per omgång")
+            g.click("#game [data-game]"); g.wait_for_selector("#game .game-opt")
+    return n, fel
+
+
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
     for v in VAL:
         c = b.new_context(viewport={"width": 1366, "height": 900}, reduced_motion="reduce", service_workers="block"); c.route("**/*", lambda r: r.continue_() if r.request.url.startswith((B, "data:", "blob:")) else r.abort())
         g = c.new_page(); sidfel = []; g.on("pageerror", lambda e: sidfel.append(str(e))); g.set_default_timeout(8000)
-        n, fel = globals()[v](g); c.close()
+        n, fel = globals().get(v + "_", globals().get(v))(g); c.close()
         assert not fel, f"{v}: {len(fel)} fel av {n}: {fel[:3]}"
         assert not sidfel, sidfel[:3]
         print(v, n, "ok")

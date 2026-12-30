@@ -29,7 +29,25 @@ def foto(p, namn, hel=False):
     if FOTO: nr += 1; p.wait_for_timeout(350); p.screenshot(path=f"{FOTO}/{nr:02d}-{namn}.png", full_page=hel)
 st = lambda p: json.loads(p.evaluate(f"localStorage.getItem('{KEY}')") or "{}")
 txt = lambda p, s: p.locator(s).first.inner_text()
+
+def radera(p):
+    """Radera all min data tömmer också det som ligger utanför glasskåpet: gästnamn, påbörjad runda, resultat"""
+    b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
+    g = b.new_context(viewport={"width": 1366, "height": 800}, reduced_motion="reduce", service_workers="block").new_page(); U = "http://localhost:8765/"
+    g.goto(U + "dukning/"); g.wait_for_timeout(600); g.fill("#koN", "Eva\nKim"); g.wait_for_timeout(200)
+    g.evaluate("""()=>{localStorage.setItem('skal-gissa','4');localStorage.setItem('skal-lista-kop',JSON.stringify({id:'abcdefghij',name:'X',ids:['nora'],done:[],ts:Date.now()}));sessionStorage.setItem('skal-svep','{}');
+      localStorage.setItem('skal-glasskap-v1',JSON.stringify({ts:1,favs:['nora'],lists:[{id:'onske',name:'Önskelista',items:[]},{id:'l5',name:'Handla',items:['nora']}],dates:[{name:'Mamma',date:'2027-03-02'}]}))}""")
+    g.goto(U + "glasskap/"); g.wait_for_timeout(600)
+    assert "Mamma" in g.get_attribute("[data-ddel]", "aria-label"), "knappen ska säga vilken dag den tar bort"
+    g.click('.gkd-tabs [data-gtab="konto"]'); g.click("#gkWipe"); g.click("#wipeYes"); g.wait_for_timeout(400)
+    kvar = g.evaluate("[Object.keys(localStorage),Object.keys(sessionStorage)].flat()")
+    assert not {"skal-gissa", "skal-lista-kop", "skal-svep", "skal-kort"} & set(kvar), kvar
+    g.goto(U + "dukning/"); g.wait_for_timeout(500); assert g.input_value("#koN") == "", "gästernas namn ska vara borta"
+    b.close(); print("radera ok")
+
+
 with sync_playwright() as pw:
+    radera(pw)
     b = pw.chromium.launch(executable_path=os.environ.get("CHROME") or None)
     # 1. Första hjärtat på mobil
     c, p = ny(b); p.goto(B + "handla/"); p.wait_for_timeout(700)

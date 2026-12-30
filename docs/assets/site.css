@@ -1739,6 +1739,7 @@ html.splash-out .splash{opacity:0;transform:scale(1.04);transition:opacity .6s e
 .wed-p a{text-decoration:none;display:flex;flex-direction:column;gap:3px}
 .wed-p img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r2);margin-bottom:6px}
 .wed-p small{color:var(--muted)}
+.wed-p .small-btn{justify-content:center}
 .wed-p [aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .art-page{padding:clamp(110px,12vw,150px) 0 40px}
 .art-page h1{font-size:clamp(36px,4.6vw,60px);margin:12px 0 16px}
@@ -2344,7 +2345,8 @@ a.gk-item:hover{border-color:var(--accent)}
 #oGravRow .f-err{flex-basis:100%}
 /* Köpen i Mitt glasskåp */
 .ord{padding:18px 0 6px;border-top:1px solid var(--line);margin-top:14px}
-.ord header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+.ord header>div{flex:1 1 170px}
+.ord header{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
 .ord h3{font-size:18px;margin:0}
 .ord small{color:var(--muted);font-size:13px}
 .ord .co-row small,.co-grid .co-row small{display:block;color:var(--muted)}
