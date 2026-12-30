@@ -227,7 +227,9 @@ $("#gk").addEventListener("click",e=>{
   const ps=t.closest("[data-pshape]");if(ps){photoState.shape=ps.dataset.pshape;renderPhotoOut();return}
   if(t.closest("#gkData")){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.href=u;a.download="mitt-glasskap.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Filen med din data är sparad");return}
   if(t.closest("#gkWipe")){openModal(`<div class="co"><span class="mono">Radera data</span><h2 style="margin:8px 0 12px">Radera allt i Mitt glasskåp?</h2><p class="lead">Favoriter, listor, glas, sparade val${POINTS_ON?", poäng":""} och kvitton tas bort${cloud.on?" från ditt konto och den här webbläsaren":" från den här webbläsaren"}. Det går inte att ångra.</p><div class="pdp-actions" style="margin-top:20px"><button class="btn btn-ink" id="wipeYes">Ja, radera allt</button><button class="btn btn-ghost" data-mclose>Avbryt</button></div></div>`,"Radera data","wipe");
-    $("#wipeYes").addEventListener("click",()=>{if(AUTH.user&&AUTH.rt)unshareAll().catch(e=>console.warn("Något delat",e));S=DEF();save();glomResten(true);closeModal();toast("All din data är raderad")});}
+    $("#wipeYes").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;
+      if(AUTH.user&&AUTH.rt&&await unshareAll()){b.disabled=false;toast(UNSHERR);return}
+      const nu=Math.max(Date.now(),(S.ts||0)+1);S=DEF();S.ts=S.wiped=nu;save();glomResten(true);closeModal();toast("All din data är raderad")});}
 });
 $("#gk").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="photoDrop")$("#photoIn").click()});
 $("#gk").addEventListener("submit",e=>{e.preventDefault();

@@ -20,6 +20,7 @@ function needLogin(h,p,next){if(next&&!(AUTH.user&&AUTH.rt))afterLogin={fn:next,
 const listSynced={};
 async function pubList(L,late){
   if(needLogin("Dela listan.","Med ett gratis konto kan gästerna öppna listan, köpa glas och se vad som redan är köpt.",()=>{const x=S.lists.find(l=>l.id===L.id);if(x)pubList(x,true)}))return;
+  if(needName(()=>pubList(L,true)))return;
   const rt=AUTH.rt;if(!L.pub){L.pub=id10();save()}
   try{await rt.set(rt.ref("listor/"+L.pub+"/meta"),{owner:AUTH.user.uid,ownerName:firstName(),name:L.name,type:L.type||"egen",items:L.items,ts:Date.now()});listSynced[L.pub]=JSON.stringify([L.name,L.items]);
     track("share",{method:"lank",content_type:"lista"});
@@ -70,9 +71,9 @@ function openList(id){
 function renderListView(){refocus($("#listaV"),drawListView)}
 function drawListView(){
   const el=$("#listaV"),m=LV.meta,k=LV.kopt,mine=AUTH.user&&AUTH.user.uid===m.owner;
-  document.title="SKÅL & CO · "+m.name;
+  document.title="Delad lista · SKÅL & CO"; // inte listans namn: titeln följer med i statistiken
   const all=(m.items||[]).map(id=>byId[id]).filter(Boolean),items=[...all.filter(p=>!k[p.id]),...all.filter(p=>k[p.id])],n=all.filter(p=>k[p.id]).length;
-  const r=mine?null:listKop(),mark=r&&r.id===LV.id?r.done.map(id=>byId[id]).filter(p=>p&&m.items.includes(p.id)&&!k[p.id]):[];
+  const r=mine?null:listKop(),mark=r&&r.id===LV.id?r.done.map(id=>byId[id]).filter(p=>p&&(m.items||[]).includes(p.id)&&!k[p.id]):[];
   el.innerHTML=`<header class="page-head lv-head"><span class="mono">${m.type==="brollop"?"Bröllopslista":"Önskelista"}</span><h1>${esc(m.name)}</h1><p class="lead">${mine?"Det här är din lista. Dela länken, så ser gästerna vad som redan är köpt.":esc(qn(m.ownerName||"Någon"))+" önskar sig de här glasen. Köp ett och markera det, så köper ingen annan samma."}</p>
     <div class="lv-prog"><span><b>${n}</b> av ${items.length} köpta</span><i style="--w:${items.length?Math.round(n/items.length*100):0}%"></i></div>
     ${mine?`<div class="pdp-actions"><button class="btn btn-ink" data-lvshare>Dela listan</button><a class="btn btn-ghost" href="glasskap/" data-gtab="sparat">Ändra i Mitt glasskåp</a></div>`:""}${mark.length?`<div class="lv-mark" role="status"><p>Har du köpt det här? Markera det, så köper ingen annan samma.</p>${mark.map(p=>`<div><b>${esc(p.name)}</b><button class="btn btn-ink btn-sm" data-lvbuy="${p.id}">Markera som köpt</button></div>`).join("")}</div>`:""}</header>
@@ -86,9 +87,10 @@ function markBought(pid){
   openModal(`<div class="co"><span class="mono">Markera som köpt</span><h2 style="margin:8px 0 10px">${esc(p.name)}</h2><p class="lead" style="font-size:17px">Då ser alla andra att den redan är köpt. ${esc(qn(LV.meta.ownerName||"Den som önskar"))} kan se ditt namn.</p>
     <form id="lvForm" novalidate style="display:grid;gap:10px;margin-top:14px"><label class="note" for="lvName" style="margin:0">Ditt namn</label><input class="field" id="lvName" maxlength="40" value="${esc(gMe())}" autocomplete="name" required><button class="btn btn-ink">Markera som köpt</button></form></div>`,"Markera som köpt","lvbuy");
   $("#lvForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("#lvName").value.trim().slice(0,40);if(!fieldErrs([["lvName",!!name,"Skriv ditt namn."]]))return;
-    try{await AUTH.rt.set(AUTH.rt.ref("listor/"+LV.id+"/kopt/"+pid),{name,ts:Date.now()});const r=listKop();if(r&&r.id===LV.id){r.ids=r.ids.filter(x=>x!==pid);r.done=r.done.filter(x=>x!==pid);listKop(r.ids.length||r.done.length?r:null)}
+    const kn=$("#lvForm button");kn.disabled=true;
+    try{await Promise.race([AUTH.rt.set(AUTH.rt.ref("listor/"+LV.id+"/kopt/"+pid),{name,ts:Date.now()}),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),10000))]);const r=listKop();if(r&&r.id===LV.id){r.ids=r.ids.filter(x=>x!==pid);r.done=r.done.filter(x=>x!==pid);listKop(r.ids.length||r.done.length?r:null)}
       closeModal();if(curView==="lista")renderListView();toast("Tack! Den är markerad som köpt.");track("tool_use",{tool:"delad-lista",action:"kopt"})}
-    catch(x){closeModal();toast(/permission/i.test(String(x&&(x.code||x.message)))?"Någon hann markera den före dig.":"Det gick inte. Prova igen.")}});
+    catch(x){if(x&&x.message==="timeout"){kn.disabled=false;toast("Ingen kontakt just nu. Prova igen när du har nät.");return}closeModal();toast(/permission/i.test(String(x&&(x.code||x.message)))?"Någon hann markera den före dig.":"Det gick inte. Prova igen.")}});
 }
 
 /* ===== 2. Rösta på en dukning ===== */
@@ -97,7 +99,7 @@ let bordBusy=false;
 /* Länken bär med sig bordet, så att vännen ser det innan hen loggar in. Rösten kräver ett konto */
 const bordLink=(id,d)=>(d?tableUrl(d):BASE)+"#bord-"+id;
 async function shareBord(late){
-  if(needLogin("Dela dukningen.","Med ett gratis konto kan familj och vänner rösta och kommentera, och du ser svaren i Mitt glasskåp.",()=>shareBord(true))||bordBusy)return;bordBusy=true;
+  if(needLogin("Dela dukningen.","Med ett gratis konto kan familj och vänner rösta och kommentera, och du ser svaren i Mitt glasskåp.",()=>shareBord(true))||bordBusy||needName(()=>shareBord(true)))return;bordBusy=true;
   const id=id10(),title=`${SEASONS[T.season][0]} för ${T.guests}, ${STY[T.style][0].toLowerCase()}`,data={season:T.season,style:T.style,guests:T.guests,on:[...T.on],pick:{...T.pick},table:T.table};
   try{await AUTH.rt.set(AUTH.rt.ref("bord/"+id+"/meta"),{owner:AUTH.user.uid,ownerName:firstName(),title,data,ts:Date.now()});
     S.saved.unshift({type:"dukning",title,data,bord:id,ts:Date.now()});save();
@@ -187,7 +189,7 @@ function showNotis(n){
 }
 /* Väntande länkar och påminnelser när inloggningen är klar */
 onState(()=>{
-  if(afterLogin&&AUTH.user&&AUTH.rt&&cloud.on){const a=afterLogin;afterLogin=null;if(Date.now()-a.ts<6e5)setTimeout(a.fn,0)}
+  if(afterLogin&&AUTH.user&&AUTH.rt&&cloud.on&&!AUTH.nyss){const a=afterLogin;afterLogin=null;if(Date.now()-a.ts<6e5)setTimeout(a.fn,0)}
   if(listPending&&(AUTH.rt||AUTH.failed))openList(listPending);else if(LV&&LV.meta&&curView==="lista")renderListView();
   if(bordPending&&AUTH.user&&AUTH.rt)openBord(bordPending);else if(bordPending&&AUTH.ready&&AUTH.api&&!AUTH.user&&curView==="dukning")openBord(bordPending);
   if(AUTH.user&&AUTH.rt&&!roomsChecked)setTimeout(checkRooms,1500);

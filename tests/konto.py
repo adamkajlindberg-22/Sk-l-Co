@@ -69,7 +69,8 @@ with sync_playwright() as pw:
     # 6. delad lista: inloggning mitt i, gästvy, borttagning
     c=ctx(b,{KEY:FULL});p=page(c,"brollop/");p.click("[data-lpub]");p.wait_for_timeout(300)
     p.fill("#lMail","u1@x.se");p.fill("#lPass","hemligt");p.click("#loginForm .btn-ink");p.wait_for_timeout(1200)
-    ok(p.is_visible("#shGo"),"delningen görs klar efter inloggningen")
+    ok(p.is_visible("#nName") and "listor" not in db(p),"den som saknar namn får frågan i stället för att e-postadressen visas");p.fill("#nName","Kim Ek");p.click("#nForm .btn-ink");p.wait_for_timeout(500)
+    ok(p.is_visible("#shGo") and [l["meta"]["ownerName"] for l in db(p)["listor"].values()]==["Kim"],"delningen görs klar efter inloggningen")
     p.click("#shGo");p.wait_for_timeout(300);url=(p.evaluate("window.__clip") or "").split("\n")[-1];ok("#lista-" in url,"länken kopieras")
     pub=url.split("#lista-")[-1];p.click("#mbody [data-mclose]");p.wait_for_timeout(300)
     p.click(".wed-edit summary");p.fill("#weName","Bröllop Kim och Anna");p.click("#wedEdit button");p.wait_for_timeout(500)
@@ -98,6 +99,27 @@ with sync_playwright() as pw:
     c=ctx(b,{KEY:{**TOM,"dates":[{"name":"Eva","date":"2027-03-05"},{"name":"Bo","date":"2027-03-06"},{"name":"Gammal","date":"2027-01-01"}]}});p=c.new_page()
     p.clock.install(time="2027-03-04T23:30:00Z");p.goto(B+"glasskap/");p.clock.run_for(900);t=p.inner_text("#gk")
     ok("I dag · 5 mars 2027" in t and "I morgon · 6 mars 2027" in t and t.index("I morgon")<t.index("Har passerat"),"dagar räknas i svensk tid, passerade sist");c.close()
+    # 12. en gammal enhet får inte lägga tillbaka det som tagits bort på en annan
+    KOP={**FULL,"ts":2000,"favs":["perla","karaff"],"orders":[{"id":"SK-9","ts":1,"total":500,"lines":[{"id":"nora","q":1,"pk":2,"kr":500}]}]}
+    def gammal(andra,u):
+        """Webbläsaren har version 2000, kontot har ändrats på en annan enhet. Öppnar u och svarar med kontot efteråt"""
+        c=ctx(b,{"__fdb":KONTO(andra) if andra else {},"__fuser":USER("u1","Adam L"),"skal-konto":{"uid":"u1","ts":2000},KEY:KOP});p=page(c,u,900)
+        if u: p.keyboard.press("Escape");p.fill("#sIn","vin") if p.locator("#sIn:visible").count() else None
+        p.goto(B+"glasskap/");p.wait_for_timeout(1500);r=(moln(p) if (db(p).get("glasskap") or {}).get("u1") else None,st(p),p.evaluate("localStorage.getItem('__fuser')"));ok(not p.errs,str(p.errs));c.close();return r
+    ANGRAT={**KOP,"ts":3000,"favs":["karaff"],"owned":[],"orders":[{**KOP["orders"][0],"withdrawn":2500}]}
+    m,s,_=gammal(ANGRAT,"glas/perla/");ok(m["favs"]==["karaff"] and m["orders"][0].get("withdrawn") and not m["owned"],f"en gammal enhet som öppnar ett glas lägger tillbaka det borttagna: {m['favs']} {m['owned']}");ok("perla" in s["recent"],"senast visade tappas")
+    m,s,_=gammal({**TOM,"ts":3000,"wiped":3000},"glas/perla/");ok(not m["favs"] and not m["orders"] and not s["favs"] and len(m["lists"])==1,"raderad data kommer tillbaka från en gammal enhet: "+str(m)[:200])
+    # ... inte ens när den gamla enheten har egna osparade ändringar
+    c=ctx(b,{"__fdb":KONTO({**TOM,"ts":3000,"wiped":3000}),"__fuser":USER("u1","Adam L"),"skal-konto":{"uid":"u1","ts":2000},KEY:{**KOP,"ts":2500}});p=page(c);p.wait_for_timeout(1200);ok(not moln(p)["favs"] and not st(p)["favs"],"Radera allt ska gälla alla enheter");c.close()
+    m,s,u=gammal(None,"glas/perla/");ok(m is None and not s["favs"] and not s["orders"] and u is None,f"ett raderat konto skapas igen: {str(m)[:120]} {u}")
+    # 13. radera allt tar bort det man delat, och stannar om det inte går
+    c=ctx(b,{"__fdb":{**KONTO({**FULL,"lists":[{**FULL["lists"][1],"pub":"LISTAABCDE"}],"saved":[{"type":"dukning","title":"Jul","data":{},"bord":"BORDABCDEF","ts":5}],"rooms":[{"code":"ABC234","name":"Vi","theme":"alla","ts":5}]}),"listor":{"LISTAABCDE":{"meta":{"owner":"u1","name":"Bröllop","ts":1},"kopt":{"nora":{"name":"Eva","ts":1}}}},"bord":{"BORDABCDEF":{"meta":{"owner":"u1","ownerName":"Adam","title":"Jul","ts":1}}},"rum":{"ABC234":{"meta":{"host":"u1","hostName":"Adam","name":"Vi","deck":["nora"],"ts":1},"folk":{"u1":{"name":"Adam","ts":1}}}}},"__fuser":USER("u1","Adam L")});p=page(c)
+    def radera(): p.click('#gk [data-gtab="konto"]');p.click("#gkWipe");p.click("#wipeYes");p.wait_for_timeout(900)
+    p.evaluate("window.__ffail=true");radera();ok("kunde inte tas bort" in p.inner_text("#toast") and st(p)["favs"]==["nora","coupe"],"säger att allt är raderat fast det delade ligger kvar");p.evaluate("window.__ffail=false");p.click("#mbody [data-mclose]");p.wait_for_timeout(300)
+    p.click('#gk [data-gtab="konto"]');p.click("[data-delacc]");p.fill("#dPass","hemligt");p.evaluate("window.__ffail=true");p.click("#dYes");p.wait_for_timeout(500);ok("kunde inte tas bort" in p.inner_text("#dErr") and db(p)["glasskap"].get("u1"),"kontot raderas fast det delade ligger kvar");p.evaluate("window.__ffail=false");p.click("#mbody [data-mclose]");p.wait_for_timeout(300)
+    radera();d=db(p);ok(d["listor"]["LISTAABCDE"]["meta"].get("borta") and not d["listor"]["LISTAABCDE"].get("kopt") and d["bord"]["BORDABCDEF"]["meta"].get("borta") and "title" not in d["bord"]["BORDABCDEF"]["meta"] and not d["rum"]["ABC234"].get("folk") and d["rum"]["ABC234"]["meta"]["hostName"]=="Någon" and not st(p)["favs"],"radera allt lämnar kvar det man delat: "+json.dumps({k:d[k] for k in ("listor","bord","rum")})[:400]);c.close()
+    # 14. den som stänger inloggningen delar inget när hen loggar in senare
+    c=ctx(b,{KEY:FULL});p=page(c,"brollop/");p.click("[data-lpub]");p.wait_for_timeout(300);p.click("#mbody .linkbtn[data-mclose]");p.wait_for_timeout(200);login(p);p.wait_for_timeout(900);ok(not db(p).get("listor") and not p.is_visible("#shGo"),"listan delas fast kunden ångrade sig");c.close()
     # 11. långa namn på mobil
     c=ctx(b,{KEY:{**FULL,"lists":[{"id":"onske","name":"Önskelista","type":"onske","items":[]},{"id":"w","name":"B"*40,"type":"brollop","items":[]}],"owned":[{"name":"M"*50,"shape":"rott","count":1}]}},mobile=True);p=page(c)
     bred=[]

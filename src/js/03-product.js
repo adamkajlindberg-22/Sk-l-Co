@@ -96,9 +96,9 @@ function qa(p){return [
  ["Är glaset blyfritt?",p.lead?leadTxt(p)+".":"Den uppgiften visar vi först när den är verifierad i tillverkarens produktblad. Vi gissar aldrig."],
  ["Vad händer om det kommer trasigt?","Då har du rätt att reklamera enligt lag. Hör av dig med en bild på skadan.[[v: Krossgarantin, som gäller glas som går sönder hemma, är ett exempel i visningsversionen.|[[kross: Krossgarantin gäller också om glaset går sönder hemma.|]]]]"]]}
 let pState={};
-function openProduct(id){
+function openProduct(id,om){ /* om: samma ruta ritas om, räknas inte som ett nytt besök */
   const p=byId[id]; if(!p)return;
-  pushRecent(id);track("view_item",{items:[itemOf(p)]});document.title=p.name+" · SKÅL & CO";
+  if(!om){pushRecent(id);track("view_item",{items:[itemOf(p)]})}document.title=p.name+" · SKÅL & CO";
   const fam=FAMILY[p.shape];
   const similar=P.filter(x=>x.id!==id&&FAMILY[x.shape]===fam).sort((a,b)=>Math.abs(per(a)-per(p))-Math.abs(per(b)-per(p))).slice(0,3);
   const complete=stockFirst(P.filter(x=>x.id!==id&&!sameSer(x,p)&&x.occ.some(o=>p.occ.includes(o))&&FAMILY[x.shape]!==fam)).slice(0,4);

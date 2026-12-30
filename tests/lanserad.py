@@ -98,13 +98,21 @@ r = kor("node", "scripts/glas.mjs"); ok(r.returncode == 0, "importen: " + r.stde
 js = open(K + "/src/glas.js", encoding="utf8").read(); ok("612" not in js, "inköpspriset får aldrig hamna på sajten")
 IDS = re.findall(r'\{id:"([a-z]+)"', js); ok(len(IDS) == 14 and len(set(IDS)) == 14, f"14 glas med egna id, gav {IDS}")
 r = kor("node", "scripts/glas.mjs"); ok(re.findall(r'\{id:"([a-z]+)"', open(K + "/src/glas.js", encoding="utf8").read()) == IDS, "id:n ska vara desamma när filen läses in igen")
-im = Image.open(f"{K}/docs/assets/p-{IDS[0]}-1200.webp"); hor = im.getpixel((5, 5)); ok(im.size == (1200, 1500) and 200 < hor[0] < 250 and hor[0] > hor[2] + 8, f"vit botten ska bli varm elfenben, gav {hor}")
+IMGS = re.findall(r'img:"([a-z0-9-]+)"', open(K + "/src/glas.js", encoding="utf8").read()); im = Image.open(f"{K}/docs/assets/p-{IMGS[0]}-1200.webp"); hor = im.getpixel((5, 5)); ok(im.size == (1200, 1500) and 200 < hor[0] < 250 and hor[0] > hor[2] + 8, f"vit botten ska bli varm elfenben, gav {hor}")
+
+# En utbytt bild får ett nytt namn, annars visar den som har varit här förut den gamla. Samma bild behåller sitt
+bf = K + "/glas/bilder/" + GLAS[2]["Bild"]; forr = open(bf, "rb").read(); Image.new("RGB", (1500, 1500), (240, 240, 240)).save(bf); r = kor("node", "scripts/glas.mjs"); nya = re.findall(r'img:"([a-z0-9-]+)"', open(K + "/src/glas.js", encoding="utf8").read())
+ok([a == b for a, b in zip(IMGS, nya)] == [i != 2 for i in range(14)] and "1 bilder gjorda" in r.stdout and os.path.exists(f"{K}/docs/assets/p-{nya[2]}-640.webp") and not os.path.exists(f"{K}/docs/assets/p-{IMGS[2]}-640.webp"), f"en utbytt bild ska få ett nytt namn: {IMGS[2]} {nya[2]} {r.stdout[-300:]}")
+open(bf, "wb").write(forr); kor("node", "scripts/glas.mjs"); ok(re.findall(r'img:"([a-z0-9-]+)"', open(K + "/src/glas.js", encoding="utf8").read()) == IMGS, "samma bild ska få samma namn")
+os.rename(bf, bf + ".bort"); r = kor("node", "scripts/glas.mjs"); ok(r.returncode == 0 and re.findall(r'img:"([a-z0-9-]+)"', open(K + "/src/glas.js", encoding="utf8").read()) == IMGS, "originalet behövs inte när bilden redan är gjord: " + r.stderr[-300:]); os.rename(bf + ".bort", bf)
 
 # ---------- Butiken går inte att öppna med exempel kvar ----------
 bj = json.load(open(K + "/butik.json", encoding="utf8")); bj["lanserad"] = True; json.dump(bj, open(K + "/butik.json", "w", encoding="utf8"))
 r = kor("node", "scripts/build.mjs"); ok(r.returncode == 1 and "Organisationsnumret är ett exempel" in r.stderr and "Ångerfunktionen når er inte" in r.stderr, "bygget ska stoppa en lansering med exempel kvar: " + r.stderr[-300:])
 bj.update(adress="https://skalbutiken.test/", ta_emot_anger="https://tjanst.test/anger", ta_emot_nyhetsbrev="https://tjanst.test/brev", shopify={"domain": "test.myshopify.com", "token": "publik-test", "version": "2026-10"}, betalsatt=["Kort", "Swish", "Apple Pay"])
 bj["foretag"] = {"namn": "Skålbutiken Sverige AB", "orgnr": "556677-8899", "moms": "SE556677889901", "gata": "Glasvägen 12", "ort": "361 30 Emmaboda", "epost": "kund@skalbutiken.test", "telefon": "0471-123 45", "oppettider": "Vardagar 10 till 16"}
+# Allt annat klart, men glasen är fortfarande exempelglasen
+ok("Glas utan märke (14)" in kor("node", "scripts/build.mjs", GLAS=os.path.join(ROT, "tests/exempel/glas.js")).stderr, "bygget ska stoppa en lansering med exempelglasen kvar")
 bj["loften"] = {"krossgaranti": KROSS, "oppetKopDagar": 30 if KROSS else 0, "returavgift": 79, "returFriFran": 1500 if KROSS else 0}
 if KROSS: bj["google_tag_manager"] = "GTM-PROV12"  # och en butik som mäter besöken
 json.dump(bj, open(K + "/butik.json", "w", encoding="utf8"), ensure_ascii=False)

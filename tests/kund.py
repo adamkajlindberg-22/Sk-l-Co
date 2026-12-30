@@ -134,7 +134,7 @@ def journey(b, name, vp, lang="sv"):
         pg.wait_for_timeout(500)
         check(pg.evaluate(f"document.querySelector('#aOrder')?.value") == oid, f"{tag}: ångerrutan ska ha ordern vald")
         pg.fill("#aName", "Test Testsson")
-        pg.check("#angerForm input[value=fil]")
+        pg.fill("#aMail", "kund@exempel.se")
         pg.click("#angerForm button")
         pg.wait_for_timeout(300)
         pg.click("#aYes")

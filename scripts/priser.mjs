@@ -19,7 +19,7 @@ try {
       body: JSON.stringify({ query: "query($after:String){products(first:100,after:$after){pageInfo{hasNextPage endCursor}nodes{handle title availableForSale variants(first:1){nodes{availableForSale price{amount currencyCode}compareAtPrice{amount}}}}}}", variables: { after } }) });
     if (!r.ok) throw new Error("Shopify svarade " + r.status);
     const j = await r.json(); if (j.errors?.length) throw new Error(j.errors.map(e => e.message).join("; "));
-    for (const n of j.data.products.nodes) { const v = n.variants.nodes[0]; if (v) shop[n.handle] = { namn: n.title, valuta: v.price.currencyCode, pris: Math.round(+v.price.amount), was: v.compareAtPrice && +v.compareAtPrice.amount > +v.price.amount ? Math.round(+v.compareAtPrice.amount) : undefined, avail: !!(n.availableForSale && v.availableForSale) }; }
+    for (const n of j.data.products.nodes) { const v = n.variants.nodes[0]; if (v) shop[n.handle] = { namn: n.title, valuta: v.price.currencyCode, ore: +v.price.amount % 1 !== 0, pris: Math.round(+v.price.amount), was: v.compareAtPrice && +v.compareAtPrice.amount > +v.price.amount ? Math.round(+v.compareAtPrice.amount) : undefined, avail: !!(n.availableForSale && v.availableForSale) }; }
     after = j.data.products.pageInfo.hasNextPage ? j.data.products.pageInfo.endCursor : null;
   } while (after);
 } catch (e) { stopp(`Priserna gick inte att hämta: ${e.message}. Ingenting är ändrat.`); }
@@ -30,6 +30,7 @@ for (const p of P) {
   const s = shop[p.id];
   if (s && s.valuta !== "SEK") { obs.push(`${p.name} har priset i ${s.valuta} och hoppas över.`); continue; }
   if (!s) obs.push(`${p.name} (${p.id}) finns inte i Shopify och går inte att köpa. Publicera det eller ta bort det ur sortimentet.`);
+  if (s && s.ore) obs.push(`${p.name} har ett pris med ören i Shopify. Sajten visar hela kronor, så summan kan skilja i kassan. Sätt ett jämnt pris.`);
   const ny = s ? { price: s.pris, was: s.was, avail: s.avail } : { price: p.price, was: p.was, avail: false }, L = [];
   if (ny.price !== p.price) L.push(`${kr(p.price)} blir ${kr(ny.price)}`);
   if (ny.was !== p.was) L.push(`tidigare pris: ${kr(p.was)} blir ${kr(ny.was)}`);

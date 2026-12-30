@@ -43,7 +43,10 @@ if(ASKSTAT&&consent===null)$("#consent").hidden=false;
 {const seen=new Set(),err=(m,src,line)=>{const d=(String(m||"").slice(0,90)+" "+String(src||"").split("/").pop().split("?")[0]+(line?":"+line:"")).trim();if(!d||seen.has(d)||seen.size>4)return;seen.add(d);track("exception",{description:d,fatal:false})};
 addEventListener("error",e=>{if(e.message)err(e.message,e.filename,e.lineno)});addEventListener("unhandledrejection",e=>err(e.reason&&e.reason.name||"promise"))}
 function showConsent(on,focus=true){$("#consent").hidden=!on;if(on&&focus)setTimeout(()=>$("#consent [data-consent='no']").focus(),50)}
-function setConsent(v){consent=v;try{localStorage.setItem(CONSENT_KEY,v)}catch(e){}showConsent(false);toast(v==="yes"?"Tack! Statistik är tillåten.":"Okej, vi mäter ingenting.");if(v==="yes"){loadGTM();track("consent_granted");track("page_view",{page:curView,page_location:location.href})}else if(gtmLoaded)gtag("consent","update",{analytics_storage:"denied"})}
+function setConsent(v){consent=v;try{localStorage.setItem(CONSENT_KEY,v)}catch(e){}showConsent(false);toast(v==="yes"?"Tack! Statistik är tillåten.":"Okej, vi mäter ingenting.");if(v==="yes"){if(gtmLoaded)statSay(true);loadGTM();track("consent_granted");track("page_view",{page:curView,page_location:location.href.split("#")[0]})}else if(gtmLoaded)statSay(false)}
+const statSay=ok=>gtag("consent","update",{analytics_storage:ok?"granted":"denied"});
+/* Svaret gäller alla öppna flikar */
+addEventListener("storage",e=>{if(e.key!==CONSENT_KEY||e.newValue===consent)return;consent=e.newValue;showConsent(ASKSTAT&&consent===null,false);if(gtmLoaded)statSay(consent==="yes");else loadGTM()});
 document.addEventListener("click",e=>{
   const c=e.target.closest("[data-consent]");if(c){setConsent(c.dataset.consent);return}
   if(e.target.closest("[data-consent-open]")){e.preventDefault();showConsent(true)}
@@ -68,37 +71,35 @@ function openAnger(orderId){
     <label class="note" style="margin:0" for="aName">Ditt namn</label><input class="field" id="aName" autocomplete="name" maxlength="80" required>
     <label class="note" style="margin:0" for="${open.length?"aOrder":"aOrderTxt"}">Vilket köp</label>
     ${open.length?`<select class="field" id="aOrder" data-notr>${open.map(o=>`<option value="${esc(o.id)}" ${o.id===orderId?"selected":""}>${esc(o.id)}, ${inLang(fmtDate(o.ts))}, ${inLang(kr(o.total))}</option>`).join("")}<option value="">${inLang("Annat ordernummer")}</option></select>`:""}
-    <input class="field" id="aOrderTxt" maxlength="40" placeholder="Ordernummer, till exempel SK123456" ${open.length?"hidden":""} aria-label="Ordernummer">
+    <input class="field" id="aOrderTxt" maxlength="40" placeholder="Ordernummer, till exempel [[shop:#1042|SK123456]]" aria-label="Ordernummer" hidden><p class="note" id="aNr" style="margin:0" hidden>Skriv gärna ordernumret från orderbekräftelsen, så går det fortare.</p>
     <div id="aVad"></div>
-    <fieldset style="border:0;display:grid;gap:6px"><legend class="note" style="margin:0 0 6px">Hur vill du få bekräftelsen?</legend>
-      <label class="radio"><input type="radio" name="aForm" value="mail" checked> Med e-post</label>
-      <label class="radio"><input type="radio" name="aForm" value="fil"> Som fil att spara</label></fieldset>
-    <div class="f-w" id="aMailW"><label for="aMail">Din e-post</label><input class="field" id="aMail" type="email" autocomplete="email"></div>
+    <div class="f-w" id="aMailW"><label for="aMail">Din e-post, dit vi skickar kvittot</label><input class="field" id="aMail" type="email" autocomplete="email"></div>
     <button class="btn btn-ink" style="justify-self:start">Fortsätt</button>
   </form></div>`,"Ångra ett köp","anger");
   const mb=$("#mbody"),val=()=>byO($("#aOrder",mb)?.value||"");
   /* Vad som ångras: raderna i köpet när vi känner till det, annars ett fält */
   const vad=()=>{const o=val(),L=o?o.lines.filter(kvarAv):[];
+    /* Ett köp hos Shopify har inget ordernummer här. Kunden kan fylla i det, men det krävs inte: tiden, namnet och e-posten räcker för att hitta köpet */
+    $("#aOrderTxt",mb).hidden=!!o&&!o.shop;$("#aNr",mb).hidden=!(o&&o.shop);
     $("#aVad",mb).innerHTML=!o?`<div class="f-w"><label for="aVaror">Vilka glas gäller det? Lämna tomt om du ångrar hela köpet.</label><input class="field" id="aVaror" maxlength="300"></div>`
       :L.length===1&&kvarAv(L[0])===1?"":`<fieldset class="a-vad"><legend class="note">Vad vill du ångra?</legend>${L.map((l,i)=>{const k=kvarAv(l);
         return `<label class="radio"><input type="checkbox" name="aRad" value="${i}" checked><b><span>${lineName(l)}</span>${l.pk>1?` <span data-notr>${l.pk}-pack</span>`:""}</b>${k>1?`<select class="field" data-aq aria-label="Antal att ångra">${Array.from({length:k},(_,j)=>`<option value="${k-j}">${k-j} st</option>`).join("")}</select>`:""}</label>`}).join("")}</fieldset>`};
   const valda=o=>{const L=o.lines.filter(kvarAv),B=$$("[name=aRad]",mb);return B.length?B.filter(x=>x.checked).map(x=>[L[+x.value],+($("[data-aq]",x.closest("label"))?.value||1)]):L.map(l=>[l,kvarAv(l)])};
   vad();
-  $("#aOrder",mb)?.addEventListener("change",e=>{fieldErrs([["aOrderTxt",true]]);$("#aOrderTxt",mb).hidden=!!e.target.value;vad()});
-  $$("[name=aForm]",mb).forEach(r=>r.addEventListener("change",()=>{$("#aMailW",mb).hidden=$("[name=aForm]:checked",mb).value!=="mail"}));
+  $("#aOrder",mb)?.addEventListener("change",()=>{fieldErrs([["aOrderTxt",true]]);vad()});
   $("#angerForm",mb).addEventListener("submit",e=>{e.preventDefault();
-    const o=val(),name=$("#aName",mb).value.trim(),oid=o?o.id:$("#aOrderTxt",mb).value.trim(),form=$("[name=aForm]:checked",mb).value,mail=$("#aMail",mb).value.trim(),rader=o?valda(o):[];
-    if(!fieldErrs([["aName",!!name,"Skriv ditt namn."],["aOrderTxt",!!oid,"Skriv ordernumret. Det står i orderbekräftelsen."],["aMail",form!=="mail"||mailOk(mail),"Skriv en giltig e-postadress."]]))return;
+    const o=val(),name=$("#aName",mb).value.trim(),onr=$("#aOrderTxt",mb).value.trim(),oid=o&&!(o.shop&&onr)?o.id:onr,mail=$("#aMail",mb).value.trim(),rader=o?valda(o):[];
+    if(!fieldErrs([["aName",!!name,"Skriv ditt namn."],["aOrderTxt",!!oid,"Skriv ordernumret. Det står i orderbekräftelsen."],["aMail",mailOk(mail),"Skriv en giltig e-postadress."]]))return;
     if(o&&!rader.length){toast("Välj minst ett glas att ångra");$("[name=aRad]",mb).focus();return}
     const hela=o?o.lines.every(l=>!l.bk)&&rader.length===o.lines.length&&rader.every(([l,n])=>n===l.q):!$("#aVaror",mb).value.trim();
     const lista=rader.map(([l,n])=>`${n} × ${byId[l.id]?.name||l.n||inLang("Ett glas som har utgått")}${l.pk>1?` (${l.pk}-pack)`:""}`),varor=[hela?inLang("Hela köpet"):"",o?lista.join(", "):$("#aVaror",mb).value.trim()].filter(Boolean).join(": ");
     $("#mbody").innerHTML=`<div class="co"><span class="mono">Bekräfta</span><h2 style="margin:8px 0 12px">Vill du ångra köpet ${esc(qn(oid))}?</h2><p class="a-lista" data-notr>${esc(varor)}</p><p class="lead" style="font-size:17px">${esc(qn(name))}, när du bekräftar har du frånträtt avtalet. Du får sedan instruktioner för returen.</p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-ink" id="aYes">Bekräfta ånger</button><button class="btn btn-ghost" data-mclose>Avbryt</button></div></div>`;
     $("#aYes").addEventListener("click",async e=>{
-      const at=new Date(),b=e.currentTarget;let nr="",mejlat=form==="mail";
+      const at=new Date(),b=e.currentTarget;let nr="",mejlat=true;
       if(ANGER_URL){
         /* Säg aldrig att ångern är mottagen förrän den är det */
         b.disabled=true;b.textContent="Skickar";
-        const j=await sendTo(ANGER_URL,{typ:"anger",namn:name,order:o?.shop?`${oid}, ${kr(o.total)}`:oid,varor,epost:form==="mail"?mail:"",tid:at.toISOString()});
+        const j=await sendTo(ANGER_URL,{typ:"anger",namn:name,order:o?.shop?[onr,o.id,kr(o.total)].filter(Boolean).join(", "):oid,varor,epost:mail,tid:at.toISOString()});
         if(!j){b.disabled=false;b.textContent="Bekräfta ånger";toast("Ångern kunde inte skickas. Försök igen eller mejla oss, så gäller den från i dag.");return}
         nr=String(j.nr||"").slice(0,20);if(j.mejl===false)mejlat=false;
       }
@@ -110,7 +111,7 @@ function openAnger(orderId){
         .map(r=>r.length>1?(r[0]?inLang(r[0])+": ":"")+r[1]:inLang(r[0]||"")).join("\n");
       let link="";try{link=URL.createObjectURL(new Blob([receipt],{type:"text/plain;charset=utf-8"}))}catch(err){}
       $("#mbody").innerHTML=`<div class="co"><span class="mono">Kvitto</span><h2 style="margin:8px 0 12px">Ångern är mottagen.</h2><p class="lead" style="font-size:17px">Vi tog emot din ånger för order ${esc(qn(oid))} den ${esc(qn(stamp))}.</p><p class="a-lista" data-notr>${esc(varor)}</p>${nr?`<p class="note"><span>Ärende</span> <b data-notr>${esc(nr)}</b></p>`:""}<p style="color:var(--ink2);margin-top:10px">Skicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka.</p>
-      <p class="note">${mejlat?`Bekräftelsen skickas till ${esc(qn(mail))}.${ANGER_URL?"":" Visningsversion: inget e-postmeddelande skickas."}`:form==="mail"?"Mejlet med bekräftelsen gick inte iväg. Spara kvittot som fil nedan.":"Spara kvittot som fil nedan."}</p>
+      <p class="note">${mejlat?`Bekräftelsen skickas till ${esc(qn(mail))}.${ANGER_URL?"":" Visningsversion: inget e-postmeddelande skickas."}`:"Mejlet med bekräftelsen gick inte iväg. Spara kvittot som fil nedan."}</p>
       <div class="pdp-actions" style="margin-top:16px">${link?`<a class="btn ${mejlat?"btn-ghost":"btn-ink"}" href="${link}" download="angerkvitto-${esc(oid.replace(/[^\w-]+/g,"-"))}.txt">Ladda ner kvittot</a>`:""}<button class="btn btn-ghost" data-mclose>Stäng</button></div></div>`;
     });
   });
@@ -120,7 +121,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-anger]");i
 (()=>{const q=new URLSearchParams(location.search);if(!q.has("angra"))return;
   const id=(q.get("angra")||"").trim().slice(0,40);
   history.replaceState(history.state,"",location.pathname+location.hash);
-  const go=()=>{openAnger(id);if(!id||S.orders.some(o=>o.id===id))return;const s=$("#aOrder"),t=$("#aOrderTxt");if(s){s.value="";s.dispatchEvent(new Event("change"))}if(t)t.value=id};
+  const go=()=>{openAnger(id);if(!id||S.orders.some(o=>o.id===id))return;const s=$("#aOrder"),t=$("#aOrderTxt"),K=S.orders.filter(o=>o.shop&&!o.withdrawn);if(s){s.value=K.length===1?K[0].id:"";if(!s.value)s.value="";s.dispatchEvent(new Event("change"))}if(t)t.value=id};
   if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",()=>setTimeout(go,300),{once:true});
 })();
 /* Länkarna i mejlet om nyhetsbrevet: ?brev=nyckel bekräftar, ?brevslut=nyckel avslutar. Ett tryck krävs, eftersom mejlprogram öppnar länkar på egen hand */

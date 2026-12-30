@@ -7,17 +7,14 @@ import { B, EU, EUGOR, P, hinder } from "./butik.mjs";
 const must = hinder(), later = [], n = (ok, namn, gor, rader = []) => { if (!ok) must.push({ namn, gor, rader }); }, sen = (ok, namn, gor, rader = []) => { if (!ok) later.push({ namn, gor, rader }); };
 const lista = f => P.filter(f).map(p => p.name);
 
-let L = lista(p => !p.brand);
-n(!L.length, `Glas utan märke (${L.length})`, "Exempelglasen ska bytas mot riktiga glas med verifierade uppgifter. Se glas/README.md.", L);
-L = lista(p => p.brand && !p.maker);
-n(!L.length, `Glas utan tillverkarens uppgifter (${L.length})`, "Namn, postadress och e-post eller webbadress krävs vid försäljning på nätet (EU:s produktsäkerhetsförordning).", L);
-n(B.lanserad, "Fyra saker som ingen kontroll kan se", 'Gör dem för hand och sätt sedan "lanserad": true i butik.json.', [
+n(B.lanserad, "Fem saker som ingen kontroll kan se", 'Gör dem för hand och sätt sedan "lanserad": true i butik.json.', [
   "En jurist har läst villkoren, integriteten och sidorna om drinkar.",
   "Shopifys kassa: kort eller Swish ligger först. Betala senare får inte ligga först eller vara förvalt (7 a kap. betaltjänstlagen). Frakten är samma som i butik.json.",
+  "Shopifys lager: vet ni hur många glas leverantören har? Slå på Spåra lager (Track quantity) och fyll i antalet. Annars säljs ett glas som är slut.",
   "Firebase: Google och Email/Password är påslagna, er domän är tillagd och reglerna i firebase/database.rules.json är inklistrade.",
   "Ett riktigt köp, en ånger och Se hemma är provade på en iPhone och en Android.",
 ]);
-L = lista(p => !existsSync(new URL(`../docs/assets/dela/${p.id}.jpg`, import.meta.url)));
+let L = lista(p => !existsSync(new URL(`../docs/assets/dela/${p.id}.jpg`, import.meta.url)));
 sen(!L.length, `Glas utan delningsbild (${L.length})`, "Kör npm run dela.", L);
 sen(EU.sv || new Date() >= new Date("2027-05-01"), "EU:s meddelande om reklamationsrätten saknas", EUGOR);
 sen(B.ta_emot_nyhetsbrev, "Nyhetsbrevet tar inte emot anmälningar", "ta_emot_nyhetsbrev i butik.json, se mottagare/README.md. Tomt betyder att rutan inte visas när butiken är öppen.");

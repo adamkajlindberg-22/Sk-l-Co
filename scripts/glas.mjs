@@ -4,7 +4,8 @@
 //   npm run glas -- --prova        bara kontrollen, ingenting ändras
 //   npm run glas -- min-fil.csv    en annan fil
 // Allt som är fel skrivs ut på en gång, med rad och kolumn. Är något fel ändras ingenting. Se glas/README.md
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { B, P as NU } from "./butik.mjs";
 
@@ -108,14 +109,17 @@ R.slice(1).forEach((r, i) => {
   if (id.length < 2) fel("Namn", "behöver minst två bokstäver a till z för adressen");
   for (let j = 0; tagna.has(id); j++) id = slug(namn).slice(0, 18) + String.fromCharCode(97 + Math.floor(j / 26), 97 + j % 26);
   tagna.add(id);
-  const bild = v("Bild"), hitta = f => [fil("glas/bilder/" + f), fil(f)].find(u => existsSync(u)), klar = existsSync(fil(`docs/assets/p-${id}-1200.webp`));
+  const bild = v("Bild"), hitta = f => [fil("glas/bilder/" + f), fil(f)].find(u => existsSync(u)), gimg = gammal ? gammal.img : id, klar = existsSync(fil(`docs/assets/p-${gimg}-1200.webp`));
   if (bild && !hitta(bild) && !klar) fel("Bild", `hittar inte glas/bilder/${bild}`);
-  const fler = v("Fler bilder").split(",").map(x => x.trim()).filter(Boolean); fler.forEach((f, j) => { if (!hitta(f) && !existsSync(fil(`docs/assets/g-${id}-${j + 2}.webp`))) fel("Fler bilder", `hittar inte glas/bilder/${f}`); });
-  if (bild && hitta(bild)) BILD.push([hitta(bild).pathname, "p-" + id]); fler.forEach((f, j) => { if (hitta(f)) BILD.push([hitta(f).pathname, `g-${id}-${j + 2}`]); });
+  const fler = v("Fler bilder").split(",").map(x => x.trim()).filter(Boolean); /* Namnet slutar med ett avtryck av bilden. En utbytt bild får ett nytt namn, annars visar webbläsare och appen den gamla */
+  const spar = f => createHash("sha1").update(readFileSync(hitta(f))).digest("hex").slice(0, 6), forr = j => gammal && gammal.gallery && gammal.gallery[j];
+  fler.forEach((f, j) => { if (!hitta(f) && !(forr(j) && existsSync(fil("docs/" + forr(j))))) fel("Fler bilder", `hittar inte glas/bilder/${f}`); });
+  const img = bild && hitta(bild) ? id + "-" + spar(bild) : gimg, extra = fler.map((f, j) => hitta(f) ? `assets/g-${id}-${j + 2}-${spar(f)}.webp` : forr(j));
+  if (bild && hitta(bild)) BILD.push([hitta(bild).pathname, "p-" + img]); fler.forEach((f, j) => { if (hitta(f)) BILD.push([hitta(f).pathname, extra[j].slice(7, -5)]); });
   const blast = /munbl/.test(norm(v("Tillverkning")) + norm(v("Material"))), disk = ja("Diskmaskin"), stap = ja("Stapelbart"), nyhet = ja("Nyhet");
   const props = [blast && "munblast", /kristall/.test(norm(v("Material"))) && "kristall", disk === 1 && "diskmaskin", disk === 0 && "handdisk", stap === 1 && "stapelbart", farg.length && "fargat", form === "dubbel" && "dubbelvaggat"].filter(Boolean);
-  UT.push({ id, name: namn, brand: marke, mat: v("Material"), series: v("Serie"), cat: kat, shape: form, drinks: drinks.length ? drinks : [kat], occ, style: stil.length ? stil : ["modern"], props, vol, h, d, pack, price: pris, was, img: id, day: false, isNew: nyhet === 1, pop: pop ?? 5, sup: lev, colors: farg.length ? farg : undefined,
-    sku: art, ean, weight: vikt, lead, origin: v("Tillverkningsland"), maker: till, eu: v("Ansvarig i EU"), warn: v("Varning"), why: v("Varför formen fungerar"), story: v("Berättelse"), gallery: fler.length ? fler.map((f, j) => `assets/g-${id}-${j + 2}.webp`) : undefined });
+  UT.push({ id, name: namn, brand: marke, mat: v("Material"), series: v("Serie"), cat: kat, shape: form, drinks: drinks.length ? drinks : [kat], occ, style: stil.length ? stil : ["modern"], props, vol, h, d, pack, price: pris, was, img, day: false, isNew: nyhet === 1, pop: pop ?? 5, sup: lev, colors: farg.length ? farg : undefined,
+    sku: art, ean, weight: vikt, lead, origin: v("Tillverkningsland"), maker: till, eu: v("Ansvarig i EU"), warn: v("Varning"), why: v("Varför formen fungerar"), story: v("Berättelse"), gallery: fler.length ? extra : undefined });
   if (!stil.length) OBS.push(`Rad ${n}: ${vem} har ingen stil och får "modern". Glas-swipe och Glasguiden blir bättre med rätt stil.`);
 });
 if (!UT.length && !FEL.length) FEL.push("Filen har inga glas.");
@@ -133,11 +137,17 @@ if (FEL.length) { console.error(`${FEL.length} FEL ATT RÄTTA (ingenting är än
 if (PROVA) { console.log(`Allt stämmer. ${UT.length} glas är redo. Kör npm run glas för att lägga in dem.`); process.exit(0); }
 
 /* ---------- Bilderna och filen ---------- */
+const mapp = process.env.GLAS_BILDER ? process.env.GLAS_BILDER.replace(/\/?$/, "/") : fil("docs/assets/").pathname; let gjorda = 0;
 for (const [f, n] of BILD) {
+  if (existsSync(mapp + n + (n[0] === "g" ? "" : "-stor") + ".webp")) continue;
+  gjorda++;
   const r = spawnSync("python3", [fil("scripts/bilder.py").pathname, f, n, "--auto", ...(process.env.GLAS_BILDER ? ["--ut", process.env.GLAS_BILDER] : [])], { encoding: "utf8" });
   if (r.status) { console.error(`Bilden ${f} gick inte att göra om:\n${r.stderr || r.stdout}`); process.exit(1); }
 }
 const js = v => JSON.stringify(v), rader = UT.map(p => " {" + Object.entries(p).filter(([, v]) => v !== undefined && v !== "" && v !== null).map(([k, v]) => `${k}:${js(v)}`).join(",") + "}");
 writeFileSync(ut, `/* Sortimentet. Ett glas per rad. Skrivet av npm run glas från en Excelfil, se glas/README.md.\n   Fälten förklaras i CLAUDE.md under Produktdata */\nconst P=[\n${rader.join(",\n")}\n];\n`);
+// Bilder som skriptet har gjort förut för samma glas och som inte används längre
+const kvar = new Set(UT.flatMap(p => [`p-${p.img}-640.webp`, `p-${p.img}-1200.webp`, `p-${p.img}-stor.webp`, ...(p.gallery || []).map(g => g.slice(7))]));
+for (const f of readdirSync(mapp)) { const m = /^(?:p-([a-z]+)-[0-9a-f]{6}-(?:640|1200|stor)|g-([a-z]+)-\d+-[0-9a-f]{6})\.webp$/.exec(f); if (m && tagna.has(m[1] || m[2]) && !kvar.has(f)) unlinkSync(mapp + f); }
 const bort = NU.filter(p => !UT.some(x => x.id === p.id)).length;
-console.log(`${UT.length} glas ligger i src/glas.js (${UT.filter(p => !NU.some(x => x.id === p.id)).length} nya, ${bort} borttagna), ${BILD.length} bilder gjorda.\nKör nu: npm run dela (bygger sajten och gör delningsbilderna), titta på sajten med npm run dev och kör npm run test:all.`);
+console.log(`${UT.length} glas ligger i src/glas.js (${UT.filter(p => !NU.some(x => x.id === p.id)).length} nya, ${bort} borttagna), ${gjorda} bilder gjorda.\nKör nu: npm run dela (bygger sajten och gör delningsbilderna), titta på sajten med npm run dev och kör npm run test:all.`);

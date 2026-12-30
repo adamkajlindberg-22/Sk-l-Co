@@ -64,7 +64,11 @@ export function fyll(t, fil = "") {
 export const EUGOR = "Hämta kommissionens zip-fil med SVG: https://commission.europa.eu/publications/practical-guidelines-and-high-resolution-vector-files-eu-notice-and-label-product-guarantees_en. Lägg de svenska och engelska färgfilerna som docs/assets/eu/reklamation-sv.svg och reklamation-en.svg, utan att ändra dem. Lagen föreslås gälla från 1 maj 2027.";
 // Det som måste stämma innan butiken får öppnas. Tom lista = klart. Används av bygget och npm run lansering
 export function hinder() {
-  const H = [], n = (ok, namn, gor) => { if (!ok) H.push({ namn, gor }); };
+  const H = [], n = (ok, namn, gor, rader = []) => { if (!ok) H.push({ namn, gor, rader }); }, lista = f => P.filter(f).map(p => p.name);
+  let X = lista(p => !p.brand);
+  n(!X.length, `Glas utan märke (${X.length})`, "Exempelglasen ska bytas mot riktiga glas med verifierade uppgifter. Se glas/README.md.", X);
+  X = lista(p => p.brand && !p.maker);
+  n(!X.length, `Glas utan tillverkarens uppgifter (${X.length})`, "Namn, postadress och e-post eller webbadress krävs vid försäljning på nätet (EU:s produktsäkerhetsförordning).", X);
   n(/^\d{6}-\d{4}$/.test(F.orgnr) && F.orgnr !== "559000-0000", "Organisationsnumret är ett exempel", "foretag.orgnr i butik.json, till exempel 556123-4567.");
   n(/^SE\d{12}$/.test(F.moms) && F.moms !== "SE559000000001", "Momsnumret är ett exempel", "foretag.moms i butik.json. SE, organisationsnumret utan streck och 01.");
   n(F.gata && !/exempel/i.test(F.gata) && /^\d{3} ?\d{2} \S/.test(F.ort), "Adressen är ett exempel", "foretag.gata och foretag.ort i butik.json.");

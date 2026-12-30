@@ -481,6 +481,8 @@ function openModal(html,label,kind){
 function closeModal(fromRoute){
   if(!modal.classList.contains("open"))return;
   const wasProduct=modal.dataset.kind==="product";
+  /* Den som stänger inloggningen vill inte dela längre. Utan det här delades listan när man loggade in senare */
+  if(modal.dataset.kind==="login"&&!AUTH.user)afterLogin=null;
   modal.classList.remove("open");modal.setAttribute("aria-hidden","true");modal.inert=true;
   if(wasProduct&&curView)document.title=viewTitle();
   if(wasProduct&&!fromRoute&&(keyOf(location.href)||"").startsWith("p-")){
@@ -671,7 +673,7 @@ function renderSearch(note){
   ${more.rest||""}
   ${exact.length||near.length?`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${exact.length&&sFilters.length&&!sFilters.some(f=>/^(?:pack|min|vol)$/.test(f.k))?'<button class="small-btn" data-sall>Visa i butiken</button>':""}<button class="small-btn" data-sask>Fråga glassommelieren om detta</button></div>`:`<div style="margin-top:14px"><button class="small-btn" data-sask>Fråga glassommelieren</button></div>`}`;
 }
-function logSearch(q){q=String(q||"").trim();if(q.length<2)return;track("search",{search_term:q});S.searches=[q,...(S.searches||[]).filter(x=>x!==q)].slice(0,8);save(true)}
+function logSearch(q){q=String(q||"").trim();if(q.length<2)return;track("search",{search_term:q});S.searches=[q,...(S.searches||[]).filter(x=>x!==q)].slice(0,8);writeLocal()}
 function hit(p){return `<a class="hit" href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" loading="lazy"><div><b>${esc(p.name)}</b><small>${esc(p.mat)} · ${cl(p.vol)}${p.cat==="karaff"?"":" · "+kr(per(p))+" per glas"}</small></div><span>${kr(p.price)}</span></a>`}
 sIn.addEventListener("input",()=>{
   sFilters=parseQuery(sIn.value);renderSearch();

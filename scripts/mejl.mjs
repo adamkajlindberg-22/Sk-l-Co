@@ -157,6 +157,9 @@ const koptext = () => boxTitle("Det här gäller för köpet") + [
   "<b>Säljare.</b> {{namn}}, organisationsnummer {{orgnr}}, {{gata}}, {{ort}}. {{epost}}, {{telefon}}.",
 ].map((t, i, L) => small(fyll(t, "scripts/mejl.mjs"), `color:${C.ink}` + (i === L.length - 1 ? ";margin:0" : ""))).join("");
 
+// subtotal_price är efter rabatten på hela ordern. Räknas som i Shopifys egen mall, så att raderna går ihop. En rabatt på frakten dras från frakten
+const RABATT = "{% assign orderrabatt = 0 %}{% assign frakten = shipping_price %}{% for r in discount_applications %}{% if r.target_type == 'shipping_line' %}{% assign frakten = frakten | minus: r.total_allocated_amount %}{% elsif r.target_selection == 'all' %}{% assign orderrabatt = orderrabatt | plus: r.total_allocated_amount %}{% endif %}{% endfor %}";
+
 T["orderbekraftelse"] = {
   kind: "shopify", name: "Orderbekräftelse", shopify: "Orderbekräftelse",
   subject: "Tack för din beställning {{ order_name }}",
@@ -170,10 +173,10 @@ ${button("Se din order", v("{{ order_status_url }}", "#"))}
 ${space(36)}
 ${eyebrow("Din beställning")}
 ${items(v(`{% for line in subtotal_line_items %}${item("{% if line.image %}{{ line | img_url: '144x180', crop: 'center' }}{% endif %}", "{{ line.title }}", "{% if line.variant.title != 'Default Title' %}{{ line.variant.title }} · {% endif %}Antal {{ line.quantity }}", "{{ line.final_line_price | money }}")}{% endfor %}`, sampleItems(S1)))}
-${sums(
-  sumRow("Delsumma", v("{{ subtotal_price | money }}", "1 897 kr")) +
-  v(`{% if total_discounts > 0 %}${sumRow("Rabatt", "&minus;{{ total_discounts | money }}")}{% endif %}`, "") +
-  sumRow(v("Frakt{% if shipping_method.title != blank %}, {{ shipping_method.title }}{% endif %}", "Frakt, ombud"), v("{% if shipping_price > 0 %}{{ shipping_price | money }}{% else %}Fri frakt{% endif %}", "Fri frakt")) +
+${v(RABATT, "")}${sums(
+  sumRow("Delsumma", v("{{ subtotal_price | plus: orderrabatt | money }}", "1 897 kr")) +
+  v(`{% if orderrabatt > 0 %}${sumRow("Rabatt", "&minus;{{ orderrabatt | money }}")}{% endif %}`, "") +
+  sumRow(v("Frakt{% if shipping_method.title != blank %}, {{ shipping_method.title }}{% endif %}", "Frakt, ombud"), v("{% if frakten > 0 %}{{ frakten | money }}{% else %}Fri frakt{% endif %}", "Fri frakt")) +
   sumRow("Totalt", v("{{ total_price | money }}", "1 897 kr"), true) +
   `<tr><td colspan="2" align="right" style="padding-top:4px;font-family:${SANS};font-size:13px;color:${C.mute}">Varav moms ${v("{{ tax_price | money }}", "379,40 kr")}</td></tr>`
 )}

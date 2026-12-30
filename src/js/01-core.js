@@ -128,7 +128,7 @@ const packTxt=p=>p.pack===1?"1 st":p.pack+"-pack";
 
 /* ---------- Lagring: webbläsaren först, sedan Claude-konto ---------- */
 const KEY="skal-glasskap-v1";
-const DEF=()=>({ts:0,favs:[],lists:[{id:"onske",name:"Önskelista",type:"onske",items:[]}],owned:[],saved:[],watches:[],dates:[],reviews:[],orders:[],points:0,pointsLog:[],profile:null,recent:[],finder:null,read:[],rooms:[],bar:[]});
+const DEF=()=>({ts:0,wiped:0,favs:[],lists:[{id:"onske",name:"Önskelista",type:"onske",items:[]}],owned:[],saved:[],watches:[],dates:[],reviews:[],orders:[],points:0,pointsLog:[],profile:null,recent:[],finder:null,read:[],rooms:[],bar:[]});
 /* Sparad data kan vara gammal eller trasig. Fält med fel typ byts mot tomma, så att sidan alltid går att öppna */
 const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
 /* Svaren i Glasguiden: en dryck, stil eller ett krav som inte finns längre faller bort i stället för att stoppa sidan */
@@ -172,7 +172,7 @@ const tell=()=>listeners.forEach(fn=>{try{fn()}catch(e){console.error(e)}});
 const ACCKEY="skal-konto";
 function accGet(){try{const a=JSON.parse(localStorage.getItem(ACCKEY)||"null");return isObj(a)&&a.uid?a:null}catch(e){return null}}
 function accSet(a){try{a?localStorage.setItem(ACCKEY,JSON.stringify(a)):localStorage.removeItem(ACCKEY)}catch(e){}}
-/* Skriver utan att ändra tidsstämpeln */
+/* Skriver utan att ändra tidsstämpeln. För det man bara har tittat på: annars ser en gammal enhet ut att ha det senaste, och det man tagit bort på en annan kommer tillbaka */
 function writeLocal(){try{const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);rawS=raw}catch(e){}}
 function save(quiet){
   S.ts=Math.max(Date.now(),(S.ts||0)+1);
@@ -190,6 +190,7 @@ function flush(){
     cloud.dirty=false;
     try{
       const remote=await Promise.race([doc.get(),late()]);if(cloud.doc!==doc)return false;
+      if(kontoBorta(remote,uid)){accountGone();return false}
       const changed=takeRemote(remote,uid);
       const now=JSON.parse(JSON.stringify(S));
       await Promise.race([doc.set(now),late()]);if(cloud.doc!==doc)return false;
@@ -208,10 +209,10 @@ function joinState(a,b){
   uni("orders",x=>x.id);
   /* Är ett köp ångrat på en enhet är det ångrat på alla */
   out.orders=out.orders.map(x=>{const y=o.orders.find(z=>z.id===x.id);return y&&y!==x?{...x,withdrawn:x.withdrawn||y.withdrawn,lines:x.lines.map((l,i)=>({...l,bk:Math.max(l.bk||0,y.lines[i]?.bk||0)}))}:x});uni("saved",x=>x.type+x.ts+x.title);uni("watches",x=>(x.brand?"m":"s")+x.series);uni("dates",x=>x.name+x.date);uni("reviews",x=>x.id);uni("rooms",x=>x.code);uni("pointsLog",all);
-  out.rooms=out.rooms.slice(0,10);out.orders.sort((x,y)=>(y.ts||0)-(x.ts||0));out.saved.sort((x,y)=>(y.ts||0)-(x.ts||0));
+  out.rooms=out.rooms.slice(0,30);out.orders.sort((x,y)=>(y.ts||0)-(x.ts||0));out.saved.sort((x,y)=>(y.ts||0)-(x.ts||0));
   out.lists=n.lists.map(l=>{const m=o.lists.find(x=>x.id===l.id);return m?{...m,...l,items:[...new Set([...l.items,...m.items])]}:l}).concat(o.lists.filter(l=>!n.lists.some(x=>x.id===l.id)));
   const gk=x=>x.id||"eget:"+x.name+x.shape,own=new Map();[...n.owned,...o.owned].forEach(x=>{const h=own.get(gk(x));own.set(gk(x),h?{...h,count:Math.max(h.count||1,x.count||1)}:{...x})});out.owned=[...own.values()];
-  out.profile=n.profile||o.profile;out.finder=n.finder||o.finder;out.points=Math.max(a.points,b.points);
+  out.wiped=Math.max(num(a.wiped),num(b.wiped));out.profile=n.profile||o.profile;out.finder=n.finder||o.finder;out.points=Math.max(a.points,b.points);
   return out;
 }
 /* Tar in det som ligger på kontot. Bara ena sidan ändrad: den gäller, så att det man tagit bort förblir borta. Båda ändrade: ihop.
@@ -220,19 +221,25 @@ function takeRemote(remote,uid){
   const a=accGet(),before=JSON.stringify({...S,ts:0});
   if(!remote){if(a&&a.uid!==uid)S=DEF();}
   else{
-    const r=cleanState(remote);
+    const r=cleanState(remote),sett=S.recent,sokt=S.searches||[],sist=a?Math.max(0,a.ts):0;
     if(a&&a.uid!==uid)S=r;
-    else if(!a){const g=S.ts?joinState(S,r):r;S=g;}
-    else if((S.ts||0)===a.ts)S=r;
+    else if(!a){S=S.ts?joinState(S,r):r;S.wiped=r.wiped}
+    /* Radera allt på en enhet gäller alla, vad som än ligger kvar på de andra */
+    else if(r.wiped>sist)S=r;
+    else if(num(S.wiped)>sist);
+    else if((S.ts||0)===a.ts){S=r;S.recent=[...new Set([...sett,...r.recent])].slice(0,12);S.searches=[...new Set([...sokt,...(r.searches||[])])].slice(0,8)}
     else if((r.ts||0)!==a.ts){S=joinState(S,r);S.ts=Date.now()}
   }
   writeLocal();
   return JSON.stringify({...S,ts:0})!==before;
 }
+/* Kontot är raderat på en annan enhet: glasskåpet fanns där förut men är borta. Skriv aldrig tillbaka det */
+const kontoBorta=(remote,uid)=>{const a=accGet();return !remote&&!!a&&a.uid===uid&&a.ts>0};
+function accountGone(){wipeLocal();try{localStorage.removeItem("skal-har-konto")}catch(e){}if(AUTH.api)AUTH.api.auth.signOut(AUTH.api.au).catch(()=>{});tell();toast("Kontot är raderat, så du är utloggad.")}
 /* Första hämtningen efter inloggning */
 async function cloudStart(doc,uid){
   const remote=await Promise.race([doc.get(),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),10000))]);
-  return ()=>{pullState();const guest=!accGet()&&!!S.ts;takeRemote(remote,uid);if(guest||!remote)S.ts=Math.max(Date.now(),S.ts||0);
+  return ()=>{pullState();if(kontoBorta(remote,uid)){accountGone();return}const guest=!accGet()&&!!S.ts;takeRemote(remote,uid);if(guest||!remote)S.ts=Math.max(Date.now(),S.ts||0);
     writeLocal();accSet({uid,ts:remote?(cleanState(remote).ts||0):-1});
     cloud.doc=doc;cloud.uid=uid;cloud.on=true;cloud.last=Date.now();
     if(!remote||S.ts!==accGet().ts){cloud.dirty=true;flush()}};
@@ -241,7 +248,7 @@ async function cloudStart(doc,uid){
 async function cloudPull(){
   if(!cloud.on||!cloud.doc||cloud.dirty||cloud.writing||Date.now()-cloud.last<15000)return;
   cloud.last=Date.now();const doc=cloud.doc,uid=cloud.uid;
-  try{const r=await doc.get();if(cloud.doc!==doc||cloud.dirty||cloud.writing||!r)return;
+  try{const r=await doc.get();if(cloud.doc!==doc||cloud.dirty||cloud.writing)return;if(kontoBorta(r,uid)){accountGone();return}if(!r)return;
     const rt=cleanState(r).ts||0,a=accGet();if(a&&a.uid===uid&&rt===a.ts)return;
     const ch=takeRemote(r,uid);accSet({uid,ts:rt});if(S.ts!==rt){cloud.dirty=true;flush()}if(ch)tell()}catch(e){}
 }
@@ -273,7 +280,7 @@ function isFav(id){return S.favs.includes(id)}
 /* Favoriter som fortfarande finns i sortimentet */
 const favP=()=>S.favs.map(id=>byId[id]).filter(Boolean);
 function toggleFav(id){const i=S.favs.indexOf(id);if(i>=0){const was=[...S.favs];S.favs.splice(i,1);/* I glasskåpet försvinner raden */if(curView==="glasskap"&&!modal.classList.contains("open"))toastUndo("Borttagen från favoriter",()=>{S.favs=was;save()})}else{S.favs.unshift(id);toast(byId[id].name+" sparad i favoriter");track("add_to_wishlist",{items:[itemOf(byId[id])]});nudgeLogin("fav")}save()}
-function pushRecent(id){S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,12);save(true);renderRecent()}
+function pushRecent(id){S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,12);writeLocal();renderRecent()}
 
 /* ---------- Toast ---------- */
 /* Märker ett eget namn (lista, varumärke, serie) med osynliga tecken, så att meningen runt det kan översättas */
