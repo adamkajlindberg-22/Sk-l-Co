@@ -2384,7 +2384,7 @@ a.gk-item:hover{border-color:var(--accent)}
   .card .price:not(:has(>span)){padding-bottom:22px}
   .wordmark{padding-bottom:10px}
 }
-@media (max-width:359px){.card .tag{font-size:11px;letter-spacing:0;padding:5px 7px}}
+@media (max-width:359px){.card .tag{font-size:11px;letter-spacing:0;padding:5px 7px}.card .stock{display:block;font-size:12px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .stock::before{display:inline-block;margin-right:6px;vertical-align:middle}}
 /* Loggan leder hem: hela höjden i menyraden går att trycka på */
 @media (pointer:coarse){.nav .logo{padding:10px 0;margin:-10px 0}}
 /* Delade listor har samma luft överst som andra sidor */

@@ -190,7 +190,7 @@ def run(p, name, opts, lang="sv"):
     # Ångrat köp: glasen följer med tillbaka. Poängen är gömda (POINTS_ON) och ska stå på noll
     assert js(STORE + ".owned.some(x=>x.id==='bourgogne')") and js(STORE + ".points") == 0
     js("document.querySelector('#gk [data-anger]').click()"); wait(400)
-    pg.fill("#aName", "Test Person"); js("document.querySelector('[name=aForm][value=fil]').click()")
+    pg.fill("#aName", "Test Person"); pg.fill("#aMail", "test@example.com")
     js("document.querySelector('#angerForm').requestSubmit()"); wait(300)
     js("document.querySelector('#aYes').click()"); wait(400)
     assert not js(STORE + ".owned.some(x=>x.id==='bourgogne')") and js(STORE + ".points") == 0, js(STORE + ".points")

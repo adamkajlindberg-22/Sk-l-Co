@@ -36,7 +36,7 @@ Det går bra. Sajten skickar en POST med JSON som text (`Content-Type: text/plai
 
 | Skickas | Fält |
 | --- | --- |
-| Ånger | `typ: "anger"`, `namn`, `order`, `varor`, `epost` (tom om kunden sparar kvittot själv), `tid`, `sprak`. Svaret får ha `nr` (ärendenummer) och `mejl: false` om kvittot inte gick iväg |
+| Ånger | `typ: "anger"`, `namn`, `order`, `varor`, `epost`, `tid`, `sprak`. Svaret får ha `nr` (ärendenummer) och `mejl: false` om kvittot inte gick iväg |
 | Anmälan | `typ: "brev"`, `epost`, `sprak` |
 | Bekräfta eller avsluta | `typ: "brevsvar"`, `nyckel`, `svar` (`ja` eller `nej`). Svaret `fel: "nyckel"` betyder att länken är för gammal |
 
