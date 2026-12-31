@@ -78,7 +78,11 @@ def svenska():
 
 def engelska():
     with sync_playwright() as pw:
-        b, p = sida(pw, "en"); prova(p, EN, "en"); sok(p, SEN, "en"); b.close()
+        b, p = sida(pw, "en"); prova(p, EN, "en"); sok(p, SEN, "en")
+        # Serier med siffror i namnet ska inte stoppa översättningen
+        p.keyboard.press("Escape"); p.evaluate("id=>{window.__ev('openProduct(\"'+id+'\")');}", next(x["id"] for x in P if x["name"] == "Vinova 11 Bourgogne")); p.wait_for_timeout(900)
+        t = p.evaluate("()=>{document.querySelectorAll('#modal details').forEach(d=>d.open=true);return document.getElementById('modal').innerText}")
+        ok("Watch the Vinova 11 series" in t and "serien" not in t, "serien på produktsidan: " + str([x for x in t.split(chr(10)) if "erie" in x])); b.close()
 
 
 def butiken():

@@ -36,9 +36,9 @@ function tKey(s){
 }
 const tFill=(t,v)=>t.replace(/\{([npqdm])(\d+)\}/g,(_,c,i)=>c==="n"?enNum(v.n[+i]||""):c==="p"?(v.p[+i]||""):c==="q"?(v.q[+i]||""):c==="d"?(DAYS[v.d]||v.d||""):(MONTHS[v.m]||v.m||"")).replace(/(^|\s)1 (pc|guest|drink|bottle)s\b/g,"$11 $2").replace(/(^|\s)1 glasses\b/g,"$11 glass");
 function tOne(s){
-  const [k,v]=tKey(s);
-  let hit=I18N.full[k]||I18N.parts[k];
-  if(!hit&&SER_RE&&/serie/i.test(k)){const k2=k.replace(SER_RE,(_,a,x)=>a+" {q"+(v.q.push(x)-1)+"}");hit=I18N.full[k2]||I18N.parts[k2]}
+  let [k,v]=tKey(s),hit=I18N.full[k]||I18N.parts[k];
+  // Serien märks före siffrorna: "Vinova 11" är ett namn, inte ett antal
+  if(!hit&&SER_RE&&/serie/i.test(k)){const [k2,v2]=tKey(s.replace(SER_RE,"$1 \u2060$2\u2060"));hit=I18N.full[k2]||I18N.parts[k2];if(hit)v=v2}
   if(hit)return tFill(hit,v);
   if(!/[A-Za-zÅÄÖåäö]/.test(k.replace(/\{[npqdm]\d+\}|\b(kr|cl|cm|ml|min|pack|D)\b/g,"")))return tFill(k,v);
   if(/\.$/.test(k)){const h=I18N.full[k.slice(0,-1)]||I18N.parts[k.slice(0,-1)];if(h)return tFill(h,v)+"."}

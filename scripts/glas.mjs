@@ -139,6 +139,7 @@ const namnen = UT.map(p => p.brand + " " + p.name); namnen.forEach((x, i) => { i
 const en = existsSync(fil("i18n/en.json")) ? JSON.parse(readFileSync(fil("i18n/en.json"), "utf8")) : {};
 const mat = [...new Set(UT.map(p => p.mat).filter(m => m && !en[m]))]; if (mat.length) OBS.push("Material som saknar engelska i i18n/en.json: " + mat.join(", "));
 const lander = [...new Set(UT.map(p => p.origin).filter(m => m && !en[m]))]; if (lander.length) OBS.push("Länder som saknar engelska i i18n/en.json: " + lander.join(", "));
+const farger = [...new Set(UT.flatMap(p => p.cnames || []).filter(m => m && !en[m]))]; if (farger.length) OBS.push("Färger som saknar engelska i i18n/en.json: " + farger.join(", "));
 for (const f of ["why", "story"]) { const t = UT.filter(p => p[f] && !en[p[f]]).length; if (t) OBS.push(`${t} texter (${f === "why" ? "Varför formen fungerar" : "Berättelse"}) saknar engelska. De visas på svenska tills de finns i i18n/en.json.`); }
 const former = new Set(UT.map(p => p.shape)), viktiga = { rott: "rödvinsglas", vitt: "vitvinsglas", flojt: "flöjt", tumbler: "tumbler" }; for (const [k, t] of Object.entries(viktiga)) if (UT.length && !former.has(k)) OBS.push(`Inget ${t} i sortimentet. Dukningsstudion och Färdiga set blir tommare.`);
 
