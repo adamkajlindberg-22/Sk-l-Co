@@ -387,9 +387,11 @@ const T={season:"middag",style:"lyx",guests:6,on:new Set(SEASONS.middag[1].on),p
 const tNytt=()=>{T.why="";$("#menuNote").textContent=""};
 const bordData=()=>({season:T.season,style:T.style,guests:T.guests,on:[...T.on],pick:{...T.pick,...(T.vitt&&T.on.has("bubbel")?{vitt:"bubbel"}:{})},table:T.table});
 /* Rollens val: först glasen ovan, sedan alla andra glas som är gjorda för samma sak. En roll utan glas försvinner */
-ROLES.forEach(r=>{const own=[...P].filter(p=>ROLEOF[p.cat]===r[0]).sort((a,b)=>(b.pop||0)-(a.pop||0)).map(p=>p.id);r[2]=[...new Set([...r[2].map(id=>(slot(id)||{}).id).filter(Boolean),...own])]});
+ROLES.forEach(r=>{r.plats=r[2].find(id=>byId[id])||r[2].find(id=>slot(id))||r[2][0];const own=[...P].filter(p=>ROLEOF[p.cat]===r[0]).sort((a,b)=>(b.pop||0)-(a.pop||0)).map(p=>p.id);r[2]=[...new Set([...r[2].map(id=>(slot(id)||{}).id).filter(Boolean),...own])]});
 ROLES.splice(0,ROLES.length,...ROLES.filter(r=>r[2].length));
-ROLES.forEach(r=>T.pick[r[0]]=r[2][0]);
+/* Bordet från början: glas som hör ihop, helst ur samma serie */
+function bordVal(){const L=samla(ROLES.map(r=>r.plats));return Object.fromEntries(ROLES.map((r,i)=>[r[0],L[i]&&r[2].includes(L[i].id)?L[i].id:r[2][0]]))}
+let bordStd=bordVal();Object.assign(T.pick,bordStd);
 /* Ett glas som inte finns kvar byts mot rollens första, och ett glas från en annan roll får en rad i menyn */
 function fixPicks(){ROLES.forEach(r=>{const id=T.pick[r[0]];if(!byId[id]){T.pick[r[0]]=r[2][0];return}
   if(!r[2].includes(id)){r[2].push(id);$(`[data-tp="${r[0]}"]`)?.add(new Option(byId[id].name,id))}});
@@ -755,8 +757,21 @@ const SETS=[
  {k:"langfrukost",name:"Långfrukosten",when:"Helg",img:"assets/l-kaffe.webp",lead:"Espresso, te och en stor kopp för den som vill ha mer. Dubbla väggar håller värmen.",guests:4,it:[["svavar","gäst"],["anga","gäst"],["kaffe","gäst"]]}
 ];
 /* Ett set visas bara när varje glas i det har sin form i sortimentet, annars stämmer inte texten */
-SETS.forEach(x=>{x.n=x.it.length;x.it=x.it.map(([id,n])=>[(slot(id)||{}).id,n]).filter(([id],i,L)=>id&&L.findIndex(y=>y[0]===id)===i)});
+/* Glas till flera platser på en gång, så att de hör ihop: serien som täcker flest av formerna och inte är bland de dyraste, annars samma märke och ungefär samma pris.
+   Finns exempelglaset kvar används det som det är */
+function samla(ids){
+  const K=ids.map(id=>{if(byId[id])return [byId[id]];const s=SLOT[id];if(!s)return [];const A=P.filter(p=>p.shape===s[1]),B=A.filter(p=>p.cat===s[0]);return B.length?B:A}),
+    fri=K.filter((L,i)=>!byId[ids[i]]).flat(),mitt=L=>L.length?L.map(per).sort((a,b)=>a-b)[L.length>>1]:0,M=mitt(P.filter(p=>p.cat!=="karaff")),ser=k=>P.filter(p=>p.series&&serK(p)===k&&p.cat!=="karaff"),med=k=>K.filter(L=>L.some(p=>inStock(p)&&p.series&&serK(p)===k)).length,topp=k=>Math.max(...fri.filter(p=>p.series&&serK(p)===k).map(p=>p.pop||0)),
+    k=[...new Set(fri.filter(p=>p.series&&inStock(p)).map(serK))].map(k=>{const d=Math.log2((mitt(ser(k))||M)/M);return [k,med(k)/K.length-(d>0?.3*d:-.15*d)+(topp(k)-5)*.06]}).sort((a,b)=>b[1]-a[1])[0],S=k?ser(k[0]):[],m=mitt(S),r=S[0],
+    /* Hur långt ett annat glas ligger från serien i pris. Samma märke får vara lite dyrare eller billigare */
+    bort=p=>r?(p.cat==="karaff"?0:Math.abs(Math.log2(per(p)/m)))-(r.brand&&p.brand===r.brand?.8:0):0;
+  return K.map(L=>[...L].sort((a,b)=>inStock(b)-inStock(a)||(r?sameSer(b,r)-sameSer(a,r)||bort(a)-bort(b):0)||(b.pop||0)-(a.pop||0))[0]||null)}
+const setIt=x=>samla(x.org.map(([id])=>id)).map((p,i)=>[p&&p.id,x.org[i][1]]).filter(([id],i,L)=>id&&L.findIndex(y=>y[0]===id)===i);
+SETS.forEach(x=>{x.org=x.it;x.n=x.it.length;x.it=setIt(x)});
 SETS.splice(0,SETS.length,...SETS.filter(x=>x.it.length===x.n));
+/* När lagret har hämtats: ett glas som är slut byts mot ett likadant i lager, i seten och i den färdiga dukningen. Det kunden själv har valt eller fått i en länk rörs inte */
+function lagerVal(){SETS.forEach(x=>{const L=setIt(x);if(L.length===x.n)x.it=L});
+  if(!tableLinked){const f=bordStd;bordStd=bordVal();ROLES.forEach(r=>{if(T.pick[r[0]]===f[r[0]])T.pick[r[0]]=bordStd[r[0]]})}}
 const setG={};SETS.forEach(x=>setG[x.k]=isObj(VAL.set)&&+VAL.set[x.k]>0?gCl(VAL.set[x.k]):x.guests);
 function setLines(x,g){return x.it.map(([id,n])=>{const p=byId[id];if(!p)return null;const need=n==="gäst"?g:Math.ceil(g/6)*n;const packs=Math.ceil(need/p.pack);return {p,need,packs,sum:packs*p.price}}).filter(Boolean)}
 /* På mobil är listan över glasen hopfälld, så att sidan blir kortare. Bilderna i raden visar ändå vad som ingår. */

@@ -104,6 +104,8 @@ const inStock=p=>p.avail!==false;
 const sameSer=(a,b)=>!!(a&&b&&a.series&&a.series===b.series&&(a.brand||"")===(b.brand||""));
 /* Slutsålda glas sist, i övrigt samma ordning */
 const stockFirst=L=>[...L.filter(inStock),...L.filter(p=>!inStock(p))];
+/* Rekommenderat: varvar serier och former, så att en serie med åtta glas inte fyller hela första sidan. Högst n steg från sin plats */
+const varva=(L,n=24)=>{const K=[...L],ut=[];while(K.length){const s=ut.slice(-3),v=p=>s.reduce((a,x)=>a+(x.series&&x.series===p.series&&(x.brand||"")===(p.brand||"")?4:0)+(x.shape===p.shape?2:0)+(p.brand&&x.brand===p.brand?1:0),0);let b=0,m=1/0;K.slice(0,n).forEach((p,i)=>{const w=v(p);if(w<m){m=w;b=i}});ut.push(K.splice(b,1)[0])}return ut};
 /* Svenska helgdagar och aftnar då inget levereras: nyår, trettondagen, påsk, första maj, Kristi himmelfärd, nationaldagen, midsommarafton, jul och nyårsafton */
 const HOL={};
 function holidays(y){if(HOL[y])return HOL[y];

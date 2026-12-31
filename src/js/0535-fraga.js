@@ -135,11 +135,16 @@ const OKAND=/härda|nickel|(?:^|\s)vegan(?:sk|ska)?(?![a-zåäö])(?!.{0,8}(?:ma
 const enKaraff=(t,L)=>L.length===1?L[0]:!L.length&&/karaff(?:en)?(?![a-zåäö]*er)/.test(t)&&P.filter(p=>p.cat==="karaff").length===1?P.find(p=>p.cat==="karaff"):null;
 /* Färger står i texten om glaset ("Finns i grön och rök."), i namnet eller i materialet. Listan colors är bara till för 3D-bordet */
 const FARGORD="blå|rosa|gul|turkos|lila|svart|orange|grön|röd|vit|brun|bärnsten|rök|grå|guld";
-const fargLista=x=>(((x.why||"")+" "+(x.story||"")).match(/[Ff]inns i ([^.]+)\./)||[])[1]||"";
-const fargHar=(x,ord)=>new RegExp("(?:^|[^a-zåäö])"+ord,"i").test(fargLista(x)+" "+x.name+" "+x.mat);
+const fargLista=x=>(x.cnames||[]).length?listJoin(x.cnames):(((x.why||"")+" "+(x.story||"")).match(/[Ff]inns i ([^.]+)\./)||[])[1]||"";
+/* "blå" finns i havsblå. I namnet och materialet ska ordet vara en färg, inte början på något annat ("vit" i Vitvin) */
+const fargHar=(x,ord)=>fargLista(x).toLowerCase().includes(ord)||new RegExp("(?:^|[^a-zåäö])[a-zåäö]*?"+ord+"(?:a|t|tt)?(?![a-zåäö])","i").test(x.name+" "+x.mat);
 function fargOrd(t){
+  {const e=fargEgna().find(f=>new RegExp("(?:^|[^a-zåäö])"+f+"(?:a|t)?(?![a-zåäö])").test(t));if(e)return e}
   if(/porslin|tallrik|servis|duk(?![a-zåäö]*ning)|(?:^|\s)te(?![a-zåäö])|vin(?!glas)|rödvin|vitvin/.test(t)||!(KULOR.test(t)||/bärnsten/.test(t)||/(?:röda|vita|bruna|grå|svarta) (?:\S+ )?(?:glas|koppar|muggar)|(?:glas|koppar|muggar)(?:en|et)? (?:finns )?i (?:rött|vitt|brunt|grått|rök|bärnsten)(?![a-zåäö])/.test(t)))return "";
   const m=t.match(new RegExp("(?:^|\\s)("+FARGORD+")"))||t.match(/(?:^|\s)(rött|vitt)/);return m?({rött:"röd",vitt:"vit"}[m[1]]||m[1]):""}
+/* Färgerna i sortimentet med sina egna namn ("havsblå"), utan de vanliga orden som fargOrd redan kan */
+let FEGNA=null;
+function fargEgna(){if(!FEGNA||FEGNA.n!==P.length)FEGNA={n:P.length,L:[...new Set(P.flatMap(x=>x.cnames||[]))].map(x=>x.toLowerCase()).filter(x=>x!=="klar"&&!new RegExp("^(?:"+FARGORD+")$").test(x))};return FEGNA.L}
 const fargAlla=F=>listJoin([...new Set(F.flatMap(x=>fargLista(x).split(/, | och /).filter(Boolean)))]);
 function fargSvar(t){
   const ord=fargOrd(t),F=P.filter(x=>x.props.includes("fargat")),alla=fargAlla(F),n=countIn(t)||0;if(!ord||!F.length)return "";
@@ -168,7 +173,7 @@ function fragaGlas(t,raw,L){
   if(/(?:sprack|sprucke|sprick\S*|gick sönder) .{0,30}(?:varm|het|kok|te(?![a-zåäö])|kaffe)|(?:varm|het(?:t|a)|kokande|kaffe) .{0,24}(?:sprack|sprucke|sprick|gick sönder)/.test(t))return FP("Ett vanligt dricksglas kan spricka när det blir varmt fort. Välj ett glas som är gjort för varm dryck.")+minis([...glasTill("te",1),...glasTill("kaffe",1)].filter((x,i,a)=>a.indexOf(x)===i));
   if(/(?:glas(?:en|et)?|de|dom|dem) .{0,22}(?:vita|vitt|mjölkiga)(?![a-zåäö])/.test(t)&&/disk|maskin|blivit|blir/.test(t)&&!/vin/.test(t))return FP("Prova med lite ättika i ljummet vatten. Försvinner det vita var det kalk.","Sitter det kvar har ytan blivit etsad av värme och starkt diskmedel. Det går inte att få bort. Använd mindre medel och ett skonsamt program framöver.")+guideRad("flackar-pa-glas");
   /* En färg utan ett visst glas: "har ni gröna glas", "finns Bölja i blått" */
-  if(!p){const h=fargSvar(t);if(h)return h}
+  if(!p&&!serierI(raw).length){const h=fargSvar(t);if(h)return h}
   if(!p)return "";
 
   /* Ett visst glas */
@@ -180,7 +185,7 @@ function fragaGlas(t,raw,L){
   if(/hur många (?:cl|centiliter|dl)|hur mycket (?:går|får|ryms|rymmer)|(?:^|\s)rymmer/.test(t))return ut(`Rymmer ${cl(p.vol)}. ${cm(p.h)} hög och ${cm(p.d)} bred.`)+`[[v:<p class="note">Måtten är exempel i visningsversionen.</p>|]]`;
   /* Färgen: bara det som står om glaset */
   if(/färg|kulör/.test(t)||KULOR.test(t)||/(?:i|på|som) (?:rött|vitt|brunt|brun|röd|vit)(?![a-zåäö])/.test(t)){
-    const f=(s.match(/[Ff]inns i ([^.]+)\./)||[])[1],vill=(t.match(/(?:^|\s)(blå|blått|blåa|rosa|gul|gula|gult|turkos|lila|svart|svarta|orange|röd|röda|rött|vit|vita|vitt|brun|bruna|brunt)(?![a-zåäö])/)||[])[1];
+    const f=fargLista(p),vill=(t.match(/(?:^|\s)(blå|blått|blåa|rosa|gul|gula|gult|turkos|lila|svart|svarta|orange|röd|röda|rött|vit|vita|vitt|brun|bruna|brunt)(?![a-zåäö])/)||[])[1];
     if(p.props.includes("fargat")||p.colors)return ut(f?`Finns i <span>${esc(f)}</span>.`:"Vilka färger som finns ser du på glasets sida.",...(f&&vill&&!f.includes(vill.slice(0,3))?["Den färgen finns inte."]:[]),...(/alla (?:tre |två |fyra )?färg|blanda|en av varje|välja|välj/.test(t)?["Hur färgerna är fördelade i förpackningen står inte i produktdatan än. Fråga oss innan du köper."]:[]));
     return ut("Det här glaset är inte färgat, enligt produktdatan.")+L2("De här finns i färg:",P.filter(x=>x!==p&&x.props.includes("fargat")))}
   /* Värme */

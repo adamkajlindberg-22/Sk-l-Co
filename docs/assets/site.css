@@ -965,7 +965,8 @@ body.ov.ov .conc-btn{opacity:0!important;pointer-events:none}
 #brandList .bcard p{font-size:14px;margin-top:2px}
 #brandList .bcard .small-btn{flex:none}
 @media (max-width:900px){#brandList{columns:1}#brandList .bcard b{display:block;margin:0}}
-@media (max-width:520px){#brandList .bgroup{grid-template-columns:36px minmax(0,1fr)}#brandList .bg-h{font-size:26px}}
+@media (max-width:520px){#brandList .bgroup{grid-template-columns:36px minmax(0,1fr)}#brandList .bg-h{font-size:26px}
+  #brandList .bcard{flex-wrap:wrap;justify-content:flex-start;gap:8px 10px}#brandList .bcard>div{flex:1 0 100%}}
 /* ===== Version 6: inloggning ===== */
 
 .btn-google{background:#fff;color:#1f1f1f;border:1px solid #dadce0;gap:10px}
@@ -1900,7 +1901,7 @@ html.splash-out .splash{opacity:0;transform:scale(1.04);transition:opacity .6s e
   [data-view="handla"] .page-head .lead{font-size:15px;line-height:1.5;margin-top:8px}
   [data-view="handla"] .gridbar{flex-wrap:nowrap;margin:12px 0 12px}
   .gridbar .sortl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-  .gridbar select{max-width:44vw}
+  .gridbar{gap:8px}.gridbar>label{flex:1 1 100px;min-width:0;display:flex;justify-content:flex-end}.gridbar select{min-width:0;max-width:44vw;text-overflow:ellipsis}
   .card .sp-x{display:none}
 }
 /* Korten: märke på en rad och priset längst ner, så att raderna står jämnt */

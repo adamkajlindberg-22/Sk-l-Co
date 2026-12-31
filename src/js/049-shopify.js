@@ -49,6 +49,7 @@ async function syncShop(still){
   Object.keys(shopVar).forEach(k=>delete shopVar[k]);Object.assign(shopVar,found);Object.assign(ADDP,add);
   // Glas som inte finns i Shopify går inte att köpa
   P.forEach(p=>{if(!shopVar[p.id])p.avail=false});
+  if(!shopReady)lagerVal();
   shopReady=true;
   if(shopSig()===old)return n;
   renderCart();if(viewHooks[curView])viewHooks[curView]();

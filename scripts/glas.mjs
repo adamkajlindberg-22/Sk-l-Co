@@ -19,7 +19,7 @@ const KOL = [
   ["Form", 1, "rödvinsglas, vitvinsglas, flöjt, champagneskål, whiskyglas, cocktailglas, tumbler, ölglas, kaffekopp, dubbelväggat, teglas, karaff, dessertglas eller highball"],
   ["Drycker", 1, "rött vin, vitt vin. Drycken glaset främst är gjort för först"], ["Tillfällen", 0, "vardag, frukost, middag, fest, hemmabar, present"],
   ["Stil", 0, "skandinavisk, klassisk, modern, färgstark, vintage, lyx, rustik"], ["Material", 1, "Munblåst kristall"], ["Tillverkning", 0, "munblåst eller maskin"],
-  ["Diskmaskin", 0, "ja eller nej. Tomt om tillverkaren inte säger något"], ["Stapelbart", 0, "ja"], ["Färger", 0, "#6f8f5c, #b9853a. Tomt för klart glas"],
+  ["Diskmaskin", 0, "ja eller nej. Tomt om tillverkaren inte säger något"], ["Stapelbart", 0, "ja"], ["Färger", 0, "grön, bärnsten eller havsblå #3f6f8c. Tomt för klart glas"],
   ["Volym cl", 1, "61"], ["Höjd cm", 1, "23,5"], ["Diameter cm", 1, "10,8"], ["Vikt g", 0, "Per glas"], ["Antal i förpackningen", 1, "2"],
   ["Pris", 1, "Hela förpackningen, med moms"], ["Lägsta pris 30 dagar", 0, "Bara vid sänkt pris: det lägsta priset de 30 dagarna före sänkningen"], ["Leveranstid", 1, "A, B eller C (se leveransdagar i butik.json)"],
   ["Nyhet", 0, "ja"], ["Favorit", 0, "1 till 10. Högst visas först"], ["Bly", 0, "blyfritt eller innehåller bly. Tomt om tillverkaren inte säger något"], ["Tillverkningsland", 0, "Tyskland"],
@@ -38,6 +38,8 @@ const KAT = ORD({ vin: "vinglas", champagne: "bubbel|champagneglas|mousserande",
 const FORM = ORD({ rott: "rödvinsglas|rött|bordeaux|bourgogne", vitt: "vitvinsglas", flojt: "flöjt|champagneflöjt", coupe: "champagneskål|skål", whisky: "whiskyglas|provglas|tulpan", cocktail: "cocktailglas|martiniglas|nick & nora", tumbler: "vattenglas|lågt glas", ol: "ölglas|öl", kaffe: "kaffekopp|mugg|kopp", dubbel: "dubbelväggat|dubbelväggat glas", te: "teglas", karaff: "kanna", dessert: "dessertglas", highball: "högt glas|longdrink" });
 const DRYCK = ORD({ rott: "rött vin|rödvin|rött", vitt: "vitt vin|vitvin|vitt", vin: "allt vin", champagne: "bubbel|mousserande|mousserande vin|prosecco", whisky: "whiskey|avec|sprit", cocktail: "drink|drinkar|cocktails", vatten: "läsk|juice", kaffe: "espresso|latte", te: "", ol: "öl", dessert: "glass" });
 const TILL = ORD({ vardag: "", frukost: "", middag: "middagsbjudning", fest: "", hemmabar: "bar", present: "gåva" });
+/* Vanliga färger och ungefär hur de ser ut i glas */
+const FARGKOD = { klar: "#dfe6e4", blå: "#3f6f8c", ljusblå: "#8fb4c4", turkos: "#4f9a98", grön: "#6f8f5c", sjögrön: "#6f9f86", olivgrön: "#7c8450", gul: "#d9b44a", bärnsten: "#b9853a", orange: "#c8743a", röd: "#8e2f35", vinröd: "#6d2230", rosa: "#c98f97", lila: "#7b5f86", brun: "#7a5638", rök: "#6b6560", rökgrå: "#6b6560", grå: "#8b8b88", svart: "#2a2a2c", vit: "#efece4" };
 const STIL = ORD({ skandinavisk: "nordisk", klassisk: "klassisk kristall", modern: "", fargstark: "färgstark|färgstarkt|färg", vintage: "", lyx: "lyxig", rustik: "rustikt" });
 const JA = /^(ja|x|1|true|yes)$/, NEJ = /^(nej|0|false|no)$/;
 
@@ -98,7 +100,15 @@ R.slice(1).forEach((r, i) => {
   if (ean) { const z = [...ean].map(Number), k = z.pop(); if (![8, 12, 13].includes(ean.length) || (10 - z.reverse().reduce((s, x, j) => s + x * (j % 2 ? 1 : 3), 0) % 10) % 10 !== k) fel("EAN", `${v("EAN")} är inte ett riktigt EAN. Excel kan ha gjort om numret, sätt kolumnen till Text`); }
   const lev = v("Leveranstid").toUpperCase(); if (lev && !B.leveransdagar[lev]) fel("Leveranstid", `"${v("Leveranstid")}" finns inte. Välj ${Object.entries(B.leveransdagar).map(([k, [a, b]]) => `${k} (${a} till ${b} vardagar)`).join(", ")}`);
   const bly = norm(v("Bly")), lead = /^(blyfritt|fritt|nej|utan bly)$/.test(bly) ? "fritt" : /^(innehåller bly|ja|med bly|blykristall)$/.test(bly) ? "innehaller" : ""; if (bly && !lead) fel("Bly", "skriv blyfritt eller innehåller bly");
-  const farg = v("Färger").split(/[,;\s]+/).filter(Boolean); farg.forEach(f => { if (!/^#[0-9a-f]{6}$/i.test(f)) fel("Färger", `"${f}" är ingen färgkod. Skriv till exempel #6f8f5c`); });
+  /* Färger: ett namn, en färgkod eller båda ("havsblå #3f6f8c"). Namnet visas och går att söka på, koden färgar glaset på bordet i 3D */
+  const farg = [], fnamn = [];
+  for (const f of v("Färger").replace(/(#[0-9a-f]{6})\s+(?=#)/gi, "$1,").split(/[,;]+/).map(x => x.trim()).filter(Boolean)) {
+    const kod = (f.match(/#\S+/) || [])[0], ord = f.replace(/#\S+/, "").replace(/\s+/g, " ").trim().toLowerCase(), vet = Object.keys(FARGKOD).filter(k => ord.endsWith(k)).sort((a, b) => b.length - a.length)[0];
+    if (kod && !/^#[0-9a-f]{6}$/i.test(kod)) { fel("Färger", `"${kod}" är ingen färgkod. Skriv till exempel grön #6f8f5c`); continue; }
+    if (!kod && !vet) { fel("Färger", `"${ord}" behöver en färgkod. Skriv till exempel ${ord} #6f8f5c`); continue; }
+    farg.push(kod || FARGKOD[vet]); if (ord) fnamn.push(ord);
+  }
+  if (farg.length && fnamn.length < farg.length) OBS.push(`Rad ${n}: ${vem} har färgkoder utan namn. Skriv till exempel grön #6f8f5c, så hittar kunden glaset på färgen.`);
   const till = v("Tillverkare"); if (till && !/[@]|www\.|https?:|\.[a-z]{2,}(?:\/|$|\s|,)/i.test(till)) fel("Tillverkare", "e-post eller webbadress saknas. Kunden ska kunna nå tillverkaren");
   for (const k of ["Namn", "Varför formen fungerar", "Berättelse", "Material"]) if (/\s[–—-]\s/.test(v(k))) OBS.push(`Rad ${n}, ${k}: vi skriver inte tankstreck på sajten. Använd punkt eller komma.`);
   if (namn.length > 60) fel("Namn", "högst 60 tecken, annars ryms det inte på korten");
@@ -118,7 +128,7 @@ R.slice(1).forEach((r, i) => {
   if (bild && hitta(bild)) BILD.push([hitta(bild).pathname, "p-" + img]); fler.forEach((f, j) => { if (hitta(f)) BILD.push([hitta(f).pathname, extra[j].slice(7, -5)]); });
   const blast = /munbl/.test(norm(v("Tillverkning")) + norm(v("Material"))), disk = ja("Diskmaskin"), stap = ja("Stapelbart"), nyhet = ja("Nyhet");
   const props = [blast && "munblast", /kristall/.test(norm(v("Material"))) && "kristall", disk === 1 && "diskmaskin", disk === 0 && "handdisk", stap === 1 && "stapelbart", farg.length && "fargat", form === "dubbel" && "dubbelvaggat"].filter(Boolean);
-  UT.push({ id, name: namn, brand: marke, mat: v("Material"), series: v("Serie"), cat: kat, shape: form, drinks: drinks.length ? drinks : [kat], occ, style: stil.length ? stil : ["modern"], props, vol, h, d, pack, price: pris, was, img, day: false, isNew: nyhet === 1, pop: pop ?? 5, sup: lev, colors: farg.length ? farg : undefined,
+  UT.push({ id, name: namn, brand: marke, mat: v("Material"), series: v("Serie"), cat: kat, shape: form, drinks: drinks.length ? drinks : [kat], occ, style: stil.length ? stil : ["modern"], props, vol, h, d, pack, price: pris, was, img, day: false, isNew: nyhet === 1, pop: pop ?? 5, sup: lev, colors: farg.length ? farg : undefined, cnames: fnamn.length === farg.length && fnamn.length ? fnamn : undefined,
     sku: art, ean, weight: vikt, lead, origin: v("Tillverkningsland"), maker: till, eu: v("Ansvarig i EU"), warn: v("Varning"), why: v("Varför formen fungerar"), story: v("Berättelse"), gallery: fler.length ? extra : undefined });
   if (!stil.length) OBS.push(`Rad ${n}: ${vem} har ingen stil och får "modern". Glas-swipe och Glasguiden blir bättre med rätt stil.`);
 });

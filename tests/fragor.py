@@ -38,7 +38,7 @@ SV = [
     ("hur mkt kostar 10 st pärla", ["5 × 2-pack", "2 495 kr"], []), ("är svala stapelbar", ["inte märkt som stapelbart"], []), ("är glasen härdade", ["finns inte i produktdatan"], ["färgade"]), ("är glasen matsäkra", ["livsmedelskontakt"], [VET]),
     ("var är glasen tillverkade kina?", ["inte verifierad"], [VET]), ("kaffekoppar med fat", ["Fat ingår till de här", "Ånga Teglas"], []), ("räcker 2 karaffer till 8 pers", ["Ja, det räcker", "Till 8 behövs 2"], []),
     # Färger
-    ("har ni gröna glas", ["finns i den färgen", "Bölja Tumbler"], []), ("finns bölja i blått", ["Den färgen står inte på något", "grön, bärnsten och rök"], []), ("röda glas", ["Den färgen står inte"], ["Bourgogne"]),
+    ("har ni gröna glas", ["finns i den färgen", "Bölja Tumbler"], []), ("finns bölja i blått", ["Den färgen finns inte", "grön, bärnsten och rök"], []), ("röda glas", ["Den färgen står inte"], ["Bourgogne"]),
     # Två glas och flest
     ("ska jag ta tumbler eller highball till gt", ["Till det tar du", "Bölja Highball"], []), ("vad är skillnaden på bölja tumbler och highball", ["30 cl", "40 cl"], []), ("vilken är störst av nora och humle", ["Störst är", "Humle"], []),
     ("glas till 25 pers bubbel billigast", ["Lägst pris per glas", "6 487 kr"], []), ("vad är skillnaden mellan bourgogne och bordeaux", ["högre, med rakare sidor"], ["62 cl"]),

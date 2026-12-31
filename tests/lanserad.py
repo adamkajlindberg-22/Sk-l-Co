@@ -59,7 +59,7 @@ GLAS = [
     g("Classic Whisky", "O'Neill & Söner", "whisky", "whiskyglas", "whisky", "19", "11,5", "6,6", "2", "329", Serie="Classic", Diskmaskin="ja", Tillverkningsland="Skottland", Stil="klassisk, lyx", Vikt_g="150"),
     g("Classic Tumbler", "O'Neill & Söner", "whisky", "tumbler", "whisky, cocktail", "32", "9,5", "8,4", "2", "349", Serie="Classic", Diskmaskin="ja", Tillverkningsland="Skottland", Vikt_g="310", Bly="innehåller bly"),
     g("Småland Vattenglas", "Bruket Åfors", "vatten", "tumbler", "vatten", "28", "9", "7,8", "6", "354", Serie="Småland", Material="Klart glas", Diskmaskin="ja", Stapelbart="ja", Tillverkningsland="Sverige", Stil="skandinavisk", Tillfällen="vardag, frukost", Favorit="9", Bly="blyfritt", Vikt_g="190"),
-    g("Småland Färgat Vattenglas", "Bruket Åfors", "vatten", "tumbler", "vatten", "28", "9", "7,8", "6", "414", Serie="Småland", Material="Färgat glas", Färger="#3f6f8c", Tillverkningsland="Sverige", Stil="skandinavisk, färgstark", Tillfällen="vardag"),
+    g("Småland Färgat Vattenglas", "Bruket Åfors", "vatten", "tumbler", "vatten", "28", "9", "7,8", "6", "414", Serie="Småland", Material="Färgat glas", Färger="havsblå #3f6f8c, bärnsten", Tillverkningsland="Sverige", Stil="skandinavisk, färgstark", Tillfällen="vardag"),
     g("Småland Highball", "Bruket Åfors", "cocktail", "highball", "cocktail, vatten", "36", "14,5", "6,8", "6", "414", Serie="Småland", Material="Klart glas", Diskmaskin="ja", Tillverkningsland="Sverige", Stil="skandinavisk"),
     g("Martini på hög fot med ett ovanligt långt namn", "Bruket Åfors", "cocktail", "cocktailglas", "cocktail", "16", "17,5", "9,5", "2", "298", Leveranstid="C"),
     g("Pilsnerglas", "Bruket Åfors", "öl", "ölglas", "öl", "42", "19", "7,9", "1", "79", Material="Klart glas", Diskmaskin="ja", Leveranstid="B", Stil=""),
@@ -82,10 +82,10 @@ def skriv(rader, namn="glas.csv", extra=()):
 # ---------- Fel i filen stoppas, och ingenting ändras ----------
 fore = open(K + "/src/glas.js", encoding="utf8").read()
 D = [dict(r) for r in GLAS[:7]]
-D[0]["Kategori"] = "vinnglas"; D[1]["Volym cl"] = "380"; D[2]["EAN"] = "7300000000009"; D[3]["Pris"] = "åttahundra"; D[4]["Tillverkare"] = "O'Neill, Skottland"; D[5]["Lägsta pris 30 dagar"] = "299"; D[6]["Bild"] = "finns-inte.jpg"; D[6]["Diskmaskin"] = "kanske"
+D[0]["Kategori"] = "vinnglas"; D[1]["Volym cl"] = "380"; D[2]["EAN"] = "7300000000009"; D[3]["Pris"] = "åttahundra"; D[4]["Tillverkare"] = "O'Neill, Skottland"; D[5]["Lägsta pris 30 dagar"] = "299"; D[6]["Bild"] = "finns-inte.jpg"; D[5]["Färger"] = "mossig"; D[6]["Diskmaskin"] = "kanske"
 skriv(D, "fel.csv"); r = kor("node", "scripts/glas.mjs", "glas/fel.csv"); ut = r.stdout + r.stderr
 ok(r.returncode == 1, "en fil med fel ska stoppas")
-for t in ('Rad 2, Kategori: förstår inte "vinnglas"', "Rad 3, Volym cl", "Rad 4, EAN", "Rad 5, Pris", "Rad 6, Tillverkare", "Rad 7, Lägsta pris 30 dagar", "Rad 8, Bild: hittar inte glas/bilder/finns-inte.jpg", "Rad 8, Diskmaskin"):
+for t in ('Rad 2, Kategori: förstår inte "vinnglas"', "Rad 3, Volym cl", "Rad 4, EAN", "Rad 5, Pris", "Rad 6, Tillverkare", "Rad 7, Lägsta pris 30 dagar", "Rad 7, Färger", "Rad 8, Bild: hittar inte glas/bilder/finns-inte.jpg", "Rad 8, Diskmaskin"):
     ok(t in ut, f"importen ska säga: {t}\n{ut[-900:]}")
 ok(open(K + "/src/glas.js", encoding="utf8").read() == fore, "en fil med fel får inte ändra sortimentet")
 ok("saknas: " in kor("node", "scripts/glas.mjs", "butik.json").stderr, "en fil utan rätt rubriker ska få ett besked")
@@ -95,7 +95,7 @@ GLAS[0]["Inköpspris"] = "612"; skriv(GLAS, extra=["Inköpspris"])
 r = kor("node", "scripts/glas.mjs", "--prova"); ok(r.returncode == 0 and "14 glas är redo" in r.stdout and open(K + "/src/glas.js", encoding="utf8").read() == fore, "--prova ska bara kontrollera: " + r.stdout[-300:] + r.stderr[-600:])
 ok("Inköpspris" in r.stdout, "okända kolumner ska nämnas")
 r = kor("node", "scripts/glas.mjs"); ok(r.returncode == 0, "importen: " + r.stderr[-800:])
-js = open(K + "/src/glas.js", encoding="utf8").read(); ok("612" not in js, "inköpspriset får aldrig hamna på sajten")
+js = open(K + "/src/glas.js", encoding="utf8").read(); ok('colors:["#3f6f8c","#b9853a"],cnames:["havsblå","bärnsten"]' in js, "färgernas namn ska följa med"); ok("612" not in js, "inköpspriset får aldrig hamna på sajten")
 IDS = re.findall(r'\{id:"([a-z]+)"', js); ok(len(IDS) == 14 and len(set(IDS)) == 14, f"14 glas med egna id, gav {IDS}")
 r = kor("node", "scripts/glas.mjs"); ok(re.findall(r'\{id:"([a-z]+)"', open(K + "/src/glas.js", encoding="utf8").read()) == IDS, "id:n ska vara desamma när filen läses in igen")
 IMGS = re.findall(r'img:"([a-z0-9-]+)"', open(K + "/src/glas.js", encoding="utf8").read()); im = Image.open(f"{K}/docs/assets/p-{IMGS[0]}-1200.webp"); hor = im.getpixel((5, 5)); ok(im.size == (1200, 1500) and 200 < hor[0] < 250 and hor[0] > hor[2] + 8, f"vit botten ska bli varm elfenben, gav {hor}")
