@@ -48,8 +48,8 @@ function serieFakta(t,S){
     return ut(!X.length?"Hela serien är i lager.":X.length===n?"Hela serien är slut just nu.":`<span>Det här är slut just nu:</span> ${esc(qn(listJoin(X.map(p=>p.name))))}. <span>Resten är i lager.</span>`)+vis(L.filter(inStock),3)}
   if(/väger|(?:^|\s)vikt|tung(?:a|t)?(?![a-zåäö])/.test(t)){const W=G.filter(p=>p.weight);
     return ut(W.length?`Glasen väger ${spann(W,p=>p.weight,x=>x+" g")}, enligt tillverkaren.`:"Vikten är inte verifierad än.")+vis(W.length?W:L,2)}
-  if(/leveranstid|hur (?:snabbt|fort|länge)|när kommer|hemma (?:till|senast)/.test(t)){const I=L.filter(inStock);
-    if(I.length)return ut(`<span>Beställer du i dag är glasen hemma senast</span> <span>${deliveryDate(SUP[I.map(p=>p.sup).sort().pop()][1])}</span>.`)+vis(I,2)}
+  if(/leveranstid|hur (?:snabbt|fort)|(?:hur lång tid|hur länge) .{0,20}(?:tar|innan|dröj)|när kommer|hemma (?:till|senast)/.test(t)){const I=L.filter(inStock);
+    if(I.length)return ut(`<span>Beställer du i dag är glasen hemma senast</span> <span>${deliveryDate(SUP[I.map(p=>p.sup).sort().pop()][1])}</span>.`)+vis(I,2)+`[[v:<p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>|]]`}
   if(/kosta|pris|dyr|hur mycket (?:är|blir)/.test(t)&&!priceIn(t)&&!/billigare|liknande/.test(t))return ut(`Priset är ${spann(G,per,kr)} per glas.`)+vis([...L].sort((a,b)=>per(a)-per(b)),4);
   if(/kristall|material|gjord(?:a|t)? av/.test(t)){const M=[...new Set(L.map(p=>p.mat).filter(Boolean))];if(M.length)return ut(`<span>Material:</span> <span>${M.map(esc).join("</span>, <span>")}</span>.`)+vis(L,2)}
   if(/stapl|stapel/.test(t)){const M=L.filter(p=>p.props.includes("stapelbart"));return ut(M.length===n?"Ja, glasen går att stapla.":M.length?`${M.length} av ${n} glas i serien går att stapla.`:"Nej, glasen är inte märkta som stapelbara.")+vis(M.length?M:L,M.length?3:1)}

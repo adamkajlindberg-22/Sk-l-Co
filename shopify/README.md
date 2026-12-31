@@ -54,6 +54,8 @@ Att ställa in i den riktiga butiken innan den öppnar:
 
 ## Innan något säljs
 
+Slå på mottagaren för ånger och nyhetsbrev (`mottagare/README.md`). En ånger måste nå er, och kunden ska få ett kvitto.
+
 Exempelglasen ska bytas mot leverantörens verifierade produktdata (`npm run glas`, se `glas/README.md`). Vikt, bly, ursprung och diskmaskinstålighet gissas aldrig. Diskmaskin anges som egenskapen `diskmaskin` (ja) eller `handdisk` (nej). Saknas båda visar sajten att uppgiften saknas.
 
 ## EU:s meddelande om reklamationsrätten
