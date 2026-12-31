@@ -30,7 +30,7 @@ const PAL3={
 const TOP3={ek:["tra","#8a6340"],marmor:["marmor","#e6e1d8"],linne:["linne","#d8d0bf"],kol:["tra","#211a16"]};
 const GREEN3={julbord:{leaf:"#2c4a2c",dots:["#9a1b22","#7c1420"],size:.72},midsommar:{leaf:"#5d8a3a",dots:["#f4efe2","#e8c04a","#6f86c4"],size:1},krafta:{leaf:"#74923a",dots:["#c23a1e"],size:.7},brollop:{leaf:"#7f9270",dots:["#f6f0e4","#eadfce"],size:1.05}};
 function state3(){const q=PAL3[T.style],top=TOP3[T.table]||[q[5],q[6]];
-  return {guests:Math.min(GBORD,T.guests),names:koNamn().slice(0,GBORD),items:tableOrder().map(x=>spec3(x.p,x.role[0],Math.min(x.need,x.role[0]==="karaff"?2:GBORD),x.role[0]==="karaff"&&vitBord()?"vitt":"")),light:light()?"dag":"kvall",top:top[0],topColor:top[1],
+  return {guests:Math.min(GBORD,T.guests),names:koNamn().slice(0,GBORD),items:tableOrder().map(x=>spec3(x.p,x.role[0],Math.min(x.need,x.role[0]==="karaff"?2:GBORD),x.role[0]==="karaff"&&vitBord()||x.role[0]==="bubbel"&&T.vitt?"vitt":"")),light:light()?"dag":"kvall",top:top[0],topColor:top[1],
     palette:{under:q[0],plate:q[1],napkin:q[2],candle:T.season==="julbord"?"#8c1c24":q[3],gold:!!q[4]},green:GREEN3[T.season]||(T.style==="naturlig"?{leaf:"#6d7d52",dots:["#f0e8d6"],size:.8}:null)}}
 
 let T3=null,t3Wait=false,t3Role=null;
@@ -56,7 +56,7 @@ function sync3(){
 function card3(){const c=$("#t3Card"),r=t3Role&&ROLES.find(x=>x[0]===t3Role),p=r&&byId[T.pick[r[0]]];
   $("#t3Hint").hidden=!!p||!T3;c.hidden=!p||!T3;if(!p||!T3){c.innerHTML="";return}
   refocus(c,()=>{c.innerHTML=`<div><b>${esc(p.name)}</b><span>${p.cat==="karaff"?kr(p.price):kr(per(p))+" per glas"}${inStock(p)?"":" · slut just nu"}</span></div><div class="t3-acts">${r[2].length>1?`<button class="small-btn" type="button" id="t3Swap">Byt glas</button>`:""}<a class="small-btn" href="glas/${p.id}/" data-open="${p.id}">Se glaset</a></div>`})}
-$("#t3Card").addEventListener("click",e=>{if(!e.target.closest("#t3Swap"))return;const r=ROLES.find(x=>x[0]===t3Role),L=r[2].filter(id=>id===T.pick[t3Role]||inStock(byId[id]));T.pick[t3Role]=L[(L.indexOf(T.pick[t3Role])+1)%L.length];renderTable();T3&&T3.mark(t3Role)});
+$("#t3Card").addEventListener("click",e=>{if(!e.target.closest("#t3Swap"))return;const r=ROLES.find(x=>x[0]===t3Role),L=r[2].filter(id=>id===T.pick[t3Role]||inStock(byId[id]));T.pick[t3Role]=L[(L.indexOf(T.pick[t3Role])+1)%L.length];if(t3Role==="bubbel")T.vitt=false;tNytt();renderTable();T3&&T3.mark(t3Role)});
 $("#scene").addEventListener("click",e=>{const v=e.target.closest("[data-turn]");if(v&&T3)T3.turn(+v.dataset.turn*.6)});
 $("#t3").addEventListener("keydown",e=>{const k={ArrowLeft:[-.14,0],ArrowRight:[.14,0],ArrowUp:[0,-.1],ArrowDown:[0,.1],"+":[0,0,.9],"-":[0,0,1.1]}[e.key];if(!k||!T3)return;e.preventDefault();T3.key(...k)});
 new MutationObserver(()=>{T.light=null;if(T3)renderTable();if(G3&&G3.last)G3.show(G3.last)}).observe(root,{attributes:true,attributeFilter:["data-skin"]});
@@ -69,7 +69,9 @@ $("#tPhoto").addEventListener("click",async e=>{
     g.fillStyle="#141110";g.fillRect(0,0,W,H);g.drawImage(ph,0,0);
     await Promise.all(["72px Fraunces","30px 'Hanken Grotesk'"].map(f=>document.fonts.load(f)));
     const head=KO.t.trim()||(en?`${tr3(SEASONS[T.season][0])} for ${T.guests}`:`${SEASONS[T.season][0]} för ${T.guests}`);
-    g.fillStyle="#eee5d6";g.font="72px Fraunces, serif";g.fillText(head,72,H-B+112);g.fillStyle="#c49a5e";g.font="30px 'Hanken Grotesk', sans-serif";g.fillText(en?"The table is set. Welcome.":"Bordet är dukat. Välkommen.",74,H-B+168);
+    /* En lång rubrik blir mindre, så att den aldrig går över namnet till höger */
+    let px=72,rub=head;const ryms=()=>{g.font=px+"px Fraunces, serif";return g.measureText(rub).width<=W-144-280};while(px>40&&!ryms())px-=2;while(!ryms()&&rub.length>9)rub=rub.replace(/…$/,"").slice(0,-1).trimEnd()+"…";
+    g.fillStyle="#eee5d6";g.fillText(rub,72,H-B+112);g.fillStyle="#c49a5e";g.font="30px 'Hanken Grotesk', sans-serif";g.fillText(en?"The table is set. Welcome.":"Bordet är dukat. Välkommen.",74,H-B+168);
     g.textAlign="right";g.fillStyle="#eee5d6";g.font="40px Fraunces, serif";g.fillText("SKÅL & CO",W-72,H-B+112);
     track("share",{method:"bordsbild"});await sendPic(c,"dukning-skal-co.jpg",head,"Bilden av bordet är sparad.");
   }catch(x){console.warn(x);toast("Bilden gick inte att göra. Försök igen.")}finally{b.disabled=false}

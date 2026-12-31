@@ -21,5 +21,7 @@ Har du leverantörens egen prislista? Be Claude Code att göra om den till kolum
 - **Vit bakgrund:** leverantörens bilder brukar ha vit eller genomskinlig botten. Skriptet ställer glaset lika stort som de andra och lägger det mot en varm elfenbenston.
 - **Tillverkare** krävs. Enligt EU:s regler om produktsäkerhet ska den som säljer på nätet visa tillverkarens namn, postadress och e-post eller webbadress. Finns tillverkaren utanför EU krävs också en ansvarig i EU.
 - **Vikt, bly och ursprung** visas bara när de är ifyllda. Annars säger sajten att uppgiften saknas.
+- **Färger** skrivs med namn, färgkod eller båda, till exempel `havsblå #3f6f8c, bärnsten`. Namnet visas på produktsidan och går att söka på ("har ni blå glas?"), och koden färgar glaset på bordet i 3D. Skriv bara färger som ingår eller går att köpa.
+- **Serie, märke och ursprung** gör att kunden hittar rätt: "har ni Vinova?", "italienska glas" och filtren Märke och Tillverkad i. Skriv serien likadant på alla glas som hör ihop.
 - **Lägsta pris 30 dagar** fylls bara i vid ett sänkt pris.
 - **Shopify:** `shopify/produkter.csv` görs om av bygget med samma glas, artikelnummer, EAN och vikt. När Shopify är påslaget gäller priset och lagret där. Kör då `npm run priser` efter `npm run glas`.

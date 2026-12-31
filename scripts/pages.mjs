@@ -121,10 +121,10 @@ const coreLine = n => {
   const m = core.match(new RegExp(`^const ${n}=.*$`, "m")); if (!m) throw new Error(n + " saknas i 01-core.js"); return m[0];
 };
 const shopFilled = /const SHOPIFY=\{[^}]*domain:"[^"]/.test(core);
-const { card, pdpTop, pdpTabs, shopTip } = new Function(`const light=()=>false,isFav=()=>false,shopOn=()=>${shopFilled};
-${["hasDay", "img", "esc", "cl", "kr", "per", "packTxt", "plink", "inStock", "STOCK", "stockTxt", "heartSvg", "starRow", "cmpSet", "cm", "dish", "shopTip"].map(coreLine).join("\n")}
+const { card, pdpTop, pdpTabs, shopTip, varva } = new Function(`const light=()=>false,isFav=()=>false,shopOn=()=>${shopFilled};
+${["hasDay", "img", "esc", "cl", "kr", "per", "packTxt", "plink", "inStock", "STOCK", "stockTxt", "heartSvg", "starRow", "cmpSet", "cm", "dish", "shopTip", "varva"].map(coreLine).join("\n")}
 ${["card", "pdpTabs", "pdpTop"].map(n => core.slice(core.indexOf(`function ${n}(`), core.indexOf("\n}", core.indexOf(`function ${n}(`)) + 2)).join("\n")}
-return {card,pdpTop,pdpTabs,shopTip}`)();
+return {card,pdpTop,pdpTabs,shopTip,varva}`)();
 /* Produktens sida: rutan är öppen från början, med bild, namn, pris och mått. Skriptet fyller i resten (openProduct).
    Bilden skrivs av ett litet skript, så att ljust läge får dagsljusbilden och bara en av dem hämtas */
 function prodShell(h, p) {
@@ -141,7 +141,7 @@ const facets = pagesJs.slice(pagesJs.indexOf("const FACETS=["));
 const facetName = (v, name) => (facets.match(new RegExp(`\\["${v}","([^"]+)"\\]`)) || [, name])[1].split(",")[0];
 const FIRST = 24; // resten kommer med skriptet, längre ner på sidan
 function shopCards(h, list, chip) {
-  const L = [...list].sort((a, b) => (b.pop || 0) - (a.pop || 0));
+  const R = [...list].sort((a, b) => (b.pop || 0) - (a.pop || 0)), L = R.length > 3 ? varva(R) : R;
   const S = [...L.filter(p => p.avail !== false), ...L.filter(p => p.avail === false)].slice(0, FIRST);
   const html = S.map((p, i) => card(p, "", i < 4)).join("") + (list.length > FIRST ? "" : shopTip()); // de fyra första syns direkt, så deras bilder väntar inte
   /* Den som har en egen smak, sparade filter eller en sökning i adressen får sin egen ordning av skriptet i stället.

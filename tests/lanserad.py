@@ -59,7 +59,7 @@ GLAS = [
     g("Classic Whisky", "O'Neill & Söner", "whisky", "whiskyglas", "whisky", "19", "11,5", "6,6", "2", "329", Serie="Classic", Diskmaskin="ja", Tillverkningsland="Skottland", Stil="klassisk, lyx", Vikt_g="150"),
     g("Classic Tumbler", "O'Neill & Söner", "whisky", "tumbler", "whisky, cocktail", "32", "9,5", "8,4", "2", "349", Serie="Classic", Diskmaskin="ja", Tillverkningsland="Skottland", Vikt_g="310", Bly="innehåller bly"),
     g("Småland Vattenglas", "Bruket Åfors", "vatten", "tumbler", "vatten", "28", "9", "7,8", "6", "354", Serie="Småland", Material="Klart glas", Diskmaskin="ja", Stapelbart="ja", Tillverkningsland="Sverige", Stil="skandinavisk", Tillfällen="vardag, frukost", Favorit="9", Bly="blyfritt", Vikt_g="190"),
-    g("Småland Färgat Vattenglas", "Bruket Åfors", "vatten", "tumbler", "vatten", "28", "9", "7,8", "6", "414", Serie="Småland", Material="Färgat glas", Färger="#3f6f8c", Tillverkningsland="Sverige", Stil="skandinavisk, färgstark", Tillfällen="vardag"),
+    g("Småland Färgat Vattenglas", "Bruket Åfors", "vatten", "tumbler", "vatten", "28", "9", "7,8", "6", "414", Serie="Småland", Material="Färgat glas", Färger="havsblå #3f6f8c, bärnsten", Tillverkningsland="Sverige", Stil="skandinavisk, färgstark", Tillfällen="vardag"),
     g("Småland Highball", "Bruket Åfors", "cocktail", "highball", "cocktail, vatten", "36", "14,5", "6,8", "6", "414", Serie="Småland", Material="Klart glas", Diskmaskin="ja", Tillverkningsland="Sverige", Stil="skandinavisk"),
     g("Martini på hög fot med ett ovanligt långt namn", "Bruket Åfors", "cocktail", "cocktailglas", "cocktail", "16", "17,5", "9,5", "2", "298", Leveranstid="C"),
     g("Pilsnerglas", "Bruket Åfors", "öl", "ölglas", "öl", "42", "19", "7,9", "1", "79", Material="Klart glas", Diskmaskin="ja", Leveranstid="B", Stil=""),
@@ -82,10 +82,10 @@ def skriv(rader, namn="glas.csv", extra=()):
 # ---------- Fel i filen stoppas, och ingenting ändras ----------
 fore = open(K + "/src/glas.js", encoding="utf8").read()
 D = [dict(r) for r in GLAS[:7]]
-D[0]["Kategori"] = "vinnglas"; D[1]["Volym cl"] = "380"; D[2]["EAN"] = "7300000000009"; D[3]["Pris"] = "åttahundra"; D[4]["Tillverkare"] = "O'Neill, Skottland"; D[5]["Lägsta pris 30 dagar"] = "299"; D[6]["Bild"] = "finns-inte.jpg"; D[6]["Diskmaskin"] = "kanske"
+D[0]["Kategori"] = "vinnglas"; D[1]["Volym cl"] = "380"; D[2]["EAN"] = "7300000000009"; D[3]["Pris"] = "åttahundra"; D[4]["Tillverkare"] = "O'Neill, Skottland"; D[5]["Lägsta pris 30 dagar"] = "299"; D[6]["Bild"] = "finns-inte.jpg"; D[5]["Färger"] = "mossig"; D[6]["Diskmaskin"] = "kanske"
 skriv(D, "fel.csv"); r = kor("node", "scripts/glas.mjs", "glas/fel.csv"); ut = r.stdout + r.stderr
 ok(r.returncode == 1, "en fil med fel ska stoppas")
-for t in ('Rad 2, Kategori: förstår inte "vinnglas"', "Rad 3, Volym cl", "Rad 4, EAN", "Rad 5, Pris", "Rad 6, Tillverkare", "Rad 7, Lägsta pris 30 dagar", "Rad 8, Bild: hittar inte glas/bilder/finns-inte.jpg", "Rad 8, Diskmaskin"):
+for t in ('Rad 2, Kategori: förstår inte "vinnglas"', "Rad 3, Volym cl", "Rad 4, EAN", "Rad 5, Pris", "Rad 6, Tillverkare", "Rad 7, Lägsta pris 30 dagar", "Rad 7, Färger", "Rad 8, Bild: hittar inte glas/bilder/finns-inte.jpg", "Rad 8, Diskmaskin"):
     ok(t in ut, f"importen ska säga: {t}\n{ut[-900:]}")
 ok(open(K + "/src/glas.js", encoding="utf8").read() == fore, "en fil med fel får inte ändra sortimentet")
 ok("saknas: " in kor("node", "scripts/glas.mjs", "butik.json").stderr, "en fil utan rätt rubriker ska få ett besked")
@@ -95,16 +95,24 @@ GLAS[0]["Inköpspris"] = "612"; skriv(GLAS, extra=["Inköpspris"])
 r = kor("node", "scripts/glas.mjs", "--prova"); ok(r.returncode == 0 and "14 glas är redo" in r.stdout and open(K + "/src/glas.js", encoding="utf8").read() == fore, "--prova ska bara kontrollera: " + r.stdout[-300:] + r.stderr[-600:])
 ok("Inköpspris" in r.stdout, "okända kolumner ska nämnas")
 r = kor("node", "scripts/glas.mjs"); ok(r.returncode == 0, "importen: " + r.stderr[-800:])
-js = open(K + "/src/glas.js", encoding="utf8").read(); ok("612" not in js, "inköpspriset får aldrig hamna på sajten")
+js = open(K + "/src/glas.js", encoding="utf8").read(); ok('colors:["#3f6f8c","#b9853a"],cnames:["havsblå","bärnsten"]' in js, "färgernas namn ska följa med"); ok("612" not in js, "inköpspriset får aldrig hamna på sajten")
 IDS = re.findall(r'\{id:"([a-z]+)"', js); ok(len(IDS) == 14 and len(set(IDS)) == 14, f"14 glas med egna id, gav {IDS}")
 r = kor("node", "scripts/glas.mjs"); ok(re.findall(r'\{id:"([a-z]+)"', open(K + "/src/glas.js", encoding="utf8").read()) == IDS, "id:n ska vara desamma när filen läses in igen")
-im = Image.open(f"{K}/docs/assets/p-{IDS[0]}-1200.webp"); hor = im.getpixel((5, 5)); ok(im.size == (1200, 1500) and 200 < hor[0] < 250 and hor[0] > hor[2] + 8, f"vit botten ska bli varm elfenben, gav {hor}")
+IMGS = re.findall(r'img:"([a-z0-9-]+)"', open(K + "/src/glas.js", encoding="utf8").read()); im = Image.open(f"{K}/docs/assets/p-{IMGS[0]}-1200.webp"); hor = im.getpixel((5, 5)); ok(im.size == (1200, 1500) and 200 < hor[0] < 250 and hor[0] > hor[2] + 8, f"vit botten ska bli varm elfenben, gav {hor}")
+
+# En utbytt bild får ett nytt namn, annars visar den som har varit här förut den gamla. Samma bild behåller sitt
+bf = K + "/glas/bilder/" + GLAS[2]["Bild"]; forr = open(bf, "rb").read(); Image.new("RGB", (1500, 1500), (240, 240, 240)).save(bf); r = kor("node", "scripts/glas.mjs"); nya = re.findall(r'img:"([a-z0-9-]+)"', open(K + "/src/glas.js", encoding="utf8").read())
+ok([a == b for a, b in zip(IMGS, nya)] == [i != 2 for i in range(14)] and "1 bilder gjorda" in r.stdout and os.path.exists(f"{K}/docs/assets/p-{nya[2]}-640.webp") and not os.path.exists(f"{K}/docs/assets/p-{IMGS[2]}-640.webp"), f"en utbytt bild ska få ett nytt namn: {IMGS[2]} {nya[2]} {r.stdout[-300:]}")
+open(bf, "wb").write(forr); kor("node", "scripts/glas.mjs"); ok(re.findall(r'img:"([a-z0-9-]+)"', open(K + "/src/glas.js", encoding="utf8").read()) == IMGS, "samma bild ska få samma namn")
+os.rename(bf, bf + ".bort"); r = kor("node", "scripts/glas.mjs"); ok(r.returncode == 0 and re.findall(r'img:"([a-z0-9-]+)"', open(K + "/src/glas.js", encoding="utf8").read()) == IMGS, "originalet behövs inte när bilden redan är gjord: " + r.stderr[-300:]); os.rename(bf + ".bort", bf)
 
 # ---------- Butiken går inte att öppna med exempel kvar ----------
 bj = json.load(open(K + "/butik.json", encoding="utf8")); bj["lanserad"] = True; json.dump(bj, open(K + "/butik.json", "w", encoding="utf8"))
 r = kor("node", "scripts/build.mjs"); ok(r.returncode == 1 and "Organisationsnumret är ett exempel" in r.stderr and "Ångerfunktionen når er inte" in r.stderr, "bygget ska stoppa en lansering med exempel kvar: " + r.stderr[-300:])
 bj.update(adress="https://skalbutiken.test/", ta_emot_anger="https://tjanst.test/anger", ta_emot_nyhetsbrev="https://tjanst.test/brev", shopify={"domain": "test.myshopify.com", "token": "publik-test", "version": "2026-10"}, betalsatt=["Kort", "Swish", "Apple Pay"])
 bj["foretag"] = {"namn": "Skålbutiken Sverige AB", "orgnr": "556677-8899", "moms": "SE556677889901", "gata": "Glasvägen 12", "ort": "361 30 Emmaboda", "epost": "kund@skalbutiken.test", "telefon": "0471-123 45", "oppettider": "Vardagar 10 till 16"}
+# Allt annat klart, men glasen är fortfarande exempelglasen
+ok("Glas utan märke (14)" in kor("node", "scripts/build.mjs", GLAS=os.path.join(ROT, "tests/exempel/glas.js")).stderr, "bygget ska stoppa en lansering med exempelglasen kvar")
 bj["loften"] = {"krossgaranti": KROSS, "oppetKopDagar": 30 if KROSS else 0, "returavgift": 79, "returFriFran": 1500 if KROSS else 0}
 if KROSS: bj["google_tag_manager"] = "GTM-PROV12"  # och en butik som mäter besöken
 json.dump(bj, open(K + "/butik.json", "w", encoding="utf8"), ensure_ascii=False)
@@ -144,7 +152,7 @@ def api(route):
 
 
 def ta(route):
-    skickat.append((route.request.url.rsplit("/", 1)[1], json.loads(route.request.post_data))); route.fulfill(status=200, headers={"access-control-allow-origin": "*"}, body="ok")
+    skickat.append((route.request.url.rsplit("/", 1)[1], json.loads(route.request.post_data))); route.fulfill(status=200, headers={"access-control-allow-origin": "*"}, body='{"ok": true, "nr": "A-0001", "mejl": true}')
 
 
 DOLT = re.compile(r"visningsversion|demo version|(?<!till )(?<!Till )\bexempel(?!vis)|(?<!for )(?<!For )\bexample\b|\{\{|\[\[|undefined|\bNaN\b|\bnull\b", re.I)
@@ -234,7 +242,7 @@ def kund():
         # Ångern och nyhetsbrevet
         pg.goto(B + "villkor/", wait_until="load"); pg.wait_for_timeout(400); pg.click(".anger-box [data-anger]"); pg.fill("#aName", "Maja Ek"); pg.fill("#aOrderTxt", "#1042"); pg.fill("#aMail", "maja@test.se"); pg.click("#angerForm button"); pg.click("#aYes"); pg.wait_for_timeout(500)
         ok(skickat[-1][0] == "anger" and skickat[-1][1]["order"] == "#1042" and "mottagen" in pg.inner_text("#mbody"), "ångern ska skickas till tjänsten"); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
-        pg.fill("#footMail", "maja@test.se"); pg.click(".foot-news button"); pg.wait_for_timeout(400); ok(skickat[-1] == ("brev", {"epost": "maja@test.se", "sprak": "sv"}) and "bekräfta" in pg.inner_text("#toast"), "nyhetsbrevet ska skickas till tjänsten")
+        pg.fill("#footMail", "maja@test.se"); pg.click(".foot-news button"); pg.wait_for_timeout(400); ok(skickat[-1] == ("brev", {"typ": "brev", "epost": "maja@test.se", "sprak": "sv"}) and "bekräfta" in pg.inner_text("#toast"), "nyhetsbrevet ska skickas till tjänsten")
         ok(not pg.fel, f"fel i webbläsaren: {pg.fel[:3]}"); c.close()
         b.close()
 

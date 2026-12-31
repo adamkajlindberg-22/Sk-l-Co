@@ -70,11 +70,11 @@ const glassCard = (img, label, name, text) => `<img src="${img}" width="250" alt
 ${eyebrow(label)}<p style="margin:-6px 0 6px;font-family:${SERIF};font-size:20px;line-height:1.25;color:${C.ink}">${name}</p>${small(text)}`;
 
 /* ---------- Ramen runt varje mejl ---------- */
-function layout({ title, pre, body, top = "", foot }) {
-  const nav = [["Handla", "handla/"], ["Hitta ditt glas", "hitta/"], ["Mitt glasskåp", "glasskap/"], ["Journalen", "journal/"]]
+function layout({ title, pre, body, top = "", foot, en = false }) {
+  const nav = (en ? [["Shop", "handla/"], ["Find your glass", "hitta/"], ["My Glass Cabinet", "glasskap/"], ["Journal", "journal/"]] : [["Handla", "handla/"], ["Hitta ditt glas", "hitta/"], ["Mitt glasskåp", "glasskap/"], ["Journalen", "journal/"]])
     .map(([t, h]) => `<a href="${link(h)}" style="color:${C.ink};text-decoration:none">${t}</a>`).join(`<span style="color:#b3a794">&nbsp;&nbsp;·&nbsp;&nbsp;</span>`);
   return `<!DOCTYPE html>
-<html lang="sv" xmlns="http://www.w3.org/1999/xhtml">
+<html lang="${en ? "en" : "sv"}" xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -157,6 +157,9 @@ const koptext = () => boxTitle("Det här gäller för köpet") + [
   "<b>Säljare.</b> {{namn}}, organisationsnummer {{orgnr}}, {{gata}}, {{ort}}. {{epost}}, {{telefon}}.",
 ].map((t, i, L) => small(fyll(t, "scripts/mejl.mjs"), `color:${C.ink}` + (i === L.length - 1 ? ";margin:0" : ""))).join("");
 
+// subtotal_price är efter rabatten på hela ordern. Räknas som i Shopifys egen mall, så att raderna går ihop. En rabatt på frakten dras från frakten
+const RABATT = "{% assign orderrabatt = 0 %}{% assign frakten = shipping_price %}{% for r in discount_applications %}{% if r.target_type == 'shipping_line' %}{% assign frakten = frakten | minus: r.total_allocated_amount %}{% elsif r.target_selection == 'all' %}{% assign orderrabatt = orderrabatt | plus: r.total_allocated_amount %}{% endif %}{% endfor %}";
+
 T["orderbekraftelse"] = {
   kind: "shopify", name: "Orderbekräftelse", shopify: "Orderbekräftelse",
   subject: "Tack för din beställning {{ order_name }}",
@@ -170,10 +173,10 @@ ${button("Se din order", v("{{ order_status_url }}", "#"))}
 ${space(36)}
 ${eyebrow("Din beställning")}
 ${items(v(`{% for line in subtotal_line_items %}${item("{% if line.image %}{{ line | img_url: '144x180', crop: 'center' }}{% endif %}", "{{ line.title }}", "{% if line.variant.title != 'Default Title' %}{{ line.variant.title }} · {% endif %}Antal {{ line.quantity }}", "{{ line.final_line_price | money }}")}{% endfor %}`, sampleItems(S1)))}
-${sums(
-  sumRow("Delsumma", v("{{ subtotal_price | money }}", "1 897 kr")) +
-  v(`{% if total_discounts > 0 %}${sumRow("Rabatt", "&minus;{{ total_discounts | money }}")}{% endif %}`, "") +
-  sumRow(v("Frakt{% if shipping_method.title != blank %}, {{ shipping_method.title }}{% endif %}", "Frakt, ombud"), v("{% if shipping_price > 0 %}{{ shipping_price | money }}{% else %}Fri frakt{% endif %}", "Fri frakt")) +
+${v(RABATT, "")}${sums(
+  sumRow("Delsumma", v("{{ subtotal_price | plus: orderrabatt | money }}", "1 897 kr")) +
+  v(`{% if orderrabatt > 0 %}${sumRow("Rabatt", "&minus;{{ orderrabatt | money }}")}{% endif %}`, "") +
+  sumRow(v("Frakt{% if shipping_method.title != blank %}, {{ shipping_method.title }}{% endif %}", "Frakt, ombud"), v("{% if frakten > 0 %}{{ frakten | money }}{% else %}Fri frakt{% endif %}", "Fri frakt")) +
   sumRow("Totalt", v("{{ total_price | money }}", "1 897 kr"), true) +
   `<tr><td colspan="2" align="right" style="padding-top:4px;font-family:${SANS};font-size:13px;color:${C.mute}">Varav moms ${v("{{ tax_price | money }}", "379,40 kr")}</td></tr>`
 )}
@@ -388,6 +391,45 @@ ${small(a("Se setet", link("set/")), "margin:0")}
   foot: () => footNews("Du får det här mejlet eftersom du har anmält dig till nyhetsbrevet."),
 };
 
+/* ---------- Mejl från mottagaren (mottagare/README.md) ----------
+   %namn% och liknande fylls i av mottagaren, src/mottagare.gs */
+const M = {}, m = (tag, sample) => v("%" + tag + "%", sample);
+const rad = L => items(L.map(([k, x]) => `<tr><td valign="top" style="padding:12px 16px 12px 0;font-family:${SANS};font-size:14px;line-height:1.5;color:${C.mute};white-space:nowrap">${k}</td><td valign="top" align="right" style="padding:12px 0;font-family:${SANS};font-size:15px;line-height:1.5;color:${C.ink}">${x}</td></tr>`).join(""));
+const footM = en => () => `<div>${en ? "Questions? Reply to this email or write to" : "Frågor? Svara på det här mejlet eller skriv till"} {{epost}}.</div><div>{{namn}} · {{gata}}, {{ort}}</div>`;
+const angerMejl = en => ({
+  en, name: en ? "Ånger mottagen, engelska" : "Ånger mottagen", subject: en ? "We have received your withdrawal, case %nr%" : "Vi har tagit emot din ånger, ärende %nr%",
+  pre: en ? "Here is your confirmation. Please save it." : "Här är din bekräftelse. Spara den gärna.",
+  body: () => `
+${eyebrow((en ? "Case " : "Ärende ") + m("nr", "A-0007"))}
+${h1(en ? "We have received your withdrawal." : "Vi har tagit emot din ånger.")}
+${p((en ? "Hi " : "Hej ") + m("namn", "Maja Lind") + ",")}
+${p(en ? "This is your confirmation that you have withdrawn from the purchase. Please save this email." : "Det här är din bekräftelse på att du har ångrat köpet. Spara gärna mejlet.")}
+${space(8)}
+${rad(en ? [["Received", m("tid", "2027-01-08 14:20:05")], ["Order", m("order", "#1042")], ["Applies to", m("varor", "1 × Kupa Bourgogne")]] : [["Mottagen", m("tid", "2027-01-08 14:20:05")], ["Order", m("order", "#1042")], ["Gäller", m("varor", "1 × Kupa Bourgogne")]])}
+${box(boxTitle(en ? "What happens now" : "Det här händer nu") + p(en
+    ? "Send the glasses back within 14 days, packed as well as when they arrived. Reply to this email and we will help you with the return. [[returfri:The return costs nothing when the order was over {{returfri}}, otherwise {{returavgift}}.|The return costs {{returavgift}}.]]"
+    : "Skicka tillbaka glasen inom 14 dagar, lika väl packade som när de kom. Svara på det här mejlet, så hjälper vi dig med returen. [[returfri:Returen kostar 0 kr när ordern var över {{returfri}}, annars {{returavgift}}.|Returen kostar {{returavgift}}.]]", "font-size:15px;margin-bottom:12px")
+  + p(en
+    ? "We refund you within 14 days of today, but we may wait until the glasses are back. If you withdraw from the whole purchase you also get the delivery cost back, counted as our cheapest delivery option."
+    : "Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills glasen har kommit tillbaka. Ångrar du hela köpet får du också tillbaka frakten, räknad som vårt billigaste leveranssätt.", "font-size:15px;margin:0"))}
+`,
+  foot: footM(en),
+});
+const brevMejl = en => ({
+  en, name: en ? "Bekräfta nyhetsbrevet, engelska" : "Bekräfta nyhetsbrevet", subject: en ? "Confirm that you want our newsletter" : "Bekräfta att du vill ha nyhetsbrevet",
+  pre: en ? "One tap, then you are on the list." : "Ett tryck, sedan är du med.",
+  body: () => `
+${eyebrow(en ? "The newsletter" : "Nyhetsbrevet")}
+${h1(en ? "Would you like a glass a week?" : "Vill du ha ett glas i veckan?")}
+${p(en ? "Someone, hopefully you, signed up this address for our newsletter. Tap the button to confirm." : "Någon, förhoppningsvis du, har anmält den här adressen till vårt nyhetsbrev. Tryck på knappen för att bekräfta.")}
+${button(en ? "Yes, sign me up" : "Ja, jag är med", m("ja", "#"))}
+${space(20)}
+${small(en ? `Wasn't it you? Then do nothing. We delete the address after 30 days, or ${a("right away if you want", m("nej", "#"))}.` : `Var det inte du? Då behöver du inte göra något. Vi raderar adressen efter 30 dagar, eller ${a("direkt om du vill", m("nej", "#"))}.`, "margin:0")}
+`,
+  foot: footM(en),
+});
+M["anger"] = angerMejl(false); M["anger-en"] = angerMejl(true); M["brev"] = brevMejl(false); M["brev-en"] = brevMejl(true);
+
 /* ---------- Bygg ---------- */
 const index = [];
 for (const [key, t] of Object.entries(T)) {
@@ -401,6 +443,18 @@ for (const [key, t] of Object.entries(T)) {
   fs.writeFileSync(path.join(PREV, key + ".html"), prev);
   index.push({ key, ...t, ext });
 }
+
+// Mottagaren: samma ram, och en textversion för mejlprogram som inte visar HTML. Google kan inte läsa filer, så mejlen ligger i koden
+const tillText = h => h.replace(/<a [^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g, "$2 ($1)").replace(/<\/(p|h1|div|tr)>/g, "\n").replace(/<\/td>\s*<td[^>]*>/g, ": ").replace(/<br>/g, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim().replace(/\n/g, "\n\n");
+const mott = {};
+for (const [key, t] of Object.entries(M)) {
+  const gor = () => fyll(layout({ title: t.subject, pre: t.pre, body: t.body(), foot: t.foot(), en: t.en }), "scripts/mejl.mjs");
+  MODE = "klaviyo"; mott[key] = { amne: t.subject, html: gor().replace(/\n+/g, "\n"), text: tillText(fyll(t.body() + "<p>{{namn}}</p>", "scripts/mejl.mjs")) };
+  MODE = "preview"; fs.writeFileSync(path.join(PREV, key + ".html"), gor());
+  index.push({ key, ...t, subject: t.subject.replace("%nr%", "A-0007"), ext: ", i mottagare/Kod.gs" });
+}
+fs.mkdirSync("mottagare", { recursive: true });
+fs.writeFileSync("mottagare/Kod.gs", fyll(fs.readFileSync("src/mottagare.gs", "utf8"), "src/mottagare.gs").replace('"%%MEJL%%"', () => JSON.stringify(mott, null, 1)));
 
 // Översikt som visar alla förhandsvisningar i en sida
 const cards = index.map(t => `<section><h2>${t.name}</h2><p><b>Ämne:</b> ${t.subject.replace("{{ order_name }}", "#1042")}<br><b>Förhandstext:</b> ${t.pre}<br><b>Fil:</b> ${t.key}${t.ext}</p><iframe src="${t.key}.html" title="${t.name}" loading="lazy"></iframe></section>`).join("\n");

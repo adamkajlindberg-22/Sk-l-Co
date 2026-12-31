@@ -36,7 +36,7 @@ async function initAuth(){
   }catch(e){console.warn("Inloggningen kunde inte laddas",e);AUTH.ready=true;AUTH.failed=true;renderUserBtn();tell()}
 }
 async function onUser(u){
-  const was=AUTH.user&&AUTH.user.uid;
+  const was=AUTH.user&&AUTH.user.uid,nyss=AUTH.nyss; // en inloggning räknas när någon loggar in, inte varje gång sidan öppnas
   AUTH.user=u;AUTH.ready=true;
   if(typeof gReset==="function"&&was!==(u&&u.uid))gReset();
   if(was!==(u&&u.uid))undoFn=null; // Ångra får inte lägga tillbaka något från ett annat konto
@@ -45,10 +45,10 @@ async function onUser(u){
     try{localStorage.setItem("skal-har-konto","1")}catch(e){}
     const {store}=AUTH.api,uid=u.uid;
     try{
-      const ready=await cloudStart({get:async()=>{const d=await store.get(uid);if(!d||!d.json)return null;try{return JSON.parse(d.json)}catch(e){return null}},set:obj=>store.set(uid,{json:JSON.stringify(obj),ts:Date.now()})},uid);
+      const ready=await cloudStart({get:async()=>{const d=await store.get(uid);return d&&d.json?JSON.parse(d.json):null},set:obj=>store.set(uid,{json:JSON.stringify(obj),ts:Date.now()})},uid);
       if(!AUTH.user||AUTH.user.uid!==uid)return;
       ready();cloud.name=u.displayName||(u.email||"").split("@")[0];cloud.provider="firebase";
-      track("login",{method:u.providerData[0]?.providerId==="google.com"?"google":"e-post"});
+      if(nyss)track("login",{method:u.providerData[0]?.providerId==="google.com"?"google":"e-post"});
     }catch(e){if(!AUTH.user||AUTH.user.uid!==uid)return;cloud.name=u.displayName||(u.email||"").split("@")[0];console.warn("Kunde inte läsa glasskåpet",e);toast("Inloggad, men glasskåpet kunde inte hämtas just nu.");AUTH.retry=true}
   }
   tell();
@@ -108,13 +108,13 @@ function openLogin(mode,ctx){
   $("#loginForm",mb).addEventListener("submit",async e=>{e.preventDefault();
     const mail=$("#lMail",mb).value.trim(),pass=$("#lPass",mb).value,{auth,au}=AUTH.api;
     err("");if(!fieldErrs([["lMail",mailOk(mail),mail?"E-postadressen ser inte rätt ut.":"Skriv din e-post."],["lPass",pass.length>5,"Lösenordet behöver minst 6 tecken."]]))return;
-    const btn=$("#loginForm .btn-ink",mb);btn.disabled=true;
+    const btn=$("#loginForm .btn-ink",mb);btn.disabled=true;AUTH.nyss=true;
     try{
       mailLang();
       if(mode==="up"){const c=await auth.createUserWithEmailAndPassword(au,mail,pass);const n=($("#lName",mb).value||"").trim();if(n)await auth.updateProfile(c.user,{displayName:n.slice(0,40)});try{await auth.sendEmailVerification(c.user)}catch(x){}renderUserBtn();cloud.name=n||cloud.name;toast("Kontot är skapat. Vi skickade en länk för att bekräfta e-posten.")}
       else{await auth.signInWithEmailAndPassword(au,mail,pass);toast("Välkommen tillbaka!")}
-      closeModal();if(curView==="glasskap")renderGlasskap();
-    }catch(x){btn.disabled=false;fail(x)}
+      if(modal.dataset.kind==="login")closeModal();if(curView==="glasskap")renderGlasskap();
+    }catch(x){btn.disabled=false;fail(x)}finally{AUTH.nyss=false;tell()}
   });
   $("#lReset",mb)?.addEventListener("click",async()=>{const mail=$("#lMail",mb).value.trim();if(!fieldErrs([["lMail",mailOk(mail),"Skriv din e-post först."]]))return;
     try{mailLang();await AUTH.api.auth.sendPasswordResetEmail(AUTH.api.au,mail);err("");toast("Vi har skickat en länk för att välja nytt lösenord.")}catch(x){fail(x)}});
@@ -122,11 +122,12 @@ function openLogin(mode,ctx){
 async function googleLogin(err){
   if(!authOn()||!AUTH.api||INAPP){openLogin();return}
   const {auth,au}=AUTH.api,p=new auth.GoogleAuthProvider();
+  AUTH.nyss=true;
   try{await auth.signInWithPopup(au,p);if(modal.classList.contains("open")&&modal.dataset.kind==="login")closeModal();toast("Välkommen! Ditt glasskåp sparas nu på kontot.")}
-  catch(e){(err||toast)(authMsg(e))}
+  catch(e){(err||toast)(authMsg(e))}finally{AUTH.nyss=false;tell()}
 }
 /* Det som ligger utanför glasskåpet: gästernas namn, en påbörjad runda, svar och resultat. allt: också det som hör till webbläsaren, som spelets bästa */
-function glomResten(allt){[[sessionStorage,["skal-svep",KOKEY,"skal-guide","skal-filter"]],[localStorage,allt?[LISTK,GAME_KEY]:[LISTK]]].forEach(([l,K])=>K.forEach(k=>{try{l.removeItem(k)}catch(e){}}));koLadda({});koRita()}
+function glomResten(allt){[[sessionStorage,["skal-svep",KOKEY,"skal-guide","skal-filter",VALK]],[localStorage,allt?[LISTK,GAME_KEY]:[LISTK]]].forEach(([l,K])=>K.forEach(k=>{try{l.removeItem(k)}catch(e){}}));VAL={};koLadda({});koRita()}
 function wipeLocal(){cloud.on=false;cloud.doc=null;cloud.dirty=false;clearTimeout(cloud.t);S=DEF();accSet(null);writeLocal();glomResten()}
 async function logout(force){
   if(!AUTH.api||!AUTH.user)return;
@@ -142,19 +143,24 @@ async function unshareList(pub){const rt=AUTH.rt;if(!rt||!AUTH.user||!pub)return
   const k=await rt.get(rt.ref("listor/"+pub+"/kopt"));for(const id of Object.keys(k.val()||{}))await rt.remove(rt.ref("listor/"+pub+"/kopt/"+id));
   await rt.set(rt.ref("listor/"+pub+"/meta"),{owner:AUTH.user.uid,borta:true,ts:Date.now()})}
 const unshareBord=id=>AUTH.rt&&AUTH.user?AUTH.rt.set(AUTH.rt.ref("bord/"+id+"/meta"),{owner:AUTH.user.uid,borta:true,ts:Date.now()}):Promise.resolve();
-async function unshareAll(){const uid=AUTH.user.uid;
-  for(const l of S.lists)if(l.pub)await unshareList(l.pub);
-  for(const s of S.saved)if(s.bord)await unshareBord(s.bord);
-  for(const r of S.rooms){await AUTH.rt.remove(AUTH.rt.ref("rum/"+r.code+"/folk/"+uid));
-    const m=(await AUTH.rt.get(AUTH.rt.ref("rum/"+r.code+"/meta"))).val();if(m&&m.host===uid)await AUTH.rt.update(AUTH.rt.ref("rum/"+r.code+"/meta"),{hostName:"Någon"})}}
+/* Svarar hur många som inte gick att ta bort. Har reglerna sagt nej finns det inget kvar för oss att ta bort. Listorna läses av direkt, eftersom S kan tömmas medan vi väntar */
+async function unshareAll(){const uid=AUTH.user.uid,rt=AUTH.rt,{lists,saved,rooms}=S;let miss=0;
+  const gor=async fn=>{try{await Promise.race([fn(),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),10000))])}catch(e){if(!/permission/i.test(String(e&&(e.code||e.message))))miss++;console.warn("Något delat kunde inte tas bort",e)}};
+  await Promise.all([...lists.filter(l=>l.pub).map(l=>gor(()=>unshareList(l.pub))),...saved.filter(s=>s.bord).map(s=>gor(()=>unshareBord(s.bord))),
+    ...rooms.map(r=>gor(async()=>{await rt.remove(rt.ref("rum/"+r.code+"/folk/"+uid));
+      const m=(await rt.get(rt.ref("rum/"+r.code+"/meta"))).val();if(m&&m.host===uid)await rt.update(rt.ref("rum/"+r.code+"/meta"),{hostName:"Någon"})}))]);
+  return miss}
+const UNSHERR="Det du har delat kunde inte tas bort. Kontrollera nätet och prova igen.";
 /* Byta namn: hälsningen, bokstaven i menyn och det gäster ser när en lista delas nästa gång */
-function changeName(){const u=AUTH.user;if(!u)return;
-  openModal(`<div class="co"><span class="mono">Ditt konto</span><h2 style="margin:8px 0 12px">Vad heter du?</h2><p class="lead" style="font-size:17px">Namnet syns för den du delar en lista eller en dukning med.</p>
+/* next: det man höll på att dela när namnet saknades. Vi visar aldrig en del av e-postadressen i stället */
+function needName(next){if(!AUTH.user||AUTH.user.displayName)return false;changeName(next);return true}
+function changeName(next){const u=AUTH.user;if(!u)return;
+  openModal(`<div class="co"><span class="mono">${next?"Innan du delar":"Ditt konto"}</span><h2 style="margin:8px 0 12px">Vad heter du?</h2><p class="lead" style="font-size:17px">Namnet syns för den du delar en lista eller en dukning med.</p>
   <form id="nForm" novalidate style="display:grid;gap:10px;margin-top:16px"><label class="note" for="nName" style="margin:0">Ditt namn</label><input class="field" id="nName" maxlength="40" autocomplete="name"><p class="login-err" id="nErr" role="alert"></p><div class="pdp-actions"><button class="btn btn-ink">Spara namnet</button><button type="button" class="btn btn-ghost" data-mclose>Avbryt</button></div></form></div>`,"Ändra namn","namn");
   $("#nName").value=u.displayName||"";$("#nName").focus();
   $("#nForm").addEventListener("submit",async e=>{e.preventDefault();const n=$("#nName").value.trim().slice(0,40);
     if(!fieldErrs([["nName",!!n,"Skriv ditt namn."]]))return;
-    try{await AUTH.api.auth.updateProfile(u,{displayName:n});cloud.name=n;closeModal();renderUserBtn();if(curView==="glasskap")renderGlasskap();toast("Namnet är sparat")}catch(x){const d=$("#nErr");if(d)d.textContent=authMsg(x)}})}
+    try{await AUTH.api.auth.updateProfile(u,{displayName:n});cloud.name=n;closeModal();renderUserBtn();if(curView==="glasskap")renderGlasskap();if(next)next();else toast("Namnet är sparat")}catch(x){const d=$("#nErr");if(d)d.textContent=authMsg(x)}})}
 async function deleteAccount(){
   const u=AUTH.user;if(!u)return;const pw=u.providerData[0]?.providerId==="password";
   openModal(`<div class="co"><span class="mono">Radera konto</span><h2 style="margin:8px 0 12px">Radera kontot och glasskåpet?</h2><p class="lead" style="font-size:17px">Kontot, favoriter, listor, glas och sparade val${POINTS_ON?" och poäng":""} tas bort för gott, och länkar du har delat slutar fungera. Kvitton för köp sparar vi ändå i sju år, eftersom bokföringslagen kräver det.</p>
@@ -167,7 +173,7 @@ async function deleteAccount(){
     try{
       if(pw)await auth.reauthenticateWithCredential(u,auth.EmailAuthProvider.credential(u.email,$("#dPass").value));
       else await auth.reauthenticateWithPopup(u,new auth.GoogleAuthProvider());
-      try{await unshareAll()}catch(x){console.warn("Något delat kunde inte tas bort",x)}
+      if(await unshareAll()){b.disabled=false;err(UNSHERR);return}
       clearTimeout(cloud.t);cloud.on=false;cloud.doc=null;
       await store.del(u.uid);await auth.deleteUser(u);wipeLocal();try{localStorage.removeItem("skal-har-konto")}catch(x){}tell();closeModal();toast("Kontot är raderat.")
     }catch(x){b.disabled=false;err(authMsg(x))}

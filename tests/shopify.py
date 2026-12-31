@@ -43,6 +43,12 @@ with sync_playwright() as p:
     pg.route("https://test.myshopify.com/api/**", api)
     pg.route("https://test.myshopify.com/cart/**", lambda r: r.fulfill(status=200, content_type="text/html", body="<title>Shopify kassa</title>"))
 
+    # Kunden hinner välja innan Shopify har svarat. Då ligger valen kvar när priset kommer
+    vanta = []; pg.unroute("https://test.myshopify.com/api/**"); pg.route("https://test.myshopify.com/api/**", lambda r: vanta.append(r))
+    pg.goto(B + "glas/bourgogne/", wait_until="load"); pg.wait_for_timeout(300); pg.check("#oGrav"); pg.fill("#oGravTxt", "E & J 2027"); pg.click("#qPlus"); pg.click("#qPlus")
+    pg.unroute("https://test.myshopify.com/api/**"); pg.route("https://test.myshopify.com/api/**", api); [api(r) for r in vanta]; pg.wait_for_function("document.querySelector('#modal .opts').textContent.includes('159')")
+    val = pg.evaluate("[document.querySelector('#oGrav').checked,document.querySelector('#oGravTxt').value,document.querySelector('#qN').textContent,document.querySelector('#qSum').textContent]")
+    assert val[:3] == [True, "E & J 2027", "3"] and "2 724" in val[3].replace("\xa0", " "), f"valen försvann när priset kom: {val}"
     pg.goto(B + "glas/bourgogne/", wait_until="networkidle"); pg.wait_for_timeout(400)
     txt = pg.inner_text("#modal")
     assert "749" in txt, "priset från Shopify syns inte"
@@ -92,6 +98,12 @@ with sync_playwright() as p:
     assert pg.evaluate("localStorage.getItem('skal-shop-kop')") is None, "köpet får inte räknas som påbörjat"
     with pg.expect_navigation(url="https://test.myshopify.com/cart/c/abc"): pg.click("#checkout")
     assert sent[-1]["lines"][0]["quantity"] == 5
+    # Medan Shopify svarar går varukorgen inte att ändra, och en ändring från en annan flik stoppar resan till kassan
+    korg(2); vanta = []; pg.unroute("https://test.myshopify.com/api/**"); pg.route("https://test.myshopify.com/api/**", lambda r: vanta.append(r) if "cartCreate" in r.request.post_data else api(r)); pg.click("#checkout"); pg.wait_for_timeout(400)
+    assert pg.evaluate("[document.querySelector('#lines').inert,document.querySelector('#checkout').disabled,document.querySelector('#checkout').textContent]") == [True, True, "Öppnar kassan"] and len(vanta) == 1
+    pg.evaluate("()=>{const k='skal-cart',c=JSON.parse(localStorage[k]);c[0].q=5;const v=JSON.stringify(c);localStorage[k]=v;dispatchEvent(new StorageEvent('storage',{key:k,newValue:v}))}"); api(vanta[0]); pg.wait_for_timeout(400)
+    assert pg.url.startswith(B) and "Varukorgen ändrades" in toast() and antal() == [5] and pg.is_enabled("#checkout") and pg.inner_text("#checkout") == "Till kassan" and not pg.evaluate("document.querySelector('#lines').inert"), (pg.url, toast(), antal())
+    pg.unroute("https://test.myshopify.com/api/**"); pg.route("https://test.myshopify.com/api/**", api)
     # Tar slut i sista stund
     lager[BG] = 0; korg(2); pg.click("#checkout"); pg.wait_for_timeout(500)
     assert pg.url.startswith(B) and "slut just nu" in toast() and pg.is_disabled("#checkout"), toast()

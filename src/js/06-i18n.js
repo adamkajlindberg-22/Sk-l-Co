@@ -36,9 +36,9 @@ function tKey(s){
 }
 const tFill=(t,v)=>t.replace(/\{([npqdm])(\d+)\}/g,(_,c,i)=>c==="n"?enNum(v.n[+i]||""):c==="p"?(v.p[+i]||""):c==="q"?(v.q[+i]||""):c==="d"?(DAYS[v.d]||v.d||""):(MONTHS[v.m]||v.m||"")).replace(/(^|\s)1 (pc|guest|drink|bottle)s\b/g,"$11 $2").replace(/(^|\s)1 glasses\b/g,"$11 glass");
 function tOne(s){
-  const [k,v]=tKey(s);
-  let hit=I18N.full[k]||I18N.parts[k];
-  if(!hit&&SER_RE&&/serie/i.test(k)){const k2=k.replace(SER_RE,(_,a,x)=>a+" {q"+(v.q.push(x)-1)+"}");hit=I18N.full[k2]||I18N.parts[k2]}
+  let [k,v]=tKey(s),hit=I18N.full[k]||I18N.parts[k];
+  // Serien märks före siffrorna: "Vinova 11" är ett namn, inte ett antal
+  if(!hit&&SER_RE&&/serie/i.test(k)){const [k2,v2]=tKey(s.replace(SER_RE,"$1 \u2060$2\u2060"));hit=I18N.full[k2]||I18N.parts[k2];if(hit)v=v2}
   if(hit)return tFill(hit,v);
   if(!/[A-Za-zÅÄÖåäö]/.test(k.replace(/\{[npqdm]\d+\}|\b(kr|cl|cm|ml|min|pack|D)\b/g,"")))return tFill(k,v);
   if(/\.$/.test(k)){const h=I18N.full[k.slice(0,-1)]||I18N.parts[k.slice(0,-1)];if(h)return tFill(h,v)+"."}
@@ -55,13 +55,22 @@ function tList(s){
   if(s.includes(", ")){const a=s.split(", ").map(tAnd);if(a.every(x=>x!=null))return a.join(", ")}
   return null;
 }
-// Hela texten först, annars delarna vid " · ", vid meningsslut och vid kolon
+// Hela texten först, annars delarna: först vid " · " (sidans titel), sedan vid meningsslut och kolon
 function translate(s){
   const t=tList(s);if(t!=null)return t;
+  let any=false;
+  if(s.includes(" · ")){const o=s.split(" · ").map(x=>{const y=x.trim()?translate(x):null;if(y==null)return x;any=true;return y});return any?o.join(" · "):null}
   // Ingen lookbehind i regexen: den saknas i Safari före 16.4
-  const seg=s.split(/( · |\. |: )/);
-  if(seg.length>1){let any=false;const out=seg.map(x=>{if(x===" · "||x===". "||x===": "||!x.trim())return x;const end=x.endsWith("."),z=end?x.slice(0,-1):x;let y=tList(z);/* Meningen kan stå med punkt i ordlistan */if(y==null){y=tList(z+".");if(y!=null)y=y.replace(/\.$/,"")}if(y!=null){any=true;return y+(end?".":"")}return x});if(any)return out.join("")}
-  return null;
+  const seg=s.split(/([.!?] |: )/);if(seg.length<2)return null;
+  let out="";
+  for(let i=0;i<seg.length;i+=2){
+    const x=seg[i],sep=seg[i+1]||"",last=!sep&&/[.!?:]$/.test(x)?x.slice(-1):"",core=last?x.slice(0,-1):x,mark=last||sep.trim();
+    let y=null;
+    if(core.trim()){y=tList(core+mark);if(y!=null&&mark&&y.endsWith(mark))y=y.slice(0,-1);else if(y==null)y=tList(core)}
+    if(y!=null)any=true;
+    out+=(y!=null?y+(/[.!?:]$/.test(y)&&mark?"":mark):core+mark)+(sep?" ":"");
+  }
+  return any?out:null;
 }
 function tText(n){
   const cur=n.nodeValue;

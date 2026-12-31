@@ -29,6 +29,6 @@ npm run test:all  # bygg och kör alla tester
 
 ## Öppna butiken
 
-Allt om butiken står i `butik.json`: företaget, frakten, löftena och Shopify. Glasen läggs in från Excel, se [glas/README.md](glas/README.md). Shopify beskrivs i [shopify/README.md](shopify/README.md). `npm run lansering` säger vad som är kvar.
+Allt om butiken står i `butik.json`: företaget, frakten, löftena och Shopify. Glasen läggs in från Excel, se [glas/README.md](glas/README.md). Shopify beskrivs i [shopify/README.md](shopify/README.md). Ånger och nyhetsbrev tas emot av en egen tjänst, se [mottagare/README.md](mottagare/README.md). `npm run lansering` säger vad som är kvar.
 
 Mer om koden och reglerna finns i [CLAUDE.md](CLAUDE.md).

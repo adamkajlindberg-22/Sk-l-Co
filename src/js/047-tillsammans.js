@@ -7,7 +7,7 @@ let swMode="solo",G=null,gPending=null,gTheme="alla";
 try{gPending=sessionStorage.getItem("skal-rum")||null}catch(e){}
 const gOn=()=>authOn()&&FIREBASE_DB==="rtdb";
 const gCodeOk=c=>/^[A-Z0-9]{6}$/.test(c||"");
-const gMe=()=>AUTH.user?(AUTH.user.displayName||(AUTH.user.email||"").split("@")[0]||"Gäst").slice(0,30):"";
+const gMe=()=>AUTH.user?(AUTH.user.displayName||"").slice(0,30):"";
 const gLink=c=>urlFor("rum-"+c);
 /* Nekas något här stämmer inte databasens regler med koden (firebase/database.rules.json). Det står i konsolen, kunden får en väg vidare */
 function gErr(e){const nek=/permission/i.test(String(e&&(e.code||e.message)));console.warn(nek?"Databasens regler nekade":"Databasen",e);toast(nek?"Det gick inte att spara. Logga ut och in igen, och prova en gång till.":"Det gick inte just nu. Kontrollera nätet och prova igen.")}
@@ -47,6 +47,7 @@ let gBusy=false;
 async function gCreate(name,theme){
   if(gBusy)return;
   if(!AUTH.user||!AUTH.rt){openLogin("in");return}
+  if(needName(()=>gCreate(name,theme)))return;
   gBusy=true;const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let code="";for(let i=0;i<6;i++)code+=A[Math.floor(Math.random()*A.length)];
   const deck=gDeck(theme);
   try{await AUTH.rt.set(AUTH.rt.ref("rum/"+code+"/meta"),{host:AUTH.user.uid,hostName:gMe(),name:name.slice(0,40),theme,deck,ts:Date.now()});
@@ -63,6 +64,8 @@ async function gOpen(code,isNew){
     return}
   gPending=null;try{sessionStorage.removeItem("skal-rum")}catch(e){}
   if(G&&G.code===code){setSwMode("group");return}
+  if(AUTH.nyss){gPending=code;return}
+  if(needName(()=>gOpen(code,isNew)))return;
   gLeave(true);
   const rt=AUTH.rt,uid=AUTH.user.uid;
   try{
@@ -71,7 +74,7 @@ async function gOpen(code,isNew){
     await rt.update(rt.ref("rum/"+code+"/folk/"+uid),{name:gMe(),ts:Date.now()});
     const meta=m.val();
     G={code,meta,folk:{},deck:(meta.deck||[]).map(id=>byId[id]).filter(Boolean).map(p=>({p})),i:0,ready:false,hearts:new Set()};
-    S.rooms=[{code,name:meta.name,theme:meta.theme,ts:Date.now()},...(S.rooms||[]).filter(r=>r.code!==code)].slice(0,10);save();
+    S.rooms=[{code,name:meta.name,theme:meta.theme,ts:Date.now()},...(S.rooms||[]).filter(r=>r.code!==code)].slice(0,30);save();
     history.replaceState(null,"",urlFor("rum-"+code));
     /* Formuläret låg långt ner på mobil. Korten ligger överst */
     scrollTo({top:0,behavior:"instant"});

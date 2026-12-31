@@ -23,7 +23,12 @@ async function sf(query,variables){
 
 // Hämtar pris, jämförpris och lagerstatus för alla produkter och skriver in dem i P.
 // Med still=true (från kassan) ritas sidan bara om när något har ändrats, och produktrutan öppnas inte om
-const shopSig=()=>JSON.stringify([P.map(p=>[p.price,p.was,p.avail]),ADDP]);
+const shopSig=()=>JSON.stringify([P.map(p=>[p.price,p.was,inStock(p)]),ADDP]);
+/* Ritar om produktrutan och behåller det kunden redan har valt: gravyr, inslagning och antal */
+function omProdukt(id){const v=["oGrav","oWrap"].map(i=>$("#"+i)?.checked),t=$("#oGravTxt")?.value||"",q=+$("#qN")?.textContent||1,f=document.activeElement?.id,y=$(".box",modal).scrollTop;
+  openProduct(id,true);
+  ["oGrav","oWrap"].forEach((i,n)=>{const e=$("#"+i);if(e&&v[n]){e.checked=true;e.dispatchEvent(new Event("change"))}});if($("#oGravTxt"))$("#oGravTxt").value=t;
+  if(inStock(byId[id]))for(let i=1;i<q;i++)$("#qPlus").click();$(".box",modal).scrollTop=y;if(f&&$("#"+f))$("#"+f).focus({preventScroll:true})}
 async function syncShop(still){
   const old=shopSig(),found={},add={grav:null,wrap:null};
   let after=null,n=0;
@@ -44,11 +49,12 @@ async function syncShop(still){
   Object.keys(shopVar).forEach(k=>delete shopVar[k]);Object.assign(shopVar,found);Object.assign(ADDP,add);
   // Glas som inte finns i Shopify går inte att köpa
   P.forEach(p=>{if(!shopVar[p.id])p.avail=false});
+  if(!shopReady)lagerVal();
   shopReady=true;
-  if(still&&shopSig()===old)return n;
+  if(shopSig()===old)return n;
   renderCart();if(viewHooks[curView])viewHooks[curView]();
   const k=keyOf(location.href)||"";
-  if(!still&&k.startsWith("p-")&&modal.classList.contains("open")&&modal.dataset.kind==="product")openProduct(k.slice(2));
+  if(!still&&k.startsWith("p-")&&modal.classList.contains("open")&&modal.dataset.kind==="product")omProdukt(k.slice(2));
   return n;
 }
 
@@ -59,7 +65,7 @@ async function shopCheckout(){
   await syncShop(true);
   if(cart.some(l=>byId[l.id]&&!inStock(byId[l.id]))){toast("Något i varukorgen har tagit slut. Ta bort det för att gå vidare.");return}
   if(cartTotal()!==before){toast("Priserna har uppdaterats. Se över summan och gå sedan till kassan.");return}
-  const lines=[],missing=[];
+  const lines=[],missing=[],snap=JSON.stringify(cart);
   const add=(handle,quantity,attributes)=>{const id=shopVar[handle];if(!id){missing.push(handle);return}lines.push({merchandiseId:id,quantity,...(attributes?{attributes}:{})})};
   for(const l of cart){
     if(l.id==="provlada"){add("provlada",l.q,[{key:"Glas",value:(l.items||[]).map(i=>byId[i]?.name).filter(Boolean).join(", ")}]);continue}
@@ -69,6 +75,8 @@ async function shopCheckout(){
   }
   if(missing.length){toast("Det här går inte att beställa just nu: "+[...new Set(missing)].map(h=>byId[h]?.name||h).join(", ")+". Ta bort det ur varukorgen.");return}
   const d=await sf(`mutation($input:CartInput!){cartCreate(input:$input){cart{id checkoutUrl lines(first:250){nodes{quantity merchandise{...on ProductVariant{id}}}}}userErrors{message}}}`,{input:{lines,buyerIdentity:{countryCode:"SE"}}});
+  /* Har varukorgen ändrats medan vi väntade (en annan flik) gäller inte svaret */
+  if(JSON.stringify(cart)!==snap){toast("Varukorgen ändrades. Se över den och gå till kassan igen.");return}
   const res=d.cartCreate;
   if(res.userErrors&&res.userErrors.length)throw new Error(res.userErrors.map(e=>e.message).join("; "));
   // Räcker inte lagret sänker Shopify antalet och säger det bara i en varning. Säg det här, före kassan
@@ -113,6 +121,7 @@ async function shopDone(){
     addOwned(lines);
     S.orders.unshift({id:"Köp "+new Date(w.ts).toLocaleString("sv-SE",{dateStyle:"short",timeStyle:"short"}),ts:w.ts,total:+w.total||lines.reduce((a,l)=>a+unit(l)*l.q,0),shop:true,lines:orderLines(lines)});
     save();
+    track("purchase",{transaction_id:"kop-"+w.ts,value:+w.total||0,currency:"SEK",items:lines.filter(l=>byId[l.id]).map(l=>itemOf(byId[l.id],l.q))});
     const gava=giftBought(lines);
     if(gava)goto("lista-"+gava.id);
     toast("Tack för köpet! Glasen ligger i Mitt glasskåp.");
@@ -128,8 +137,9 @@ if(shopOn()){
   $("#checkout").addEventListener("click",e=>{
     e.stopImmediatePropagation();
     if(!cart.length)return;
-    const b=e.currentTarget;b.disabled=true;
-    shopCheckout().catch(err=>{console.warn(err);toast("Kassan svarar inte just nu. Din varukorg finns kvar.")}).finally(()=>{b.disabled=!cart.length||cart.some(l=>byId[l.id]&&!inStock(byId[l.id]))});
+    /* Medan Shopify svarar går varukorgen inte att ändra, annars kommer kunden till en kassa med en annan summa */
+    const b=e.currentTarget,las=on=>{["#lines","#ship"].forEach(s=>{$(s).inert=on});b.disabled=on;b.textContent=on?"Öppnar kassan":"Till kassan"};las(true);
+    shopCheckout().catch(err=>{console.warn(err);toast("Kassan svarar inte just nu. Din varukorg finns kvar.")}).finally(()=>{las(false);b.disabled=!cart.length||cart.some(l=>byId[l.id]&&!inStock(byId[l.id]))});
   },true);
   syncShop().catch(err=>{console.warn("Shopify",err);toast("Priserna kunde inte hämtas. Det som visas kan vara inaktuellt.")});
 }

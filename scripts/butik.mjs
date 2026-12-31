@@ -3,7 +3,7 @@
 //
 //   {{epost}}                 en uppgift ur butik.json (se VARDEN)
 //   [[v:A|B]]                 A i visningsversionen, B när butiken är öppen ("lanserad": true)
-//   [[kross:A|B]]             A om krossgarantin gäller, annars B. Finns också oppet, retur, returfri, brev, shop, stat och eu
+//   [[kross:A|B]]             A om krossgarantin gäller, annars B. Finns också oppet, retur, returfri, brev, shop, stat, eu och google
 //
 // En annan fil än butik.json: BUTIK=sökväg npm run build (används av tests/lanserad.py)
 import { existsSync, readFileSync } from "node:fs";
@@ -22,7 +22,7 @@ const euFil = s => ["svg", "png"].map(e => `assets/eu/reklamation-${s}.${e}`).fi
 export const EU = { sv: euFil("sv"), en: euFil("en") || euFil("sv") };
 const h = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const kr = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " kr", krh = n => kr(n).replace(/ /g, "&nbsp;");
-export const FLAGGA = { v: !open, kross: !!kross, oppet: +dagar > 14, retur: avgift !== null && avgift !== undefined, returfri: +fri > 0, brev: !open || !!B.ta_emot_nyhetsbrev, shop: !!B.shopify.domain, stat: !!B.google_tag_manager, eu: !!EU.sv };
+export const FLAGGA = { v: !open, kross: !!kross, oppet: +dagar > 14, retur: avgift !== null && avgift !== undefined, returfri: +fri > 0, brev: !open || !!B.ta_emot_nyhetsbrev, shop: !!B.shopify.domain, stat: !!B.google_tag_manager, eu: !!EU.sv, google: /script\.google\.com/.test(B.ta_emot_anger + B.ta_emot_nyhetsbrev) };
 export const GLAS = readFileSync(process.env.GLAS || new URL("../src/glas.js", import.meta.url), "utf8").trimEnd();
 export const VARDEN = {
   glas: GLAS.slice(GLAS.indexOf("const P=[")),
@@ -53,10 +53,10 @@ export const kod = f => fyll(readFileSync(new URL("../src/js/" + f, import.meta.
 export const P = new Function(VARDEN.glas + ";return P")();
 
 export function fyll(t, fil = "") {
-  const inre = /\[\[(v|kross|oppet|returfri|retur|brev|shop|stat|eu):((?:(?!\[\[|\]\])[^|])*)\|((?:(?!\[\[|\]\])[\s\S])*)\]\]/g;
+  const inre = /\[\[(v|kross|oppet|returfri|retur|brev|shop|stat|eu|google):((?:(?!\[\[|\]\])[^|])*)\|((?:(?!\[\[|\]\])[\s\S])*)\]\]/g;
   for (let i = 0; i < 4 && inre.test(t); i++) { inre.lastIndex = 0; t = t.replace(inre, (m, f, a, b) => FLAGGA[f] ? a : b); }
   t = t.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in VARDEN)) throw new Error(`${fil}: ${m} finns inte i scripts/butik.mjs`); return VARDEN[k]; });
-  const kvar = t.match(/\[\[(?:v|kross|oppet|returfri|retur|brev|shop|stat|eu):.{0,80}/);
+  const kvar = t.match(/\[\[(?:v|kross|oppet|returfri|retur|brev|shop|stat|eu|google):.{0,80}/);
   if (kvar) throw new Error(`${fil}: går inte att läsa ${kvar[0]}`);
   return t;
 }
@@ -64,7 +64,11 @@ export function fyll(t, fil = "") {
 export const EUGOR = "Hämta kommissionens zip-fil med SVG: https://commission.europa.eu/publications/practical-guidelines-and-high-resolution-vector-files-eu-notice-and-label-product-guarantees_en. Lägg de svenska och engelska färgfilerna som docs/assets/eu/reklamation-sv.svg och reklamation-en.svg, utan att ändra dem. Lagen föreslås gälla från 1 maj 2027.";
 // Det som måste stämma innan butiken får öppnas. Tom lista = klart. Används av bygget och npm run lansering
 export function hinder() {
-  const H = [], n = (ok, namn, gor) => { if (!ok) H.push({ namn, gor }); };
+  const H = [], n = (ok, namn, gor, rader = []) => { if (!ok) H.push({ namn, gor, rader }); }, lista = f => P.filter(f).map(p => p.name);
+  let X = lista(p => !p.brand);
+  n(!X.length, `Glas utan märke (${X.length})`, "Exempelglasen ska bytas mot riktiga glas med verifierade uppgifter. Se glas/README.md.", X);
+  X = lista(p => p.brand && !p.maker);
+  n(!X.length, `Glas utan tillverkarens uppgifter (${X.length})`, "Namn, postadress och e-post eller webbadress krävs vid försäljning på nätet (EU:s produktsäkerhetsförordning).", X);
   n(/^\d{6}-\d{4}$/.test(F.orgnr) && F.orgnr !== "559000-0000", "Organisationsnumret är ett exempel", "foretag.orgnr i butik.json, till exempel 556123-4567.");
   n(/^SE\d{12}$/.test(F.moms) && F.moms !== "SE559000000001", "Momsnumret är ett exempel", "foretag.moms i butik.json. SE, organisationsnumret utan streck och 01.");
   n(F.gata && !/exempel/i.test(F.gata) && /^\d{3} ?\d{2} \S/.test(F.ort), "Adressen är ett exempel", "foretag.gata och foretag.ort i butik.json.");
@@ -77,7 +81,7 @@ export function hinder() {
   n(L.krossgaranti !== null, "Krossgarantin är inte bestämd", "loften.krossgaranti i butik.json: true eller false. Bara true om leverantörsavtalen täcker det.");
   n(L.oppetKopDagar !== null, "Öppet köp är inte bestämt", "loften.oppetKopDagar i butik.json: antal dagar, eller 0 för bara lagens 14 dagars ångerrätt.");
   n(L.returavgift !== null, "Returen är inte bestämd", "loften.returavgift i butik.json: vad kunden betalar för returen i kronor, 0 för fri retur. returFriFran är summan som ger fri retur, 0 för aldrig.");
-  n(/^https:\/\//.test(B.ta_emot_anger), "Ångerfunktionen når er inte", "ta_emot_anger i butik.json: en tjänst som sparar ångern och mejlar kunden ett kvitto. Krävs enligt distansavtalslagen.");
+  n(/^https:\/\//.test(B.ta_emot_anger), "Ångerfunktionen når er inte", "ta_emot_anger i butik.json. En färdig mottagare och hur du slår på den finns i mottagare/README.md. Krävs enligt distansavtalslagen.");
   n(EU.sv || nu < new Date("2027-05-01"), "EU:s meddelande om reklamationsrätten saknas", EUGOR);
   return H;
 }

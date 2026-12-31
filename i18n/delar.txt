@@ -384,3 +384,27 @@ Ni gillar vintage	You like vintage
 Ni gillar lyx	You like luxury
 Ni gillar hantverk	You like craftsmanship
 Ni gillar öppen för det mesta	You are open to most things
+# Färger i glasens texter
+grön	green
+bärnsten	amber
+rök	smoke
+rökgrå	smoky grey
+blå	blue
+ljusblå	light blue
+mörkblå	dark blue
+röd	red
+rosa	pink
+gul	yellow
+lila	purple
+turkos	turquoise
+orange	orange
+svart	black
+vit	white
+brun	brown
+grå	grey
+klar	clear
+klart	clear
+guld	gold
+silver	silver
+oliv	olive
+bärnstensfärgad	amber

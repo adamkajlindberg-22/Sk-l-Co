@@ -96,16 +96,16 @@ function qa(p){return [
  ["Är glaset blyfritt?",p.lead?leadTxt(p)+".":"Den uppgiften visar vi först när den är verifierad i tillverkarens produktblad. Vi gissar aldrig."],
  ["Vad händer om det kommer trasigt?","Då har du rätt att reklamera enligt lag. Hör av dig med en bild på skadan.[[v: Krossgarantin, som gäller glas som går sönder hemma, är ett exempel i visningsversionen.|[[kross: Krossgarantin gäller också om glaset går sönder hemma.|]]]]"]]}
 let pState={};
-function openProduct(id){
+function openProduct(id,om){ /* om: samma ruta ritas om, räknas inte som ett nytt besök */
   const p=byId[id]; if(!p)return;
-  pushRecent(id);track("view_item",{items:[itemOf(p)]});document.title=p.name+" · SKÅL & CO";
+  if(!om){pushRecent(id);track("view_item",{items:[itemOf(p)]})}document.title=p.name+" · SKÅL & CO";
   const fam=FAMILY[p.shape];
   const similar=P.filter(x=>x.id!==id&&FAMILY[x.shape]===fam).sort((a,b)=>Math.abs(per(a)-per(p))-Math.abs(per(b)-per(p))).slice(0,3);
   const complete=stockFirst(P.filter(x=>x.id!==id&&!sameSer(x,p)&&x.occ.some(o=>p.occ.includes(o))&&FAMILY[x.shape]!==fam)).slice(0,4);
-  const specs=[["Glastyp",p.mat],["Volym",cl(p.vol)+" ("+Math.round(p.vol*10)+" ml)"],["Prisnivå",TIERN[tier(p)]],["Vikt",weightTxt(p)||"Uppgift saknas än. Vi gissar aldrig."],["Tillverkningsland",p.origin||"Visas när uppgiften är verifierad"],["Bly",leadTxt(p)],["Höjd",cm(p.h)],["Diameter",cm(p.d)],["Förpackning",packTxt(p)],["Diskmaskin",dishTxt(p)],["Tillverkning",p.props.includes("munblast")?"Munblåst":"Uppgift saknas än"],["Serie",p.series],["Produkt-ID",p.sku||"SK-"+p.id.toUpperCase()],["EAN",p.ean],["Varning",p.warn],["Tillverkare",p.maker||"Visas när avtalet med glasbruket är klart"],["Ansvarig i EU",p.eu]].filter(s=>s[1]);
+  const specs=[["Glastyp",p.mat],["Färger",(p.cnames||[]).length?listJoin(p.cnames):""],["Volym",cl(p.vol)+" ("+Math.round(p.vol*10)+" ml)"],["Prisnivå",TIERN[tier(p)]],["Vikt",weightTxt(p)||"Uppgift saknas än. Vi gissar aldrig."],["Tillverkningsland",p.origin||"Visas när uppgiften är verifierad"],["Bly",leadTxt(p)],["Höjd",cm(p.h)],["Diameter",cm(p.d)],["Förpackning",packTxt(p)],["Diskmaskin",dishTxt(p)],["Tillverkning",p.props.includes("munblast")?"Munblåst":"Uppgift saknas än"],["Serie",p.series],["Produkt-ID",p.sku||"SK-"+p.id.toUpperCase()],["EAN",p.ean],["Varning",p.warn],["Tillverkare",p.maker||"Visas när avtalet med glasbruket är klart"],["Ansvarig i EU",p.eu]].filter(s=>s[1]);
   const mine=S.reviews.filter(r=>r.id===id);
   const revRow=r=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><span style="color:var(--accent)" role="img" aria-label="${r.stars} av 5">${"★".repeat(r.stars)}</span> <b>Ditt omdöme</b><p style="color:var(--ink2)">${esc(r.text)}</p><small class="note">Bara du ser det.</small></div>`;
-  const bought=S.orders.some(o=>!o.withdrawn&&(o.lines||[]).some(l=>l.id===id));
+  const bought=S.orders.some(o=>!o.withdrawn&&(o.lines||[]).some(l=>l.id===id&&kvarAv(l)));
   const watching=S.watches.some(w=>!w.brand&&p.series&&(w.series===serK(p)||w.series===p.series));
   const owned=S.owned.some(o=>o.id===id);
   const canEngrave=p.props.includes("kristall")&&p.cat!=="karaff",engraveOn=fam==="stjalk"?"foten":"glaset";

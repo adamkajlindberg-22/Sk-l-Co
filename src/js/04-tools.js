@@ -66,8 +66,11 @@ function finderSet(){
 let finderRes=[],fEdit=false,fDone=false,fOld=null;
 /* fOpen: drycken vars andra glas visas. fShared: någon annans svar, öppnade med en länk. De sparas inte som mina */
 let fOpen="",fShared=false,useHave=true;
-/* Halvfärdiga svar ligger kvar om sidan laddas om, och bakåtknappen går till förra frågan */
-function fKeep(){try{fs<FQ.length&&!fEdit&&(fs||fa.drinks.length)?sessionStorage.setItem("skal-guide",JSON.stringify({fa,fs})):fs>=FQ.length&&sessionStorage.removeItem("skal-guide")}catch(e){}}
+/* Valen i verktygen (bordet, presenten, gästerna i seten, antalet drinkar) ligger kvar i fliken om sidan laddas om */
+const VALK="skal-val";let VAL={};try{const v=JSON.parse(sessionStorage.getItem(VALK)||"{}");if(isObj(v))VAL=v}catch(e){}
+const valSpar=(k,v)=>{VAL[k]=v;try{sessionStorage.setItem(VALK,JSON.stringify(VAL))}catch(e){}};
+/* Halvfärdiga svar ligger kvar om sidan laddas om, och bakåtknappen går till förra frågan. Delade förslag ligger också kvar, som delade */
+function fKeep(){try{fShared?sessionStorage.setItem("skal-guide",JSON.stringify({fa,fs,delad:1,swap:fSwap})):fs<FQ.length&&!fEdit&&(fs||fa.drinks.length)?sessionStorage.setItem("skal-guide",JSON.stringify({fa,fs})):fs>=FQ.length&&sessionStorage.removeItem("skal-guide")}catch(e){}}
 const fPush=()=>{if(curView==="glasguiden"&&!fEdit)try{history.pushState({g:fs},"",location.href)}catch(e){}};
 function finderBack(){
   if(fEdit){fCancel();renderFinder();return true}
@@ -121,7 +124,7 @@ function drawFinder(quiet){
   $("#fq").innerHTML=`<div class="fq fres-wrap">${fShared?`<p class="fshared">Förslagen är delade med dig. Ändra ett svar så blir de dina.</p>`:""}<span class="mono">${fShared?"Delade förslag":"Dina förslag"}</span><h2 class="fq-h" style="margin-top:8px">${nd===1?"Ditt glas för "+esc(dName(set[0].d))+".":rows.length<nd?NUMW[rows.length]+" glas för "+NUMW[nd].toLowerCase()+" drycker.":NUMW[nd]+" glas, ett för varje dryck."}</h2>
   <div class="fres">${rows.map(r=>{if(!r.pick)return `<div class="pick none"><div><span class="mono">${esc(FLAB("drinks",r.d))}</span><p>Vi har inget sådant glas i sortimentet just nu.</p></div></div>`;
     const p=r.pick.p,packs=r.pick.packs,has=r.pick.have;
-    return `<article class="pick"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" data-open="${p.id}" style="cursor:pointer"><div><span class="mono">${r.ds.map(d=>`<span>${esc(FLAB("drinks",d))}</span>`).join(" + ")}<em class="match">${r.pick.pct} % match</em></span><b>${plink(p)}</b><p>${esc(r.pick.why)}</p>${r.ds.length>1?`<p class="note">Inget annat glas uppfyller dina krav för ${esc(andL(r.ds.slice(1).map(dName)))}, så det här får göra ${r.ds.length>2?"alla":"båda"}.</p>`:""}${r.pick.miss?`<p class="fmiss">Uppfyller inte alla dina krav. Det här är närmast.</p>`:""}${has?`<p class="fhave">Du har redan ${has} hemma.</p>`:""}<p>${packs?`${packs} × ${packTxt(p)} = ${kr(packs*p.price)}`:"Det räcker, så du behöver inte köpa fler."}</p>
+    return `<article class="pick"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" data-open="${p.id}" style="cursor:pointer"><div><span class="mono">${r.ds.map(d=>`<span>${esc(FLAB("drinks",d))}</span>`).join(" + ")}<em class="match">${r.pick.pct} % match</em></span><b>${plink(p)}</b><p>${esc(r.pick.why)}</p>${r.ds.length>1&&r.ds.some(d=>fSwap[d])?`<p class="note">${r.ds.length>2?"Samma glas till alla.":"Samma glas till båda."}</p>`:r.ds.length>1?`<p class="note">Inget annat glas uppfyller dina krav för ${esc(andL(r.ds.slice(1).map(dName)))}, så det här får göra ${r.ds.length>2?"alla":"båda"}.</p>`:""}${r.pick.miss?`<p class="fmiss">Uppfyller inte alla dina krav. Det här är närmast.</p>`:""}${has?`<p class="fhave">Du har redan ${has} hemma.</p>`:""}<p>${packs?`${packs} × ${packTxt(p)} = ${kr(packs*p.price)}`:"Det räcker, så du behöver inte köpa fler."}</p>
       <div class="pick-acts">${r.all.length>1?r.ds.map(d=>`<button class="small-btn" data-fswap="${d}" aria-expanded="${fOpen===d}">${r.ds.length>1?"Annat för "+esc(dName(d)):"Byt glas ("+(r.all.length-1)+")"}</button>`).join(""):""}<label class="note" style="display:inline-flex;gap:6px;align-items:center;margin:0;cursor:pointer"><input type="checkbox" data-cmp="${p.id}" ${cmpSet.has(p.id)?"checked":""}> Jämför</label></div></div>${packs?`<button class="round" data-add="${p.id}" data-qty="${packs}" aria-label="Lägg ${esc(p.name)} i varukorgen">+</button>`:`<span class="round fok" aria-hidden="true">✓</span>`}${r.ds.includes(fOpen)?altStrip(set.find(x=>x.d===fOpen)):""}</article>`}).join("")}</div>
   ${finderRes.some(r=>!inStock(r.p))?`<p class="note">${qn(finderRes.filter(r=>!inStock(r.p)).map(r=>esc(r.p.name)).join(" och "))} är slut just nu och räknas inte med.</p>`:""}${buyable.length?`<div class="ftotal"><span>Hela setet, ${glasN} glas</span><b>${kr(total)}</b></div>`:finderRes.length&&finderRes.every(r=>!r.packs)?`<div class="ftotal"><span>Du har redan alla glas du behöver.</span></div>`:""}${finderRes.some(r=>r.have)?`<label class="note fhave-t"><input type="checkbox" id="fHave"${useHave?" checked":""}> Räkna bort glasen jag redan har</label>`:""}
   <div class="fnav"><button class="btn btn-ghost" id="fRestart">Börja om</button>${finderRes.length?'<button class="btn btn-ghost" id="fShare">Dela</button><button class="btn btn-ghost" id="fSave">Spara</button>':""}${buyable.length?'<button class="btn btn-primary" id="fAll">Lägg hela setet i varukorgen</button>':""}</div>
@@ -136,9 +139,14 @@ const fNow=()=>({drinks:fa.drinks,count:fa.count,styles:fa.styles});
 $("#fq").addEventListener("change",e=>{if(e.target.id==="fHave"){useHave=e.target.checked;renderFinder(true)}});
 /* Visa senaste förslagen direkt om de finns sparade */
 if(S.finder&&(S.finder.drinks||[]).length&&S.finder.count){fa.drinks=[...S.finder.drinks];fa.occ=[...(S.finder.occs||(S.finder.occ?[S.finder.occ]:[]))];fSwap={...(S.finder.swap||{})};fa.styles=[...(S.finder.styles||[])];fa.must=[...(S.finder.must||[])];fa.budget=S.finder.budget;fa.count=S.finder.count;fs=FQ.length}
-try{const g=JSON.parse(sessionStorage.getItem("skal-guide")||"null");if(isObj(g)&&isObj(g.fa)&&Array.isArray(g.fa.drinks)&&FQ[g.fs]){for(const q of FQ){const ok=v=>q.o.some(o=>o[0]===v),v=g.fa[q.k];if(q.multi?Array.isArray(v):ok(v))fa[q.k]=q.multi?v.filter(ok):v}fs=fa.drinks.length?g.fs:0}}catch(e){}
+try{const g=JSON.parse(sessionStorage.getItem("skal-guide")||"null");if(isObj(g)&&isObj(g.fa)&&Array.isArray(g.fa.drinks)&&FQ[g.fs]){for(const q of FQ){const ok=v=>q.o.some(o=>o[0]===v),v=g.fa[q.k];if(q.multi?Array.isArray(v):ok(v))fa[q.k]=q.multi?v.filter(ok):v}fs=fa.drinks.length?g.fs:0}
+  else if(isObj(g)&&g.delad&&isObj(g.fa)){const ok=(k,v)=>FQ.find(q=>q.k===k).o.some(o=>o[0]===v),d=arrOf(g.fa.drinks).filter(v=>ok("drinks",v));
+    if(d.length&&ok("count",g.fa.count)&&ok("budget",g.fa.budget)){Object.assign(fa,{drinks:d,occ:arrOf(g.fa.occ).filter(v=>ok("occ",v)),styles:arrOf(g.fa.styles).filter(v=>ok("styles",v)),must:arrOf(g.fa.must).filter(v=>ok("must",v)),budget:g.fa.budget,count:g.fa.count});
+      fSwap={};d.forEach(x=>{const id=isObj(g.swap)&&g.swap[x];if(byId[id])fSwap[x]=id});fs=FQ.length;fShared=true}}}catch(e){}
 $("#fq").addEventListener("click",e=>{
-  const step=()=>{if(fEdit)fs=FQ.length;else{fs++;if(fs===FQ.length)fDone=true;fPush()}fOld=null;fSwap={};renderFinder()};
+  /* Glasen man har bytt till ligger kvar när bara antalet ändras, när svaret blev samma och för de drycker som är kvar */
+  const step=()=>{const k=FQ[fs].k;if(!fEdit||k!=="count"&&k!=="drinks"&&!(fOld&&JSON.stringify(fOld[1])===JSON.stringify(fa[k])))fSwap={};else Object.keys(fSwap).forEach(d=>{if(!fa.drinks.includes(d))delete fSwap[d]});
+    if(fEdit)fs=FQ.length;else{fs++;if(fs===FQ.length)fDone=true;fPush()}fOld=null;renderFinder()};
   const a=e.target.closest("[data-fa]");
   if(a){const q=FQ[fs],v=a.dataset.fa;
     const next=step;
@@ -311,7 +319,7 @@ function renderProfile(done){
     <div class="pdp-actions"><button class="small-btn" id="swAgain">Igen, med nya glas</button><button class="small-btn" data-swround="${other[0]}">${other[1]}</button></div></div>
     <div class="pr-b">${liked.length?`<span class="mono">Glasen du gillade</span><div class="sw-liked">${liked.slice(0,8).map(p=>`<a href="glas/${p.id}/" data-open="${p.id}" title="${esc(p.name)}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="${esc(p.name)}"></a>`).join("")}</div>${liked.length>1?`<p style="margin:0 0 18px"><button class="small-btn" id="swCmp">Jämför ${Math.min(liked.length,MAXCMP)} av dem</button></p>`:""}`:""}<span class="mono">Tre glas för dig</span><div class="gk-list">${rec.map(r=>`<a class="gk-item" href="glas/${r.p.id}/" data-open="${r.p.id}"><img src="${img(r.p,true)}" data-pimg="${r.p.id}" alt=""><div><b>${esc(r.p.name)}</b><small>${esc(r.p.why||r.why)}</small></div><span>${kr(r.p.price)}</span></a>`).join("")}</div></div>`
   :!swI&&S.profile&&S.profile.name?`<span class="mono">Din stil</span><h2 class="pc-h">${esc(S.profile.name)}</h2><p class="lead" style="font-size:17px">Du gillar ${esc(S.profile.summary||"")}.</p><p class="note">Swipea igen för att uppdatera din stil. Glasguiden och förslagen på sajten använder den.</p>`
-  :`<span class="mono">Din smak hittills</span><h2 class="pc-h">${swI>=3&&hasStyle(w)?"Just nu: "+esc(buildProfile(w).name):swI?"Vi lär oss.":swRoundK==="duell"?"Välj ett av två.":"Börja swipea."}</h2>${keys.length?`<div class="bars">${keys.map(k=>`<div>${esc(label(k))}<i style="--w:${Math.round(w[k]/max*100)}%"></i></div>`).join("")}</div>`:`<p class="note">${swRoundK==="duell"?`Två glas i taget. Välj det du helst ställer fram. Efter ${DUEL.length} par`:`Varje bild säger något om din stil. Efter ${SWDECK.length} bilder`} får du ett namn på din stil och tre glas som passar. Tryck på ett glas för att vända det och läsa mer.</p>`}<p class="note">${swI} av ${swLen()} ${swRoundK==="duell"?"par":"bilder"}</p>`;
+  :`<span class="mono">Din smak hittills</span><h2 class="pc-h">${swI>=3&&hasStyle(w)?"Just nu: "+esc(buildProfile(w).name):swI?"Vi lär oss.":swRoundK==="duell"?"Välj ett av två.":"Börja swipea."}</h2>${keys.length?`<div class="bars">${keys.map(k=>`<div>${esc(label(k))}<i style="--w:${Math.round(w[k]/max*100)}%"></i></div>`).join("")}</div>`:`<p class="note">${swRoundK==="duell"?`Två glas i taget. Välj det du helst ställer fram. Efter ${DUEL.length} par`:`Varje bild säger något om din stil. Efter ${SWDECK.length} bilder`} får du ett namn på din stil och tre glas som passar.${swRoundK==="duell"?"":" Tryck på ett glas för att vända det och läsa mer."}</p>`}<p class="note">${swI} av ${swLen()} ${swRoundK==="duell"?"par":"bilder"}</p>`;
   if(done){
     $("#swAgain").addEventListener("click",()=>swStart());
     $("#swPic").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;
@@ -374,11 +382,16 @@ const TABLES={stil:["Stilens bord",null],ek:["Ek","#6b4a2f"],marmor:["Marmor","#
 const SEASONS={middag:["Middag",{style:"lyx",guests:6,on:["vatten","vin","bubbel","karaff"]}],julbord:["Julbord",{style:"lyx",guests:12,on:["vatten","vin","bubbel","karaff","avec"]}],nyar:["Nyår",{style:"vintage",guests:8,on:["vatten","bubbel","drink"]}],midsommar:["Midsommar",{style:"fargstark",guests:10,on:["vatten","bubbel","avec"]}],krafta:["Kräftskiva",{style:"naturlig",guests:10,on:["vatten","ol","avec"]}],brollop:["Bröllop",{style:"klassisk",guests:12,on:["vatten","vin","bubbel","karaff","dessert","kaffe"]}]};
 /* Så många gäster räknar vi på. Bordet visar högst 12 platser, glasen räknas för alla */
 const GMAX=40,GBORD=12,gCl=n=>Math.min(GMAX,Math.max(2,+n||6));
-const T={season:"middag",style:"lyx",guests:6,on:new Set(SEASONS.middag[1].on),pick:{},view:"side",why:"",table:"stil",per:1};
+/* vitt: platsen för bubbel har vitt vin, när ett set med två vinglas öppnas */
+const T={season:"middag",style:"lyx",guests:6,on:new Set(SEASONS.middag[1].on),pick:{},view:"side",why:"",table:"stil",per:1,vitt:false};
+const tNytt=()=>{T.why="";$("#menuNote").textContent=""};
+const bordData=()=>({season:T.season,style:T.style,guests:T.guests,on:[...T.on],pick:{...T.pick,...(T.vitt&&T.on.has("bubbel")?{vitt:"bubbel"}:{})},table:T.table});
 /* Rollens val: först glasen ovan, sedan alla andra glas som är gjorda för samma sak. En roll utan glas försvinner */
-ROLES.forEach(r=>{const own=[...P].filter(p=>ROLEOF[p.cat]===r[0]).sort((a,b)=>(b.pop||0)-(a.pop||0)).map(p=>p.id);r[2]=[...new Set([...r[2].map(id=>(slot(id)||{}).id).filter(Boolean),...own])]});
+ROLES.forEach(r=>{r.plats=r[2].find(id=>byId[id])||r[2].find(id=>slot(id))||r[2][0];const own=[...P].filter(p=>ROLEOF[p.cat]===r[0]).sort((a,b)=>(b.pop||0)-(a.pop||0)).map(p=>p.id);r[2]=[...new Set([...r[2].map(id=>(slot(id)||{}).id).filter(Boolean),...own])]});
 ROLES.splice(0,ROLES.length,...ROLES.filter(r=>r[2].length));
-ROLES.forEach(r=>T.pick[r[0]]=r[2][0]);
+/* Bordet från början: glas som hör ihop, helst ur samma serie */
+function bordVal(){const L=samla(ROLES.map(r=>r.plats));return Object.fromEntries(ROLES.map((r,i)=>[r[0],L[i]&&r[2].includes(L[i].id)?L[i].id:r[2][0]]))}
+let bordStd=bordVal();Object.assign(T.pick,bordStd);
 /* Ett glas som inte finns kvar byts mot rollens första, och ett glas från en annan roll får en rad i menyn */
 function fixPicks(){ROLES.forEach(r=>{const id=T.pick[r[0]];if(!byId[id]){T.pick[r[0]]=r[2][0];return}
   if(!r[2].includes(id)){r[2].push(id);$(`[data-tp="${r[0]}"]`)?.add(new Option(byId[id].name,id))}});
@@ -394,16 +407,17 @@ function roleOpts(L){const o=id=>`<option value="${id}">${esc(byId[id].name)}</o
 /* Varje roll är ett glas: tryck så ställs det på bordet och fylls. Menyn under byter glas, och saknas fler att välja på är den bara en text */
 $("#tRoles").innerHTML=ROLES.map(r=>`<div class="role" data-rol="${r[0]}"><input type="checkbox" data-tr="${r[0]}" id="tr-${r[0]}" aria-label="${r[1]}"><label class="ro-g" for="tr-${r[0]}" aria-hidden="true"></label><b aria-hidden="true">${r[1]}</b><select data-tp="${r[0]}" aria-label="Glas för ${r[1].toLowerCase()}">${roleOpts(r[2])}</select></div>`).join("");
 function drawRoles(){$$("#tRoles .role").forEach(el=>{const k=el.dataset.rol,p=byId[T.pick[k]],on=T.on.has(k),g=$(".ro-g",el);el.classList.toggle("on",on);
+  if(k==="bubbel"){const n=T.vitt?"Vitt vin":"Bubbel",b=$("b",el);if(b.textContent!==n&&el.dataset.n!==n){el.dataset.n=n;b.textContent=n;$("input",el).setAttribute("aria-label",n)}}
   const s=$("select",el);s.disabled=s.options.length<2;
   if(g.dataset.p!==p.id){g.dataset.p=p.id;g.innerHTML=glasP(p,on?{}:{from:0})}
   const f=g.firstChild;f.style.setProperty("--y",on?f.style.getPropertyValue("--til"):"100%")})}
-function applySeason(k){const s=SEASONS[k];if(!s)return;T.season=k;T.style=s[1].style;T.guests=s[1].guests;T.table="stil";T.on=new Set(s[1].on);T.why="";renderTable()}
+function applySeason(k){const s=SEASONS[k];if(!s)return;T.season=k;T.style=s[1].style;T.guests=s[1].guests;T.table="stil";T.on=new Set(s[1].on);T.vitt=false;tNytt();renderTable()}
 $("#tSeason").addEventListener("click",e=>{const b=e.target.closest("[data-tse]");if(b)applySeason(b.dataset.tse)});
 $("#tStyle").addEventListener("click",e=>{const b=e.target.closest("[data-ts]");if(b){T.style=b.dataset.ts;renderTable()}});
-$("#tRoles").addEventListener("change",e=>{const c=e.target.closest("[data-tr]");if(c){c.checked?T.on.add(c.dataset.tr):T.on.delete(c.dataset.tr);renderTable()}const s=e.target.closest("[data-tp]");if(s){T.pick[s.dataset.tp]=s.value;T.on.add(s.dataset.tp);renderTable()}});
+$("#tRoles").addEventListener("change",e=>{const c=e.target.closest("[data-tr]");if(c){c.checked?T.on.add(c.dataset.tr):T.on.delete(c.dataset.tr);if(c.dataset.tr==="bubbel")T.vitt=false;tNytt();renderTable()}const s=e.target.closest("[data-tp]");if(s){T.pick[s.dataset.tp]=s.value;T.on.add(s.dataset.tp);if(s.dataset.tp==="bubbel")T.vitt=false;tNytt();renderTable()}});
 $("#tView").addEventListener("click",e=>{const b=e.target.closest("[data-tv]");if(b){T.view=b.dataset.tv;if(T3){$$("[data-tv]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));T3.view(T.view)}else renderTable()}});
 /* Håll in knappen så går antalet fortare */
-[["#gMinus",-1],["#gPlus",1]].forEach(([q,d])=>{const b=$(q);let w=0,held=false;const ga=()=>{const n=gCl(T.guests+d);if(n!==T.guests){T.guests=n;renderTable()}},slut=()=>{clearTimeout(w);w=0;setTimeout(()=>held=false,60)};
+[["#gMinus",-1],["#gPlus",1]].forEach(([q,d])=>{const b=$(q);let w=0,held=false;const ga=()=>{const n=gCl(T.guests+d);if(n!==T.guests){T.guests=n;tNytt();renderTable()}},slut=()=>{clearTimeout(w);w=0;setTimeout(()=>held=false,60)};
   b.addEventListener("click",()=>{if(held){held=false;return}ga()});
   b.addEventListener("pointerdown",e=>{if(e.button)return;clearTimeout(w);held=false;const igen=()=>{held=true;ga();w=b.disabled?0:setTimeout(igen,130)};w=setTimeout(igen,480)});
   ["pointerup","pointerleave","pointercancel"].forEach(x=>b.addEventListener(x,slut));b.addEventListener("contextmenu",e=>e.preventDefault())});
@@ -411,7 +425,7 @@ function tableOrder(){return ROLES.filter(r=>T.on.has(r[0])).map(r=>{const p=byI
 /* Det som faktiskt ska köpas: samma glas i två roller räknas ihop */
 function tableBuy(){const m=new Map();tableOrder().forEach(x=>{const o=m.get(x.p.id);if(o)o.need+=x.need;else m.set(x.p.id,{p:x.p,need:x.need})});return [...m.values()].map(x=>{const have=haveN(x.p.id);return {...x,have,packs:Math.ceil(Math.max(0,x.need-(useHave?have:0))/x.p.pack)}})}
 function renderTable(){
-  fixPicks();
+  fixPicks();valSpar("bord",{...bordData(),per:T.per});
   $$("[data-tse]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tse===T.season)));
   $$("[data-ts]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ts===T.style)));
   $$("[data-tt]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tt===T.table)));
@@ -439,7 +453,8 @@ function renderTable(){
 }
 /* Hur mycket dryck som går åt: samma hällningar som på produktsidan (POUR) och flaskor på 75 cl. Bara räkning, inga råd om hur mycket man ska dricka */
 function tableDrinks(){const n=T.guests*T.per,fl=a=>{const x=Math.ceil(n*a/75-1e-9);return [x,x===1?"flaska":"flaskor"]};
-  return [["vin","Vin",15],["bubbel","Bubbel",12],["ol","Öl",33]].filter(x=>T.on.has(x[0])&&ROLES.some(r=>r[0]===x[0])).map(([k,l,a])=>k==="ol"?[l,n,"st à 33 cl"]:[l,...fl(a)])}
+  const vb=T.vitt&&T.on.has("bubbel"),rv=vb&&tnMain((byId[T.pick.vin]||P[0]).drinks,"rott");
+  return [["vin",rv?"Rött vin":"Vin",15],["bubbel",vb?"Vitt vin":"Bubbel",vb?15:12],["ol","Öl",33]].filter(x=>T.on.has(x[0])&&ROLES.some(r=>r[0]===x[0])).map(([k,l,a])=>k==="ol"?[l,n,"st à 33 cl"]:[l,...fl(a)])}
 $("#tDryck").addEventListener("click",e=>{const b=e.target.closest("[data-tg]");if(b){T.per=+b.dataset.tg;renderTable()}});
 function sideSvg(s,items){
   const glasses=items.filter(x=>!["karaff","kaffe","dessert"].includes(x.role[0])), side=items.filter(x=>["karaff","kaffe","dessert"].includes(x.role[0]));
@@ -473,14 +488,16 @@ function topSvg(s,items){
   return svg;
 }
 $("#tAdd").addEventListener("click",()=>{track("tool_add_all",{tool:"dukning",guests:T.guests});const L=tableBuy(),out=L.filter(x=>!inStock(x.p)&&x.packs);const max=L.filter(x=>inStock(x.p)&&x.packs>QMAX);L.filter(x=>inStock(x.p)&&x.packs).forEach(x=>addCart(x.p.id,Math.min(QMAX,x.packs),true));toastKorg(max.length?`Högst ${QMAX} av samma vara. Varukorgen har nu ${QMAX}.`:out.length?`Dukningen ligger i varukorgen, utom ${qn(out.map(x=>x.p.name).join(" och "))} som är slut just nu`:"Hela dukningen ligger i varukorgen")});
-$("#tSave").addEventListener("click",()=>{if(!T.on.size)return;saveOnce({type:"dukning",title:`${SEASONS[T.season][0]} för ${T.guests}, ${STY[T.style][0].toLowerCase()}`,data:{season:T.season,style:T.style,guests:T.guests,on:[...T.on],pick:{...T.pick},table:T.table,...(koNagot()?{kort:{...KO}}:{})}},"Dukningen är sparad i Mitt glasskåp")});
-$("#tCopy").addEventListener("click",()=>{const all=tableBuy(),it=all.filter(x=>x.packs);if(!all.length)return;const txt=`Dukning från SKÅL & CO\n${SEASONS[T.season][0]} för ${T.guests}\n`+it.map(x=>`${x.packs} × ${x.p.name} (${packTxt(x.p)}) ${kr(x.packs*x.p.price)}`).join("\n")+`\nTotalt ${kr(it.reduce((a,x)=>a+x.packs*x.p.price,0))}`+(tableDrinks().length?"\n"+tableDrinks().map(([n,a,e])=>`${n}: ${a} ${e}`).join("\n"):"")+koLista(),url=tableUrl();
+$("#tSave").addEventListener("click",()=>{if(!T.on.size)return;saveOnce({type:"dukning",title:`${SEASONS[T.season][0]} för ${T.guests}, ${STY[T.style][0].toLowerCase()}`,data:{...bordData(),...(koNagot()?{kort:{...KO}}:{})}},"Dukningen är sparad i Mitt glasskåp")});
+$("#tCopy").addEventListener("click",()=>{const all=tableBuy(),it=all.filter(x=>x.packs&&inStock(x.p)),slut=all.filter(x=>x.packs&&!inStock(x.p));if(!all.length)return;const txt=`Dukning från SKÅL & CO\n${SEASONS[T.season][0]} för ${T.guests}\n`+it.map(x=>`${x.packs} × ${x.p.name} (${packTxt(x.p)}) ${kr(x.packs*x.p.price)}`).join("\n")+slut.map(x=>`\n${x.p.name} är slut just nu`).join("")+`\nTotalt ${kr(it.reduce((a,x)=>a+x.packs*x.p.price,0))}`+(tableDrinks().length?"\n"+tableDrinks().map(([n,a,e])=>`${n}: ${a} ${e}`).join("\n"):"")+koLista(),url=tableUrl();
   const pts=POINTS_ON&&!S.pointsLog.some(l=>l.why==="Delad dukning"&&Date.now()-l.ts<864e5);if(pts){addPoints(25,"Delad dukning");save(true)}
   shareOut("Dukning från SKÅL & CO",txt,url,pts?"Inköpslistan är kopierad. 25 skålpoäng för att du delar.":"Listan är kopierad. Länken öppnar samma bord.")});
 $("#tHave").addEventListener("change",e=>{useHave=e.target.checked;renderTable()});
 $("#menuEx").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("#menuIn").value=b.textContent.trim();$("#menuGo").click()});
 /* Sparade och delade dukningar kan vara gamla: okända val hoppas över */
-function loadDukning(d){d=d||{};T.season=SEASONS[d.season]?d.season:"middag";T.style=STY[d.style]?d.style:"lyx";T.guests=gCl(Math.round(+d.guests||6));T.on=new Set((Array.isArray(d.on)?d.on:Object.values(d.on||{})).filter(k=>ROLES.some(r=>r[0]===k)));Object.entries(d.pick||{}).forEach(([k,id])=>{if(byId[id])T.pick[k]=id});T.table=TABLES[d.table]?d.table:"stil";T.why="";koLadda(d.kort);renderTable()}
+function bordUr(d){T.season=SEASONS[d.season]?d.season:"middag";T.style=STY[d.style]?d.style:"lyx";T.guests=gCl(Math.round(+d.guests||6));T.on=new Set((Array.isArray(d.on)?d.on:Object.values(d.on||{})).filter(k=>ROLES.some(r=>r[0]===k)));Object.entries(isObj(d.pick)?d.pick:{}).forEach(([k,id])=>{if(byId[id])T.pick[k]=id});T.vitt=isObj(d.pick)&&d.pick.vitt==="bubbel";T.table=TABLES[d.table]?d.table:"stil";T.why=""}
+function loadDukning(d){d=d||{};bordUr(d);$("#menuNote").textContent="";koLadda(d.kort);renderTable()}
+if(isObj(VAL.bord)){bordUr(VAL.bord);if([1,2,3].includes(VAL.bord.per))T.per=VAL.bord.per}
 $("#menuGo").addEventListener("click",async()=>{
   const q=$("#menuIn").value.trim();if(q.length<6){toast("Beskriv middagen med några ord");return}
   const note=$("#menuNote"),btn=$("#menuGo");btn.disabled=true;note.innerHTML='<i class="spin"></i>Tänker';
@@ -491,7 +508,7 @@ $("#menuGo").addEventListener("click",async()=>{
     if(out&&Array.isArray(out.roles))plan={guests:gCl(parseInt(out.guests)),roles:out.roles.filter(r=>ROLES.some(x=>x[0]===r)),style:STY[out.style]?out.style:T.style,why:String(out.why||"").slice(0,200),ai:true};
   }catch(e){if(e&&e.code==="not_granted")aiOff=true}}
   if(!plan)plan=menuRules(q);track("tool_use",{tool:"beskriv-middagen",ai:!!plan.ai});
-  T.guests=plan.guests;T.on=new Set(plan.roles.length?plan.roles:["vatten"]);T.style=plan.style;T.why=plan.why;Object.assign(T.pick,plan.pick||{});if(plan.season)T.season=plan.season;
+  T.guests=plan.guests;T.on=new Set(plan.roles.length?plan.roles:[ROLES[0][0]]);T.vitt=false;T.style=plan.style;T.why=plan.why;Object.assign(T.pick,plan.pick||{});if(plan.season)T.season=plan.season;
   renderTable();btn.disabled=false;note.textContent=plan.ai?"Förslag från Claude. Ändra det du vill.":plan.none?"Vi hittade ingen dryck i texten, så bordet har bara vattenglas. Skriv gärna vad ni ska dricka.":plan.many?`Studion räknar på högst ${GMAX} gäster. Lägg till resten i varukorgen.`:"Förslag utifrån dina ord. Ändra det du vill.";
 });
 /* Tillfället i texten sätter bordets tillfälle, och engelska översätts först */
@@ -505,6 +522,12 @@ function menuPick(raw,roles){
   if(/(?:^|[^a-zåäö])(?:te|tea|teet)(?![a-zåäö])/.test(raw)&&!/kaffe|espresso|coffee/.test(raw))val("kaffe",p=>tnMain(p.drinks,"te"));
   else if(/espresso/.test(raw))val("kaffe",p=>p.shape==="dubbel");
   return out}
+/* Klockslag, datum, antal rätter och åldrar är inte gäster: "kl 19", "den 5 mars", "tre-rätters", "50-årsfest", "fyller 80" */
+function utanTal(s){const N="(?:\\d{1,4}|"+Object.keys(NUMSV).join("|")+")",G="(?! ?(?:st|gäst|pers|vän|kompis|vuxna|barn))";
+  return ["(?:kl\\.?|klockan|at) ?\\d{1,2}(?:[.:]\\d\\d)?(?: ?[ap]\\.?m\\.?)?(?!\\d)"+G,"\\d{1,2}(?:[.:]\\d\\d(?!\\d)| ?[ap]\\.?m(?![a-zåäö])\\.?)",
+    "(?:den |the )?\\d{1,2}(?::?[ae]|st|nd|rd|th)? (?:jan|feb|mar|apr|maj|may|jun|jul|aug|sep|okt|oct|nov|dec)[a-z]*(?![a-zåäö])","(?:den|the) \\d{1,2}(?::?[ae]|st|nd|rd|th)?(?![\\da-zåäö])"+G,
+    N+"[- ]?(?:rätters|course)[a-zåäö]*",N+"[- ]?års?(?:en|dag|fest|kalas|jubileum|firande)?[a-zåäö]*",N+"[- ]?åring[a-zåäö]*","(?:fyller|turns|turning) "+N+"(?![a-zåäö])","\\d{1,3}(?:th|st|nd|rd) (?:birthday|födelsedag|anniversary|bröllopsdag|årsdag)[a-zåäö]*"]
+    .reduce((a,r)=>a.replace(new RegExp("(^|[^a-zåäö\\d])(?:"+r+")","g"),"$1 "),s)}
 function menuRules(q){
   const raw=svQuery(tolka(q)).toLowerCase();
   /* "inget vin" och "utan kaffe" ska inte räknas som vin och kaffe */
@@ -513,14 +536,16 @@ function menuRules(q){
   const W="[a-zåäöé]*",re1=re=>new RegExp("(^|[^a-zåäöé])(?:"+re+")(?![a-zåäöé])"),has=re=>re1(re).test(t),N=Object.keys(NUMSV).join("|");
   const num=x=>+x||NUMSV[x]||0;
   /* Alla sällskap räknas ihop: "2 vuxna och 3 barn" är fem */
-  let g=0;for(const m of t.matchAll(new RegExp("(?:^|[^a-zåäöé\\d])(\\d{1,3}|"+N+")\\s*(?:st\\s)?(?:gäst|person|kuvert|vuxna|barn(?![a-zåäö])|vänner|kompisar|pers(?![a-zåäö]))","g")))g+=num(m[1]);
-  if(!g){const m=t.match(new RegExp("(?:för|blir|är|vi|for)\\s+(\\d{1,3}|"+N+")(?![\\da-zåäö]|\\s*(?:rätt|sort|olika|kr|cl))"))||t.match(new RegExp("(?:^|[^a-zåäö])("+N+")(?![a-zåäö]|\\s+(?:rätt|sort|olika))"));if(m)g=num(m[1])}
+  const tg=utanTal(t);
+  let g=0;for(const m of tg.matchAll(new RegExp("(?:^|[^a-zåäöé\\d])(\\d{1,3}|"+N+")\\s*(?:st\\s)?(?:gäst|person|kuvert|vuxna|barn(?![a-zåäö])|vänner|kompisar|pers(?![a-zåäö])|par(?![a-zåäö]| glas))","g")))g+=num(m[1])*(/par$/.test(m[0])?2:1);
+  if(!g&&/bara (?:jag|för mig|till mig)|mig själv|(?:^|\s)ensam|just me|by myself|alone/.test(tg))g=1;
+  if(!g){const m=tg.match(new RegExp("(?:för|blir|är|vi|for)\\s+(\\d{1,3}|"+N+")(?![\\da-zåäö]|\\s*(?:rätt|sort|olika|kr|cl))"))||tg.match(new RegExp("(?:^|[^a-zåäö])("+N+")(?![a-zåäö]|\\s+(?:rätt|sort|olika))"));if(m)g=num(m[1])}
   /* "7 st", "jag och min sambo", "på tu man hand", eller bara en siffra */
-  if(!g){const m=t.match(/(?:^|[^\d])(\d{1,2})\s*st(?![a-zåäö])/);if(m)g=+m[1]}
-  if(!g&&/(?:jag|mig) och (?:min |mitt )?(?:sambo|man|fru|make|maka|partner|pojkvän|flickvän|kille|tjej|vän|kompis|mamma|pappa)(?![a-zåäö])|(?:sambo|man|fru|make|maka|partner|pojkvän|flickvän|kille|tjej)(?:n|en)? och (?:jag|mig)(?![a-zåäö])|tu man hand|romantisk|(?:^|[^a-zåäö])dejt|alla hjärtans|bröllopsdag|årsdag/.test(t))g=2;
+  if(!g){const m=tg.match(/(?:^|[^\d])(\d{1,2})\s*st(?![a-zåäö])/);if(m)g=+m[1]}
+  if(!g&&/(?:jag|mig) och (?:min |mitt )?(?:sambo|man|fru|make|maka|partner|pojkvän|flickvän|kille|tjej|vän|kompis|mamma|pappa)(?![a-zåäö])|(?:sambo|man|fru|make|maka|partner|pojkvän|flickvän|kille|tjej)(?:n|en)? och (?:jag|mig)(?![a-zåäö])|tu man hand|romantisk|(?:^|[^a-zåäö])dejt|alla hjärtans|bröllopsdag|årsdag/.test(tg))g=2;
   /* "te med farmor", "fika med en vän" */
   if(!g&&/(?:^|\s)med (?:min |en |mitt )?(?:mamma|pappa|mor|far|mormor|morfar|farmor|farfar|syster|bror|faster|moster|vän|väninna|kompis|kollega|granne|chef|dotter|son)(?![a-zåäö])/.test(t))g=2;
-  if(!g){const m=t.match(/(?:^|[^\d,.:])(\d{1,2})(?![\d:%]|[.,]\d|\s*(?:rätt|sort|olika|kr|cl|år|-?tal|flask|timm|minut|grad|dec|jan|jun|jul|aug))/);if(m&&+m[1]>1)g=+m[1]}
+  if(!g){const m=tg.match(/(?:^|[^\d,.:])(\d{1,2})(?![\d:%]|[.,]\d|\s*(?:rätt|sort|olika|kr|cl|år|-?tal|flask|timm|minut|grad|dec|jan|jun|jul|aug))/);if(m&&+m[1]>1)g=+m[1]}
   const roles=["vatten"];const why=[];
   if(!dry&&has("(?:röd|vit|rosé)?vin(?:et|er|glas)?|(?:rött|vitt|rosé)(?! (?:vin|bord|porslin|glas))|vinprovning"+W+"|sake|lamm"+W+"|kött"+W+"|oxfilé"+W+"|vilt"+W+"|ost(?:ar|bricka)?|pasta|romantisk"+W+"|fisk"+W+"|skaldjur")){roles.push("vin");why.push("vinglas till maten")}
   if(!dry&&has("bubbel|mimosa"+W+"|skumpa"+W+"|mousserande|champagne"+W+"|crémant|cava|prosecco|skål(?:a|en)?|nyår"+W+"|new year"+W+"|fördrink"+W)){roles.push("bubbel");why.push("bubbel till skålen")}
@@ -541,8 +566,11 @@ function menuRules(q){
   const val=menuPick(raw,roles),vitt=val.vin&&tnMain(byId[val.vin].drinks,"vitt");
   if(has("karaff"+W+"|dekanter"+W+"|dekantera")||roles.includes("vin")&&(+g||6)>=4&&!vitt)roles.push("karaff");
   const style=has("jul"+W+"|christmas|elegant"+W+"|fin|fint|fina|lyx"+W)?"lyx":has("sommar"+W+"|midsommar"+W+"|färg"+W)?"fargstark":has("vintage|20-tal")?"vintage":has("enkel|enkelt|simple|vardag"+W)?"skandinavisk":season?SEASONS[season][1].style:T.style;
-  const txt=[why.length?"Vi lade till "+why.join(", ")+".":"",g>GMAX?`Studion räknar på högst ${GMAX} gäster.`:""].filter(Boolean).join(" ");
-  return {guests:gCl(g||(season?SEASONS[season][1].guests:6)),roles,style,season:season||"middag",why:txt,none:!known&&!season&&!dry&&!has("vatten"+W),many:g>GMAX,pick:val};
+  /* Ett glas som inte finns i sortimentet lovas inte bort */
+  const finns=r=>ROLES.some(x=>x[0]===r),saknas=roles.some(r=>r!=="vatten"&&r!=="karaff"&&!finns(r)),H={vin:/^vinglas/,bubbel:/^bubbel/,avec:/^avec/,kaffe:/kaffe|teet|glögg/,dessert:/^dessert/,ol:/^ölglas/},ny=why.filter(w=>{const r=Object.keys(H).find(k=>H[k].test(w));return !r||finns(r)});
+  const gs=gCl(g||(season?SEASONS[season][1].guests:6));
+  const txt=[ny.length?"Vi lade till "+ny.join(", ")+".":"",saknas?"Alla glas finns inte i sortimentet just nu.":"",g>GMAX?`Studion räknar på högst ${GMAX} gäster.`:"",g===1?"Bordet har minst två platser.":"",g?"":`Vi räknade med ${gs} gäster. Ändra om det inte stämmer.`].filter(Boolean).join(" ");
+  return {guests:gs,roles:roles.filter(finns),style,season:season||"middag",why:txt,none:!known&&!season&&!dry&&!has("vatten"+W),many:g>GMAX,pick:val};
 }
 
 /* Barstudion ligger nu i Färdiga set. Sparade barkit öppnar setet som motsvarar kitet */
@@ -600,25 +628,31 @@ function giftScore(p,a){
   if(!why.length)why.push("Passar till: "+drinkList(p).slice(0,3).join(", "));
   return {p,sc:sc+p.pop*.05,int,why:[...new Set(why)].slice(0,3)};
 }
+// Kompletterar med glas för samma dryck, eller som används vid samma tillfälle (till exempel hemmabar). Aldrig två glas av samma slag
+const giftFits=(p,r)=>r.int||r.p.occ.some(o=>o!=="present"&&o!=="vardag"&&p.occ.includes(o));
+const giftLika=(a,b)=>a.shape===b.shape||a.cat===b.cat&&a.drinks.join()===b.drinks.join();
+/* Det billigaste paret som hör ihop, när inget set ryms i budgeten */
+function giftNara(ranked,all){let b=null;ranked.forEach(s=>all.forEach(r=>{if(r.p===s.p||!giftFits(s.p,r)||giftLika(s.p,r.p))return;const sum=s.p.price+r.p.price;if(!b||sum<b.sum)b={set:[s.p,r.p],sum}}));return b}
 // Ett set: bästa glaset plus glas som kompletterar det, inom budget. Samma serie först.
 function giftSet(start,ranked,bud){
   const set=[start.p];let sum=start.p.price;
-  // Kompletterar med glas för samma dryck, eller som används vid samma tillfälle (till exempel hemmabar)
-  const fits=r=>r.int||r.p.occ.some(o=>o!=="present"&&o!=="vardag"&&start.p.occ.includes(o));
-  const rest=ranked.filter(r=>r.p!==start.p&&fits(r)).sort((x,y)=>(y.int-x.int)||sameSer(y.p,start.p)-sameSer(x.p,start.p)||y.sc-x.sc);
+  const rest=ranked.filter(r=>r.p!==start.p&&giftFits(start.p,r)).sort((x,y)=>(y.int-x.int)||sameSer(y.p,start.p)-sameSer(x.p,start.p)||y.sc-x.sc);
   let other=0;
-  for(const r of rest){if(set.length>=3)break;if(set.some(q=>q.shape===r.p.shape||q.cat===r.p.cat&&q.drinks.join()===r.p.drinks.join()))continue;if(sum+r.p.price>bud)continue;if(!r.int&&other)continue;if(!r.int)other++;set.push(r.p);sum+=r.p.price}
+  for(const r of rest){if(set.length>=3)break;if(set.some(q=>giftLika(q,r.p)))continue;if(sum+r.p.price>bud)continue;if(!r.int&&other)continue;if(!r.int)other++;set.push(r.p);sum+=r.p.price}
   return set.length>1?{set,sum}:null;
 }
 /* De två viktigaste valen är knappar: ett glas för det mottagaren gillar, och budgeten. Menyerna #gWho och #gBud bär fortfarande värdet */
 const GWHO={vin:["rott",.4,"#8a2435"],bubbel:["flojt",.75,"#dcbc6c"],whisky:["whisky",.25,"#b8722a"],cocktail:["cocktail",.7,"#cfcbaa"],kaffe:["dubbel",.8,"#5b3521"],vard:["karaff",.45,"#8a2435"],allt:["coupe",.55,"#d98a83"]};
 /* Knapparna ligger i index.html, så att sidan inte hoppar. Här ritas bara glaset */
 $$("#gvWho .gf-p").forEach(x=>{x.outerHTML=glasF(...GWHO[x.parentElement.dataset.v])});
+/* En mottagare som inget glas i sortimentet passar visas inte */
+$$("#gWho option").forEach(o=>{if(!GINT[o.value]||P.some(GINT[o.value][1]))return;const b=$(`[data-gv="gWho"][data-v="${o.value}"]`);if(b)b.remove();o.remove()});
+if(isObj(VAL.present))Object.entries(VAL.present).forEach(([id,v])=>{const s=/^g[A-Z]\w+$/.test(id)&&$("#"+id);if(s&&[...s.options].some(o=>o.value===v))s.value=v});
 $$("[data-gv]").forEach(b=>b.addEventListener("click",()=>{const s=$("#"+b.dataset.gv);s.value=b.dataset.v;s.dispatchEvent(new Event("change",{bubbles:true}))}));
 function renderGift(){
   $$("[data-gv]").forEach(b=>b.setAttribute("aria-pressed",String($("#"+b.dataset.gv).value===b.dataset.v)));
   const a={who:$("#gWho").value,for:$("#gFor").value,occ:$("#gOcc").value,style:$("#gStyle").value,set:$("#gSet").value};
-  const bud=+$("#gBud").value;
+  const bud=+$("#gBud").value;valSpar("present",Object.fromEntries(["gWho","gFor","gOcc","gBud","gStyle","gSet"].map(id=>[id,$("#"+id).value])));
   const all=P.filter(p=>p.avail!==false).map(p=>giftScore(p,a)).sort((x,y)=>y.sc-x.sc),ranked=all.filter(r=>r.int);
   const card=r=>`<article class="g"><a href="glas/${r.p.id}/" data-open="${r.p.id}" tabindex="-1" aria-hidden="true"><img src="${img(r.p,true)}" data-pimg="${r.p.id}" alt=""></a><div><b>${plink(r.p)}</b>${kr(r.p.price)}<small class="g-why">${r.why.map(esc).join(" · ")}</small><button type="button" class="small-btn" data-add="${r.p.id}">Lägg i varukorg</button></div></article>`;
   let html="";
@@ -626,13 +660,13 @@ function renderGift(){
   if(a.set==="set"){
     let sets=setsFor(bud),near="";
     /* Ryms inget set: visa det billigaste som går att sätta ihop, med priset rakt ut */
-    if(!sets.length){sets=[700,1500,3000].filter(b=>b>bud).map(setsFor).find(x=>x.length)||[];sets=sets.sort((x,y)=>x.sum-y.sum).slice(0,1);if(sets.length)near=`<p class="lead" style="grid-column:1/-1;margin:0">Ett helt set ryms inte i ${kr(bud)}. Det här är närmast:</p>`}
+    if(!sets.length){const n=giftNara(ranked,all);sets=n?[n]:[];if(n)near=`<p class="lead" style="grid-column:1/-1;margin:0">Ett helt set ryms inte i ${kr(bud)}. Det här är närmast:</p>`}
     html=near+sets.map((s,i)=>`<div class="g-set"><span class="mono">${i?"Ett annat set":"Vårt förslag"}</span><div class="g-set-imgs">${s.set.map(p=>`<a href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="${esc(p.name)}"></a>`).join("")}</div><p>${s.set.map(p=>esc(p.name)).join(" + ")}</p><div class="g-set-foot"><b>${kr(s.sum)}</b><button class="btn btn-primary btn-sm" data-addall="${s.set.map(p=>p.id).join(",")}" data-tool="presentguiden">Lägg setet i varukorgen</button></div></div>`).join("");
-    if(!html)html='<p class="lead">Ett helt set ryms inte i budgeten. Höj budgeten, eller välj en sak.</p>';
+    if(!html)html=ranked.length?'<p class="lead">Inget av glasen går att sätta ihop till ett set just nu. Välj en sak i stället.</p>':'<p class="lead">Vi har inget sådant glas i sortimentet just nu.</p>';
   }else{
     const L=ranked.filter(r=>r.p.price<=bud).slice(0,3);
     const near=L.length?null:[...ranked].filter(r=>inStock(r.p)).sort((x,y)=>x.p.price-y.p.price)[0];
-    html=L.map(card).join("")||(near?`<p class="lead" style="grid-column:1/-1;margin:0">Inget ryms i budgeten. Det här är närmast:</p>`+card(near):'<p class="lead">Höj budgeten lite, så hittar vi något.</p>');
+    html=L.map(card).join("")||(near?`<p class="lead" style="grid-column:1/-1;margin:0">Inget ryms i budgeten. Det här är närmast:</p>`+card(near):'<p class="lead">Vi har inget sådant glas i sortimentet just nu.</p>');
   }
   $("#gRes").innerHTML=html;$("#gSend").disabled=!$("#gRes [data-add],#gRes [data-addall]");
 }
@@ -654,7 +688,7 @@ const ART=[
  ["skotsel","","Så tar du hand om dina glas","Diskmaskin, handdisk och torkning som får glasen att hålla.",["Följ alltid tillverkarens råd. Munblåst glas diskas oftast för hand.","Torka med en luddfri linneduk direkt, så slipper du fläckar.","Håll i kupan, inte i foten, när du torkar. Vrids kupan och foten åt olika håll kan stjälken gå av.","## Diska för hand utan att oroa dig","Diska ett glas i taget i ljummet vatten med lite diskmedel. Lägg gärna en handduk i botten av diskhon, så blir det mjukt om du tappar glaset. Skölj noga, eftersom rester av diskmedel dämpar skummet i öl och bubblorna i mousserande vin.","Ta av ringar innan du diskar tunna glas. Metall och hårda stenar kan ge repor som gör glaset svagare.","## Förvara glasen rätt","Ställ glasen upprätt och med lite luft emellan. Trava bara glas som är gjorda för det. Har två glas fastnat i varandra kan du hälla kallt vatten i det övre och ställa det undre i ljummet vatten, så släpper de.","Har glasen stått länge i ett skåp kan de lukta damm eller trä. Skölj dem i varmt vatten och torka dem innan gästerna kommer."],"skota-glas"],
  ["champagne","","Glas mot glas: flöjt eller coupe?","Två klassiker, olika styrkor. Så väljer du till din fest.",["Flöjten håller bubblorna längst eftersom ytan mot luften är liten. Den passar när du vill att bubblet ska hålla hela talet.","Coupen är festligast och fungerar till cocktails, men bubblorna försvinner fortare.","Vill du känna mest doft, prova ett vitvinsglas. Många sommelierer väljer det till fin champagne.","## Lite historia","Den breda skålen var glaset för champagne under en stor del av 1900-talet, på fester och på film. Flöjten tog över när man ville visa och bevara bubblorna. I dag är båda tillbaka på borden, och många väljer efter känsla.","## Så väljer du","Välj flöjt till långa tal, många gäster och när du vill att glaset ska se elegant ut på brickan. Välj coupe till en kort skål, till cocktails utan is och när du vill ha lite 1920-tal i rummet.","En coupe är lättare att spilla ur, så fyll den bara till ungefär två tredjedelar. Flöjten hälls i två omgångar: lite först, vänta tills skummet lagt sig och fyll sedan på."],"flojt-eller-coupe"],
  ["servis","","Fem glas varje hem bör ha","En grund som klarar nästan allt, från vardag till middag.",["Ett vattenglas som tål diskmaskin. Det används mest av allt.","Ett vinglas runt 45 till 60 cl som passar både rött och vitt.","Ett bubbelglas, ett tumblerglas och ett par kaffeglas. Resten lägger du till när du bjuder oftare.","## De fem, i den ordning du behöver dem","Först vattenglaset, sedan vinglaset. Därefter en tumbler till whisky, drinkar och saft, ett glas till bubbel och till sist koppar eller glas till kaffe och te. Med de fem klarar du både en vanlig tisdag och en födelsedag.","## Köp rätt antal från början","Sex av varje är en bra grund för två till fyra personer. Bjuder du ofta hem folk är åtta eller tolv bättre. Välj serier som går att fylla på senare, så att ett trasigt glas inte blir ett problem.","Blanda gärna enkelt och exklusivt. Ett tåligt vattenglas bredvid ett tunt vinglas ser genomtänkt ut, och du är rädd om det som behöver det."],"fem-glas-hemma"],
- ["vin","","Den perfekta hällningen","Hur mycket ska det vara i glaset? Mindre än du tror.",["Rött vin: ungefär en tredjedel av kupan, ofta 12 till 15 cl. Då finns plats för doften.","Vitt vin och bubbel: lite mer, men aldrig ända upp. Bubbel hälls i två omgångar.","Whisky: 2 till 4 cl i ett provglas räcker. Prova fliken Form och storlek på produktsidan för att se hur det ser ut.","## Hur många glas räcker en flaska till?","En vanlig vinflaska rymmer 75 centiliter. Häller du 15 centiliter i varje glas räcker den till fem glas, och med 12 centiliter till sex. En flaska bubbel räcker till ungefär sju skålar med 10 centiliter i varje.","Till en middag brukar en halv flaska vin per person räcka. Har du både bubbel, vin och avec kan du räkna lite lägre.","## Häll utan att spilla","Håll flaskan långt bak och låt halsen vila strax ovanför kanten, utan att röra glaset. Vrid flaskan lätt när du slutar hälla, så stannar sista droppen kvar.","Låt glaset stå kvar på bordet när du häller vin. Öl och bubbel är undantaget: luta glaset lite, så skummar det mindre."],"hallningen"],
+ ["vin","","Den perfekta hällningen","Hur mycket ska det vara i glaset? Mindre än du tror.",["Rött vin: ungefär en tredjedel av kupan, ofta 12 till 15 cl. Då finns plats för doften.","Vitt vin och bubbel: lite mer, men aldrig ända upp. Bubbel hälls i två omgångar.","Whisky: 2 till 4 cl i ett provglas räcker. Prova fliken Form och storlek på produktsidan för att se hur det ser ut.","## Hur många glas räcker en flaska till?","En vanlig vinflaska rymmer 75 centiliter. Häller du 15 centiliter i varje glas räcker den till fem glas, och med 12 centiliter till sex. En flaska bubbel räcker till ungefär sju skålar med 10 centiliter i varje.","Ska du duka för en hel middag räknar Dukningsstudion ut flaskorna åt dig, efter hur många glas du tänker hälla upp.","## Häll utan att spilla","Håll flaskan långt bak och låt halsen vila strax ovanför kanten, utan att röra glaset. Vrid flaskan lätt när du slutar hälla, så stannar sista droppen kvar.","Låt glaset stå kvar på bordet när du häller vin. Öl och bubbel är undantaget: luta glaset lite, så skummar det mindre."],"hallningen"],
  ["servis","","Bygg en komplett glasservis","Från fyra glas till en hel servis, steg för steg.",["Börja med det du använder mest: vattenglas och ett vinglas.","Lägg till bubbel och ett avecglas när du bjuder oftare.","Spara dina glas i Mitt glasskåp, så ser du vad som saknas i serien.","## Steg ett: vardagen","Börja med sex till åtta vattenglas som tål diskmaskin och lika många vinglas som fungerar till både rött och vitt. Det är glasen du tar fram flest gånger om året, så välj dem du tycker om att hålla i.","## Steg två: festen","Lägg till glas för bubbel och drinkar när du märker att du saknar dem. Vill du ha separata glas för rött och vitt är det dags nu. Håll dig gärna till en eller två serier, så ser bordet lugnt ut även när glasen är olika.","## Steg tre: detaljerna","En karaff, små glas till avec och glas till efterrätten gör servisen hel. Köp dem i lugn och ro, gärna som önskningar till födelsedagar och högtider.","Skriv upp seriens namn när du köper. Det är det enda du behöver för att hitta samma glas igen om fem år."],"glasservis"],
  ["cocktail","","Vilket glas till gin och tonic?","Högt och smalt, eller stort och runt. Båda är rätt, men de ger olika drink.",["Ett highballglas är högt och smalt. Ytan mot luften är liten, så kolsyran i tonicen håller längre. Det är det klassiska valet.","Ett stort ballongglas är den spanska varianten. Det rymmer mycket is, håller drinken kall länge och samlar doften av gin och garnityr.","En tumbler fungerar också. Drinken blir kortare och starkare, eftersom det får plats mindre tonic.","## Så blir den god","Fyll glaset med is ända upp. Mycket is håller drinken kall och smälter långsammare än lite is. Häll 4 till 5 centiliter gin över isen och sedan dubbelt till tre gånger så mycket kall tonic.","Häll tonicen försiktigt längs insidan av glaset och rör bara ett varv. Då blir bubblorna kvar.","## Garnera för näsan","Garnityret luktar man på mer än man smakar. En skiva gurka, ett skal av citron eller en kvist rosmarin räcker. I ett ballongglas samlas doften under kanten, och i ett highballglas kommer den fram när du lyfter glaset."],"glas-till-gin-och-tonic"],
  ["vin","","Vilket glas till rosévin?","Ett mellanstort glas som håller vinet svalt.",["Rosé serveras kall, så ett glas med lagom stor kupa passar bäst. Vinet hinner inte bli varmt innan det är slut.","Ett vitvinsglas är ett säkert val. En något bredare kupa lyfter fram doften i en fylligare rosé.","Fyll inte mer än till hälften. Det som står kvar i flaskan håller sig kallare än det i glaset.","## Ljus eller mörk rosé?","En ljus och torr rosé är lätt och frisk. Den passar i samma glas som ett friskt vitt vin. En mörkare rosé har mer frukt och kropp, och kan serveras i ett glas som ligger mellan vitvinsglaset och rödvinsglaset.","Mousserande rosé hör hemma i en flöjt eller ett tulpanformat glas, precis som annat bubbel.","## Håll den kall ute på altanen","Ställ flaskan i en hink med hälften is och hälften vatten. Det kyler snabbare än bara is. Servera vid 8 till 12 grader, och undvik is i glaset om du vill behålla smaken.","Glas med stjälk är värt mycket på sommaren. Du håller i stjälken och solen är den enda som värmer vinet."],"glas-till-rose"],
@@ -663,7 +697,7 @@ const ART=[
  ["dessert","","Vilket glas till dessertvin och avec?","Små glas och små mängder. Doften gör jobbet.",["Dessertvin är sött och fylligt, och man dricker lite åt gången. Ett litet tulpanformat glas samlar doften utan att mängden ser snål ut.","Till avec som konjak och calvados fungerar ett provglas eller en liten kupa. Handen värmer drycken lite, vilket lyfter doften.","Häll ungefär 6 till 8 cl dessertvin, och 2 till 4 cl avec.","## Portvin, madeira och sherry","Starkvin serveras i mindre glas än vanligt vin, men glaset ska ändå ha en kupa som smalnar av. Ett litet vitvinsglas fungerar utmärkt. Fyll bara en tredjedel, så får doften plats.","Servera ljusa och söta dessertviner kalla, runt 8 grader. Rött portvin får gärna vara lite svalare än rummet, omkring 16 grader.","## Cognac och calvados","Den stora cognackupan ser fin ut, men en smalare tulpan samlar doften bättre och låter spriten sticka mindre. Låt glaset stå några minuter innan du luktar.","Till en mörk chokladdessert räcker det med 4 centiliter. Sött och starkt mättar snabbt."],"glas-till-dessertvin"],
  ["vatten","","Vilket glas till vatten vid middagen?","Det glas som används mest. Välj ett som tål vardag.",["Vattenglaset står närmast tallriken. Ett glas runt 30 cl räcker, så det inte behöver fyllas på hela tiden.","En tumbler passar till vardag och de flesta middagar. Ett vattenglas på fot gör bordet högtidligare.","Välj ett vattenglas som tål diskmaskin om du kan. Det är det glas som diskas oftast.","## Tumbler, fot eller högt glas","En tumbler är låg och stadig och passar vid alla måltider. Ett glas på fot lyfter upp vattnet i samma höjd som vinet och känns mer som fest. Ett högt glas är praktiskt till bubbelvatten med is och citron.","## Färg på bordet","Vattenglaset är det enklaste stället att våga lite färg. Vinglas bör vara klara, så att vinet syns, men grönt, bärnsten eller rökfärgat glas till vattnet ger bordet karaktär utan att störa.","Ställ fram en karaff med kallt vatten och några skivor gurka eller citron. Gästerna fyller på själva, och du slipper springa."],"glas-till-vatten"],
  ["kristall","","Tål kristall diskmaskin?","Det beror på glaset. Så vet du, och så diskar du skonsamt.",["Svaret står hos tillverkaren. Hos oss står det på varje glas. Saknas uppgiften skriver vi det, vi gissar aldrig.","Även glas som tål diskmaskin håller längre med ett skonsamt program, lägre värme och glas som inte står mot varandra.","Munblåst glas och tunna kanter diskas oftast för hand. Ljummet vatten, lite diskmedel och en luddfri duk räcker.","## Därför blir glas grumliga i maskinen","Hög värme, starkt diskmedel och mjukt vatten nöter på ytan. Efter många diskar kan den bli matt. Det kallas glaskorrosion och går inte att ta bort. Kalk ser likadant ut men försvinner med lite ättika.","## Om du använder maskinen","Välj ett glasprogram eller högst 50 grader. Ställ glasen i överkorgen så att de inte rör varandra, och låt inte långa stjälkar slå i armen som snurrar. Öppna luckan när programmet är klart, så att ångan försvinner.","Använd rätt mängd salt och sköljmedel efter hur hårt vattnet är där du bor. Det gör större skillnad än vilket diskmedel du köper."],"tal-kristall-diskmaskin"],
- ["cocktail","","Vilket glas till cocktails?","Tre former täcker nästan alla drinkar.",["Ett lågt glas med tjock botten passar drinkar som serveras på is, som Old Fashioned och Negroni. Det rymmer en stor isbit och ligger stadigt i handen.","Ett högt och rakt glas passar långa drinkar med is och kolsyra, som Mojito och Tom Collins. Höjden håller kvar bubblorna längre.","Ett glas på fot passar drinkar som serveras kalla utan is, som Martini och Daiquiri. Foten gör att handen inte värmer drycken.","## Kyl glaset först","En drink utan is håller sig bara kall så länge glaset gör det. Ställ glaset i frysen i tio minuter, eller fyll det med is och vatten medan du blandar. Häll ut isen precis innan du serverar.","## Skaka eller röra?","Drinkar med juice, grädde eller ägg skakas, så att de blir kalla och luftiga. Drinkar med bara sprit och vermouth rörs, så att de förblir klara. En Negroni rörs, en Daiquiri skakas.","## Lagom är bäst","En klassisk cocktail är ofta bara 8 till 12 centiliter. Välj hellre ett litet glas som blir fullt än ett stort som ser halvtomt ut."],"glas-till-cocktails"],
+ ["cocktail","","Vilket glas till cocktails?","Tre former täcker nästan alla drinkar.",["Ett lågt glas med tjock botten passar drinkar som serveras på is, som Old Fashioned och Negroni. Det rymmer en stor isbit och ligger stadigt i handen.","Ett högt och rakt glas passar långa drinkar med is och kolsyra, som Mojito och Tom Collins. Höjden håller kvar bubblorna längre.","Ett glas på fot passar drinkar som serveras kalla utan is, som Martini och Daiquiri. Foten gör att handen inte värmer drycken.","## Kyl glaset först","En drink utan is håller sig bara kall så länge glaset gör det. Ställ glaset i kylen en stund, eller fyll det med is och vatten medan du blandar. Frysen är för hård mot tunt glas. Häll ut isen precis innan du serverar.","## Skaka eller röra?","Drinkar med juice, grädde eller ägg skakas, så att de blir kalla och luftiga. Drinkar med bara sprit och vermouth rörs, så att de förblir klara. En Negroni rörs, en Daiquiri skakas.","## Lagom är bäst","En klassisk cocktail är ofta bara 8 till 12 centiliter. Välj hellre ett litet glas som blir fullt än ett stort som ser halvtomt ut."],"glas-till-cocktails"],
  ["champagne","","Champagne, prosecco och cava: samma glas?","Ja, samma glas fungerar. Välj efter vad du vill få ut av vinet.",["Alla mousserande viner har det gemensamt att bubblorna och doften ska bevaras. Därför fungerar samma glas till champagne, prosecco, cava och crémant.","Ett tulpanformat glas är det säkraste valet. Kupan ger doften plats och den smalare mynningen håller kvar bubblorna.","En flöjt visar bubblorna bäst och passar till skålen. Ett vitvinsglas fungerar bra till lagrade viner med mycket doft.","## Vad skiljer dem åt?","Champagne och cava jäser en andra gång på flaskan, vilket ofta ger små bubblor och dofter av bröd och nötter. Prosecco jäser oftast i tank och är fruktigare och lättare. Därför kan en flöjt passa prosecco utmärkt, medan en lagrad champagne vinner på en bredare kupa.","## Kylan bevarar bubblorna","Servera vid 6 till 8 grader. Varmt bubbel skummar över och tappar kolsyran fort. En flaska blir kall på ungefär 20 minuter i is och vatten, eller tre timmar i kylskåpet.","Håll i korken och vrid flaskan, inte tvärtom. Då kommer korken ut med en suck i stället för en smäll, och du får behålla allt vin."],"glas-till-mousserande"],
  ["vin","","Vilket glas till vitt vin?","En mindre kupa håller vinet kallt och doften samlad.",["Vitt vin serveras kallt. Ett glas med mindre kupa än rödvinsglaset gör att vinet hinner drickas innan det blir varmt.","Friska och lätta viner, som Riesling och Sauvignon Blanc, passar i en smal kupa som samlar doften.","Fylliga viner som lagrats på ekfat, till exempel många Chardonnay, får mer plats i en bredare kupa. Håll i foten, så värmer handen inte vinet.","## Kallt, men inte iskallt","Ett kylskåp håller 4 till 6 grader, och det är för kallt för de flesta vita viner. Ta fram flaskan en kvart innan du häller upp. Friska viner är goda vid 8 till 10 grader, och fylliga vid 10 till 12.","## Behöver du ett eget glas för vitt?","Inte alltid. Dricker du mest vitt räcker ett vitvinsglas även till lätta röda viner. Dricker du mest rött kan du använda rödvinsglaset och hälla upp mindre åt gången, så att vinet inte hinner bli varmt.","Ett bra vitvinsglas fungerar dessutom till bubbel, cider och en alkoholfri dryck som ska kännas lite finare."],"glas-till-vitt-vin"],
  ["vin","","Vilket glas till rött vin?","Två former räcker: en hög och en bred.",["Rött vin behöver luft. En stor kupa ger vinet yta, och doften får plats ovanför.","Kraftiga viner med mycket strävhet, som Cabernet Sauvignon och Syrah, passar i en hög kupa med rakare sidor.","Lättare viner med mycket doft, som Pinot Noir, passar i en bred kupa med smalare mynning. Fyll till kupans bredaste punkt, inte högre.","## Snurra glaset","Håll foten mot bordet och rör glaset i små cirklar. Vinet får mer yta, och doften kliver fram. Lukta före och efter, så märker du varför kupan behöver plats ovanför vinet.","## Rumstemperatur är för varmt","Rådet om rumstemperatur kommer från en tid då rummen var kallare. Servera fylliga röda viner vid 16 till 18 grader och lätta vid 12 till 14. En kvart i kylskåpet före middagen räcker ofta.","Barolo och annan Nebbiolo är starka i strävheten men lätta i färgen. De trivs i samma breda kupa som Pinot Noir, gärna efter en stund i karaff."],"glas-till-rott-vin"],
@@ -723,27 +757,40 @@ const SETS=[
  {k:"langfrukost",name:"Långfrukosten",when:"Helg",img:"assets/l-kaffe.webp",lead:"Espresso, te och en stor kopp för den som vill ha mer. Dubbla väggar håller värmen.",guests:4,it:[["svavar","gäst"],["anga","gäst"],["kaffe","gäst"]]}
 ];
 /* Ett set visas bara när varje glas i det har sin form i sortimentet, annars stämmer inte texten */
-SETS.forEach(x=>{x.n=x.it.length;x.it=x.it.map(([id,n])=>[(slot(id)||{}).id,n]).filter(([id],i,L)=>id&&L.findIndex(y=>y[0]===id)===i)});
+/* Glas till flera platser på en gång, så att de hör ihop: serien som täcker flest av formerna och inte är bland de dyraste, annars samma märke och ungefär samma pris.
+   Finns exempelglaset kvar används det som det är */
+function samla(ids){
+  const K=ids.map(id=>{if(byId[id])return [byId[id]];const s=SLOT[id];if(!s)return [];const A=P.filter(p=>p.shape===s[1]),B=A.filter(p=>p.cat===s[0]);return B.length?B:A}),
+    fri=K.filter((L,i)=>!byId[ids[i]]).flat(),mitt=L=>L.length?L.map(per).sort((a,b)=>a-b)[L.length>>1]:0,M=mitt(P.filter(p=>p.cat!=="karaff")),ser=k=>P.filter(p=>p.series&&serK(p)===k&&p.cat!=="karaff"),med=k=>K.filter(L=>L.some(p=>inStock(p)&&p.series&&serK(p)===k)).length,topp=k=>Math.max(...fri.filter(p=>p.series&&serK(p)===k).map(p=>p.pop||0)),
+    k=[...new Set(fri.filter(p=>p.series&&inStock(p)).map(serK))].map(k=>{const d=Math.log2((mitt(ser(k))||M)/M);return [k,med(k)/K.length-(d>0?.3*d:-.15*d)+(topp(k)-5)*.06]}).sort((a,b)=>b[1]-a[1])[0],S=k?ser(k[0]):[],m=mitt(S),r=S[0],
+    /* Hur långt ett annat glas ligger från serien i pris. Samma märke får vara lite dyrare eller billigare */
+    bort=p=>r?(p.cat==="karaff"?0:Math.abs(Math.log2(per(p)/m)))-(r.brand&&p.brand===r.brand?.8:0):0;
+  return K.map(L=>[...L].sort((a,b)=>inStock(b)-inStock(a)||(r?sameSer(b,r)-sameSer(a,r)||bort(a)-bort(b):0)||(b.pop||0)-(a.pop||0))[0]||null)}
+const setIt=x=>samla(x.org.map(([id])=>id)).map((p,i)=>[p&&p.id,x.org[i][1]]).filter(([id],i,L)=>id&&L.findIndex(y=>y[0]===id)===i);
+SETS.forEach(x=>{x.org=x.it;x.n=x.it.length;x.it=setIt(x)});
 SETS.splice(0,SETS.length,...SETS.filter(x=>x.it.length===x.n));
-const setG={};SETS.forEach(x=>setG[x.k]=x.guests);
+/* När lagret har hämtats: ett glas som är slut byts mot ett likadant i lager, i seten och i den färdiga dukningen. Det kunden själv har valt eller fått i en länk rörs inte */
+function lagerVal(){SETS.forEach(x=>{const L=setIt(x);if(L.length===x.n)x.it=L});
+  if(!tableLinked){const f=bordStd;bordStd=bordVal();ROLES.forEach(r=>{if(T.pick[r[0]]===f[r[0]])T.pick[r[0]]=bordStd[r[0]]})}}
+const setG={};SETS.forEach(x=>setG[x.k]=isObj(VAL.set)&&+VAL.set[x.k]>0?gCl(VAL.set[x.k]):x.guests);
 function setLines(x,g){return x.it.map(([id,n])=>{const p=byId[id];if(!p)return null;const need=n==="gäst"?g:Math.ceil(g/6)*n;const packs=Math.ceil(need/p.pack);return {p,need,packs,sum:packs*p.price}}).filter(Boolean)}
 /* På mobil är listan över glasen hopfälld, så att sidan blir kortare. Bilderna i raden visar ändå vad som ingår. */
 const setOpenDefault=()=>!matchMedia("(max-width:640px)").matches;
 /* Setens bilder i tre bredder. -2200 finns för dem som visas störst (hela kortets höjd på dator med skarp skärm) */
 const setSrc=x=>{const b=x.img.replace(".webp","");return `src="${esc(x.img)}" srcset="${esc(b)}-800.webp 800w, ${esc(x.img)} ${/set-/.test(b)?1344:1600}w${/set-jul/.test(b)?"":`, ${esc(b)}-2200.webp 2200w`}" sizes="(max-width:900px) 100vw, 1100px"`};
 function setCard(x,big,open){
-  const g=setG[x.k],L=setLines(x,g),sum=L.reduce((a,l)=>a+l.sum,0);if(open==null)open=big||setOpenDefault();
+  const g=setG[x.k],L=setLines(x,g),slut=L.filter(l=>!inStock(l.p)),sum=L.reduce((a,l)=>a+(inStock(l.p)?l.sum:0),0);if(open==null)open=big||setOpenDefault();
   return `<article class="setc${big?" big":""}" data-set="${x.k}"><div class="setc-img"><img ${setSrc(x)} alt="" loading="lazy"><span class="mono">${esc(x.when)}</span></div>
   <div class="setc-b"><h3>${esc(x.name)}</h3><p>${esc(x.lead)}</p>
-  <details class="setc-d"${open?" open":""}><summary><span>Vad ingår</span><span class="setc-th" aria-hidden="true">${L.map(l=>`<img src="${img(l.p,true)}" alt="">`).join("")}</span></summary><ul class="setc-l">${L.map(l=>`<li><button type="button" data-open="${l.p.id}"><img src="${img(l.p,true)}" alt=""><span><b>${esc(l.p.name)}</b><small>${l.p.pack>1?`${l.packs} × ${esc(packTxt(l.p))}, ${l.packs*l.p.pack} glas${l.packs*l.p.pack>l.need?`, ${l.need} behövs`:""}`:`${l.need} st`}</small></span></button><span class="setc-p">${kr(l.sum)}</span></li>`).join("")}</ul></details>
+  <details class="setc-d"${open?" open":""}><summary><span>Vad ingår</span><span class="setc-th" aria-hidden="true">${L.map(l=>`<img src="${img(l.p,true)}" alt="">`).join("")}</span></summary><ul class="setc-l">${L.map(l=>`<li><button type="button" data-open="${l.p.id}"><img src="${img(l.p,true)}" alt=""><span><b>${esc(l.p.name)}</b><small>${l.p.pack>1?`${l.packs} × ${esc(packTxt(l.p))}, ${l.packs*l.p.pack} glas${l.packs*l.p.pack>l.need?`, ${l.need} behövs`:""}`:`${l.need} st`}</small></span></button><span class="setc-p">${inStock(l.p)?kr(l.sum):"Slut just nu"}</span></li>`).join("")}</ul></details>
   <div class="setc-g" role="group" aria-label="Antal gäster för ${esc(x.name)}"><span>Antal gäster</span><button type="button" data-sg="${x.k}~-1" aria-label="Färre gäster"${g<=2?" disabled":""}>−</button><output aria-live="polite">${g}</output><button type="button" data-sg="${x.k}~1" aria-label="Fler gäster"${g>=GMAX?" disabled":""}>+</button></div>
-  <div class="setc-sum"><div><b>${kr(sum)}</b><small>${kr(Math.round(sum/g))} per gäst</small></div>
-  <div class="setc-a"><button type="button" class="btn btn-primary" data-setbuy="${x.k}">Lägg hela setet i varukorgen</button>${x.season?`<button type="button" class="small-btn" data-settable="${x.k}">Öppna i dukningen</button>`:""}<button type="button" class="small-btn" data-setsave="${x.k}">Spara som lista</button></div></div></div></article>`;
+  ${slut.length&&sum?`<p class="note">${qn(slut.map(l=>esc(l.p.name)).join(" och "))} är slut just nu och räknas inte med.</p>`:""}<div class="setc-sum"><div>${sum?`<b>${kr(sum)}</b><small>${kr(Math.round(sum/g))} per gäst</small>`:"<b>Slut just nu</b>"}</div>
+  <div class="setc-a"><button type="button" class="btn btn-primary" data-setbuy="${x.k}"${sum?"":" disabled"}>${slut.length&&sum?"Lägg resten i varukorgen":"Lägg hela setet i varukorgen"}</button>${x.season?`<button type="button" class="small-btn" data-settable="${x.k}">Öppna i dukningen</button>`:""}<button type="button" class="small-btn" data-setsave="${x.k}">Spara som lista</button></div></div></div></article>`;
 }
 function renderSets(){$("#setList").innerHTML=SETS.map(x=>setCard(x)).join("")||`<p class="lead">Nya set är på väg. Duka själv så länge i Dukningsstudion.</p>`}
 document.addEventListener("click",e=>{
   const sg=e.target.closest("[data-sg]");
-  if(sg){const [k,d]=sg.dataset.sg.split("~");setG[k]=gCl(setG[k]+ +d);
+  if(sg){const [k,d]=sg.dataset.sg.split("~");setG[k]=gCl(setG[k]+ +d);valSpar("set",setG);
     const host=sg.closest("[data-set]").parentNode;
     $$(`[data-set="${k}"]`).forEach(c=>{const d=c.querySelector(".setc-d");c.outerHTML=setCard(SETS.find(x=>x.k===k),c.classList.contains("big"),d?d.open:null)});
     const card=host.querySelector(`[data-set="${k}"]`),f=card&&(card.querySelector(`[data-sg="${sg.dataset.sg}"]:not([disabled])`)||card.querySelector("[data-sg]:not([disabled])"));if(f)f.focus();return}
@@ -753,7 +800,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("[data-settable]");
   if(t){const x=SETS.find(s=>s.k===t.dataset.settable);applySeason(x.season);T.guests=gCl(setG[x.k]);T.on=new Set();const out=[];
     /* Varje glas får en egen plats: är första rollen upptagen tas nästa som glaset passar i */
-    x.it.forEach(([id])=>{const r=(ROLES.find(r=>r[2].includes(id)&&!T.on.has(r[0]))||[])[0];if(r){T.pick[r]=id;T.on.add(r)}else if(byId[id])out.push(byId[id].name)});
+    x.it.forEach(([id])=>{const r=(ROLES.find(r=>r[2].includes(id)&&!T.on.has(r[0]))||[])[0];if(r){T.pick[r]=id;T.on.add(r);if(r==="bubbel"&&tnMain(byId[id].drinks,"vitt"))T.vitt=true}else if(byId[id])out.push(byId[id].name)});
     T.why=[out.length?out.join(", ")+" fick inte plats i studion.":""].filter(Boolean).join(" ");
     pendingSeason=null;goto("dukning");renderTable();return}
   const v=e.target.closest("[data-setsave]");
@@ -799,6 +846,8 @@ function gameRounds(){
   ["glas","dryck",...gShuffle(["vol","hojd"]).slice(0,1),"dryck","glas"].forEach(k=>{const r=GQ[k](used)||GQ.glas(used)||GQ.dryck(used);if(r){r.key.forEach(x=>used.add(x));out.push(r)}});
   return out;
 }
+/* Räknas när alla filer är lästa */
+queueMicrotask(()=>{if(new Set(P.map(p=>p.shape)).size<6&&gameRounds().length<3)$$("[data-game]").forEach(b=>b.remove())});
 function gameBest(){try{return +localStorage.getItem(GAME_KEY)||0}catch(e){return 0}}
 function openGame(){
   const R=gameRounds();
