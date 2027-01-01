@@ -59,7 +59,11 @@ with sync_playwright() as p:
     ok(sorted(v) == sorted(f"Gäst {i}" for i in range(1, 9)) and v != [f"Gäst {i}" for i in range(1, 9)], "Blanda platserna ska byta ordning och behålla alla")
     pg.fill("#koT", "Nyår hos oss")
     pg.fill("#koM", "Löjrom på toast, champagne\nHjortfilé med rotfrukter, rött vin\nTorsk med vitvinssås\nChokladtryffel och kaffe\nNegroni")
-    g = dict(glasen(pg))
+    # Ordlistan ligger i prat.js och kan komma en stund efter sidan. Då fylls glasen i av sig själva
+    for _ in range(50):
+        g = dict(glasen(pg))
+        if all(g.values()): break
+        pg.wait_for_timeout(100)
     ok(g["Löjrom på toast, champagne"] == "#dcbc6c" and g["Hjortfilé med rotfrukter, rött vin"] == "#8a2435" and g["Chokladtryffel och kaffe"] == "#5b3521" and g["Negroni"] == "#b0392a", "rätt glas och färg: " + json.dumps(g, ensure_ascii=False))
     ok(g["Torsk med vitvinssås"] is None, "en sås är ingen dryck")
     ok("Nyår hos oss" in pg.inner_text("#koP .km"), "kvällens namn på menyn")
