@@ -265,7 +265,7 @@ function kbAnswer(t,raw,siteOnly){
 }
 function kbHtml(e,t){
   const txt=x=>typeof x==="function"?x(t):x;
-  let h=e.p.map(x=>`<p>${esc(txt(x))}</p>`).join("");
+  let h=e.p.map(txt).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join("");
   if(e.x)h+=e.x();
   if(e.n2)h+=`<p class="note">${esc(e.n2)}</p>`;
   /* Mat med en dryck i frågan ("pizza och öl"): glaset till just den drycken */
@@ -347,8 +347,8 @@ function smartAnswer(t,raw){
     else if(/morgon/.test(dag[1]))goal.setDate(goal.getDate()+1);else{const w=dag[1]==="helgen"?6:VDAG.indexOf(dag[1]);do goal.setDate(goal.getDate()+1);while(goal.getDay()!==w);if(/nästa vecka/.test(t)&&(goal-new Date())/864e5<(8-(new Date().getDay()||7)))goal.setDate(goal.getDate()+7)}
     /* Räknar med den längre leveranstiden, så att svaret håller. En vardag är inte en röd dag */
     let n=0;const d=new Date();d.setHours(0,0,0,0);while(d<goal){d.setDate(d.getDate()+1);if(workday(d))n++}
-    const m=stockFirst(P.filter(p=>cup(p)&&inStock(p)&&SUP[p.sup][1]<=n)).sort((a,b)=>b.pop-a.pop),nar=goal.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"});
-    return (m.length?`<p>Beställer du i dag hinner de här fram till ${nar}:</p>`+m.slice(0,3).map(p=>prodMini(p)).join(""):`<p>Nej, inget glas hinner säkert fram till ${nar}. Snabbast går det till ${deliveryDate(Math.min(...P.map(p=>SUP[p.sup][1])))}.</p>`)+`<p>Leveranstiden står på varje glas sida, under köpknappen.</p>[[v:<p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>|]]`}
+    const B=CH.hinn&&CH.hinn.length?CH.hinn:null,m=B?B.filter(p=>inStock(p)&&SUP[p.sup][1]<=n):stockFirst(P.filter(p=>cup(p)&&inStock(p)&&SUP[p.sup][1]<=n)).sort((a,b)=>b.pop-a.pop),nar=goal.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"});
+    return (m.length?`<p>Beställer du i dag hinner de här fram till ${nar}:</p>`+m.slice(0,3).map(p=>prodMini(p)).join(""):B?`<p>Nej, glasen vi pratar om hinner inte säkert fram till ${nar}. De är framme senast ${deliveryDate(Math.min(...B.map(p=>SUP[p.sup][1])))}.</p>`:`<p>Nej, inget glas hinner säkert fram till ${nar}. Snabbast går det till ${deliveryDate(Math.min(...P.map(p=>SUP[p.sup][1])))}.</p>`)+`<p>Leveranstiden står på varje glas sida, under köpknappen.</p>[[v:<p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>|]]`}
   const dr=dryck,lyx=/lyx|exklusiv|festlig|flott/.test(t),pris=/inte (?:för|så|alltför) dyr|prisvär|rimlig|överkomlig/.test(t);
   if(!dr&&(lyx||pris)&&!/\d{2,}|present|bröllop|frakt|leverans|förpackning|inslag|diska|tvätta|sköt|rengör|butik|kvalitet på/.test(t)){
     let m=P.filter(p=>cup(p)&&(!lyx||p.style.includes("lyx")));m.sort((a,b)=>pris?per(a)-per(b):b.pop-a.pop);m=stockFirst(m).slice(0,3);

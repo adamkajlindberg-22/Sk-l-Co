@@ -152,8 +152,8 @@ with sync_playwright() as p:
     pg.goto(B + "hitta/", wait_until="networkidle"); pg.wait_for_timeout(500)
     pg.evaluate("document.querySelector('[data-ask]').click()"); pg.wait_for_timeout(500)
     for q, must, never in SV:
-        # Samtalet minns drycken sedan version 48. De här två provas som första fråga
-        if q in ("Vi blir femtio gäster", "vi blir fyra personer på lördag, vad behövs?"):
+        # Samtalet minns drycken sedan version 48. De här provas som första fråga
+        if q in ("Vi blir femtio gäster", "vi blir fyra personer på lördag, vad behövs?", "blåbärssoppa"):
             pg.evaluate("sessionStorage.setItem('skal-nudge','1')"); pg.reload(); pg.wait_for_timeout(700); pg.evaluate("document.querySelector('#concBtn').click()"); pg.wait_for_timeout(300)
         a = ask(pg, q)
         for m in must:
@@ -233,6 +233,9 @@ with sync_playwright() as p:
     e.goto(B + "hitta/", wait_until="networkidle"); e.wait_for_timeout(700)
     e.evaluate("document.querySelector('[data-ask]').click()"); e.wait_for_timeout(500)
     for q, must in EN:
+        # Mitt i ett samtal gäller frågan glasen man pratar om. Den allmänna frågan provas därför som första fråga
+        if q == "How many glasses in a pack?":
+            e.reload(); e.wait_for_timeout(900); e.evaluate("document.querySelector('#concBtn').click()"); e.wait_for_timeout(300)
         a = ask(e, q)
         for m in must:
             check(m.lower() in a.lower(), f"engelska: '{q}' ska nämna '{m}', svarade: {a[:160]}")

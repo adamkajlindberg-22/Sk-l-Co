@@ -212,7 +212,7 @@ const AVS=[
  ["inslag","Kan ni slå in glasen?",()=>serviceAnswer("presentinslagning"),"kan ni slå in den som present|finns det presentpapper|kan jag få dem inslagna|har ni fin presentförpackning|do you gift wrap|can you wrap it as a present"],
  ["presentkort","Har ni presentkort?",KBS("presentkort"),"har ni presentkort|kan man köpa ett gåvokort|do you have gift cards|can i buy a voucher"],
  ["radera","Hur tar jag bort mitt konto?",KBS("radera mitt konto"),"ta bort mitt konto|hur avslutar jag kontot|radera alla mina uppgifter|how do i delete my account|remove all my data"],
- ["losen","Jag har glömt lösenordet",ANS("glömt lösenord"),"hur gör jag för att komma in på mitt konto jag har glömt lösen|kan inte logga in|återställa lösenordet|i forgot my password|i can't log in to my account"],
+ ["losen","Jag har glömt lösenordet",ANS("glömt lösenord"),"hur gör jag för att komma in på mitt konto jag har glömt lösen|jag kommer inte in på mitt konto|inloggningen fungerar inte|det går inte att logga in|kan inte logga in|återställa lösenordet|i forgot my password|i can't log in to my account"],
  ["kvitto","Var är mitt kvitto?",ANS("får man kvitto"),"får man kvitto med posten eller hur funkar det|var hittar jag kvittot|jag behöver kvittot till försäkringen|where can i find my receipt|do i get a receipt"],
  ["appen","Finns ni som app?",KBS("finns appen"),"finns appen på app store|kan man ladda ner er app|har ni en app till iphone|is there an app|can i download your app"],
  ["uppgifter","Vad händer med mina uppgifter?",KBS("personuppgifter"),"vad händer med mina uppgifter|säljer ni mina personuppgifter vidare|hur hanterar ni gdpr|vad sparar ni om mig|what do you do with my data|do you sell my personal information"],

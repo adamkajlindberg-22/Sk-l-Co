@@ -85,8 +85,8 @@ function billigtBord(b){
   const K=b.keys.map(k=>poolOf([k]).filter(p=>inStock(p)&&(k==="karaff"||p.cat!=="karaff")&&(p.drinks.includes(k)||p.cat===k||p.cat==="vin"&&["rott","vitt","vin"].includes(k))).sort((x,y)=>packsFor(x,b.n)*x.price-packsFor(y,b.n)*y.price).slice(0,5));
   if(K.some(L=>!L.length))return null;let best=null;const ga=(i,val)=>{if(i===K.length){const S=[...new Set(val)],s=S.reduce((n,p)=>n+packsFor(p,b.n)*p.price,0);if(!best||s<best.s)best={s,val:val.slice()};return}K[i].forEach(p=>{val.push(p);ga(i+1,val);val.pop()})};ga(0,[]);
   const m=new Map();b.keys.forEach((k,i)=>m.set(best.val[i],[...(m.get(best.val[i])||[]),k]));return {keys:b.keys.slice(),n:b.n,par:[...m].map(([p,k])=>[p.id,k]),s:best.s}}
-const KOSTF=/^(?:(?:hur mycket|vad|how much|what)(?:'s)?(?: (?:kostar|kosta|blir|är|landar|is|are|does|would|will|that|it|be|cost|come to|vi|på|det|the|total|price|summan|totalen|allt|alla|alltihop|allihop|tillsammans|ihop|totalt|sammanlagt|hela|slutsumman|everything|together|in|altogether|all|for|för|med|då|dom|de|dem|them|they|these|those|nu|now))+|summan?|totalt|totalen|(?:the )?total)$/,
-  ALLTF=/allt|alla|ihop|tillsammans|total|summa|sammanlagt|everything|together/;
+const KOSTF=/^(?:(?:hur mycket|vad|how much|what)(?:'s)?(?: (?:kostar|kosta|blir|är|landar|is|are|does|would|will|that|it|be|cost|come to|vi|på|det|the|total|price|summan|totalen|allt|alla|alltihop|allihop|tillsammans|ihop|totalt|sammanlagt|hela|slutsumman|kalaset|rasket|klabbet|köpet|beställningen|everything|together|in|altogether|all|for|för|med|då|dom|de|dem|them|they|these|those|nu|now))+|summan?|totalt|totalen|(?:the )?total)$/,
+  ALLTF=/allt|alla|hela|(?:^| )all(?= |$)|ihop|tillsammans|total|summa|sammanlagt|everything|together/;
 const SKILL=[[/billigast|cheapest/,(a,b)=>a.price-b.price,p=>`${packTxt(p)}, ${kr(p.price)}`],[/dyrast|most expensive/,(a,b)=>b.price-a.price,p=>`${packTxt(p)}, ${kr(p.price)}`],[/störst|rymmer mest|biggest|largest|holds the most/,(a,b)=>b.vol-a.vol,p=>`Rymmer ${cl(p.vol)}`],[/minst|smallest/,(a,b)=>a.vol-b.vol,p=>`Rymmer ${cl(p.vol)}`],[/högst|tallest/,(a,b)=>b.h-a.h,p=>`${cm(p.h)} hög`],[/lägst|shortest/,(a,b)=>a.h-b.h,p=>`${cm(p.h)} hög`]];
 
 /* ---------- Raka svar på vanliga frågor som förr gled förbi ----------
@@ -99,7 +99,7 @@ function forstaSkap(bud){let s=0;const par=[];[["vin",["vin"]],["vatten",["vatte
 function enkelt(t,raw,o,N,ks,pris){
   const b=t+" "+String(raw).toLowerCase(),unik=!N.length&&o.rad.filter(x=>x.L).length===1&&o.rad.find(x=>x.L).L.length===1?o.rad.find(x=>x.L).L[0]:null,p1=N.length===1?N[0]:unik,shown=CH.ids.map(i=>byId[i]).filter(Boolean);
   /* Ryms glaset i skåpet? */
-  {const m=b.match(/(\d{1,3}(?:[.,]\d)?) ?(?:cm|centimeter|centimetre)/);if(p1&&m&&/ryms|plats|passar|går|får|fits?|room/.test(b)){const v=+m[1].replace(",","."),bred=/bre[dt]|djup|wide|deep/.test(b)&&!/hög|tall|high/.test(b),mat=bred?p1.d:p1.h,ok=mat<=v;
+  {const m=b.match(/(\d{1,3}(?:[.,]\d)?) ?(?:cm|centimeter|centimetre)/);if(p1&&m&&/ryms|plats|passar|går|får|fits?|room|har bara|skåp|hylla|only have|shelf|cupboard/.test(b)){const v=+m[1].replace(",","."),bred=/bre[dt]|djup|wide|deep/.test(b)&&!/hög|tall|high/.test(b),mat=bred?p1.d:p1.h,ok=mat<=v;
     return `<p><b>${esc(p1.name)}</b><br><span>${bred?`${cm(mat)} bred`:`${cm(mat)} hög`}</span></p>`+FP(ok?(v-mat<1?"Ja, men det är trångt. Mät hyllan en gång till innan du köper.":"Ja, det får plats."):"Nej, det får inte plats.")+minis([p1],CH.cnt)+`[[v:<p class="note">Måtten är exempel i visningsversionen.</p>|]]`}}
   /* Öl på 33 cl i ölglaset */
   {const m=b.match(/(?:^|\s)(\d{2,3})(?: ?cl|:an?|an)(?= |$|[?.,!])/);if(unik&&m&&/ryms|plats|rymmer|går|får|fits?|hold/.test(b))return rymSvar(+m[1],unik)}
@@ -113,9 +113,9 @@ function enkelt(t,raw,o,N,ks,pris){
   if(/ångra|retur|lämna tillbaka|skicka tillbaka|return|send (?:it|them) back/.test(b)&&/(?:har |redan |already )(?:\S+ )?(?:disk|använ|öppna|prova|druck|wash|used|opened)|diskat|använt|öppnat|packat upp|washed|used (?:it|them|the)|opened/.test(b)&&!/grav/.test(b))return FP("Ja. Du har 14 dagars ångerrätt enligt lag, även när du har öppnat paketet och provat glasen.","Har de använts mer än vad som behövs för att pröva dem kan vi göra ett avdrag för värdeminskningen.")+lnk("villkor/","Läs om ångerrätten","l-anger");
   if(/(?:när|snart|nästa|next|when).{0,24}(?:(?:^|\s)rea(?![a-zåäö])|(?:^|\s)sale(?![a-z])|utförsäljning|black ?friday|mellandagsrea)|(?:^|\s)rea(?:n)? .{0,16}(?:när|snart)/.test(b))return FP("Nästa rea är inte bestämd. Det som är nedsatt just nu ligger under Erbjudanden.")+lnk("handla/erbjudanden/","Se erbjudanden");
   /* Glaset som gick sönder hemma, när man vill ha ett nytt */
-  {const sond=/tappa[td]|(?:gick|gått|slog|slagit) sönder|krossa[td]|har sönder|i golvet|sprack(?![a-zåäö])|broke(?:n)?(?![a-z])|smashed|dropped/.test(b),nytt=/(?:köpa|beställa|få|ersätta|byta ut|buy|order|get|replace)\S*.{0,24}(?:ny(?:tt|a)?|löst?|ett(?: enda)?(?= |$|\?)|till(?= |$|\?)|ensamt|single|one|another|replacement|new)|replacement|ersättning/.test(b);
+  {const sond=/tappa[td]|(?:gick|gått|slog|slagit) sönder|krossa[td]|har sönder|i golvet|sprack(?![a-zåäö])|broke(?:n)?(?![a-z])|smashed|dropped/.test(b),nytt=/(?:köpa?|beställa?|få|ersätta|byta ut|buy|order|get|replace)\S*.{0,24}(?:ny(?:tt|a)?|löst?|ett(?: enda)?(?= |$|\?)|till(?= |$|\?)|ensamt|single|one|another|replacement|new)|replacement|ersättning/.test(b);
     if(nytt&&(sond||CH.tur-(CH.sond||-9)<3)&&!/paket|leverans|frakt|kom fram|arriv|deliver/.test(b)){
-      const g=p1||(CH.tur-(CH.sond||-9)<4&&!N.length&&!o.rad.some(x=>x.L)?byId[CH.focus]:null);
+      const g=p1||(CH.tur-(CH.sond||-9)<4&&!N.length&&!o.rad.some(x=>x.L)?byId[CH.focus]||byId[CH.sondId]:null);
       if(g)return FP(g.pack>1?`${esc(g.name)} säljs i ${g.pack}-pack och kostar ${kr(g.price)}. Ett ensamt glas går inte att köpa.`:`Ja. ${esc(g.name)} säljs styckvis och kostar ${kr(g.price)}.`)+minis([g]);
       return FP("Glasen säljs i förpackningar. Skriv vilket glas det var, så säger jag vad det kostar.","Har du det i Mitt glasskåp trycker du på det och väljer Ett gick sönder.")+lnk("glasskap/","Öppna Mitt glasskåp")}}
   if(/spr(?:ack|ucki)|cracked|gick sönder/.test(b)&&/varmt|hett|kokande|(?:^|\s)te(?:et)?(?![a-zåäö])|kaffe|glögg|hot |boiling|tea|coffee/.test(b)&&!/undvik|varför|hur|how|avoid/.test(b)){const L=stockFirst(P.filter(p=>p.cat==="te"||p.props.includes("dubbelvaggat"))).slice(0,2);return FP("Ett vanligt dricksglas kan spricka när det blir varmt fort. Sluta använda glaset och slå in det i papper.","Var det ett glas som är gjort för varm dryck ska det klara det. Då kan du reklamera.")+minis(L)+lnk("villkor/","Läs om reklamation","l-reklamation")}
@@ -159,7 +159,7 @@ function trad(t,raw){
     const x=o.rad[0],iK=p=>cart.some(l=>l.id===p.id),egna=[...new Set(cart.map(l=>byId[l.id]).filter(Boolean))];
     let T=null;const allaR=o.rad.filter(y=>y.L||y.dryck);
     if(allaR.length)T=[...new Set(allaR.flatMap(y=>y.L?y.L.filter(iK):egna.filter(p=>p.cat===y.dryck||p.drinks[0]===y.dryck||y.dryck==="vin"&&p.cat==="vin"||p.drinks.includes(y.dryck)&&!egna.some(q=>q!==p&&(q.cat===y.dryck||q.drinks[0]===y.dryck)))))];
-    else if(x.ref==="ord"||x.ref==="sup"){const Q=CH.put&&CH.put.L.filter(iK).length?CH.put.L.filter(iK):egna,i=/första|first/.test(x.ord)?0:/andra|second/.test(x.ord)?1:/tredje|third/.test(x.ord)?2:/sista|last/.test(x.ord)?Q.length-1:-1;
+    else if(x.ref==="ord"||x.ref==="sup"){const Q=CH.put&&CH.put.L.filter(iK).length>1?CH.put.L.filter(iK):egna,i=/första|first/.test(x.ord)?0:/andra|second/.test(x.ord)?1:/tredje|third/.test(x.ord)?2:/sista|last/.test(x.ord)?Q.length-1:-1;
       T=x.ref==="ord"?[Q[i]].filter(Boolean):[[...Q].sort((p,q)=>/billig|cheap/.test(x.ord)?p.price-q.price:/dyr|expens/.test(x.ord)?q.price-p.price:/st[öo]r|big|larg/.test(x.ord)?q.vol-p.vol:p.vol-q.vol)[0]].filter(Boolean)}
     if(T&&T.length){CH.kop=CH.tur;CH.bort=CH.tur;const k=x.n||x.en&&x.pk?x.n||1:0;
       if(k&&T.length===1){let q=x.pk||T[0].pack===1?k:Math.ceil(k/T[0].pack);for(const l of [...cart].reverse()){if(!q)break;if(l.id!==T[0].id)continue;const d=Math.min(q,l.q);l.q-=d;q-=d}track("remove_from_cart",{items:[itemOf(T[0],k)]});cart=cart.filter(l=>l.q>0)}
@@ -174,7 +174,7 @@ function trad(t,raw){
   if(CH.ask&&has&&lugn&&!o.rad.some(x=>x.L||/^(?:ord|sup|bada|allt|de2)$/.test(x.ref))&&(o.har("rätt")||o.har("byt")||o.har("nej")||o.tok.length<=3&&!o.har("kop"))){const y=o.rad.find(x=>x.n)||o.svans;
     if(y.n){CH.ask=y.pk||CH.ask.packs&&!y.gl?{packs:y.n}:{glas:y.n};CH.kop=CH.tur;return `<p>Vilket av dem?</p>`+valRader(shown,CH.ask)}}
   /* "Ändra till en" när det redan är det minsta som går att köpa */
-  if(CH.put&&CH.put.L.length===1&&lugn&&(o.har("byt")||o.har("bara")||o.har("rätt"))&&!glasR.length){const y=o.rad.find(x=>x.n||x.en)||o.svans,p=CH.put.L[0];
+  if(CH.put&&CH.put.L.length===1&&lugn&&(o.har("byt")||o.har("bara")||o.har("rätt"))&&!glasR.length&&!o.rad.some(x=>x.dryck)){const y=o.rad.find(x=>x.n||x.en)||o.svans,p=CH.put.L[0];
     if((y.en||y.n===1)&&!y.pk&&p.pack>1&&CH.put.Q[0]===1)return FP("Glasen säljs i förpackningar, så en förpackning är det minsta du kan köpa.")+korgSvar()}
   /* 4. Byt glas: "nej vänta, jag vill ha coupe istället", "byt till flöjter" */
   if(lugn&&!pris&&glasR.length&&(o.har("byt")||/istället|i stället|instead|hellre|rather/.test(o.s))&&(CH.put||CH.ask)&&!o.fraga){
@@ -210,9 +210,11 @@ function trad(t,raw){
   /* 7. Summan: det som ligger i varukorgen, annars det kunden har bett om */
   if(KOSTF.test(s)&&/kosta|blir|landar|summa|total|cost|price|much/.test(s)&&!N.length&&!/per glas|styck|frakt/.test(t)){const allt=ALLTF.test(s);
     if(CH.put&&nyss&&cart.length&&(allt||!/(?:^| )(?:de|dom|they|these|those)(?= |$)/.test(s)))return korgSvar();
-    if(CH.ask&&(CH.ask.glas||CH.ask.packs)&&shown.length>1){CH.hall=CH.ids[0];return FP("Det beror på vilket du väljer:")+valRader(shown,CH.ask)}
+    if(CH.ask&&shown.length>1){CH.hall=CH.ids[0];return FP("Det beror på vilket du väljer:")+valRader(shown,CH.ask)}
     if(allt&&!b&&(CH.vill||[]).length>1)return bordSumma(villB());
+    if(allt&&b&&b.par.length>1)return bordSumma(b);
     if(!b&&(CH.vill||[]).length===1&&(allt||fok&&CH.vill[0].id===fok.id)&&(CH.vill[0].packs>1||CH.vill[0].glas>1))return bordSumma(villB());
+    if(!b&&allt&&fok&&CH.cnt>1&&!cart.length)return bordSumma({par:[[fok.id]],n:CH.cnt});
     if(CH.tur-(CH.frakt||-9)<2&&!cart.length&&/(?:^| )(?:det|it|that)(?= |$)/.test(s))return serviceAnswer("vad kostar frakten");
     if(!allt&&!b&&has&&CH.cnt>1&&!fok){CH.hall=CH.ids[0];return shown.slice(0,3).map(p=>`<p><b>${esc(p.name)}</b><br><span>${packsFor(p,CH.cnt)} × ${packTxt(p)}</span>, <span>${kr(packsFor(p,CH.cnt)*p.price)}</span></p>`).join("")+`<p class="note">Räknat för ${CH.cnt} personer. Frakten tillkommer.</p>`}
     if(!allt&&!b&&has&&/how much/.test(s)&&!CH.cnt)return prisRader(fok?[fok]:shown)}
@@ -299,6 +301,6 @@ function tradMinns(t,raw,h,ids,N){const s0=renT(String(raw).toLowerCase()),n=ant
   if(CH.ask||CH.putNy||/Varukorgen är tom|varukorgen/.test(h)&&/borttag|ligger/.test(h))CH.kop=CH.tur;
   if(/skillnad|skiljer|jämför|difference|compare/.test(t+" "+s0))CH.jmf=CH.tur;
   if(/frakt|leverans|levere|hinner|fram till|shipping|deliver/.test(t+" "+s0))CH.frakt=CH.tur;
-  if(/sönder|krossa|tappa[td]|sprack|sprucki|broke|broken|smashed|dropped/.test(t+" "+s0))CH.sond=CH.tur;
+  if(/sönder|krossa|tappa[td]|sprack|sprucki|broke|broken|smashed|dropped/.test(t+" "+s0)){CH.sond=CH.tur;const x=o.rad.find(y=>y.L&&y.L.length===1);CH.sondId=N.length===1?N[0].id:x?x.L[0].id:""}
   CH.fakta=N.length&&factOf(t)?t:N.length&&CH.fakta&&/^(?:och|men|and|what about|how about)/.test(s0)?CH.fakta:null;
   CH.glad=/färg|colou?r/.test(t+" "+s0)?1:ids.length&&!CH.farg&&!/färg/.test(h)?0:CH.glad}

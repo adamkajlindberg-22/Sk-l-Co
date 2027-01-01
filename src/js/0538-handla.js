@@ -30,7 +30,11 @@ function bordSumma(b){const L=bordL(b);
   return L.map(p=>`<p><b>${esc(p.name)}</b><br><span>${bordQ(b,p)} × ${packTxt(p)}</span>, <span>${kr(bordQ(b,p)*p.price)}</span></p>`).join("")+`<p style="margin-top:10px">Tillsammans: <b>${kr(L.reduce((n,p)=>n+bordQ(b,p)*p.price,0))}</b></p>`+(b.pk?`<p class="note">Frakten tillkommer.</p>`:b.n?`<p class="note">Räknat för ${b.n} personer. Frakten tillkommer.</p>`:`<p class="note">En förpackning av varje. Frakten tillkommer.</p>`)+overTak(L,b.pk?0:b.n)}
 function bordOm(keys,n,b){if(keys.length>1)return manyDrinks(n?n+" gäster":"",keys);
   /* En dryck kvar: samma glas som nyss stod på listan, inte nya förslag */
-  const x=b&&b.par.find(([,k])=>(k||[]).includes(keys[0])),p=x&&byId[x[0]];return p?FP("Då är det här glaset kvar:")+minis([p],n):answer(compose(keys,{cnt:n}))}
+  /* Delade drycken glas med en annan tar vi det som är gjort för den, om det inte kostar mer */
+  const x=b&&b.par.find(([,k])=>(k||[]).includes(keys[0])),p0=x&&byId[x[0]],eg=p0&&x[1].length>1?poolOf(keys).filter(q=>inStock(q)&&tnMain(q.drinks,keys[0])&&packsFor(q,n)*q.price<=packsFor(p0,n)*p0.price).sort((a,c)=>packsFor(a,n)*a.price-packsFor(c,n)*c.price)[0]:null,p=eg||p0;
+  /* Det som hoppades över får aldrig följa med när kunden sedan säger "lägg i resten" */
+  if(b&&CH.bord===b)CH.bord=null;
+  return p?FP("Då är det här glaset kvar:")+minis([p],n):answer(compose(keys,{cnt:n}))}
 function kopBord(b){const per={};bordL(b).forEach(p=>{per[p.id]={packs:Math.min(QMAX,bordQ(b,p))}});return putCart(bordL(b),{per})+overTak(bordL(b),b.pk?0:b.n)}
 /* "Något liknande som tål maskin" */
 function likaSvar(p,t){
@@ -135,8 +139,8 @@ function kopSamtal(t,raw){
     if(CH.ask&&!n&&!pk)Object.assign(c,CH.ask);
     /* Allt kunden håller på att köpa */
     if((allt||varje||bada)&&CH.val.length>1)return putCart(CH.val.map(i=>byId[i]).filter(Boolean),c);
-    if((allt||varje||bada&&b.par.length===2||!fok&&CH.allt)&&b&&!n)return varje?putCart(bordL(b),{...c,packs:1}):kopBord(b);
-    if((allt||varje||bada&&b.par.length===2)&&b)return putCart(bordL(b),c);
+    if((allt||varje||bada&&b&&b.par.length===2||!fok&&CH.allt)&&b&&!n)return varje?putCart(bordL(b),{...c,packs:1}):kopBord(b);
+    if(b&&(allt||varje||bada&&b.par.length===2))return putCart(bordL(b),c);
     if(!has&&varje)return null;
     if(!has)return /korg/.test(s)||/^(?:köp|köpa|beställ|lägg)/.test(s)||n||pk?`<p>Vilket glas vill du lägga i varukorgen? Skriv namnet, eller berätta vad du ska dricka.</p>`:null;
     /* "Ok, beställ" när glaset redan ligger i varukorgen: visa den, köp inte en gång till */
