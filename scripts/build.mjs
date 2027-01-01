@@ -7,8 +7,10 @@ if (B.lanserad) {
   const h = hinder();
   if (h.length) { console.error("Butiken kan inte öppnas än (\"lanserad\": true i butik.json):\n" + h.map(x => "- " + x.namn + ". " + x.gor).join("\n")); process.exit(1); }
 }
-const parts = ["01-core.js", "02-pages.js", "025-glas.js", "03-product.js", "04-tools.js", "041-verktyg.js", "042-3d.js", "043-drinkar.js", "044-hemma.js", "0445-kort.js", "0446-skal.js", "045-legal.js", "046-auth.js","047-tillsammans.js","048-delat.js", "049-shopify.js", "050-skap.js", "05-account.js", "052-kunskap.js", "053-samtal.js", "0535-fraga.js", "0536-marke.js", "0537-avsikt.js", "0538-handla.js", "0539-trad.js","05395-grund.js", "054-vardag.js", "055-lux.js", "056-motion.js", "057-app.js", "06-i18n.js"];
-let out = parts.map(p => fyll(readFileSync(new URL(`../src/js/${p}`, import.meta.url), "utf8"), "src/js/" + p)).join("");
+const parts = ["01-core.js", "02-pages.js", "025-glas.js", "03-product.js", "04-tools.js", "041-verktyg.js", "042-3d.js", "0425-prat.js", "043-drinkar.js", "044-hemma.js", "0445-kort.js", "0446-skal.js", "045-legal.js", "046-auth.js","047-tillsammans.js","048-delat.js", "049-shopify.js", "050-skap.js", "05-account.js", "0515-svar.js", "052-kunskap.js", "053-samtal.js", "0535-fraga.js", "0536-marke.js", "0537-avsikt.js", "0538-handla.js", "0539-trad.js","05395-grund.js","05397-vidare.js", "054-vardag.js", "055-lux.js", "056-motion.js", "057-app.js", "06-i18n.js"];
+// Det som förstår frågor i chatten och sökrutan. Läggs i en egen fil, prat.js, som hämtas när sidan har visats (src/js/0425-prat.js)
+const PRAT = ["0515-svar.js", "052-kunskap.js", "053-samtal.js", "0535-fraga.js", "0536-marke.js", "0537-avsikt.js", "0538-handla.js", "0539-trad.js", "05395-grund.js", "05397-vidare.js", "054-vardag.js"], M1 = "/*§PRAT*/", M2 = "/*§SLUT*/";
+let out = parts.map(p => (p === PRAT[0] ? M1 : "") + fyll(readFileSync(new URL(`../src/js/${p}`, import.meta.url), "utf8"), "src/js/" + p) + (p === PRAT[PRAT.length - 1] ? M2 : "")).join("");
 // Alla filer delar samma rum. Två funktioner med samma namn betyder att den första tyst slutar fungera, så då stannar bygget.
 {
   const n = {}; for (const m of out.matchAll(/^(?:async )?function ([\w$]+)/gm)) n[m[1]] = (n[m[1]] || 0) + 1;
@@ -35,9 +37,31 @@ if (existsSync(dict)) out = out.replace("i18n-en.json?v=1", "i18n-en.json?v=" + 
 const d3 = new URL("../docs/assets/bord3d.js", import.meta.url);
 if (existsSync(d3)) out = out.replace("bord3d.js?v=1", "bord3d.js?v=" + createHash("md5").update(readFileSync(d3)).digest("hex").slice(0, 8));
 // Filen krymps med esbuild (npm install). Finns det inte byggs samma sajt, bara med en större fil.
-let min = out;
-try { min = (await import("esbuild")).transformSync(out, { minify: true, charset: "utf8", target: "es2020" }).code; }
-catch (e) { console.log("esbuild saknas: site.js krymps inte. Kör npm install före publicering."); }
+const TOPP = '"use strict";\n', md5 = s => createHash("md5").update(s).digest("hex").slice(0, 8);
+let min, vprat = "", krymp = null, acorn = null;
+const hel = out = out.replace(TOPP, TOPP + 'const pratK=null,pratTa=null,PRATV="";\n');
+try { krymp = (await import("esbuild")).transformSync; acorn = await import("acorn"); } catch (e) { console.log("esbuild eller acorn saknas: allt läggs i en enda stor site.js. Kör npm install före publicering."); }
+if (krymp && acorn) {
+  // Delarna är skrivna som en enda fil. Här räknas det ut vilka namn som behövs på andra sidan, så att ingen lista måste skötas för hand.
+  const i = hel.indexOf(M1), j = hel.indexOf(M2), del = hel.slice(i, j), karna = hel.slice(0, i) + hel.slice(j + M2.length), OPT = { ecmaVersion: 2022, sourceType: "script" };
+  const namn = L => { const n = new Map(); for (const s of L) { if (s.type === "FunctionDeclaration" || s.type === "ClassDeclaration") n.set(s.id.name, "const"); if (s.type === "VariableDeclaration") for (const d of s.declarations) for (const x of hamta(d.id)) n.set(x, s.kind); } return n; };
+  const hamta = p => p.type === "Identifier" ? [p.name] : p.type === "ArrayPattern" ? p.elements.filter(Boolean).flatMap(hamta) : p.type === "ObjectPattern" ? p.properties.flatMap(x => hamta(x.value || x.argument)) : p.type === "AssignmentPattern" ? hamta(p.left) : hamta(p.argument);
+  const ord = s => new Set([...acorn.tokenizer(s, OPT)].filter(t => t.type.label === "name").map(t => t.value));
+  const A = acorn.parse(karna, OPT).body.find(s => s.type === "ExpressionStatement" && s.expression.type === "CallExpression");
+  const nk = namn(A.expression.callee.body.body), np = namn(acorn.parse(del, OPT).body), ok = ord(karna), op = ord(del);
+  const ut = [...np].filter(([n]) => ok.has(n)), inn = [...nk].filter(([n]) => op.has(n) && !np.has(n)), fast = inn.filter(x => x[1] === "const").map(x => x[0]), ror = inn.filter(x => x[1] !== "const").map(x => x[0]);
+  const fel = ut.filter(x => x[1] !== "const").map(x => x[0]);
+  if (fel.length) { console.error("De här ändras i chattens del men används i resten av sajten, och det går inte över två filer: " + fel.join(", ")); process.exit(1); }
+  const V = md5(hel), U = ut.map(x => x[0]).join(",");
+  // Det som ändras under besöket (varukorgen, glasskåpet) läses och skrivs genom K, så att båda delarna alltid ser samma sak
+  const pratet = `export const v="${V}";export default function(K){"use strict";const{${fast.join(",")}}=K;\n${del}\nreturn{${U}}}`;
+  const p = krymp(pratet, { minify: true, charset: "utf8", target: "es2020", define: Object.fromEntries(ror.map(n => [n, "K." + n])) }).code;
+  writeFileSync(new URL("../docs/assets/prat.js", import.meta.url), p);
+  vprat = "assets/prat.js?v=" + md5(p);
+  const k = karna.replace('const pratK=null,pratTa=null,PRATV="";', () => `let ${U};const pratK=()=>({${fast.join(",")},${ror.map(n => `get ${n}(){return ${n}},set ${n}(x){${n}=x}`).join(",")}}),pratTa=o=>{({${U}}=o)},PRATV="${V}";`).replace("assets/prat.js?v=1", vprat);
+  min = krymp(k, { minify: true, charset: "utf8", target: "es2020" }).code;
+  console.log(`docs/assets/prat.js byggd (${(p.length / 1024).toFixed(0)} kB, ${fast.length + ror.length} namn in, ${ut.length} ut, ändras: ${ror.join(" ")})`);
+} else min = krymp ? krymp(out, { minify: true, charset: "utf8", target: "es2020" }).code : out;
 writeFileSync(new URL("../docs/assets/site.js", import.meta.url), min);
 // Den läsbara filen, för testerna som byter ut en rad i koden. Publiceras inte.
 mkdirSync(new URL("../tests/out/", import.meta.url), { recursive: true });
@@ -57,7 +81,7 @@ console.log(`docs/assets/site.js byggd (${(min.length / 1024).toFixed(0)} kB)`);
   const html = readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
   const css = readFileSync(new URL("../docs/assets/site.css", import.meta.url));
   const pick = re => (html.match(re) || [, null])[1];
-  const pre = ["./", "site.webmanifest", pick(/href="(assets\/site\.css[^"]*)"/), pick(/src="(assets\/site\.js[^"]*)"/),
+  const pre = ["./", "site.webmanifest", pick(/href="(assets\/site\.css[^"]*)"/), pick(/src="(assets\/site\.js[^"]*)"/), vprat,
     pick(/href="(assets\/favicon\.svg[^"]*)"/), "assets/icon-192.png",
     // Korten som visas först. Resten sparas när de har visats, annars hämtar första besöket hela sortimentet
     ...[...glas].sort((a, b) => b.pop - a.pop).slice(0, 24).map(p => `p-${p.img}-640.webp`).filter((n, i, L) => L.indexOf(n) === i && existsSync(new URL("../docs/assets/" + n, import.meta.url))).map(n => "assets/" + n)].filter(Boolean);

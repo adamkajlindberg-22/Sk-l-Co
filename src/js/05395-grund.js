@@ -47,6 +47,7 @@ function egenF(b){
   const varm=p=>p.drinks.some(d=>d==="kaffe"||d==="te");
   if(/mikro|micro|micra|mikra|(?:^|\s)ugn|oven/.test(b))return [()=>"Om det tål ugn eller mikro står inte i produktdatan än, så jag vill inte gissa. Vanliga dricksglas är inte gjorda för det."];
   if(/kokande|kokhet|hett vatten|varm\S* (?:dryck|kaffe|te|choklad|vatten)|(?:tål|klarar|håller för|funkar med|ha) (?:\S+ ){0,2}(?:värme|varmt|hett)(?![a-zåäö])|boiling|hot (?:water|drinks?|coffee|tea|stuff)/.test(b))return [p=>varm(p)?"Ja, det är gjort för varm dryck.":"Nej, det är inte gjort för varm dryck och kan spricka."];
+  if(/dubbelväg|dubbla väggar|double.?wall/.test(b))return [p=>p.props.includes("dubbelvaggat")?"Är dubbelväggat. Det håller drycken varm och känns svalt utanpå.":"Har enkel vägg.",0,"",p=>p.props.includes("dubbelvaggat"),"Det här är dubbelväggat:"];
   if(/stapl|(?:^|\s)stack/.test(b))return [p=>p.props.includes("stapelbart")?"Går att stapla.":MEDFOT.includes(p.shape)?"Glas på fot staplar man inte.":"Är inte märkt som stapelbart."];
   if(/sönder|tålig|ömtålig|hållbar|stadig|välter|fragile|break|sturdy|durable|delicate/.test(b))return [p=>MEDFOT.includes(p.shape)?"Ett glas på fot är känsligare än ett lågt glas.":"Lågt och utan fot, så det står stadigt.",1,"Hur mycket ett glas tål står inte i produktdatan, så jag vill inte gissa."];
   if(/lättare|(?:^|\s)tung|tyngre|väger|(?:^|\s)vikt(?:en)?(?![a-zåäö])|heavy|heavier|weigh|lighter/.test(b))return [p=>p.weight?`Väger ${p.weight} g.`:"Vikten har vi inte verifierad i produktdatan än, så jag vill inte gissa."];
@@ -57,13 +58,17 @@ const egenRader=(L,f)=>L.length>1&&L.every(p=>f(p)===f(L[0]))?L.map(p=>`<p><b>${
 function grundEgen(t,raw,o,words){
   const b=t+" "+String(raw).toLowerCase();if(!(o.fraga||/^(?:och |men |fast )?(?:tål|klarar|går|kan|får|är|funkar|fungerar|passar|rymmer|ryms|har|blir|does|do|is|are|can|will|would)(?= )/.test(t)||/lättare|lighter/.test(b)&&words<=4))return "";
   if(namedIn(t,raw).length||o.har("bort")||o.har("tal")||/\d|liknande|likadan|annat|andra|similar|(?:hel|full|en) flaska|bottle|burk|in igen|tillbaka i lager|(?:back )?in stock|i lager|(?:st[öo]r|min|hög|läg|billig|dyr|bred|smal|lätt|tall|big|small|light|cheap|large|short)(?:e?st)(?![a-zåäö]{3})|viktig|varför|hur (?:diskar|tvättar|sköter|gör|får man)|skillnad|jämför|why|how (?:do|should|can) (?:i|you|we) (?:wash|clean)|(?:^|\s)eller(?= )|ångra|retur|frakt|paket|leverans|kom(?:mer)? (?:fram|hem)|gick|gått|tappa/.test(b))return "";
-  const G=o.rad.filter(x=>x.L),f=fargOrd(t),shown=CH.ids.map(i=>byId[i]).filter(Boolean),pk=pekar(o,true);let L=null;
+  const G=o.rad.filter(x=>x.L),f=fargOrd(t),put=CH.put&&CH.tur-CH.kop<=3?CH.put.L.filter(p=>cart.some(l=>l.id===p.id)):[],
+    /* "Hur höga är de?" direkt efter ett köp gäller glasen i varukorgen */
+    shown=CH.ids.length?CH.ids.map(i=>byId[i]).filter(Boolean):put,pk=pekar(o,true);let L=null;
   if(G.length)L=[...new Set(G.flatMap(x=>x.L))];
   else if(f&&/glas|ones?(?= |$)|kopp|(?:de|den|dom|the) /.test(b))L=P.filter(p=>p.props.includes("fargat")&&fargHar(p,f));
   else if(/vilk(?:en|et|a)(?= )|which|utan |inte av|without/.test(b))return "";
   else if(pk)L=[pk];
   /* Utan ord för glasen gäller frågan det vi pratar om, när det är en kort fråga om just det */
-  else if(shown.length&&words<=7&&!drinkKeys(t).length&&!priceIn(t)&&!/(?:^|\s)(?:ni|er|era|ert|you|your|man|glas(?:en)?|alla|visa|tips|barn\S*)(?=\s|$|\?)/.test(b)){const fk=CH.focus&&byId[CH.focus];L=fk?[fk]:shown.slice(0,3)}
+  else if(shown.length&&words<=7&&!drinkKeys(t).length&&!priceIn(t)&&!/(?:^|\s)(?:ni|er|era|ert|you|your|man|glas(?:en)?|alla|visa|tips|barn\S*)(?=\s|$|\?)/.test(b)){const fk=CH.focus&&byId[CH.focus];L=fk?[fk]:shown.slice(0,3);
+    /* "Hur stora är de?" när två glas nyss ställdes bredvid varandra */
+    if(CH.tur-(CH.parTur||-9)===1&&/(?:^|\s)(?:de|dem|dom|they|them|båda|both)(?=\s|$)/.test(b))L=CH.listor[0].map(i=>byId[i]).filter(Boolean)}
   if(!L||!L.length||L.length>6)return "";
   const e=egenF(b);if(!e)return "";
   /* Vattnets värme och materialet: samma svar som i de andra lagren */
@@ -71,6 +76,8 @@ function grundEgen(t,raw,o,words){
   /* Frågor om priset på glasen vi pratar om har egna svar i de andra lagren */
   if(/kosta|pris|price|cost/.test(b)&&!G.length)return "";
   CH.hall=L.every(p=>CH.ids.includes(p.id))?CH.ids[0]:null;if(L.length===1)CH.focus=L[0].id;
+  /* Har inget av dem egenskapen visas det glas som har den, så att nästa fråga kan gälla det */
+  if(e[3]&&!L.some(e[3])){const x=stockFirst(P.filter(e[3])).slice(0,2);if(x.length){CH.hall=null;CH.focus=x.length===1?x[0].id:null;return egenRader(L,e[0])+FP(e[4])+minis(x,CH.cnt)}}
   return (e[2]?FP(e[2]):"")+egenRader(L,e[0])+minis(L.slice(0,3),CH.cnt)+(e[1]?`[[v:<p class="note">Måtten är exempel i visningsversionen.</p>|]]`:"")}
 
 /* "Kaffekopp som rymmer minst 3 dl", "ölglas större än 45 cl", "vinglas under 20 cm" */
@@ -123,6 +130,8 @@ function grundHemma(t,raw,o,words){
     if(q)return FP("Då räcker det du har.")}
   const har=/(?:^|\s)(?:har|äger|have|own|got)(?: (?:ju|nog|already|got))* (?:redan )?(?:\S+ ){0,2}/.test(b)&&/redan|already|hemma|at home/.test(b)&&!/\?|(?:^|\s)(?:ni|you)(?= )/.test(b);
   if(!har||o.har("kop")&&!/vad (?:köper|ska)/.test(b))return "";
+  /* "Jag har redan vinglas men inget till öl": det som saknas */
+  {const m=b.match(/(?:men|but)(?= ).{0,24}?(?:inget|inga|inte|saknar|behöver|nothing|none|no|need|missing)(?: \S+){0,2}? (?:till|för|for) (?:min |mitt |mina |my )?([a-zåäöé]{2,20})/);if(m&&drinkKeys(svQuery(m[1])).length===1)return answer("glas till "+m[1])}
   const pres=/present|gåva|julklapp|ge bort|vad (?:köper|ger|ska jag (?:köpa|ge))|what (?:do|should|can) i (?:buy|get|give)|gift/.test(b),ks=drinkKeys(t);
   if(pres&&(x||p)){const ut=new Set(x?x.L:[p]),k=ks[0],bud=priceIn(t),max=bud?+bud[1].replace(/\s/g,""):1e9;
     let L=P.filter(y=>!ut.has(y)&&inStock(y)&&y.price<=max&&k&&(y.drinks.includes(k)||k==="whisky"&&y.shape==="tumbler"));if(!L.length)L=P.filter(y=>!ut.has(y)&&inStock(y)&&y.price<=max&&y.occ.includes("present")).sort((a,c)=>c.pop-a.pop);

@@ -190,13 +190,15 @@ function followUp(t,raw){
   return null}
 function talk(raw){
   /* En knapp under "Menade du något av det här?" */
+  if(raw==="§angra")return chAngra();
   if(raw[0]==="§")return avSvar(raw.slice(1),"");
+  const korg0=JSON.stringify(cart);
   CH.tur=(CH.tur||0)+1;CH.behall=0;const forr=CH.focus||CH.ids[0]||null,tema=CH.tema,bord0=CH.bord,put0=CH.put;CH.hall=null;
-  raw=utanStrunt(fullNamn(tolka(valuta(rattaUt(raw)))));const fore=CH.ids.slice();
+  raw=utanStrunt(fullNamn(tolka(valuta(rattaUt(vidareText(raw))))));const fore=CH.ids.slice();
   const t=svQuery(raw).trim().replace(/\s+/g," ");
   const ks=drinkKeys(t),know=/skillnad|varför|behöver (?:man|jag|vi) (?:verkligen )?(?:olika|flera)|måste|(?:^|\s)hur(?! många)|vad är|ska man|kan man|samma glas|(?:ett|vilket) (?:vin)?glas .{0,20}både|temperatur|grader|(?:^|\s)eller(?:\s|$)|hatar|inte /.test(t);
   /* Lagren i ordning. 1 är allmän kunskap, som aldrig får byta ut glasen vi pratar om (behallGlas i 05395-grund.js) */
-  let h=null,allm=1;for(const [f,a] of [[saker,0],[grund,0],[trad,0],[kopSamtal,0],[rakt,1],[kopNamn,0],[folj,0],[avDirekt,1],[fragaForst,1],[followUp,0]]){h=f(t,raw)||null;if(h){allm=a;break}}
+  let h=null,allm=1;for(const [f,a] of [[saker,0],[vidare,0],[grund,0],[trad,0],[kopSamtal,0],[rakt,1],[kopNamn,0],[folj,0],[avDirekt,1],[fragaForst,1],[followUp,0]]){h=f(t,raw)||null;if(h){allm=a;break}}
   if(h===null)h=blandaSvar(t,raw)||null;
   const pk0=CH.pk;let allt=false;
   /* "Jämför bourgogneglaset och vitvinsglaset": ett glas per dryck, sida vid sida */
@@ -205,6 +207,7 @@ function talk(raw){
   if(h===null&&ks.length>1&&!know&&!drNamnd(t)&&!namedIn(t,raw).length&&/,|(?:^|\s)(?:och|samt|plus|sedan|sen)(?:\s|$)|&/.test(t)){h=manyDrinks(t,ks)||null;allt=h!==null}
   if(h===null)h=answer(raw);
   /* Reglerna förstod inte: frågan som liknar mest (0537-avsikt.js) */
+  if(h.startsWith(FORSTAR0))h=saljerEj(raw)||h;
   if(h.startsWith(FORSTAR0))h=(smatt(raw)?"":avReserv(t,raw))||h;
   if(h.startsWith(FORSTAR0))h=vetInte()||h;else if(allm)h=behallGlas(t,raw,h,fore);
   /* Glas till en drink vi har receptet på: länken till receptet följer med */
@@ -215,6 +218,8 @@ function talk(raw){
     /* "Rött och vitt" efter "1 500 kr till vinglas" är samma önskan, bara tydligare */
     const sammaVin=CH.keys.includes("vin")&&ks.every(k=>["vin","rott","vitt"].includes(k));if(!sammaVin){CH.gift=false;if(!CH.cnt||n)CH.b=0}}
   CH.dr=dn?dn.id:ks.length||N.length?null:CH.dr;CH.nyss=ids.length>0;if(ids.length)CH.visad=CH.tur;if(ids.length>1&&!(CH.listor[0]&&CH.listor[0].join()===ids.join()))CH.listor=[ids,...CH.listor].slice(0,3);
+  /* Två glas nämnda vid namn: "den andra" är det andra av dem, även när svaret bara visade det ena */
+  {const M=N.length>1?N:P.filter(p=>h.includes(`<b>${esc(p.name)}</b>`));if(M.length>1&&M.length<4&&ids.length===1){CH.listor=[M.map(p=>p.id),...CH.listor].slice(0,3);CH.parTur=CH.tur}}
   if(/Färdiga set är glas som hör ihop/.test(h)){CH.set=null;CH.setTur=CH.tur}
   CH.vant=/Vilket glas vill du lägga i varukorgen\?/.test(h)?{...buyCount(t),tur:CH.tur}:null;
   /* "Den andra" väljer ett glas men behåller de andra i minnet, så att "den första" fungerar sedan */
@@ -242,7 +247,7 @@ function talk(raw){
   CH.disk=/Tillverkaren rekommenderar handdisk/.test(h)&&CH.focus?CH.focus:null;
   /* "Hur gör jag placeringskort?" ska inte få svaret "Ja." */
   if(/^(?:och |men )?(?:hur|var|vad|när|vilk|how|where|what|when|which)(?![a-zåäö])/i.test(raw.trim()))h=h.replace(/^<p>Ja\. (?=[A-ZÅÄÖ])/,"<p>");
-  return h}
+  return vidareEfter(t,raw,h,korg0,put0)}
 /* Förslagen under samtalet följer det som nyss sades. Namnen översätts inte */
 function chips(){const L=CH.ids.map(i=>byId[i]).filter(Boolean),el=$("#sugg");
   /* Har svaret egna knappar behövs inga förslag under det */
@@ -283,14 +288,14 @@ const SITEIX=[
 const siteRow=(href,b,s,lj)=>`<a class="hit hit-s" href="${href}"${lj?` data-lj="${lj}"`:""} data-site><div><b>${b}</b><small>${s}</small></div><span aria-hidden="true">→</span></a>`;
 function siteHits(q,glas){
   const t=svQuery(q).toLowerCase().trim();if(t.length<3&&t!=="3d")return {};
-  const ask=(t.split(/\s+/).length>1||t.length>5)&&(saker(t,q)||enkeltFri(t,q)||rakt(t,q)||fragaForst(t,q))||serviceAnswer(t),pre=w=>w.toLowerCase().startsWith(t),
+  const ask=(t.split(/\s+/).length>1||t.length>5)&&(saker(t,q)||enkeltFri(t,q)||rakt(t,q)||fragaForst(t,q))||serviceAnswer(t)||(/(?:^|\s)(?:plast|plastic|akryl)/.test(t)?somFraga("har ni plastglas"):""),pre=w=>w.toLowerCase().startsWith(t),
     /* Den som skriver namnet på en sida ("bröllopslista") får sidan överst, före glasen */
     namn=t.length>5?SITEIX.find(x=>pre(x[0])):null,
     /* En drink vid namn, eller alla drinkar med samma sprit */
     dn=drNamnd(t),bas=DRBAS.find(x=>x[0]!=="alla"&&x[0]!=="utan"&&(t===x[0]||new RegExp("^"+x[0]+"drink").test(t))),
     drk=dn?[dn]:bas?DRINKAR.filter(d=>d.bas.includes(bas[0])).slice(0,3):t.length>3?DRINKAR.filter(d=>pre(d.n)).slice(0,3):[],
-    pages=SITEIX.filter(x=>x!==namn&&(x[3].test(t)||(t.length>3&&pre(x[0])))).slice(0,3),
-    sets=SETS.filter(s=>s.it.every(i=>slot(i[0]))&&t.length>3&&(s.name.toLowerCase().includes(t)||t.includes(s.name.toLowerCase().replace(/(?:en|et)$/,"")))).slice(0,2),
+    pages=SITEIX.filter(x=>x!==namn&&(x[3].test(t)||(t.length>3&&pre(x[0]))||/^(?:jul|julen|christmas|xmas)$/.test(t)&&x[2]==="present/")).slice(0,3),
+    sets=SETS.filter(s=>s.it.every(i=>slot(i[0]))&&(/^(?:jul|julen|christmas|xmas)$/.test(t)?s.season==="julbord":t.length>3&&(s.name.toLowerCase().includes(t)||t.includes(s.name.toLowerCase().replace(/(?:en|et)$/,""))))).slice(0,2),
     W=t.split(/[^a-zåäöé]+/).filter(w=>w.length>3&&!GSTOP.test(w)&&!/glas(?:en|et)?$/.test(w)&&!SORTORD.some(s=>s[0].test(w))),
     arts=W.length?ART.map(a=>{const ti=a[2].toLowerCase(),ing=a[3].toLowerCase(),br=a[4].join(" ").toLowerCase();return [a,W.reduce((n,w)=>{const s=w.length>5?w.slice(0,-1):w;return n+(ti.includes(s)?4:ing.includes(s)?2:br.includes(s)?.5:0)},0)/W.length]}).filter(x=>x[1]>=(glas?2:1)).sort((a,b)=>b[1]-a[1]).slice(0,glas?2:3).map(x=>x[0]):[];
   /* Hittar vi varken glas eller hjälp svarar glassommelierens kunskapsbank */

@@ -521,7 +521,8 @@ $("#menuGo").addEventListener("click",async()=>{
     const out=await sample.json(`Du hjälper en kund att duka i en svensk glasbutik. Kundens beskrivning: """${q.slice(0,500)}""". Välj roller bland ${JSON.stringify(ROLES.map(r=>r[0]))} (vatten=vattenglas, vin=rött vin, vitt=vitt vin eller rosé, bubbel=champagne, drink=cocktail, ol=öl, avec=whisky eller avec, dessert=dessertskål, karaff=karaff, kaffe=kaffe efter maten). Välj stil bland ${JSON.stringify(Object.keys(STY))}. Svara bara med JSON: {"guests":heltal 2 till ${GMAX},"roles":[...],"style":"...","why":"en kort mening på svenska utan tankstreck"}.`,{modelTier:"quick"});
     if(out&&Array.isArray(out.roles))plan={guests:gCl(parseInt(out.guests)),roles:out.roles.filter(r=>ROLES.some(x=>x[0]===r)),style:STY[out.style]?out.style:T.style,why:String(out.why||"").slice(0,200),ai:true};
   }catch(e){if(e&&e.code==="not_granted")aiOff=true}}
-  if(!plan)plan=menuRules(q);track("tool_use",{tool:"beskriv-middagen",ai:!!plan.ai});
+  if(!plan){try{await prat()}catch(e){note.innerHTML=pratFel(e);btn.disabled=false;return}plan=menuRules(q)}
+  track("tool_use",{tool:"beskriv-middagen",ai:!!plan.ai});
   T.guests=plan.guests;T.on=new Set(plan.roles.length?plan.roles:[ROLES[0][0]]);T.rose=!!plan.rose;T.style=plan.style;T.why=plan.why;tHand=false;/* Glasen från förra beskrivningen hör inte till den nya */Object.assign(T.pick,bordStd,plan.pick||{});if(plan.season)T.season=plan.season;
   renderTable();btn.disabled=false;note.textContent=plan.ai?"Förslag från Claude. Ändra det du vill.":plan.barn?"Ett kalas för barn, så bordet har bara vattenglas.":plan.none?"Vi hittade ingen dryck i texten, så bordet har bara vattenglas. Skriv gärna vad ni ska dricka.":plan.many?`Studion räknar på högst ${GMAX} gäster. Lägg till resten i varukorgen.`:"Förslag utifrån dina ord. Ändra det du vill.";
 });

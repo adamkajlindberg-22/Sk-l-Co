@@ -517,7 +517,7 @@ const search=$("#search"), sIn=$("#sIn");
 let sFilters=[], sTimer=0, sAbort=null;
 function openSearch(on){
   search.classList.toggle("open",on);search.setAttribute("aria-hidden",String(!on));search.inert=!on;
-  if(on){lastFocus=document.activeElement;sIn.value="";sFilters=[];renderSearch();sIn.focus({preventScroll:true});setTimeout(()=>{if(search.classList.contains("open")&&document.activeElement!==sIn)sIn.focus({preventScroll:true})},60)}
+  if(on){prat().catch(()=>{});lastFocus=document.activeElement;sIn.value="";sFilters=[];renderSearch();sIn.focus({preventScroll:true});setTimeout(()=>{if(search.classList.contains("open")&&document.activeElement!==sIn)sIn.focus({preventScroll:true})},60)}
   else if(lastFocus)lastFocus.focus();
 }
 $("#searchBtn").addEventListener("click",()=>openSearch(true));
@@ -617,7 +617,7 @@ const NUMSV={två:2,tre:3,fyra:4,fem:5,sex:6,sju:7,åtta:8,nio:9,tio:10,elva:11,
 /* Antal glas i en mening: "6 champagneglas", "sex vinglas", "4 st" */
 const UNIT="(?:st(?:yck|ycken)?"+Z+"|(?:(?!(?:cl|ml|cm|mm|kr|kronor|år|grader|procent|paket|förpackningar|och|till|för)\\s)[a-zåäö]+\\s)?[a-zåäö]*glas"+Z+"|[a-zåäö]*koppar)";
 function countIn(t){const c=t.match(new RegExp("(?:^|[^\\d.,])(\\d{1,3})\\s*"+UNIT));if(c)return +c[1];const w=t.match(new RegExp("(?:^|[^a-zåäö])("+Object.keys(NUMSV).join("|")+")\\s+"+UNIT));return w?NUMSV[w[1]]:0}
-const FNAME=(k,v)=>k==="shape"?SHNAME[v]:k==="recept"?(DRINKAR.find(d=>d.id===v)||{}).n||v:k==="tot"?"Max "+kr(v)+" per förpackning":k==="tmin"?"Minst "+kr(v)+" per förpackning":k==="max"?"Max "+kr(v)+" per glas":k==="min"?"Minst "+kr(v)+" per glas":k==="vol"?"Cirka "+cl(v):k==="pack"?(v===1?"Säljs styckvis":v+"-pack"):k==="serie"?"Serien "+qn(v):k==="land"?v:k==="brand"?qn(v):k==="drink"?DRINKN[v]||v:k==="prop"?PROPS[v]||v:k==="style"?STYLEN[v]||v:k==="occ"?{present:"Present",fest:"Fest",hemmabar:"Hemmabar",frukost:"Frukost",middag:"Middag",vardag:"Vardag"}[v]||v:v;
+const FNAME=(k,v)=>k==="fot"?"Glas på fot":k==="shape"?SHNAME[v]:k==="recept"?(DRINKAR.find(d=>d.id===v)||{}).n||v:k==="tot"?"Max "+kr(v)+" per förpackning":k==="tmin"?"Minst "+kr(v)+" per förpackning":k==="max"?"Max "+kr(v)+" per glas":k==="min"?"Minst "+kr(v)+" per glas":k==="vol"?"Cirka "+cl(v):k==="pack"?(v===1?"Säljs styckvis":v+"-pack"):k==="serie"?"Serien "+qn(v):k==="land"?v:k==="brand"?qn(v):k==="drink"?DRINKN[v]||v:k==="prop"?PROPS[v]||v:k==="style"?STYLEN[v]||v:k==="occ"?{present:"Present",fest:"Fest",hemmabar:"Hemmabar",frukost:"Frukost",middag:"Middag",vardag:"Vardag"}[v]||v:v;
 /* Priset i en mening: "300 kr", eller "under 300" utan kr */
 const priceIn=t=>t.match(/(\d{1,3}(?:\s?\d{3})+|\d{1,5})\s*(?:kr(?![a-zåäö])|kronor|:-)/)||(x=>x&&+x[1].replace(/\s/g,"")>=50?x:null)(t.match(/(?:under|max|högst|upp till|billigare än)\s+(\d{1,3}(?:\s\d{3})+|\d{1,5})(?![\d]|\s*(?:cl|ml|cm|mm|g|gram|glas|st|personer|gäster)(?![a-zåäö]))/))
   /* "Runt 350" är en budget, om det inte är 350 av något annat */
@@ -628,6 +628,7 @@ const normN=x=>String(x||"").toLowerCase().replace(/[^a-zåäöéüæøß0-9]+/g
 function brandsIn(q){const t=" "+vik(q)+" ",own=[...new Set(P.map(p=>p.brand).filter(Boolean))],har=x=>t.includes(" "+x+" ")||t.includes(" "+x+"s ");
   return own.filter(b=>har(vik(b))||vik(b).split(" ").some(w=>w.length>4&&!MARKORD.test(w)&&!VOCAB.some(([,,r])=>r.test(w))&&har(w)&&own.filter(x=>vik(x).split(" ").includes(w)).length===1))}
 function parseQuery(q){
+  if(!harPrat())return [];
   const t=svQuery(q).replace(/i lager/g," "), out=[];
   const farg=fargOrd(t),dn=drNamnd(t);
   VOCAB.forEach(([k,v,r])=>{if(r.test(t)&&!out.some(f=>f.k===k&&f.v===v)&&!(v==="vin"&&farg&&!/vin/.test(t)))out.push({k,v})});
@@ -638,6 +639,8 @@ function parseQuery(q){
   if(dn&&drGlas(dn,true)){for(let i=out.length-1;i>=0;i--)if(out[i].k==="drink")out.splice(i,1);out.push({k:"recept",v:dn.id})}
   /* En form som nämns med namn: "tumbler max 100 kr" */
   [["tumbler",/tumbler/],["coupe",/(?:^|[^a-zåäö])coupe|champagneskål/],["flojt",/flöjt/],["highball",/highball/],["dubbel",/dubbelvägg/]].forEach(([v,r])=>{if(r.test(t)&&P.some(p=>p.shape===v))out.push({k:"shape",v})});
+  /* "Glas med fot": alla former på stjälk */
+  if(/(?:med|på) (?:hög |lång |tunn )?(?:fot|stjälk|skaft)(?![a-zåäö])|(?:^|\s)(?:stemmed|stemware|(?:with|med) (?:an? |en |ett )?(?:stems?|fot))(?=\s|$)/.test(t)&&!/utan fot/.test(t))out.push({k:"fot",v:"fot"});
   /* Förpackningens storlek: "6-pack", "set om fyra" */
   const pk=t.match(new RegExp("(\\d{1,2}|"+Object.keys(NUMSV).join("|")+")\\s?-?\\s?pack|(?:set|förpackning(?:ar)?) (?:om|med) (\\d{1,2}|"+Object.keys(NUMSV).join("|")+")")),pn=pk?+(pk[1]||pk[2])||NUMSV[pk[1]||pk[2]]:/styckvis|enstaka|(?:^|\s)(?:1|ett) st(?:yck)?(?![a-zåäö])/.test(t)?1:0;
   if(pn&&P.some(p=>p.pack===pn))out.push({k:"pack",v:pn});
@@ -661,6 +664,8 @@ function parseQuery(q){
     else if(!cnt&&/(?:runt|omkring|cirka|ca|kring|ungefär|typ|around|about)\s+\d/.test(t)&&C.some(p=>nara(per(p),n))){out.push({k:"min",v:Math.round(n*.075)*10},{k:"max",v:Math.round(n*.125)*10});return out}
     /* En present: priset gäller hela förpackningen man ger bort */
     else if(!cnt&&out.some(f=>f.v==="present")&&!/per glas|styck/.test(t)){out.push({k:"tot",v:n});return out}
+    /* "Under 400 kr": det man betalar är förpackningen. Ryms ingen förpackning räknas priset per glas */
+    else if(!cnt&&!styck&&C.filter(p=>p.price<=n).length>=Math.max(1,Math.min(4,C.length/3))){out.push({k:"tot",v:n});return out}
     out.push({k:"max",v:Math.round(n)})}
   return out;
 }
@@ -671,7 +676,7 @@ const harProp=(p,v)=>p.props.includes(v)||v==="kristall"&&/kristall/i.test(p.mat
 function applyFilters(fl){
   const dr=fl.filter(f=>f.k==="drink").map(f=>f.v);
   return P.map(p=>{let ok=0,miss=0,vikt=0,sort=true;
-    fl.forEach(f=>{if(f.k==="drink"&&f.v!==dr[0])return;const hit=f.k==="drink"?dr.some(v=>p.drinks.includes(v)||p.cat===v):f.k==="recept"?(d=>!!d&&d.g.includes(p.shape)&&p.cat!=="karaff"&&+p.vol*.96>=drRum(d))(DRINKAR.find(d=>d.id===f.v)):f.k==="tot"?p.price<=f.v:f.k==="tmin"?p.price>=f.v:f.k==="prop"?harProp(p,f.v):f.k==="style"?p.style.includes(f.v):f.k==="occ"?p.occ.includes(f.v):f.k==="max"?per(p)<=f.v:f.k==="min"?per(p)>=f.v:f.k==="vol"?Math.abs(p.vol-f.v)<=Math.max(2,f.v*.15):f.k==="shape"?p.shape===f.v:f.k==="pack"?p.pack===f.v:f.k==="brand"?p.brand===f.v:f.k==="land"?p.origin===f.v:f.k==="serie"?!!p.series&&fl.some(g=>g.k==="serie"&&g.v===serK(p)):false;hit?ok++:miss++;if(!hit&&/^(?:drink|recept|shape|brand|serie)$/.test(f.k))sort=false;
+    fl.forEach(f=>{if(f.k==="drink"&&f.v!==dr[0])return;const hit=f.k==="drink"?dr.some(v=>p.drinks.includes(v)||p.cat===v):f.k==="recept"?(d=>!!d&&d.g.includes(p.shape)&&p.cat!=="karaff"&&+p.vol*.96>=drRum(d))(DRINKAR.find(d=>d.id===f.v)):f.k==="tot"?p.price<=f.v:f.k==="tmin"?p.price>=f.v:f.k==="prop"?harProp(p,f.v):f.k==="style"?p.style.includes(f.v):f.k==="occ"?p.occ.includes(f.v):f.k==="max"?per(p)<=f.v:f.k==="min"?per(p)>=f.v:f.k==="vol"?Math.abs(p.vol-f.v)<=Math.max(2,f.v*.15):f.k==="shape"?p.shape===f.v:f.k==="fot"?MEDFOT.includes(p.shape)&&p.cat!=="dessert":f.k==="pack"?p.pack===f.v:f.k==="brand"?p.brand===f.v:f.k==="land"?p.origin===f.v:f.k==="serie"?!!p.series&&fl.some(g=>g.k==="serie"&&g.v===serK(p)):false;hit?ok++:miss++;if(!hit&&/^(?:drink|recept|shape|brand|serie)$/.test(f.k))sort=false;
       vikt+=hit?(/^(?:drink|recept|shape|brand|serie)$/.test(f.k)?10:f.k==="prop"?3:2):f.k==="max"?-Math.min(4,per(p)/f.v-1):f.k==="tot"?-Math.min(4,p.price/f.v-1):f.k==="vol"?-Math.min(4,Math.abs(p.vol-f.v)/f.v):0});
     if(!dr.includes("karaff")&&p.cat==="karaff"&&fl.some(f=>!/^(?:brand|serie|land|prop)$/.test(f.k))){miss+=.5;vikt-=20;sort=false}
     return {p,ok,miss,vikt,sort};
@@ -684,6 +689,9 @@ function textHits(q){const t=(isEn()?svQuery(q):q).toLowerCase().trim();if(t.len
   return P.filter(p=>txt(p).includes(t)&&(t.length>3||start(p))).sort((a,b)=>start(b)-start(a))}
 function renderSearch(note){
   let q=sIn.value.trim();const box=$("#sRes");let fixed=null;
+  /* Sökningens ordlista hämtas när rutan öppnas. Tills den är här syns glasen som heter så */
+  if(q&&!harPrat()){const visa=x=>{box.innerHTML=x+textHits(q).slice(0,8).map(hit).join("")};visa('<p class="note" role="status"><i class="spin"></i>Söker</p>');
+    prat().then(()=>{if(sIn.value.trim()===q){sFilters=parseQuery(q);renderSearch(note)}},e=>{if(sIn.value.trim()===q)visa(pratFel(e))});return}
   if(q&&!textHits(q).length){const f=stava(q,true);if(f){fixed=f;q=f;sFilters=parseQuery(f)}}
   if(!q&&!sFilters.length){
     box.innerHTML=`${(S.searches||[]).length?`<span class="mono">Dina senaste sökningar</span><div class="sugg2" style="margin:12px 0 20px">${S.searches.slice(0,5).map(q=>`<button class="chip" data-sq="${esc(q)}">${esc(q)}</button>`).join("")}</div>`:""}<span class="mono">Förslag på sökningar</span><div class="sugg2" style="margin-top:12px">${["Tunna vinglas under 300 kr","Present till whiskyvän","Glas som tål diskmaskin","Färgade vattenglas","Bubbel till nyår","Ölglas för IPA"].map(s=>`<button class="chip" data-sq="${s}">${s}</button>`).join("")}</div><span class="mono" style="display:block;margin-top:20px">Kategorier</span><div class="sugg2" style="margin-top:12px">${CATS.map(c=>`<button class="chip" data-scat="${c[0]}">${c[1]}</button>`).join("")}</div>${S.recent.some(id=>byId[id])?`<div style="margin-top:22px"><span class="mono">Senast visade</span><div style="margin-top:8px">${S.recent.map(id=>byId[id]).filter(Boolean).slice(0,3).map(p=>hit(p)).join("")}</div></div>`:""}`;
@@ -710,20 +718,22 @@ function renderSearch(note){
   if(!exact.length&&!sFilters.length&&q)exact=wordHits(vq);
   const so=q?sortOf(vq):null;
   if(so){if(!exact.length&&!sFilters.length)exact=P.filter(p=>p.cat!=="karaff");exact=[...exact].sort(so[2])}
+  /* Priset gäller per glas: förpackningarna som ryms ligger ändå först */
+  {const g=!so&&!df.length&&sFilters.find(f=>f.k==="max");if(g&&exact.some(p=>p.price<=g.v))exact=[...exact].sort((a,b)=>(b.price<=g.v)-(a.price<=g.v))}
   const nara=exact.length||!sFilters.length?[]:scored.filter(r=>(r.p.cat!=="karaff"||sFilters.some(f=>f.v==="karaff"))&&(r.ok>0||sFilters.length===1&&/^(?:vol|max|tot)$/.test(sFilters[0].k))).sort((a,b)=>b.vikt-a.vikt),
     /* Finns rätt sorts glas visas bara det, inte andra glas som råkar ha rätt pris */
     ratt=sFilters.some(f=>/^(?:drink|recept|shape|brand|serie)$/.test(f.k))&&nara.some(r=>r.sort),near=(N=>ko&&!exact.length&&P.some(p=>fargHar(p,ko))?[...new Set([...N.slice(0,2),...stockFirst(P.filter(p=>fargHar(p,ko))).slice(0,2)])]:N)(nara.filter(r=>!ratt||r.sort).slice(0,3).map(r=>r.p));
-  const tq=q.toLowerCase();
+  const tq=q.toLowerCase(),pgl=/per glas|styck|per glass|each|personer|people|till \d/.test(vq)?null:sFilters.find(f=>f.k==="max");
   const catHits=tq.length>=2?catsNow().filter(c=>c[1].toLowerCase().includes(tq)||c[0].startsWith(tq)||sFilters.some(f=>f.k==="drink"&&f.v===c[0])):[];
   const more=q?siteHits(q,exact.length>0||near.length>0):{};
   box.innerHTML=`${more.first||""}${fixed&&vik(fixed)!==vik(sIn.value)?`<p class="note" style="margin:0 0 10px">Visar resultat för <b>${esc(fixed)}</b>. <button class="small-btn" data-sfix="${esc(fixed)}">Sök på det i stället</button></p>`:""}${catHits.length?`<div class="sugg2" style="margin-bottom:14px">${catHits.slice(0,4).map(c=>`<button class="chip" data-scat="${c[0]}">${c[1]} <span aria-hidden="true">→</span></button>`).join("")}</div>`:""}${sFilters.length?`<div class="chips">${sFilters.map((f,i)=>`<span class="ichip">${esc(FNAME(f.k,f.v))}<button data-sx="${i}" aria-label="Ta bort filtret">×</button></span>`).join("")}</div>`:""}
-  ${exact.length?`<span class="mono">${exact.length===1?"1 träff":exact.length+" träffar"}</span>${so&&exact.length>1?`<p class="note" style="margin:6px 0 0">${so[1]}</p>`:""}${ko&&!fa.length?`<p class="note" style="margin:6px 0 0">Den färgen står inte på något av glasen.${fargAlla(exact)?` I färg har vi glas i <span>${esc(fargAlla(exact))}</span>.`:" De här finns i färg."}</p>`:/snapsglas|nubbeglas|shot(?:s|glas)?(?![a-zåäö])/.test(vq)?`<p class="note" style="margin:6px 0 0">Snapsglas finns inte i sortimentet än. Närmast är ett litet glas som smalnar av upptill.</p>`:""}<div style="margin-top:8px">${exact.slice(0,24).map(hit).join("")}</div>${exact.length>24?`<p class="note" style="margin:10px 0 0">Här är de 24 första.</p>`:""}`:near.length?`<p class="note" style="margin:0 0 8px">Inget matchar allt. Närmast är:</p>${near.map(hit).join("")}`:(()=>{const br=tq.length>=3&&BRANDS.find(b=>new RegExp("(?:^|[^a-zåäö])"+tq.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(b[0].toLowerCase()));
+  ${exact.length?`<span class="mono">${exact.length===1?"1 träff":exact.length+" träffar"}</span>${so&&exact.length>1?`<p class="note" style="margin:6px 0 0">${so[1]}</p>`:""}${pgl&&!exact.some(p=>p.price<=pgl.v)?`<p class="note" style="margin:6px 0 0">Ingen hel förpackning ryms under ${kr(pgl.v)}, så här gäller priset per glas.</p>`:""}${ko&&!fa.length?`<p class="note" style="margin:6px 0 0">Den färgen står inte på något av glasen.${fargAlla(exact)?` I färg har vi glas i <span>${esc(fargAlla(exact))}</span>.`:" De här finns i färg."}</p>`:/snapsglas|nubbeglas|shot(?:s|glas)?(?![a-zåäö])/.test(vq)?`<p class="note" style="margin:6px 0 0">Snapsglas finns inte i sortimentet än. Närmast är ett litet glas som smalnar av upptill.</p>`:""}<div style="margin-top:8px">${exact.slice(0,24).map(hit).join("")}</div>${exact.length>24?`<p class="note" style="margin:10px 0 0">Här är de 24 första.</p>`:""}`:near.length?`<p class="note" style="margin:0 0 8px">Inget matchar allt. Närmast är:</p>${near.map(hit).join("")}`:(()=>{const br=tq.length>=3&&BRANDS.find(b=>new RegExp("(?:^|[^a-zåäö])"+tq.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(b[0].toLowerCase()));
     /* Inga träffar: glassommelierens svar är bättre än en tom ruta ("glas utan fot", "shotglas") */
     if(!br&&tq.length>3&&!more.first){let a=answer(tolka(q));if((!a||a.startsWith(FORSTAR0))&&tq.split(/\s+/).length<3)a=answer("glas till "+tolka(q));if(!a||a.startsWith(FORSTAR0))a=sokReserv(q);if(a&&!a.startsWith(FORSTAR0))return `<div class="s-ans msg bot">${a}</div>`}
     return br?`<p class="note">${esc(qn(br[0]))} finns inte i sortimentet än. Bevaka märket, så sparas det i Mitt glasskåp.</p><a class="small-btn" href="varumarken/" data-sclose>Öppna Varumärken</a>`:more.any?"":`<p class="note">Vi hittar inget som matchar. Prova att beskriva drycken, eller fråga glassommelieren.</p>`})()}
   ${note?`<div class="ai-note">${note}</div>`:""}
   ${more.rest||""}
-  ${exact.length||near.length?`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${exact.length&&sFilters.length&&!sFilters.some(f=>/^(?:pack|min|vol|tot|tmin|recept)$/.test(f.k))?'<button class="small-btn" data-sall>Visa i butiken</button>':""}<button class="small-btn" data-sask>Fråga glassommelieren om detta</button></div>`:`<div style="margin-top:14px"><button class="small-btn" data-sask>Fråga glassommelieren</button></div>`}`;
+  ${exact.length||near.length?`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${exact.length&&sFilters.length&&!sFilters.some(f=>/^(?:pack|min|vol|tot|tmin|recept|fot)$/.test(f.k))?'<button class="small-btn" data-sall>Visa i butiken</button>':""}<button class="small-btn" data-sask>Fråga glassommelieren om detta</button></div>`:`<div style="margin-top:14px"><button class="small-btn" data-sask>Fråga glassommelieren</button></div>`}`;
 }
 function logSearch(q){q=String(q||"").trim();if(q.length<2)return;track("search",{search_term:q});S.searches=[q,...(S.searches||[]).filter(x=>x!==q)].slice(0,8);writeLocal()}
 function hit(p){return `<a class="hit" href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" loading="lazy"><div><b>${esc(p.name)}</b><small>${esc(p.mat)} · ${cl(p.vol)}${p.cat==="karaff"?"":" · "+kr(per(p))+" per glas"}</small></div><span>${kr(p.price)}</span></a>`}

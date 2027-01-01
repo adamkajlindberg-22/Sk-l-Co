@@ -36,6 +36,7 @@ const ORDL=[
  ["fyll","tack(?: så mycket)?|please|snälla|då|nu|now|ok|okej|okay|ja|jo|japp|yes|yeah|gärna|så|alltså|va|ju|väl|i|in|the|mig|oss|me|us|for|för|perfekt|bra|toppen|great|perfect|fint|super|absolut|sure|sen|sedan|then|hmm*|iaf|i alla fall|my|min|mina"]
 ];
 let LEX=null;
+const FOLKEFTER=/^ ?(?:pers(?:oner|on)?|gäster|gäst|people|persons?|guests?|vänner|kompisar|kollegor|friends)(?![a-zåäö])/;
 const rx=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),SLUT="(?![a-zåäöéü0-9])";
 /* Ordlistan byggs ur sortimentet: hela namnet, första ordet om bara ett glas har det, sista ordet och sorten */
 function lex(){if(LEX&&LEX.n===P.length&&LEX.p===P[0])return LEX.L;
@@ -43,7 +44,7 @@ function lex(){if(LEX&&LEX.n===P.length&&LEX.p===P[0])return LEX.L;
   const nytt=(typ,src,v,k)=>L.push([typ,new RegExp("(?:"+src+")"+SLUT,"y"),v,k]);
   P.forEach(p=>{nytt("glas",rx(p.name.toLowerCase())+"(?:et|en|t|n|s|er|ar)?",[p]);const x=w(p);if(x.length>1&&c[x[0]]===1&&x[0].length>3)nytt("glas",rx(x[0])+"(?:n|t|s)?",[p])});
   Object.entries(d).forEach(([y,v])=>{if(y.length>3&&!/^\d/.test(y))nytt("glas",rx(y)+"(?:et|en|t|n|s|er|ar|erna|arna)?",v)});
-  SORTL.forEach(([s,f,k])=>{const v=P.filter(f);if(v.length)nytt("glas",s,v,k)});
+  SORTL.forEach(([s,f,k])=>{const v=P.filter(f);if(v.length)nytt("glas","(?:(?:the|these|those|your|de|dom|den|era) )?(?:"+s+")",v,k)});
   DRYL.forEach(([s,k])=>nytt("dryck",s,k));ORDL.forEach(([typ,s])=>nytt(typ,s));
   LEX={n:P.length,p:P[0],L};return L}
 /* Meningen som en rad ord med typ. u är orden vi inte känner, rad är glasen med sina antal, svans ett antal utan glas */
@@ -54,8 +55,8 @@ function ordna(raw){
     let b=null;for(const [typ,r,v,k] of L){r.lastIndex=i;const x=r.exec(s);if(x&&x[0].length&&(!b||x[0].length>b[1].length))b=[typ,x[0],v,k]}
     const o=s.slice(i).split(" ")[0];if(o in TALORD&&(!b||b[1].length<=o.length))b=["tal",o,TALORD[o]];
     if(!b)b=["?",o];tok.push(b);i+=b[1].length}
-  const rad=[];let pe={};
-  tok.forEach(([typ,x,v,k])=>{if(typ==="tal")pe.n=v;else if(typ==="en"&&!pe.n)pe.en=1;else if(typ==="pk")pe.pk=1;else if(typ==="gl")pe.gl=1;
+  const rad=[];let pe={},pos=0;
+  tok.forEach(([typ,x,v,k])=>{if(typ==="tal"){/* "Hur många paket för 10 pers": tio är gäster, inte paket */const folk=FOLKEFTER.test(s.slice(s.indexOf(x,pos)+x.length));pos=s.indexOf(x,pos)+x.length;if(folk&&pe.pk){pe.folk=v}else{pe.n=v;pe.fk=folk}}else if(typ==="en"&&!pe.n)pe.en=1;else if(typ==="pk"){pe.pk=1;if(pe.fk&&pe.n){pe.folk=pe.n;delete pe.n}}else if(typ==="gl")pe.gl=1;
     else if(typ==="glas"){rad.push({L:v,k,ord:x,...pe,fl:/(?:s|er|ar|erna|arna)$/.test(x)||/glasen$/.test(x)});pe={}}
     else if(typ==="dryck"){rad.push({dryck:v,ord:x,...pe});pe={}}
     else if(/^(?:den|dem|bada|allt|ord|sup|de2)$/.test(typ)){rad.push({ref:typ,ord:x,...pe});pe={}}

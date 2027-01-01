@@ -22,7 +22,11 @@ var koReady=false;
 const KODR=["rott","vitt","vin","champagne","whisky","cocktail","ol","kaffe","te"];
 /* En sås eller en glass med dryck i är mat, inte något att dricka */
 const koDryckI=rad=>svQuery(rad.toLowerCase()).replace(/[a-zåäöé]*(?:sås|sauce|sky|jus|glass|sylt|gel[eé]|kräm|tårta|kaka|pudding|bröd|marinerad[a-z]*|kokt[a-z]*|bräserad[a-z]*)(?![a-zåäö])/g,x=>x==="whisky"?x:" ");
+/* Menyn läses med samma ordlista som sökningen. Ritas kortet innan den är hämtad ritas det om efteråt */
+let koV=false;
+function koVanta(){if(!koV){koV=true;prat().then(()=>koRita()).catch(()=>{}).then(()=>{koV=false})}}
 function koGlasTill(rad){
+  if(!harPrat()){koVanta();return null}
   const t=koDryckI(rad),dr=drNamnd(t);
   if(dr){const p=drGlas(dr,true);if(p)return {p,c:dr.c,f:Math.min(.9,drRum(dr)/p.vol)}}
   const k=drinkKeys(t).find(x=>KODR.includes(x));if(!k)return null;
@@ -30,7 +34,7 @@ function koGlasTill(rad){
   if(!p)return null;const pr=pourFor(p,k==="vin"?"rott":k);return {p,c:k==="vitt"&&/(?:^|[^a-zåäöé])rosé?(?:vin)?(?![a-zåäöé])/.test(t)?"#d98a83":pr?pourC(p,pr[0],k==="vitt"?"vitt":""):"#8a2435",f:pr?Math.min(.9,pr[1]/p.vol):.4}}
 /* Glas som menyn behöver men som inte står på bordet, ett per slag */
 const KROLL={rott:"vin",vitt:"vitt",vin:"vin",champagne:"bubbel",whisky:"avec",cocktail:"drink",ol:"ol",kaffe:"kaffe",te:"kaffe"};
-function koSaknas(){const out=[];koRader().forEach(rad=>{const t=koDryckI(rad),dr=drNamnd(t),dg=dr&&drGlas(dr,true),k=drinkKeys(t).find(x=>KODR.includes(x)),r=dg?rollFor(dg):KROLL[k],R0=ROLES.find(x=>x[0]===r);
+function koSaknas(){const out=[];if(!harPrat()){if(koRader().length)koVanta();return out}koRader().forEach(rad=>{const t=koDryckI(rad),dr=drNamnd(t),dg=dr&&drGlas(dr,true),k=drinkKeys(t).find(x=>KODR.includes(x)),r=dg?rollFor(dg):KROLL[k],R0=ROLES.find(x=>x[0]===r);
     if(!R0||T.on.has(r)||out.some(x=>x[0]===r))return;
     const p=dg&&inStock(dg)?dg:R0[2].map(i=>byId[i]).filter(p=>p&&inStock(p)&&(p.drinks.includes(k)||p.cat===k)).sort((a,b)=>tnMain(b.drinks,k)-tnMain(a.drinks,k))[0];if(p)out.push([r,p])});return out.map(x=>x[1])}
 function koGlas(x,cls=""){const k=SH[x.p.shape]?x.p.shape:"tumbler",b=BOX[k];
