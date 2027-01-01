@@ -308,4 +308,11 @@ def kor_del(f, *a):
 T = [threading.Thread(target=kor_del, args=x) for x in ((sidor, "sv"), (sidor, "en"), (kund,), (mobil,), (statistik,))]
 [t.start() for t in T]; [t.join() for t in T]
 srv.kill()
+# ---------- Riktig AI påslagen (radgivare/): villkoren, chatten, säkerhetsreglerna och faktafilen ändras av sig själva ----------
+bj["radgivare"] = "https://ai.skalbutiken.test/"; json.dump(bj, open(K + "/butik.json", "w", encoding="utf8"), ensure_ascii=False)
+r = kor("node", "scripts/build.mjs"); ok(r.returncode == 0, "bygget med AI: " + r.stderr[-300:])
+las = lambda f: open(K + "/docs/" + f, encoding="utf8").read()
+ok("connect-src" in las("_headers") and "https://ai.skalbutiken.test" in las("_headers") and "https://ai.skalbutiken.test" in las(".htaccess"), "säkerhetsreglerna släpper inte fram rådgivaren")
+v = las("villkor/index.html"); ok("Claude från Anthropic i USA" in v and "inget skickas vidare" not in v, "villkoren säger inte att AI svarar"); ok("skrivs av AI" in las("index.html"), "chatten säger inte att AI svarar")
+sy = json.loads(las("assets/radgivare.json"))["system"]; ok("Butiken är öppen" in sy and not re.search("visningsversion|exempel, inget|Visningsversion", sy) and "blyfritt" in sy and "Glashütte Nord" in sy, "faktafilen till AI:n stämmer inte med den öppna butiken: " + str(re.findall(".{60}isningsversion.{30}", sy)[:3]))
 print("KLART" if not fel else f"{len(fel)} FEL"); sys.exit(bool(fel))

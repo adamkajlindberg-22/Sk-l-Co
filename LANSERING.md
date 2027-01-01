@@ -83,6 +83,10 @@ Allt är provat i Chrome och i Safaris motor, men inte på en telefon i handen.
 - [ ] Stäng GitHub Pages (Settings, Pages, None).
 - [ ] Lägg till sajten i Google Search Console och skicka in `sitemap.xml`.
 
+## Kan vänta, men gör störst skillnad
+
+- [ ] Riktig AI bakom glassommelieren. Cirka 20 minuter, steg för steg i [radgivare/README.md](radgivare/README.md). Utan den svarar chatten med skrivna regler, som klarar de vanligaste frågorna men missar en del när kunden skriver på ett nytt sätt.
+
 ## Efter öppningen
 
 | När | Vad |

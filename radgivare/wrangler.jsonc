@@ -1,0 +1,11 @@
+{
+  // Inställningar för Cloudflare. Guiden står i README.md. Nyckeln, modellen och sajtens adress skrivs in hos Cloudflare, aldrig här.
+  "name": "skal-radgivare",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  // Det som skrivs in hos Cloudflare ligger kvar när en ny version läggs upp
+  "keep_vars": true,
+  // Högst tio frågor i minuten från samma besökare, utöver gränserna i worker.js
+  "ratelimits": [{ "name": "GRANS", "namespace_id": "6901", "simple": { "limit": 10, "period": 60 } }],
+  "observability": { "enabled": true }
+}

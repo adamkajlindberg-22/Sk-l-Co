@@ -18,7 +18,7 @@ const sha = [...skript].map(s => `'sha256-${createHash("sha256").update(s).diges
 
 const auth = readFileSync(new URL("../src/js/046-auth.js", import.meta.url), "utf8").match(/authDomain:"([^"]+)"/)[1];
 const shop = [B.shopify.domain, (B.testbutik || {}).domain].filter(Boolean).map(d => "https://" + d);
-const mot = [B.ta_emot_anger, B.ta_emot_nyhetsbrev].filter(u => /^https:/.test(u)).map(u => new URL(u).origin);
+const mot = [B.ta_emot_anger, B.ta_emot_nyhetsbrev, B.radgivare || ""].filter(u => /^https:/.test(u)).map(u => new URL(u).origin);
 if (mot.some(u => u.includes("script.google.com"))) mot.push("https://script.googleusercontent.com"); // Google skickar svaret därifrån
 const gtm = !!B.google_tag_manager, uniq = L => [...new Set(L)];
 const regler = {

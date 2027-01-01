@@ -199,7 +199,7 @@ function vidareMer(t,raw,o,words,s0){
   if(/(?:lämna|skicka|ge|få) (?:\S+ )?tillbaka|returnera|send (?:\S+ )?(?:\S+ )?back|return (?:it|them|one)/.test(s0)&&/beställde|köpte|beställt|köpt|ordered|bought|(?:^| )sen(?= |$)|sedan|hälften|half|resten|the rest/.test(s0)){if(/hälften|half|resten|the rest|en del|några av/.test(s0))return FP("Ja. Du kan ångra hela köpet eller bara en del av det.")+somFraga("hur ångrar jag ett köp");return somFraga("hur ångrar jag ett köp")}
   if(anger||trasig){
     if(/öppn|open/.test(s0))return FP("Ja, du får öppna paketet och titta på glasen, som du hade gjort i en butik.","Har glasen använts eller blivit skadade kan vi dra av för det.")+lnk("villkor/","Läs om ångerrätten");
-    if(/(?:vem|who) .{0,16}(?:betalar|står för|pays?)/.test(s0)||/(?:vad|what|hur mycket|how much).{0,16}(?:kostar|costs?)/.test(s0)&&/retur|tillbaka|frakt|skicka|return|shipping|back/.test(s0))return somFraga("vad kostar det att skicka tillbaka");
+    if(/(?:vem|who) .{0,16}(?:betalar|står för|pays?)/.test(s0)||/(?:vad|what|hur mycket|how much).{0,16}(?:kostar|costs?)/.test(s0)&&/retur|tillbaka|return|(?:^| )back(?= |$)/.test(s0))return somFraga("vad kostar det att skicka tillbaka");
     if(/(?:hur (?:länge|snabbt|lång)|när|how long|when).{0,30}(?:pengar|money|refund|tillbaka)/.test(s0))return answer("när får jag pengarna tillbaka")}
   return ""}
 

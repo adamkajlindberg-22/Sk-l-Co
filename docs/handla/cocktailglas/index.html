@@ -507,7 +507,7 @@
           <tr><th>Mitt glasskåp</th><td>Utan konto sparas favoriter, listor, val och det du kryssar i som hemma i Drinkboken bara i din webbläsare. Med konto sparas glasskåpet hos Google Firebase, på servrar i EU, så länge du har kontot. Sparar du födelsedagar, årsdagar eller en dukning med gästernas namn ligger de också där. Annars finns namnen på placeringskorten bara kvar tills du stänger fliken. De delas inte med någon. Det du har valt i filter och verktyg finns också kvar tills du stänger fliken.</td></tr>
           <tr><th>Konto och inloggning</th><td>Namn och e-post sparas hos Google Firebase så länge du har kontot. Inloggningen sköts av Google i USA, som är anslutet till EU:s och USA:s avtal om dataskydd (Data Privacy Framework). Då ser Google också din IP-adress. Loggar du in med Google får vi ditt namn och din e-post därifrån. Inloggningen hämtas först när du sparar något, loggar in eller öppnar Mitt glasskåp, en delad länk eller en grupp. Har du loggat in i webbläsaren förut hämtas den vid varje besök. Du kan radera kontot med en knapp i Mitt glasskåp.</td></tr>
           <tr><th>Delade listor, röster och grupper</th><td>Namnet du visar, listan eller dukningen, vilka glas som är köpta, hur många och av vem, röster och kommentarer sparas hos Google Firebase. Den som har länken kan se det. Listan och de köpta glasen tas bort när ägaren tar bort listan eller sitt konto. Din rad i en grupp tas bort med ditt konto. Röster på en dukning ligger kvar tills du ber oss ta bort dem.</td></tr>
-          <tr><th>Frågor till glassommelieren och foton</th><td>Besvaras i din webbläsare i visningsversionen, och inget skickas vidare. Kopplar vi på en AI-tjänst säger vi det här först.</td></tr>
+          <tr><th>Frågor till glassommelieren och foton</th><td>Besvaras i din webbläsare, och inget skickas vidare. Kopplar vi på en AI-tjänst säger vi det här först.</td></tr>
           <tr><th>Ångrade köp</th><td>Namn, ordernummer, vilka glas det gäller och e-post, för att kunna betala tillbaka och skicka ett kvitto. Det krävs enligt lag. Sparas i sju år tillsammans med bokföringen.</td></tr>
           <tr><th>Nyhetsbrev</th><td>Bara om du anmäler dig (samtycke). Vi sparar din e-post och dagen du sa ja. Du kan avsluta när du vill, och då raderas adressen.</td></tr>
           <tr><th>Statistik</th><td>Bara om du tillåter det (samtycke). Se Cookies nedan.</td></tr><tr><th>Skicka en skål</th><td>Hälsningen och namnen ligger bara i länken du skickar. De sparas inte hos oss, och webbläsaren skickar inte med dem till någon server.</td></tr></table>
@@ -572,7 +572,7 @@
 <button class="conc-btn" id="concBtn" aria-label="Fråga glassommelieren"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="cb-t">Fråga glassommelieren</span></button>
 <aside class="conc" id="conc" aria-label="Glassommelieren" aria-hidden="true" inert>
   <header><div><b>Glassommelieren</b><small id="concMode">Svarar utifrån vårt sortiment.</small></div><button class="icon-btn" id="concX" aria-label="Stäng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <div class="msgs" id="msgs"></div>
+  <div class="msgs" id="msgs" role="log" aria-live="polite" aria-label="Samtalet"></div>
   <div class="sugg" id="sugg"></div>
   <form id="concForm"><input id="concIn" autocomplete="off" placeholder="Skriv din fråga här" aria-label="Din fråga"><button aria-label="Skicka"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
 </aside>
@@ -599,6 +599,6 @@
 <script>function skFel(){var e=0;try{e=localStorage.getItem("skal-lang")==="en"}catch(x){}var n=document.getElementById("nojs");n.firstElementChild.textContent=e?"The page did not load fully. If reloading does not help, try a newer browser.":"Sidan laddades inte klart. Hjälper det inte att ladda om, prova en nyare webbläsare.";n.lastElementChild.textContent=e?"Reload":"Ladda om";n.hidden=false;n.lastElementChild.onclick=function(){location.reload()}}
 addEventListener("error",function(e){if(e.target&&e.target.id==="sajt")skFel()},true);
 addEventListener("load",function(){if(!document.documentElement.classList.contains("lux"))skFel()})</script>
-<script src="assets/site.js?v=9f9c749d" id="sajt" defer></script>
+<script src="assets/site.js?v=4e518ae2" id="sajt" defer></script>
 </body>
 </html>

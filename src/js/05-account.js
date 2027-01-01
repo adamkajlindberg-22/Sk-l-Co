@@ -286,6 +286,8 @@ function renderPhotoOut(){
 
 /* ---------- Glassommelieren: Claude med verktyg, annars regler ---------- */
 let samplePromise=null, aiOff=false;
+/* Servern med riktig AI (radgivare i butik.json, se 05398-ai.js). Tom tills den är påslagen */
+const AIURL={{js_ai}};
 function getSample(){
   if(aiOff||!window.claude||typeof window.claude.use!=="function")return Promise.resolve(null);
   if(!samplePromise)samplePromise=window.claude.use("sample").catch(()=>null);
@@ -299,7 +301,7 @@ function meSay(t,own){const d=document.createElement("div");d.className="msg me"
 function prodMini(p,qty){return `<div class="mp"><img src="${img(p,true)}" alt="" data-open="${p.id}" style="cursor:pointer"><div><b>${plink(p)}</b><small><span class="mp-kr">${p.cat==="karaff"?kr(p.price):kr(per(p))+" per glas"}</span> · ${cl(p.vol)}</small><small><span>${esc(p.mat)}</span>${p.props.includes("diskmaskin")?" · <span>tål diskmaskin</span>":""}</small></div><button class="round" data-add="${p.id}" ${qty?`data-qty="${qty}"`:""} aria-label="Lägg ${esc(p.name)} i varukorgen">+</button></div>`}
 function renderAI(text){
   const parts=String(text).split(/\[\[([a-z0-9-]+)\]\]/);
-  return parts.map((s,i)=>i%2?(byId[s]?prodMini(byId[s]):""):esc(s).trim().replace(/\n{2,}/g,"<br><br>").replace(/\n/g,"<br>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")).join("");
+  return parts.map((s,i)=>i%2?(byId[s]?prodMini(byId[s]):""):!s.trim()?"":`<div class="ai-t" data-notr>`+esc(s).trim().replace(/\n{2,}/g,"<br><br>").replace(/\n/g,"<br>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")+"</div>").join("");
 }
 const SYS=`Du är Glassommelieren hos SKÅL & CO, en svensk webbutik som säljer glas, koppar och karaffer från europeiska glasbruk. [[v:Det här är en visningsversion med ett litet exempelsortiment.|Butiken är öppen.]]
 Regler:
@@ -327,7 +329,7 @@ async function ask(q,raw,own){
   const sample=await getSample();track("tool_use",{tool:"glassommelieren",ai:!!sample});
   const bub=botBubble();
   if(!harPrat()){bub.innerHTML='<span class="spin"></span>';try{await prat()}catch(e){bub.innerHTML=pratFel(e,raw||q);done();return}}
-  if(!sample){bub.innerHTML='<span class="spin"></span>';await new Promise(r=>setTimeout(r,reduce?0:400));bub.innerHTML=talk(raw||q);done();return}
+  if(!sample){bub.innerHTML='<span class="spin"></span>';let h=AIURL?await aiSvar(q,raw||q):"";if(!h){if(!AIURL)await new Promise(r=>setTimeout(r,reduce?0:400));h=talk(raw||q);if(AIURL)aiMinns(q,aiText(h))}bub.innerHTML=h;done();return}
   convo.push({role:"user",content:q});convo=convo.slice(-10);
   const messages=convo.map((m,i)=>i===0?{role:"user",content:SYS+(typeof lang!=="undefined"&&lang==="en"?"\n\nSidan visas på engelska. Svara på enkel engelska.":"")+"\n\nKunden skriver: "+m.content}:m);
   bub.innerHTML='<span class="spin"></span>';
@@ -350,7 +352,7 @@ renderSugg();
 msgs.addEventListener("click",e=>{const b=e.target.closest("[data-cq]");if(b)ask(b.textContent,b.dataset.cq)});
 $("#sugg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent,b.dataset.cq,"notr" in b.dataset)});
 $("#concForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#concIn").value.trim();if(v){ask(v.slice(0,500),null,true);$("#concIn").value=""}});
-async function setConcMode(){const s=await getSample();$("#concMode").textContent=s?"Drivs av Claude. Svarar bara utifrån vårt sortiment.":"Svarar utifrån vårt sortiment.[[v: Visningsversion.|]]"}
+async function setConcMode(){const s=await getSample();$("#concMode").textContent=s?"Drivs av Claude. Svarar bara utifrån vårt sortiment.":AIURL?"Svaren skrivs av AI och kan bli fel. Skriv inga personuppgifter.":"Svarar utifrån vårt sortiment.[[v: Visningsversion.|]]"}
 /* Det första man ser: glasen för de vanligaste dryckerna, i stället för en tom yta */
 const concStart=()=>`<div class="conc-start" role="group" aria-label="Vad ska du dricka?">${[["Rött vin","rott",.4,"#8a2435"],["Vitt vin","vitt",.4,"#d2b362"],["Bubbel","flojt",.75,"#dcbc6c"],["Whisky","whisky",.25,"#b8722a"],["Drink","cocktail",.7,"#cfcbaa"],["Kaffe","dubbel",.8,"#5b3521"]].map(([n,s,f,c])=>`<button type="button" data-cq="${n==="Drink"?"Cocktail":n}">${glasF(s,f,c)}<span>${n}</span></button>`).join("")}</div>`;
 let concFrom=null;
