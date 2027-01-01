@@ -22,16 +22,16 @@ function koGlasTill(rad){
   if(dr){const p=drGlas(dr,true);if(p)return {p,c:dr.c,f:Math.min(.9,drRum(dr)/p.vol)}}
   const k=drinkKeys(t).find(x=>KODR.includes(x));if(!k)return null;
   const has=p=>p&&(p.drinks.includes(k)||p.cat===k),p=ROLES.filter(r=>T.on.has(r[0])).map(r=>byId[T.pick[r[0]]]).filter(has).sort((a,b)=>tnMain(b.drinks,k)-tnMain(a.drinks,k))[0]||stockFirst(P.filter(has).sort((a,b)=>tnMain(b.drinks,k)-tnMain(a.drinks,k)||b.pop-a.pop))[0];
-  if(!p)return null;const pr=pourFor(p,k==="vin"?"rott":k);return {p,c:pr?pourC(p,pr[0],k==="vitt"?"vitt":""):"#8a2435",f:pr?Math.min(.9,pr[1]/p.vol):.4}}
+  if(!p)return null;const pr=pourFor(p,k==="vin"?"rott":k);return {p,c:k==="vitt"&&/(?:^|[^a-zåäöé])rosé?(?:vin)?(?![a-zåäöé])/.test(t)?"#d98a83":pr?pourC(p,pr[0],k==="vitt"?"vitt":""):"#8a2435",f:pr?Math.min(.9,pr[1]/p.vol):.4}}
 /* Glas som menyn behöver men som inte står på bordet, ett per slag */
-const KROLL={rott:"vin",vitt:"vin",vin:"vin",champagne:"bubbel",whisky:"avec",cocktail:"drink",ol:"ol",kaffe:"kaffe",te:"kaffe"};
-function koSaknas(){const out=[];koRader().forEach(rad=>{const t=koDryckI(rad),dr=drNamnd(t),dg=dr&&drGlas(dr,true),k=drinkKeys(t).find(x=>KODR.includes(x)),r=dg?ROLEOF[dg.cat]:KROLL[k],R0=ROLES.find(x=>x[0]===r);
+const KROLL={rott:"vin",vitt:"vitt",vin:"vin",champagne:"bubbel",whisky:"avec",cocktail:"drink",ol:"ol",kaffe:"kaffe",te:"kaffe"};
+function koSaknas(){const out=[];koRader().forEach(rad=>{const t=koDryckI(rad),dr=drNamnd(t),dg=dr&&drGlas(dr,true),k=drinkKeys(t).find(x=>KODR.includes(x)),r=dg?rollFor(dg):KROLL[k],R0=ROLES.find(x=>x[0]===r);
     if(!R0||T.on.has(r)||out.some(x=>x[0]===r))return;
     const p=dg&&inStock(dg)?dg:R0[2].map(i=>byId[i]).filter(p=>p&&inStock(p)&&(p.drinks.includes(k)||p.cat===k)).sort((a,b)=>tnMain(b.drinks,k)-tnMain(a.drinks,k))[0];if(p)out.push([r,p])});return out.map(x=>x[1])}
 function koGlas(x,cls=""){const k=SH[x.p.shape]?x.p.shape:"tumbler",b=BOX[k];
   return `<svg class="ko-g ${cls}" viewBox="${b.x-6} ${b.y-6} ${b.w+12} ${b.h+12}" aria-hidden="true"><path d="${liquid(k,fillY(k,x.f))}" fill="${x.c}"/><path d="${SH[k]}" fill="none" stroke="#8d6a34" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 /* Glaset på korten: det första på bordet som hör till skålen */
-const koBord=()=>{const r=["bubbel","vin","drink","ol","vatten","avec"].find(x=>T.on.has(x)&&byId[T.pick[x]]),p=r?byId[T.pick[r]]:P[0],pr=pours(p).filter(x=>x[0]!=="Halvfullt")[0];return {p,c:pr?pourC(p,pr[0]):"#dcbc6c",f:pr?Math.min(.9,pr[1]/p.vol):.5}};
+const koBord=()=>{const r=["bubbel","vin","vitt","drink","ol","vatten","avec"].find(x=>T.on.has(x)&&byId[T.pick[x]]),p=r?byId[T.pick[r]]:P[0],pr=pours(p).filter(x=>x[0]!=="Halvfullt")[0];return {p,c:pr?pourC(p,pr[0]):"#dcbc6c",f:pr?Math.min(.9,pr[1]/p.vol):.5}};
 
 /* Korten och menyn i mått från papperet (--u är en millimeter), så att förhandsvisningen är det som skrivs ut */
 const koStorlek=n=>n.length<=9?11.5:n.length<=14?9:n.length<=20?6.6:5;
@@ -68,7 +68,7 @@ function koLadda(o){if(!o)return;koIn(o);["t","n","m"].forEach(k=>{$("#ko"+k.toU
 
 $("#kort").addEventListener("click",e=>{const t=e.target;
   if(t.closest("[data-koduka]")){T.guests=gCl(koNamn().length);tNytt();renderTable();$("#koN").focus({preventScroll:true})}
-  const g=t.closest("[data-koglas]");if(g){const fram=g.closest("#koFram"),p=byId[g.dataset.koglas],r=ROLEOF[p.cat];T.on.add(r);T.pick[r]=p.id;if(r==="bubbel")T.vitt=false;tNytt();renderTable();toast(`${qn(p.name)} står på bordet`);(fram?$("#koFram button")||$("#koM"):$("#koD")).focus({preventScroll:true})}
+  const g=t.closest("[data-koglas]");if(g){const fram=g.closest("#koFram"),p=byId[g.dataset.koglas],r=rollFor(p);T.on.add(r);T.pick[r]=p.id;tNytt();renderTable();toast(`${qn(p.name)} står på bordet`);(fram?$("#koFram button")||$("#koM"):$("#koD")).focus({preventScroll:true})}
   if(t.closest("#koBlanda")){const N=koNamn();let M=N;for(let i=0;i<6&&M.join()===N.join();i++)M=shuffle(N);KO.n=M.join("\n");$("#koN").value=KO.n;koAndrat(true);toast("Platserna är blandade")}
   if(t.closest("#koSe")&&T3){T.view="seat";renderTable();T3.view("seat");$("#scene").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"})}
   if(t.closest("#koSkriv"))koSkriv()});

@@ -115,8 +115,8 @@ with sync_playwright() as pw:
         ok(p.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('skal-glasskap-v1')).finder.drinks)")==s1 and p.locator("[data-fedit]").count()>0,"en ångrad ändring lämnar svaren orörda");ok(not p.errs,f"inga skriptfel {p.errs}");c.close()
         # beskriv middagen
         c,p=ny();p.goto(B+"dukning/",wait_until="load");p.wait_for_timeout(700)
-        K={"2 vuxna och 3 barn, spagetti och rödvin":(5,"middag",["vin"]),"Kräftskiva för 10":(10,"krafta",["ol","avec"]),"julbord för tolv":(12,"julbord",["ol","avec"]),"sushi och sake för 4":(4,"middag",["vin"]),"afternoon tea för sex":(6,"middag",["kaffe"]),"skumpa och tårta för 8":(8,"middag",["bubbel"]),"whiskyprovning för 5":(5,"middag",["avec"])}
-        R={"vin":"vin","ol":"ol","avec":"avec","kaffe":"kaffe","bubbel":"bubbel"}
+        K={"2 vuxna och 3 barn, spagetti och rödvin":(5,"middag",["vin"]),"Kräftskiva för 10":(10,"krafta",["ol","avec"]),"julbord för tolv":(12,"julbord",["ol","avec"]),"sushi och sake för 4":(4,"middag",["vitt"]),"afternoon tea för sex":(6,"middag",["kaffe"]),"skumpa och tårta för 8":(8,"middag",["bubbel"]),"whiskyprovning för 5":(5,"middag",["avec"])}
+        R={"vin":"vin","vitt":"vitt","ol":"ol","avec":"avec","kaffe":"kaffe","bubbel":"bubbel"}
         for q,(g,se,ro) in K.items():
             p.fill("#menuIn",q);p.click("#menuGo");p.wait_for_timeout(500)
             r=p.evaluate("[+document.querySelector('#gNum').textContent,(document.querySelector('[data-tse][aria-pressed=true]')||{dataset:{}}).dataset,[...document.querySelectorAll('[data-tr]')].filter(x=>x.checked).map(x=>x.dataset.tr)]")

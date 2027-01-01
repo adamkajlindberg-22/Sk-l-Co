@@ -1,6 +1,6 @@
 /* SKÅL & CO som app: lagring så att sajten startar snabbt och fungerar utan nät.
    Byggs av scripts/build.mjs till docs/sw.js, som fyller i VERSION och FÖRLISTA. */
-const V="9f95366055", PRE=["./","site.webmanifest","assets/site.css?v=4c475cd9","assets/site.js?v=8e4aefeb","assets/favicon.svg?v=2","assets/icon-192.png","assets/p-bourgogne-640.webp","assets/p-whisky-640.webp","assets/p-dubbel-640.webp","assets/p-coupe-640.webp","assets/p-gron-640.webp","assets/p-flojt-640.webp","assets/p-kaffe-640.webp","assets/p-vitvin-640.webp","assets/p-high-640.webp","assets/p-karaff-640.webp","assets/p-nicknora-640.webp","assets/p-dessert-640.webp","assets/p-ol-640.webp","assets/p-te-640.webp"];
+const V="498c57b368", PRE=["./","site.webmanifest","assets/site.css?v=93a12cb4","assets/site.js?v=2d4ea562","assets/favicon.svg?v=2","assets/icon-192.png","assets/p-bourgogne-640.webp","assets/p-whisky-640.webp","assets/p-dubbel-640.webp","assets/p-coupe-640.webp","assets/p-gron-640.webp","assets/p-flojt-640.webp","assets/p-kaffe-640.webp","assets/p-vitvin-640.webp","assets/p-high-640.webp","assets/p-karaff-640.webp","assets/p-nicknora-640.webp","assets/p-dessert-640.webp","assets/p-ol-640.webp","assets/p-te-640.webp"];
 const CORE="skal-core-"+V, IMG="skal-img", FONT="skal-font", MAXIMG=220;
 const HOME=new URL("./",self.registration.scope).href;
 

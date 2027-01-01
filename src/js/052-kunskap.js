@@ -276,6 +276,7 @@ function kbHtml(e,t){
 /* Vanliga kundfrågor som kräver en titt i produktdatan: jämförelser, tunnast, stapla, ett glas till allt,
    hinner det fram till fredag, lyxigt men inte för dyrt. Allt som sägs om ett glas kommer ur P. */
 const guestsIn=t=>{
+  {const f=folkI(utanTal(t));if(f.tal&&f.n>1&&!/present|(?:^|\s)ge bort/.test(t))return f.n}
   /* "6 vuxna och 4 barn" är tio vid bordet */
   {const N="(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")",s=t.match(new RegExp("(?:^|[^a-zåäö\\d])"+N+"\\s*(?:st\\s)?(?:vuxna|personer|pers|gäster)?\\s*(?:och|\\+|plus|samt)\\s*"+N+"\\s*(?:barn|ungar|småbarn)(?![a-zåäö])"));if(s)return (+s[1]||NUMSV[s[1]])+(+s[2]||NUMSV[s[2]])}
   const N="(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")",m=t.match(new RegExp("(?:^|[^a-zåäö\\d])"+N+"\\s*(?:st\\s)?(?:gäst|person|kuvert|vuxna|vänner|kompisar|pers"+Z+")"))||t.match(new RegExp("(?:^|\\s)vi (?:är|blir|ska bli|blir nog|är nog)(?: ungefär| cirka| ca| runt)? "+N+"(?: st| stycken)?(?=[.,!?]|$| (?:som|till|på|i|och|ikväll|och))"));if(m)return +m[1]||NUMSV[m[1]]||0;

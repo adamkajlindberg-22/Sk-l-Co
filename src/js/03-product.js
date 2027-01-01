@@ -88,6 +88,9 @@ function xmasLine(p){const now=new Date(),y=now.getFullYear(),m=now.getMonth();i
 function deliveryDate(days=3){const d=new Date();let n=0;while(n<days){d.setDate(d.getDate()+1);if(workday(d))n++}return d.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"})}
 
 const PAIRS={vin:["karaff","bolja","vitvin","bourgogne"],champagne:["vitvin","bolja","perla"],whisky:["karaff","bolja"],cocktail:["coupe","nora","boljahigh"],vatten:["boljahigh","karaff","bolja"],kaffe:["svavar","anga","kaffe"],te:["svavar","kaffe"],ol:["bolja","whisky"],dessert:["coupe","svavar"],karaff:["bourgogne","bolja"]};
+const tnHuvud=(p,d)=>p.drinks.find(x=>x!=="vin")===d;
+/* Platsen på bordet för ett glas: ett vinglas som främst är gjort för vitt hör till det vita vinet */
+const rollFor=p=>ROLEOF[p.cat]==="vin"&&tnHuvud(p,"vitt")&&!p.drinks.includes("rott")?"vitt":ROLEOF[p.cat];
 const ROLEOF={vin:"vin",champagne:"bubbel",cocktail:"drink",whisky:"avec",vatten:"vatten",karaff:"karaff",kaffe:"kaffe",te:"kaffe",dessert:"dessert",ol:"ol"};
 function qa(p){return [
  ["Tål glaset diskmaskin?",dish(p)===1?"Ja, enligt tillverkaren. Ställ glasen så att de inte slår i varandra.":dish(p)===0?"Tillverkaren rekommenderar handdisk.":"Det vet vi inte än. Uppgiften visas när tillverkaren har bekräftat den."],
@@ -170,7 +173,7 @@ function openProduct(id,om){ /* om: samma ruta ritas om, räknas inte som ett ny
   $("#qMinus",mb).addEventListener("click",()=>setQ(qty-1));$("#qPlus",mb).addEventListener("click",()=>setQ(qty+1));
   const addMain=n=>{const g=$("#oGrav",mb)?.checked,txt=($("#oGravTxt",mb)?.value||"").trim();if(g&&!fieldErrs([["oGravTxt",!!txt,"Skriv texten för gravyren."]]))return false;return addCart(p.id,n,true,{grav:g?txt:"",wrap:$("#oWrap",mb)?.checked})!==false};
   const buy=()=>{if(addMain(qty))openCart(true)};
-  $("#pTable",mb).addEventListener("click",()=>{const role=ROLEOF[p.cat];if(role){T.pick[role]=p.id;T.on.add(role)}pendingSeason=null;if(!role)T.why="";
+  $("#pTable",mb).addEventListener("click",()=>{const role=rollFor(p);if(role){T.pick[role]=p.id;T.on.add(role)}pendingSeason=null;if(!role)T.why="";
     /* Adressen till glaset byts mot sidan under, annars backar webbläsaren förbi studion */
     history.replaceState(null,"",openedByUs&&underHref?underHref:urlFor(curView));openedByUs=false;closeModal(true);goto("dukning")});
   $("#pQ",mb).addEventListener("click",()=>openConc(null,inLang(`Jag har en fråga om ${p.name}:`)+" "));

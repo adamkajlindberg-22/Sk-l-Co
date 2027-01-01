@@ -3202,7 +3202,8 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 :root{--pil2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2355504a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")}
 [data-skin="light"]{--pil2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23c4b8a5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")}
 .t-bord .ctrl-h{font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:22px 0 12px}
-#tRoles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+/* Tio platser: fem per rad med glaset överst, och två per rad med glaset till vänster på mobil */
+#tRoles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .role{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:2px 10px;align-items:center;margin:0;padding:10px 12px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--chip);transition:background .25s,border-color .25s}
 .role input[type=checkbox]{position:absolute;inset:0 0 auto 0;z-index:1;width:100%;height:calc(100% - 42px);margin:0;opacity:0;cursor:pointer}
 .role:focus-within{border-color:var(--accent)}
@@ -3214,18 +3215,24 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 :root .role select:disabled{background-image:none;opacity:1;padding-right:0;cursor:default;pointer-events:none}
 .role.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .role.on .gf{color:var(--bg)}
-:root .role.on select{color:var(--bg);background-image:var(--pil2)}
+:root .role.on select{color:var(--bg)}
+:root .role.on select:not(:disabled){background-image:var(--pil2)}
 .role.on select option{color:var(--ink);background:var(--surface)}
 @media (hover:hover){.role:not(.on):hover{border-color:var(--accent)}}
 @media (min-width:1081px){.stage-col{position:static!important}}
 @media (pointer:coarse){:root .role select{min-height:44px}.role input[type=checkbox]{height:calc(100% - 55px)}}
-@media (max-width:640px){
-  #tRoles{gap:8px}
-  .role{grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;padding:12px 8px 4px;text-align:center}
+@media (min-width:641px){
+  .role{grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;padding:14px 8px 4px;text-align:center}
   .ro-g{grid-row:auto}
-  .role b{font-size:15px}
-  :root .role select{padding:4px 20px 4px 6px;background-position:right 4px center;font-size:13px;text-align:center;text-align-last:center}
+  :root .role select{padding:4px 20px 4px 6px;background-position:right 4px center;text-align:center;text-align-last:center}
   :root .role select:disabled{padding:4px 6px}
+}
+@media (max-width:640px){
+  #tRoles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .role{grid-template-columns:38px minmax(0,1fr);gap:0 8px;padding:8px 8px 4px 10px}
+  .ro-g,.ro-g .gf{height:48px}
+  .role b{font-size:15px;padding-top:6px}
+  :root .role select{font-size:13px;padding-right:20px;background-position:right 2px center}
 }
 /* Glasguiden: tio drycker på tio glas */
 .gv-g.g5{grid-template-columns:repeat(5,minmax(0,1fr))}

@@ -105,9 +105,9 @@ def minns(b):
 def bordet(b):
     """Vinkvällens vita vin är inte bubbel, långa namn ryms och korten skrivs ut utan svart ram"""
     p = sida(b, "set/"); p.click('[data-settable="vinkvallen"]'); p.wait_for_timeout(300); t = p.inner_text("#tDryckT")
-    ok("Rött vin: 2 flaskor" in t and "Vitt vin: 2 flaskor" in t and "Bubbel" not in t and p.inner_text('[data-rol="bubbel"] b') == "Vitt vin", "vitvinsglaset står som bubbel: " + t)
-    p.click("#tCopy"); p.wait_for_timeout(150); u = p.evaluate("window.__kop").split("\n")[-1]; ok("vitt=1" in u, "länken tappar det vita vinet"); p.reload(); p.wait_for_timeout(300); ok("Vitt vin" in p.inner_text("#tDryckT"), "vitt vin blev bubbel vid omladdning")
-    p.goto(B + "handla/"); p.goto(u); p.wait_for_timeout(300); ok("Vitt vin" in p.inner_text("#tDryckT") and "vitt=" not in p.url, "länken öppnar bubbel"); p.locator('[data-tr="bubbel"]').uncheck(force=True); p.locator('[data-tr="bubbel"]').check(force=True); ok("Bubbel" in p.inner_text("#tDryckT") and p.inner_text('[data-rol="bubbel"] b') == "Bubbel", "platsen blir aldrig bubbel igen")
+    ok("Rött vin: 2 flaskor" in t and "Vitt vin: 2 flaskor" in t and "Bubbel" not in t and p.is_checked("#tr-vitt") and not p.is_checked("#tr-bubbel"), "vitvinsglaset står som bubbel: " + t)
+    p.click("#tCopy"); p.wait_for_timeout(150); u = p.evaluate("window.__kop").split("\n")[-1]; ok("vitt.vitvin" in u, "länken tappar det vita vinet"); p.reload(); p.wait_for_timeout(300); ok("Vitt vin" in p.inner_text("#tDryckT"), "vitt vin blev bubbel vid omladdning")
+    p.goto(B + "handla/"); p.goto(u); p.wait_for_timeout(300); ok("Vitt vin" in p.inner_text("#tDryckT") and "glas=" not in p.url, "länken öppnar bubbel"); p.locator('[data-tr="bubbel"]').check(force=True); t = p.inner_text("#tDryckT"); ok("Bubbel" in t and "Vitt vin" in t and "Rött vin" in t, "rött, vitt och bubbel får inte plats samtidigt: " + t)
     # Bilden av bordet: en lång rubrik krymper
     p.evaluate("""()=>{window.__t=[];const o=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,x,y){__t.push([t,x,this.measureText(t).width,this.textAlign]);return o.call(this,t,x,y)}}""")
     p.locator("#koT").evaluate("x=>{x.value='Silverbröllop hemma hos Margareta och Karl-Gustav Lindqvist';x.dispatchEvent(new Event('input'))}")
@@ -136,7 +136,7 @@ def litet(b):
 
 def engelska(b):
     p = sida(b, "dukning/", lang="en"); p.fill("#menuIn", "Dinner at 7 pm with wine and coffee"); p.click("#menuGo"); p.wait_for_timeout(150); t = p.inner_text("#tWhy"); ok("We counted on 6 guests" in t, t)
-    p.goto(B + "set/"); p.wait_for_timeout(300); p.click('[data-settable="vinkvallen"]'); p.wait_for_timeout(300); t = p.inner_text("#tDryckT"); ok("Red wine: 2 bottles" in t and "White wine: 2 bottles" in t and p.inner_text('[data-rol="bubbel"] b') == "White wine", t); m = [x for x in p.evaluate("[...(window.__i18nMiss||[])]") if re.search("[åäö]|\\b(och|att|med|vin|glas|gäster)\\b", x)]; ok(not m, f"saknar engelska: {m[:5]}"); slut(p, "engelska")
+    p.goto(B + "set/"); p.wait_for_timeout(300); p.click('[data-settable="vinkvallen"]'); p.wait_for_timeout(300); t = p.inner_text("#tDryckT"); ok("Red wine: 2 bottles" in t and "White wine: 2 bottles" in t and p.inner_text('[data-rol="vitt"] b') == "White wine", t); m = [x for x in p.evaluate("[...(window.__i18nMiss||[])]") if re.search("[åäö]|\\b(och|att|med|vin|glas|gäster)\\b", x)]; ok(not m, f"saknar engelska: {m[:5]}"); slut(p, "engelska")
 
 
 def kor(f):

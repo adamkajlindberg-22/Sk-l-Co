@@ -122,7 +122,7 @@ with sync_playwright() as p:
     fl = lambda a, k: (lambda x: "%d flask%s" % (x, "a" if x == 1 else "or"))(math.ceil(n * k * a / 75))
     for k in (1, 2, 3):
         g.click("[data-tg='%d']" % k)
-        check("Vin: " + fl(15, k) in txt() and "Bubbel: " + fl(12, k) in txt(), "dryck för %d gäster, %d glas: %s" % (n, k, txt()))
+        check("Rött vin: " + fl(15, k) in txt() and "Bubbel: " + fl(12, k) in txt(), "dryck för %d gäster, %d glas: %s" % (n, k, txt()))
     g.uncheck("#tr-vin"); g.uncheck("#tr-bubbel"); check(g.is_hidden("#tDryck"), "utan vin och bubbel ska raden vara borta")
     g.check("#tr-ol"); check(txt() == "Öl: %d st à 33 cl" % (n * 3), "öl: " + txt())
     c.close()

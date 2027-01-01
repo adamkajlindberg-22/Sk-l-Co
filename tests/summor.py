@@ -88,7 +88,7 @@ def bord(g):
 
 
 # (texten, antal gäster, roller utöver vatten, dryck som glaset i en roll främst ska vara gjort för)
-TEXT = [("fisk och vitt vin för fyra", 4, {"vin"}, ("vin", "vitt")), ("vitt vin i karaff för 4", 4, {"vin", "karaff"}, ("vin", "vitt")), ("lamm och rödvin för 6", 6, {"vin", "karaff"}, ("vin", "rott")), ("sushi för två", 2, {"vin"}, ("vin", "vitt")),
+TEXT = [("fisk och vitt vin för fyra", 4, {"vitt"}, ("vitt", "vitt")), ("vitt vin i karaff för 4", 4, {"vitt", "karaff"}, ("vitt", "vitt")), ("lamm och rödvin för 6", 6, {"vin", "karaff"}, ("vin", "rott")), ("sushi för två", 2, {"vitt"}, ("vitt", "vitt")),
         ("te med farmor", 2, {"kaffe"}, ("kaffe", "te")), ("pizza och film för fem", 5, {"ol"}, None), ("mingel för trettio", 30, {"bubbel"}, None), ("bara vatten, 5 personer", 5, set(), None),
         ("inget vin, öl för 7", 7, {"ol"}, None), ("2 vuxna och 3 barn, ingen alkohol", 5, set(), None), ("fest för 60 personer med bubbel", 40, {"bubbel"}, None), ("dinner for eight with red wine", 8, {"vin", "karaff"}, ("vin", "rott"))]
 

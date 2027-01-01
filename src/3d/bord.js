@@ -116,7 +116,7 @@ function glassMat(tint, night, stem) {
   m.customProgramCacheKey = () => "g" + o + night + !!tint; return m;
 }
 const LIQ = {
-  rott: ["#5a0511", 1], vitt: ["#d8b04a", .5], bubbel: ["#dca244", .56], vatten: ["#b9c4c2", .2], drink: ["#d98a3c", .7], whisky: ["#a9560f", .8], ol: ["#cf7d14", .84], kaffe: ["#170b05", 1], te: ["#9a4710", .76], dessert: ["#ecd9b8", 1]
+  rott: ["#5a0511", 1], vitt: ["#d8b04a", .5], rose: ["#d9756c", .55], bubbel: ["#dca244", .56], vatten: ["#b9c4c2", .2], drink: ["#d98a3c", .7], whisky: ["#a9560f", .8], ol: ["#cf7d14", .84], kaffe: ["#170b05", 1], te: ["#9a4710", .76], dessert: ["#ecd9b8", 1]
 };
 function liquidMat(kind, night) {
   const [c, o] = LIQ[kind] || LIQ.vatten, solid = kind === "dessert";

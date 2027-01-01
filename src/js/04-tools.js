@@ -377,17 +377,22 @@ function scaleSvg(L,refKey,shelf){
 
 /* ---------- Dukningsstudion 2.0 ---------- */
 const STY={skandinavisk:["Skandinavisk","#e9e1d4","#d9cdb9","#b48a5a","#2b2622",null],lyx:["Modern lyx","#191512","#2a221d","#0c0b0a","#e9dcc4","rgba(196,154,94,.18)"],naturlig:["Naturlig","#e6dfd0","#d6ccb8","#a88b62","#3d3a2c","rgba(109,113,86,.18)"],klassisk:["Klassisk","#f6f2ea","#ebe4d8","#fbf8f2","#3a332d",null],minimal:["Minimalistisk","#dcdad6","#cfccc7","#9a9894","#222222",null],fargstark:["Färgstark","#f1e7d6","#e5d6bd","#d8b98a","#2f5a3c","rgba(80,140,90,.28)"],vintage:["Vintage","#2b2118","#3a2c20","#4a3423","#d9a55a","rgba(217,165,90,.22)"]};
-const ROLES=[["vatten","Vattenglas",["bolja","boljahigh"]],["vin","Vinglas",["bourgogne","vitvin"]],["bubbel","Bubbel",["perla","coupe","vitvin"]],["drink","Drink",["nora","coupe","boljahigh"]],["ol","Öl",["humle"]],["avec","Avec",["whisky"]],["dessert","Dessert",["svala"]],["karaff","Karaff",["karaff"]],["kaffe","Kaffe",["svavar","kaffe","anga"]]];
+const ROLES=[["vatten","Vattenglas",["bolja","boljahigh"]],["vin","Rött vin",["bourgogne"]],["vitt","Vitt vin",["vitvin"]],["bubbel","Bubbel",["perla","coupe","vitvin"]],["drink","Drink",["nora","coupe","boljahigh"]],["ol","Öl",["humle"]],["avec","Avec",["whisky"]],["dessert","Dessert",["svala"]],["karaff","Karaff",["karaff"]],["kaffe","Kaffe",["svavar","kaffe","anga"]]];
 const TABLES={stil:["Stilens bord",null],ek:["Ek","#6b4a2f"],marmor:["Marmor","#e6e1d8"],linne:["Linneduk","#d8d0bf"],kol:["Kolsvart","#161311"]};
 const SEASONS={middag:["Middag",{style:"lyx",guests:6,on:["vatten","vin","bubbel","karaff"]}],julbord:["Julbord",{style:"lyx",guests:12,on:["vatten","vin","bubbel","karaff","avec"]}],nyar:["Nyår",{style:"vintage",guests:8,on:["vatten","bubbel","drink"]}],midsommar:["Midsommar",{style:"fargstark",guests:10,on:["vatten","bubbel","avec"]}],krafta:["Kräftskiva",{style:"naturlig",guests:10,on:["vatten","ol","avec"]}],brollop:["Bröllop",{style:"klassisk",guests:12,on:["vatten","vin","bubbel","karaff","dessert","kaffe"]}]};
 /* Så många gäster räknar vi på. Bordet visar högst 12 platser, glasen räknas för alla */
 const GMAX=40,GBORD=12,gCl=n=>Math.min(GMAX,Math.max(2,+n||6));
-/* vitt: platsen för bubbel har vitt vin, när ett set med två vinglas öppnas */
-const T={season:"middag",style:"lyx",guests:6,on:new Set(SEASONS.middag[1].on),pick:{},view:"side",why:"",table:"stil",per:1,vitt:false};
+/* rose: platsen för vitt vin har rosé. per: glas per gäst när drycken räknas */
+const T={season:"middag",style:"lyx",guests:6,on:new Set(SEASONS.middag[1].on),pick:{},view:"side",why:"",table:"stil",per:1,rose:false};
+/* Dryckens färg på bordet när platsen säger mer än glaset: rött, vitt eller rosé */
+const rollFarg=k=>k==="vin"?"#8a2435":k==="vitt"?T.rose?"#d98a83":"#d2b362":"";
+/* Sant när kunden själv har valt stilen. Annars börjar varje ny beskrivning från början */
+let tHand=false;
 const tNytt=()=>{T.why="";$("#menuNote").textContent=""};
-const bordData=()=>({season:T.season,style:T.style,guests:T.guests,on:[...T.on],pick:{...T.pick,...(T.vitt&&T.on.has("bubbel")?{vitt:"bubbel"}:{})},table:T.table});
+/* Databasens regler tar bara emot vissa fält, så v, per och rose följer med i pick. v är 2 sedan rött och vitt vin fick varsin plats */
+const bordData=()=>({season:T.season,style:T.style,guests:T.guests,on:[...T.on],pick:{...T.pick,v:"2",per:String(T.per),...(T.rose&&T.on.has("vitt")?{rose:"1"}:{})},table:T.table});
 /* Rollens val: först glasen ovan, sedan alla andra glas som är gjorda för samma sak. En roll utan glas försvinner */
-ROLES.forEach(r=>{r.plats=r[2].find(id=>byId[id])||r[2].find(id=>slot(id))||r[2][0];const own=[...P].filter(p=>ROLEOF[p.cat]===r[0]).sort((a,b)=>(b.pop||0)-(a.pop||0)).map(p=>p.id);r[2]=[...new Set([...r[2].map(id=>(slot(id)||{}).id).filter(Boolean),...own])]});
+ROLES.forEach(r=>{r.plats=r[2].find(id=>byId[id])||r[2].find(id=>slot(id))||r[2][0];const vd=r[0]==="vitt"?"vitt":r[0]==="vin"?"rott":"",own=[...P].filter(p=>ROLEOF[p.cat]===(vd?"vin":r[0])).sort((a,b)=>vd&&tnHuvud(b,vd)-tnHuvud(a,vd)||(b.pop||0)-(a.pop||0)).map(p=>p.id);r[2]=[...new Set([...r[2].map(id=>(slot(id)||{}).id).filter(Boolean),...own])]});
 ROLES.splice(0,ROLES.length,...ROLES.filter(r=>r[2].length));
 /* Bordet från början: glas som hör ihop, helst ur samma serie */
 function bordVal(){const L=samla(ROLES.map(r=>r.plats));return Object.fromEntries(ROLES.map((r,i)=>[r[0],L[i]&&r[2].includes(L[i].id)?L[i].id:r[2][0]]))}
@@ -407,14 +412,14 @@ function roleOpts(L){const o=id=>`<option value="${id}">${esc(byId[id].name)}</o
 /* Varje roll är ett glas: tryck så ställs det på bordet och fylls. Menyn under byter glas, och saknas fler att välja på är den bara en text */
 $("#tRoles").innerHTML=ROLES.map(r=>`<div class="role" data-rol="${r[0]}"><input type="checkbox" data-tr="${r[0]}" id="tr-${r[0]}" aria-label="${r[1]}"><label class="ro-g" for="tr-${r[0]}" aria-hidden="true"></label><b aria-hidden="true">${r[1]}</b><select data-tp="${r[0]}" aria-label="Glas för ${r[1].toLowerCase()}">${roleOpts(r[2])}</select></div>`).join("");
 function drawRoles(){$$("#tRoles .role").forEach(el=>{const k=el.dataset.rol,p=byId[T.pick[k]],on=T.on.has(k),g=$(".ro-g",el);el.classList.toggle("on",on);
-  if(k==="bubbel"){const n=T.vitt?"Vitt vin":"Bubbel",b=$("b",el);if(b.textContent!==n&&el.dataset.n!==n){el.dataset.n=n;b.textContent=n;$("input",el).setAttribute("aria-label",n)}}
+  if(k==="vitt"){const n=T.rose?"Rosé":"Vitt vin",b=$("b",el);if(b.textContent!==n&&el.dataset.n!==n){el.dataset.n=n;b.textContent=n;$("input",el).setAttribute("aria-label",n)}}
   const s=$("select",el);s.disabled=s.options.length<2;
-  if(g.dataset.p!==p.id){g.dataset.p=p.id;g.innerHTML=glasP(p,on?{}:{from:0})}
+  const fc=rollFarg(k);if(g.dataset.p!==p.id+fc){g.dataset.p=p.id+fc;g.innerHTML=glasP(p,{...(on?{}:{from:0}),col:fc})}
   const f=g.firstChild;f.style.setProperty("--y",on?f.style.getPropertyValue("--til"):"100%")})}
-function applySeason(k){const s=SEASONS[k];if(!s)return;T.season=k;T.style=s[1].style;T.guests=s[1].guests;T.table="stil";T.on=new Set(s[1].on);T.vitt=false;tNytt();renderTable()}
+function applySeason(k){const s=SEASONS[k];if(!s)return;T.season=k;T.style=s[1].style;T.guests=s[1].guests;T.table="stil";T.on=new Set(s[1].on);T.rose=false;tNytt();renderTable()}
 $("#tSeason").addEventListener("click",e=>{const b=e.target.closest("[data-tse]");if(b)applySeason(b.dataset.tse)});
-$("#tStyle").addEventListener("click",e=>{const b=e.target.closest("[data-ts]");if(b){T.style=b.dataset.ts;renderTable()}});
-$("#tRoles").addEventListener("change",e=>{const c=e.target.closest("[data-tr]");if(c){c.checked?T.on.add(c.dataset.tr):T.on.delete(c.dataset.tr);if(c.dataset.tr==="bubbel")T.vitt=false;tNytt();renderTable()}const s=e.target.closest("[data-tp]");if(s){T.pick[s.dataset.tp]=s.value;T.on.add(s.dataset.tp);if(s.dataset.tp==="bubbel")T.vitt=false;tNytt();renderTable()}});
+$("#tStyle").addEventListener("click",e=>{const b=e.target.closest("[data-ts]");if(b){T.style=b.dataset.ts;tHand=true;renderTable()}});
+$("#tRoles").addEventListener("change",e=>{const c=e.target.closest("[data-tr]");if(c){c.checked?T.on.add(c.dataset.tr):T.on.delete(c.dataset.tr);if(c.dataset.tr==="vitt")T.rose=false;tNytt();renderTable()}const s=e.target.closest("[data-tp]");if(s){T.pick[s.dataset.tp]=s.value;T.on.add(s.dataset.tp);tNytt();renderTable()}});
 $("#tView").addEventListener("click",e=>{const b=e.target.closest("[data-tv]");if(b){T.view=b.dataset.tv;if(T3){$$("[data-tv]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));T3.view(T.view)}else renderTable()}});
 /* Håll in knappen så går antalet fortare */
 [["#gMinus",-1],["#gPlus",1]].forEach(([q,d])=>{const b=$(q);let w=0,held=false;const ga=()=>{const n=gCl(T.guests+d);if(n!==T.guests){T.guests=n;tNytt();renderTable()}},slut=()=>{clearTimeout(w);w=0;setTimeout(()=>held=false,60)};
@@ -425,7 +430,7 @@ function tableOrder(){return ROLES.filter(r=>T.on.has(r[0])).map(r=>{const p=byI
 /* Det som faktiskt ska köpas: samma glas i två roller räknas ihop */
 function tableBuy(){const m=new Map();tableOrder().forEach(x=>{const o=m.get(x.p.id);if(o)o.need+=x.need;else m.set(x.p.id,{p:x.p,need:x.need})});return [...m.values()].map(x=>{const have=haveN(x.p.id);return {...x,have,packs:Math.ceil(Math.max(0,x.need-(useHave?have:0))/x.p.pack)}})}
 function renderTable(){
-  fixPicks();valSpar("bord",{...bordData(),per:T.per});
+  fixPicks();valSpar("bord",bordData());
   $$("[data-tse]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tse===T.season)));
   $$("[data-ts]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ts===T.style)));
   $$("[data-tt]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tt===T.table)));
@@ -453,8 +458,7 @@ function renderTable(){
 }
 /* Hur mycket dryck som går åt: samma hällningar som på produktsidan (POUR) och flaskor på 75 cl. Bara räkning, inga råd om hur mycket man ska dricka */
 function tableDrinks(){const n=T.guests*T.per,fl=a=>{const x=Math.ceil(n*a/75-1e-9);return [x,x===1?"flaska":"flaskor"]};
-  const vb=T.vitt&&T.on.has("bubbel"),rv=vb&&tnMain((byId[T.pick.vin]||P[0]).drinks,"rott");
-  return [["vin",rv?"Rött vin":"Vin",15],["bubbel",vb?"Vitt vin":"Bubbel",vb?15:12],["ol","Öl",33]].filter(x=>T.on.has(x[0])&&ROLES.some(r=>r[0]===x[0])).map(([k,l,a])=>k==="ol"?[l,n,"st à 33 cl"]:[l,...fl(a)])}
+  return [["vin","Rött vin",15],["vitt",T.rose?"Rosé":"Vitt vin",15],["bubbel","Bubbel",12],["ol","Öl",33]].filter(x=>T.on.has(x[0])&&ROLES.some(r=>r[0]===x[0])).map(([k,l,a])=>k==="ol"?[l,n,"st à 33 cl"]:[l,...fl(a)])}
 $("#tDryck").addEventListener("click",e=>{const b=e.target.closest("[data-tg]");if(b){T.per=+b.dataset.tg;renderTable()}});
 function sideSvg(s,items){
   const glasses=items.filter(x=>!["karaff","kaffe","dessert"].includes(x.role[0])), side=items.filter(x=>["karaff","kaffe","dessert"].includes(x.role[0]));
@@ -481,9 +485,9 @@ function topSvg(s,items){
     svg+=`<path d="M${cx-48} ${cy-20} v40 M${cx+48} ${cy-20} v40" stroke="${s[4]}" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>`;
     const two=glasses.length>3,cols=two?Math.ceil(glasses.length/2):glasses.length,sp=Math.min(24,(tw/cnt-18)/Math.max(1,cols));
     glasses.forEach((x,j)=>{const c=two?j>>1:j,row=two?j%2:0,r=Math.max(5,Math.min(x.p.d*1.3,sp/2-1)),gx=cx-dir*((c-(cols-1)/2)*sp+(cols<3?16:0)),gy=cy+dir*(50+row*Math.min(22,sp));
-      svg+=`<circle cx="${gx}" cy="${gy}" r="${r}" fill="${LIQ[x.p.drinks[0]]||"#9fb7bd"}" fill-opacity=".55" stroke="${s[4]}" stroke-opacity=".7" stroke-width="1.2"/>`});
+      svg+=`<circle cx="${gx}" cy="${gy}" r="${r}" fill="${rollFarg(x.role[0])||LIQ[x.p.drinks[0]]||"#9fb7bd"}" fill-opacity=".55" stroke="${s[4]}" stroke-opacity=".7" stroke-width="1.2"/>`});
   }
-  items.filter(x=>x.role[0]==="karaff").forEach(x=>{const m=Math.min(3,x.need);for(let k=0;k<m;k++){const cx=tx+tw*(k+.5)/m;svg+=`<circle cx="${cx}" cy="${ty+th/2}" r="22" fill="${vitBord()?"#d2b362":"#7a1f2b"}" fill-opacity=".5" stroke="${s[4]}" stroke-opacity=".8"/>`}});
+  items.filter(x=>x.role[0]==="karaff").forEach(x=>{const m=Math.min(3,x.need);for(let k=0;k<m;k++){const cx=tx+tw*(k+.5)/m;svg+=`<circle cx="${cx}" cy="${ty+th/2}" r="22" fill="${vitBord()?rollFarg("vitt"):"#7a1f2b"}" fill-opacity=".5" stroke="${s[4]}" stroke-opacity=".8"/>`}});
   svg+=`<text x="500" y="${ty+th+70}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" letter-spacing="2" fill="${s[4]}" opacity=".7">${n} KUVERT OVANIFRÅN</text>`;
   return svg;
 }
@@ -495,32 +499,36 @@ $("#tCopy").addEventListener("click",()=>{const all=tableBuy(),it=all.filter(x=>
 $("#tHave").addEventListener("change",e=>{useHave=e.target.checked;renderTable()});
 $("#menuEx").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("#menuIn").value=b.textContent.trim();$("#menuGo").click()});
 /* Sparade och delade dukningar kan vara gamla: okända val hoppas över */
-function bordUr(d){T.season=SEASONS[d.season]?d.season:"middag";T.style=STY[d.style]?d.style:"lyx";T.guests=gCl(Math.round(+d.guests||6));T.on=new Set((Array.isArray(d.on)?d.on:Object.values(d.on||{})).filter(k=>ROLES.some(r=>r[0]===k)));Object.entries(isObj(d.pick)?d.pick:{}).forEach(([k,id])=>{if(byId[id])T.pick[k]=id});T.vitt=isObj(d.pick)&&d.pick.vitt==="bubbel";T.table=TABLES[d.table]?d.table:"stil";T.why=""}
+function bordUr(d){T.season=SEASONS[d.season]?d.season:"middag";T.style=STY[d.style]?d.style:"lyx";T.guests=gCl(Math.round(+d.guests||6));T.on=new Set((Array.isArray(d.on)?d.on:Object.values(d.on||{})).filter(k=>ROLES.some(r=>r[0]===k)));Object.entries(isObj(d.pick)?d.pick:{}).forEach(([k,id])=>{if(byId[id])T.pick[k]=id});const dp=isObj(d.pick)?d.pick:{},byt=(a,id)=>{T.on.delete(a);if(ROLES.some(r=>r[0]==="vitt"))T.on.add("vitt");if(byId[id])T.pick.vitt=id};T.rose=dp.rose==="1";T.per=[1,2,3].includes(+dp.per)?+dp.per:1;
+  /* Bord som sparades när vinet hade en enda plats: det vita låg på platsen för bubbel, eller var det enda vinet */
+  if(dp.vitt==="bubbel"){if(T.on.has("bubbel"))byt("bubbel",dp.bubbel)}else if(dp.v!=="2"&&T.on.has("vin")&&!T.on.has("vitt")&&byId[dp.vin]&&rollFor(byId[dp.vin])==="vitt")byt("vin",dp.vin);
+  T.table=TABLES[d.table]?d.table:"stil";T.why=""}
 function loadDukning(d){d=d||{};bordUr(d);$("#menuNote").textContent="";koLadda(d.kort);renderTable()}
-if(isObj(VAL.bord)){bordUr(VAL.bord);if([1,2,3].includes(VAL.bord.per))T.per=VAL.bord.per}
+if(isObj(VAL.bord))bordUr(VAL.bord);
 $("#menuGo").addEventListener("click",async()=>{
   const q=$("#menuIn").value.trim();if(q.length<6){toast("Beskriv middagen med några ord");return}
   const note=$("#menuNote"),btn=$("#menuGo");btn.disabled=true;note.innerHTML='<i class="spin"></i>Tänker';
   let plan=null;
   const sample=await getSample();
   if(sample){try{
-    const out=await sample.json(`Du hjälper en kund att duka i en svensk glasbutik. Kundens beskrivning: """${q.slice(0,500)}""". Välj roller bland ${JSON.stringify(ROLES.map(r=>r[0]))} (vatten=vattenglas, vin=vinglas, bubbel=champagne, drink=cocktail, ol=öl, avec=whisky eller avec, dessert=dessertskål, karaff=karaff, kaffe=kaffe efter maten). Välj stil bland ${JSON.stringify(Object.keys(STY))}. Svara bara med JSON: {"guests":heltal 2 till ${GMAX},"roles":[...],"style":"...","why":"en kort mening på svenska utan tankstreck"}.`,{modelTier:"quick"});
+    const out=await sample.json(`Du hjälper en kund att duka i en svensk glasbutik. Kundens beskrivning: """${q.slice(0,500)}""". Välj roller bland ${JSON.stringify(ROLES.map(r=>r[0]))} (vatten=vattenglas, vin=rött vin, vitt=vitt vin eller rosé, bubbel=champagne, drink=cocktail, ol=öl, avec=whisky eller avec, dessert=dessertskål, karaff=karaff, kaffe=kaffe efter maten). Välj stil bland ${JSON.stringify(Object.keys(STY))}. Svara bara med JSON: {"guests":heltal 2 till ${GMAX},"roles":[...],"style":"...","why":"en kort mening på svenska utan tankstreck"}.`,{modelTier:"quick"});
     if(out&&Array.isArray(out.roles))plan={guests:gCl(parseInt(out.guests)),roles:out.roles.filter(r=>ROLES.some(x=>x[0]===r)),style:STY[out.style]?out.style:T.style,why:String(out.why||"").slice(0,200),ai:true};
   }catch(e){if(e&&e.code==="not_granted")aiOff=true}}
   if(!plan)plan=menuRules(q);track("tool_use",{tool:"beskriv-middagen",ai:!!plan.ai});
-  T.guests=plan.guests;T.on=new Set(plan.roles.length?plan.roles:[ROLES[0][0]]);T.vitt=false;T.style=plan.style;T.why=plan.why;Object.assign(T.pick,plan.pick||{});if(plan.season)T.season=plan.season;
-  renderTable();btn.disabled=false;note.textContent=plan.ai?"Förslag från Claude. Ändra det du vill.":plan.none?"Vi hittade ingen dryck i texten, så bordet har bara vattenglas. Skriv gärna vad ni ska dricka.":plan.many?`Studion räknar på högst ${GMAX} gäster. Lägg till resten i varukorgen.`:"Förslag utifrån dina ord. Ändra det du vill.";
+  T.guests=plan.guests;T.on=new Set(plan.roles.length?plan.roles:[ROLES[0][0]]);T.rose=!!plan.rose;T.style=plan.style;T.why=plan.why;tHand=false;/* Glasen från förra beskrivningen hör inte till den nya */Object.assign(T.pick,bordStd,plan.pick||{});if(plan.season)T.season=plan.season;
+  renderTable();btn.disabled=false;note.textContent=plan.ai?"Förslag från Claude. Ändra det du vill.":plan.barn?"Ett kalas för barn, så bordet har bara vattenglas.":plan.none?"Vi hittade ingen dryck i texten, så bordet har bara vattenglas. Skriv gärna vad ni ska dricka.":plan.many?`Studion räknar på högst ${GMAX} gäster. Lägg till resten i varukorgen.`:"Förslag utifrån dina ord. Ändra det du vill.";
 });
-/* Tillfället i texten sätter bordets tillfälle, och engelska översätts först */
-const MSEASON=[["julbord","jul[a-zåäöé]*|christmas|xmas"],["krafta","kräft[a-zåäöé]*|crayfish"],["midsommar","midsommar[a-zåäöé]*|midsummer"],["nyar","nyår[a-zåäöé]*|new year[a-z']*"],["brollop","bröllop[a-zåäöé]*|vigsel[a-zåäöé]*"]];
-/* Rätt glas för drycken i texten: vitt vin får inte rödvinsglaset, och te inte espressoglaset */
+/* Tillfället i texten sätter bordets tillfälle, och engelska översätts först. Juli och Julia är inte jul */
+const JUL="jul(?:en|s|(?:bord|afton|dag|middag|lunch|mat|fest|mingel|glögg|fika|frukost|helg|firande|kalas)[a-zåäöé]*)?|christmas|xmas";
+const MSEASON=[["julbord",JUL],["krafta","kräft[a-zåäöé]*|crayfish"],["midsommar","midsommar[a-zåäöé]*|midsummer"],["nyar","nyår[a-zåäöé]*|new year[a-z']*"],["brollop","bröllop[a-zåäöé]*|vigsel[a-zåäöé]*"]];
+/* Rätt glas för drycken i texten: te får inte espressoglaset, och en drink får glaset den brukar serveras i */
 function menuPick(raw,roles){
-  const out={},vit=V(WHITEW).test(raw)||/vitt|vitvin|white wine/.test(raw),rod=V(REDW).test(raw)||/rött|rödvin|red wine/.test(raw),vitmat=/fisk|sushi|skaldjur|lax|räk|ostron|musslor|hummer/.test(raw),form=formTill(raw);
+  const out={},form=formTill(raw);
   const val=(r,ok)=>{const R0=ROLES.find(x=>x[0]===r);if(!R0||!roles.includes(r))return;const p=R0[2].map(i=>byId[i]).filter(Boolean).filter(inStock).find(ok);if(p)out[r]=p.id};
-  if(vit!==rod||(!vit&&vitmat))val("vin",p=>tnMain(p.drinks,vit||(!rod&&vitmat)?"vitt":"rott"));
   if(form)val("drink",p=>form.includes(p.shape));
   if(/(?:^|[^a-zåäö])(?:te|tea|teet)(?![a-zåäö])/.test(raw)&&!/kaffe|espresso|coffee/.test(raw))val("kaffe",p=>tnMain(p.drinks,"te"));
   else if(/espresso/.test(raw))val("kaffe",p=>p.shape==="dubbel");
+  else if(/kaffe|varm choklad|coffee|hot chocolate/.test(raw))val("kaffe",p=>p.shape==="kaffe");
   return out}
 /* Klockslag, datum, antal rätter och åldrar är inte gäster: "kl 19", "den 5 mars", "tre-rätters", "50-årsfest", "fyller 80" */
 function utanTal(s){const N="(?:\\d{1,4}|"+Object.keys(NUMSV).join("|")+")",G="(?! ?(?:st|gäst|pers|vän|kompis|vuxna|barn))";
@@ -528,49 +536,69 @@ function utanTal(s){const N="(?:\\d{1,4}|"+Object.keys(NUMSV).join("|")+")",G="(
     "(?:den |the )?\\d{1,2}(?::?[ae]|st|nd|rd|th)? (?:jan|feb|mar|apr|maj|may|jun|jul|aug|sep|okt|oct|nov|dec)[a-z]*(?![a-zåäö])","(?:den|the) \\d{1,2}(?::?[ae]|st|nd|rd|th)?(?![\\da-zåäö])"+G,
     N+"[- ]?(?:rätters|course)[a-zåäö]*",N+"[- ]?års?(?:en|dag|fest|kalas|jubileum|firande)?[a-zåäö]*",N+"[- ]?åring[a-zåäö]*","(?:fyller|turns|turning) "+N+"(?![a-zåäö])","\\d{1,3}(?:th|st|nd|rd) (?:birthday|födelsedag|anniversary|bröllopsdag|årsdag)[a-zåäö]*"]
     .reduce((a,r)=>a.replace(new RegExp("(^|[^a-zåäö\\d])(?:"+r+")","g"),"$1 "),s)}
+/* Kalas för någon under 18. Då föreslås inget med alkohol av sig självt */
+function barnKalas(s){if(/barnkalas|kids'? party|children'?s party/.test(s))return true;const N="(\\d{1,2}|"+Object.keys(NUMSV).join("|")+")",m=s.match(new RegExp("(?:^|[^\\da-zåäö])"+N+"[- ]?(?:åring|års(?:kalas|fest|dag))"))||s.match(new RegExp("(?:fyller|turns|turning) "+N+"(?![\\da-zåäö])")),a=m?+m[1]||NUMSV[m[1]]:0;return a>0&&a<18}
 function menuRules(q){
   const raw=svQuery(tolka(q)).toLowerCase();
   /* "inget vin" och "utan kaffe" ska inte räknas som vin och kaffe */
-  const t=" "+raw.replace(/\b(inget|ingen|inga|utan|ej|inte|no|without)\s+[a-zåäöé]+/g," ")+" ";
-  const dry=/alkoholfri|utan alkohol|ingen alkohol|nykter|no alcohol/.test(raw);
-  const W="[a-zåäöé]*",re1=re=>new RegExp("(^|[^a-zåäöé])(?:"+re+")(?![a-zåäöé])"),has=re=>re1(re).test(t),N=Object.keys(NUMSV).join("|");
-  const num=x=>+x||NUMSV[x]||0;
-  /* Alla sällskap räknas ihop: "2 vuxna och 3 barn" är fem */
-  const tg=utanTal(t);
-  let g=0;for(const m of tg.matchAll(new RegExp("(?:^|[^a-zåäöé\\d])(\\d{1,3}|"+N+")\\s*(?:st\\s)?(?:gäst|person|kuvert|vuxna|barn(?![a-zåäö])|vänner|kompisar|pers(?![a-zåäö])|par(?![a-zåäö]| glas))","g")))g+=num(m[1])*(/par$/.test(m[0])?2:1);
+  const t=" "+raw.replace(/\b(inget|ingen|inga|utan|ej|inte|no|without)\s+(?:(?:dricker|vill ha|tar)\s+)?[a-zåäöé]+/g," ")+" ";
+  const W="[a-zåäöé]*",re1=re=>new RegExp("(^|[^a-zåäöé])(?:"+re+")(?![a-zåäöé])"),has=re=>re1(re).test(t),N=Object.keys(NUMSV).join("|"),num=x=>+x||NUMSV[x]||0;
+  /* "Alkoholfritt bubbel" är fortfarande bubbel. "Utan alkohol" tar bara bort det man brukar dricka till maten, inte en dryck som står i texten */
+  const dry=/alkoholfri|utan alkohol|ingen alkohol|nykter|no alcohol|non-alcoholic/.test(raw),barn=barnKalas(raw);
+  const tg=utanTal(t),fk=folkI(utanTal(raw));
+  let g=fk.tal?fk.n:0;
   if(!g&&/bara (?:jag|för mig|till mig)|mig själv|(?:^|\s)ensam|just me|by myself|alone/.test(tg))g=1;
   if(!g){const m=tg.match(new RegExp("(?:för|blir|är|vi|for)\\s+(\\d{1,3}|"+N+")(?![\\da-zåäö]|\\s*(?:rätt|sort|olika|kr|cl))"))||tg.match(new RegExp("(?:^|[^a-zåäö])("+N+")(?![a-zåäö]|\\s+(?:rätt|sort|olika))"));if(m)g=num(m[1])}
   /* "7 st", "jag och min sambo", "på tu man hand", eller bara en siffra */
   if(!g){const m=tg.match(/(?:^|[^\d])(\d{1,2})\s*st(?![a-zåäö])/);if(m)g=+m[1]}
   if(!g&&/(?:jag|mig) och (?:min |mitt )?(?:sambo|man|fru|make|maka|partner|pojkvän|flickvän|kille|tjej|vän|kompis|mamma|pappa)(?![a-zåäö])|(?:sambo|man|fru|make|maka|partner|pojkvän|flickvän|kille|tjej)(?:n|en)? och (?:jag|mig)(?![a-zåäö])|tu man hand|romantisk|(?:^|[^a-zåäö])dejt|alla hjärtans|bröllopsdag|årsdag/.test(tg))g=2;
   /* "te med farmor", "fika med en vän" */
-  if(!g&&/(?:^|\s)med (?:min |en |mitt )?(?:mamma|pappa|mor|far|mormor|morfar|farmor|farfar|syster|bror|faster|moster|vän|väninna|kompis|kollega|granne|chef|dotter|son)(?![a-zåäö])/.test(t))g=2;
+  if(!g&&/(?:^|\s)med (?:min |en |mitt )?(?:fru|man|sambo|make|maka|partner|pojkvän|flickvän|kille|tjej|mamma|pappa|mor|far|mormor|morfar|farmor|farfar|syster|bror|faster|moster|vän|väninna|kompis|kollega|granne|chef|dotter|son)(?![a-zåäö])/.test(t))g=2;
   if(!g){const m=tg.match(/(?:^|[^\d,.:])(\d{1,2})(?![\d:%]|[.,]\d|\s*(?:rätt|sort|olika|kr|cl|år|-?tal|flask|timm|minut|grad|dec|jan|jun|jul|aug))/);if(m&&+m[1]>1)g=+m[1]}
-  const roles=["vatten"];const why=[];
-  if(!dry&&has("(?:röd|vit|rosé)?vin(?:et|er|glas)?|(?:rött|vitt|rosé)(?! (?:vin|bord|porslin|glas))|vinprovning"+W+"|sake|lamm"+W+"|kött"+W+"|oxfilé"+W+"|vilt"+W+"|ost(?:ar|bricka)?|pasta|romantisk"+W+"|fisk"+W+"|skaldjur")){roles.push("vin");why.push("vinglas till maten")}
-  if(!dry&&has("bubbel|mimosa"+W+"|skumpa"+W+"|mousserande|champagne"+W+"|crémant|cava|prosecco|skål(?:a|en)?|nyår"+W+"|new year"+W+"|fördrink"+W)){roles.push("bubbel");why.push("bubbel till skålen")}
-  if(!dry&&has("drink"+W+"|cocktail"+W+"|martini|gin|spritz|negroni"))roles.push("drink");
-  if(!dry&&has("whisk"+W+"|avec|cognac|konjak|snaps"+W+"|schnapps|nubbe"+W+"|akvavit|julbord"+W+"|kräft"+W+"|crayfish")){roles.push("avec");why.push("avecglas")}
-  if(has("kaffe|kaffet|espresso|te|tea|teet|glögg"+W)){roles.push("kaffe");why.push(has("glögg"+W)&&!has("kaffe"+W)?"glas till glöggen":has("te|tea|teet")&&!has("kaffe"+W+"|espresso")?"glas till teet":"kaffe efter maten")}
-  if(has("efterrätt"+W+"|dessert"+W+"|panna cotta|glass")){roles.push("dessert");why.push("dessertskålar")}
-  if(!dry&&has("öl|ölen|ölglas|ölprovning"+W+"|ipa|lager|pilsner|julbord"+W+"|kräft"+W+"|crayfish")){roles.push("ol");why.push("ölglas")}
-  /* Ingen dryck i texten, men maten eller tillfället säger vad man brukar dricka */
-  if(!dry&&roles.length<2&&!has("vatten"+W)){
-    if(has("sushi|kyckling"+W+"|biff"+W+"|entrecote|gryta"+W+"|lax"+W+"|räk"+W+"|ostron|musslor|hummer"+W+"|tapas|risotto|raclette|fondue|trerätters|tre rätter|två rätter")){roles.push("vin");why.push("vinglas till maten")}
-    else if(has("pizza"+W+"|taco"+W+"|burgare|hamburgare|korv|grill"+W+"|bbq|curry"+W+"|kebab"+W+"|fotboll"+W+"|match")){roles.push("ol");why.push("ölglas")}
-    else if(has("mingel"+W+"|student"+W+"|examen"+W+"|dop|dopet|invigning"+W+"|jubileum"+W+"|förlovning"+W+"|möhippa"+W+"|babyshower|inflyttning"+W+"|födelsedag"+W+"|[a-zåäöé]*årsfest|kalas"+W)){roles.push("bubbel");why.push("bubbel till skålen")}
+  /* las är det som står i texten, så att man ser vad studion har förstått. why är det studion själv lägger till */
+  const roles=["vatten"],las=[],why=[],till=r=>{if(!roles.includes(r))roles.push(r)},laser=(r,w)=>{till(r);if(!las.includes(w))las.push(w)};
+  const fri=(re,a,b)=>dry&&new RegExp("alkoholfri"+W+" (?:"+re+")").test(raw)?a:b;
+  const fisk=has("sushi|fisk"+W+"|skaldjur"+W+"|lax"+W+"|räk"+W+"|ostron|musslor|hummer"+W),sak="(?! (?:bord|porslin|glas|tema|te(?![a-zåäö])|hem|linne|duk))",
+    rod=new RegExp("(?:^|[^a-zåäöé])rött"+sak+"|rödvin|red wine").test(t)||V(REDW).test(t),rose=has("rosé"+W+"|rosevin"+W+"|rose wine"),vt=t.replace(/ros(?:é|e)(?:vin[a-zåäö]*)?/g," "),vit=new RegExp("(?:^|[^a-zåäöé])vitt"+sak+"|vitvin|white wine").test(vt)||V(WHITEW).test(vt);
+  if(rod)laser("vin","rött vin");
+  if(vit)laser("vitt","vitt vin");
+  if(rose)laser("vitt","rosé");
+  if(!rod&&!vit&&!rose&&has("vin(?:et|er|glas)?|vinprovning"+W))laser(fisk?"vitt":"vin",fri("vin","alkoholfritt vin","vin"));
+  if(has("sake"))laser("vitt","sake");
+  if(has("bubbel|mimosa"+W+"|skumpa"+W+"|mousserande|champagne"+W+"|crémant|cava|prosecco"))laser("bubbel",fri("bubbel|mousserande|skumpa|champagne|cava|prosecco","alkoholfritt bubbel","bubbel"));
+  if(has("drink"+W+"|cocktail"+W+"|mocktail"+W+"|martini|spritz|negroni|margarita"+W+"|mojito"+W+"|gin|vodka|tequila|(?:mörk|ljus|vit) rom|rom och cola"))laser("drink",dry||has("mocktail"+W)?"alkoholfria drinkar":"drinkar");
+  if(has("whisk"+W))laser("avec","whisky");
+  if(has("snaps"+W+"|schnapps|nubbe"+W+"|akvavit"))laser("avec","snaps");
+  if(has("avec|cognac|konjak|likör"+W+"|digestif"))laser("avec","avec");
+  if(has("öl|ölen|ölglas|ölprovning"+W+"|ipa|lager|pilsner"))laser("ol",fri("öl","alkoholfri öl","öl"));
+  if(has("kaffe(?:t|rep"+W+")?|espresso|latte|cappuccino|fika"+W+"|coffee"))laser("kaffe","kaffe");
+  if(has("te|tea|teet"))laser("kaffe","te");
+  if(has("glögg"+W))laser("kaffe","glögg");
+  if(/varm choklad|hot chocolate/.test(t))laser("kaffe","varm choklad");
+  if(has("efterrätt"+W+"|dessert"+W+"|panna cotta|glass"))laser("dessert","efterrätt");
+  const named=roles.length>1,season=(MSEASON.find(([,re])=>re1(re).test(" "+raw+" "))||[])[0]||null,inget=/(?:inget|utan|inte|ej) vin/.test(raw);
+  /* Ingen dryck i texten, men maten eller tillfället säger vad man brukar dricka. Inget av det till barn eller utan alkohol */
+  if(!dry&&!barn){const lagg=(r,w)=>{if(!roles.includes(r)){till(r);why.push(w)}},vinet=()=>roles.includes("vin")||roles.includes("vitt");
+    if(has("skål(?:a|en)?|fördrink"+W)||season==="nyar")lagg("bubbel","bubbel till skålen");
+    if(has("julbord"+W)||season==="krafta"){lagg("avec","avecglas");lagg("ol","ölglas")}
+    if(!vinet()&&!inget&&!roles.includes("ol")&&!(named&&!has("lamm"+W+"|oxfilé"+W+"|vilt"+W+"|ostbricka"+W))){
+      if(fisk)lagg("vitt","vinglas till maten");
+      else if(has("lamm"+W+"|kött"+W+"|oxfilé"+W+"|vilt"+W+"|ost(?:ar|bricka)?|pasta|romantisk"+W+"|kyckling"+W+"|biff"+W+"|entrecote|gryta"+W+"|tapas|risotto|raclette|fondue|trerätters|tre rätter|två rätter"))lagg("vin","vinglas till maten")}
+    if(roles.length<2&&!has("vatten"+W)){
+      if(has("pizza"+W+"|taco"+W+"|burgare|hamburgare|korv|grill"+W+"|bbq|curry"+W+"|kebab"+W+"|fotboll"+W+"|match"))lagg("ol","ölglas");
+      else if(has("mingel"+W+"|student"+W+"|examen"+W+"|dop|dopet|invigning"+W+"|jubileum"+W+"|förlovning"+W+"|möhippa"+W+"|babyshower|inflyttning"+W+"|födelsedag"+W+"|[a-zåäöé]*årsfest|kalas"+W))lagg("bubbel","bubbel till skålen")}
   }
-  const season=(MSEASON.find(([,re])=>re1(re).test(" "+raw+" "))||[])[0]||null,known=roles.length>1;
-  if(season&&!known&&!dry)SEASONS[season][1].on.forEach(r=>{if(!roles.includes(r)&&ROLES.some(x=>x[0]===r))roles.push(r)});
+  const known=roles.length>1;if(dry&&!known)las.push("utan alkohol");
+  if(season&&!known&&!dry&&!barn)SEASONS[season][1].on.forEach(r=>{if(ROLES.some(x=>x[0]===r))till(r)});
   /* Karaff till rött vin när man är flera, eller när den nämns. Vitt vin står i kylen */
-  const val=menuPick(raw,roles),vitt=val.vin&&tnMain(byId[val.vin].drinks,"vitt");
-  if(has("karaff"+W+"|dekanter"+W+"|dekantera")||roles.includes("vin")&&(+g||6)>=4&&!vitt)roles.push("karaff");
-  const style=has("jul"+W+"|christmas|elegant"+W+"|fin|fint|fina|lyx"+W)?"lyx":has("sommar"+W+"|midsommar"+W+"|färg"+W)?"fargstark":has("vintage|20-tal")?"vintage":has("enkel|enkelt|simple|vardag"+W)?"skandinavisk":season?SEASONS[season][1].style:T.style;
+  const val=menuPick(raw,roles);
+  if(has("karaff"+W+"|dekanter"+W+"|dekantera")||roles.includes("vin")&&(+g||6)>=4)till("karaff");
+  const style=has(JUL+"|elegant"+W+"|fin|fint|fina|lyx"+W)?"lyx":has("sommar"+W+"|midsommar"+W+"|färg"+W)?"fargstark":has("vintage|20-tal")?"vintage":has("enkel|enkelt|simple|vardag"+W)?"skandinavisk":season?SEASONS[season][1].style:tHand?T.style:"lyx";
   /* Ett glas som inte finns i sortimentet lovas inte bort */
-  const finns=r=>ROLES.some(x=>x[0]===r),saknas=roles.some(r=>r!=="vatten"&&r!=="karaff"&&!finns(r)),H={vin:/^vinglas/,bubbel:/^bubbel/,avec:/^avec/,kaffe:/kaffe|teet|glögg/,dessert:/^dessert/,ol:/^ölglas/},ny=why.filter(w=>{const r=Object.keys(H).find(k=>H[k].test(w));return !r||finns(r)});
-  const gs=gCl(g||(season?SEASONS[season][1].guests:6));
-  const txt=[ny.length?"Vi lade till "+ny.join(", ")+".":"",saknas?"Alla glas finns inte i sortimentet just nu.":"",g>GMAX?`Studion räknar på högst ${GMAX} gäster.`:"",g===1?"Bordet har minst två platser.":"",g?"":`Vi räknade med ${gs} gäster. Ändra om det inte stämmer.`].filter(Boolean).join(" ");
-  return {guests:gs,roles:roles.filter(finns),style,season:season||"middag",why:txt,none:!known&&!season&&!dry&&!has("vatten"+W),many:g>GMAX,pick:val};
+  const finns=r=>ROLES.some(x=>x[0]===r),saknas=roles.some(r=>r!=="vatten"&&r!=="karaff"&&!finns(r)),H={vin:/^vinglas/,bubbel:/^bubbel/,avec:/^avec/,ol:/^ölglas/},ny=why.filter(w=>{const r=Object.keys(H).find(k=>H[k].test(w));return !r||finns(r)||r==="vin"&&finns("vitt")});
+  const gs=gCl(g||(season?SEASONS[season][1].guests:6)),L=[g>1?`${g} gäster`:"",...las].filter(Boolean);
+  const txt=[L.length?`Vi uppfattade: ${L.join(", ")}.`:"",ny.length?"Vi lade till "+ny.join(", ")+".":"",vit&&rose?"Vitt vin och rosé delar glas.":"",saknas?"Alla glas finns inte i sortimentet just nu.":"",g>GMAX?`Studion räknar på högst ${GMAX} gäster.`:"",g===1?"Bordet har minst två platser.":"",g?"":`Vi räknade med ${gs} gäster. Ändra om det inte stämmer.`].filter(Boolean).join(" ");
+  return {guests:gs,roles:roles.filter(finns),style,season:season||"middag",why:txt,none:!known&&!season&&!dry&&!barn&&!has("vatten"+W),barn:barn&&!known,many:g>GMAX,pick:val,rose:rose&&!vit};
 }
 
 /* Barstudion ligger nu i Färdiga set. Sparade barkit öppnar setet som motsvarar kitet */
@@ -800,7 +828,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("[data-settable]");
   if(t){const x=SETS.find(s=>s.k===t.dataset.settable);applySeason(x.season);T.guests=gCl(setG[x.k]);T.on=new Set();const out=[];
     /* Varje glas får en egen plats: är första rollen upptagen tas nästa som glaset passar i */
-    x.it.forEach(([id])=>{const r=(ROLES.find(r=>r[2].includes(id)&&!T.on.has(r[0]))||[])[0];if(r){T.pick[r]=id;T.on.add(r);if(r==="bubbel"&&tnMain(byId[id].drinks,"vitt"))T.vitt=true}else if(byId[id])out.push(byId[id].name)});
+    x.it.forEach(([id])=>{const egen=byId[id]&&rollFor(byId[id]),ledig=r=>!T.on.has(r[0]),r=(ROLES.find(r=>r[0]===egen&&ledig(r))||ROLES.find(r=>r[2].includes(id)&&ledig(r))||[])[0];if(r){T.pick[r]=id;T.on.add(r)}else if(byId[id])out.push(byId[id].name)});
     T.why=[out.length?out.join(", ")+" fick inte plats i studion.":""].filter(Boolean).join(" ");
     pendingSeason=null;goto("dukning");renderTable();return}
   const v=e.target.closest("[data-setsave]");
