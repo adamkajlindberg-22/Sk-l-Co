@@ -73,7 +73,7 @@ SV = [("hur tar jag bort mitt konto?", ["Radera all min data"], ["logga in"]), (
       ("har ni presentkort?", ["Presentkort har vi inte än"], ["Kupa"]),
       ("kan ni gravera?", ["Gravyr väljer du", "exempel"], ["inte säker på att jag förstod"]),
       ("tål de ugn?", ["inte gjorda för"], ["inte säker på att jag förstod"]),
-      ("glas till portvin", ["Kupa Vitvin"], ["Dessertskål"]),
+      ("glas till portvin", ["Näsa Provglas"], ["Dessertskål"]),
       ("vilka glas är störst?", ["Kupa Bourgogne"], ["inte säker på att jag förstod"]),
       ("jag är nybörjare, var börjar jag?", ["Glasguiden"], ["inte säker på att jag förstod"]),
       ("glas till barnen", ["Bölja Tumbler"], ["inte säker på att jag förstod"]),

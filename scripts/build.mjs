@@ -7,7 +7,7 @@ if (B.lanserad) {
   const h = hinder();
   if (h.length) { console.error("Butiken kan inte öppnas än (\"lanserad\": true i butik.json):\n" + h.map(x => "- " + x.namn + ". " + x.gor).join("\n")); process.exit(1); }
 }
-const parts = ["01-core.js", "02-pages.js", "025-glas.js", "03-product.js", "04-tools.js", "041-verktyg.js", "042-3d.js", "043-drinkar.js", "044-hemma.js", "0445-kort.js", "0446-skal.js", "045-legal.js", "046-auth.js","047-tillsammans.js","048-delat.js", "049-shopify.js", "050-skap.js", "05-account.js", "052-kunskap.js", "053-samtal.js", "0535-fraga.js", "0536-marke.js", "0537-avsikt.js", "0538-handla.js", "054-vardag.js", "055-lux.js", "056-motion.js", "057-app.js", "06-i18n.js"];
+const parts = ["01-core.js", "02-pages.js", "025-glas.js", "03-product.js", "04-tools.js", "041-verktyg.js", "042-3d.js", "043-drinkar.js", "044-hemma.js", "0445-kort.js", "0446-skal.js", "045-legal.js", "046-auth.js","047-tillsammans.js","048-delat.js", "049-shopify.js", "050-skap.js", "05-account.js", "052-kunskap.js", "053-samtal.js", "0535-fraga.js", "0536-marke.js", "0537-avsikt.js", "0538-handla.js", "0539-trad.js", "054-vardag.js", "055-lux.js", "056-motion.js", "057-app.js", "06-i18n.js"];
 let out = parts.map(p => fyll(readFileSync(new URL(`../src/js/${p}`, import.meta.url), "utf8"), "src/js/" + p)).join("");
 // Alla filer delar samma rum. Två funktioner med samma namn betyder att den första tyst slutar fungera, så då stannar bygget.
 {
@@ -25,8 +25,8 @@ let out = parts.map(p => fyll(readFileSync(new URL(`../src/js/${p}`, import.meta
 // Glasen i P. Id:t blir adressen glas/{id}/ och nyckeln i delade listor, och databasreglerna släpper bara in små bokstäver a till z.
 // Ett id som "vinova-11" hade gett trasiga länkar utan besked, så då stannar bygget.
 {
-  const fel = glas.filter(p => !/^[a-z]{2,20}$/.test(p.id)).map(p => `${p.id} (${p.name})`), ids = glas.map(p => p.id), lika = ids.filter((x, n) => ids.indexOf(x) !== n);
-  if (fel.length || lika.length) { console.error((fel.length ? "Id får bara ha små bokstäver a till z, 2 till 20 stycken: " + fel.join(", ") + "\n" : "") + (lika.length ? "Samma id två gånger: " + lika.join(", ") : "")); process.exit(1); }
+  const fel = glas.filter(p => !/^[a-z]{2,17}$/.test(p.id)).map(p => `${p.id} (${p.name})`), ids = glas.map(p => p.id), lika = ids.filter((x, n) => ids.indexOf(x) !== n);
+  if (fel.length || lika.length) { console.error((fel.length ? "Id får bara ha små bokstäver a till z, 2 till 17 stycken: " + fel.join(", ") + "\n" : "") + (lika.length ? "Samma id två gånger: " + lika.join(", ") : "")); process.exit(1); }
 }
 // Ordlistan får en ny adress varje gång den ändras, så att webbläsare inte visar en gammal kopia.
 const dict = new URL("../docs/assets/i18n-en.json", import.meta.url);

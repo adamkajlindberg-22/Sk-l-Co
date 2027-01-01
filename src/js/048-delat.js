@@ -8,12 +8,14 @@ const id10=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz234567
 /* Antalet i en lista räknas i förpackningar. Det man själv har valt (L.n) går före, annars räknas det ut efter hur många man vill duka för (L.g).
    I databasen ligger ett glas en gång per förpackning i items, och varje köpt förpackning har sin egen nyckel i kopt: glasets id,
    och för nummer två och framåt id + z + två bokstäver. Då ryms allt i databasens regler, och två gäster kan köpa var sin del. */
-const lAnt=(L,id)=>{const p=byId[id];return Math.max(1,Math.min(QMAX,(L.n||{})[id]||(L.g&&p?Math.ceil((p.cat==="karaff"?L.g/6:L.g)/p.pack):1)))};
+/* En gäst köper högst QMAX av samma glas, men listan får önska fler, eftersom flera gäster köper. Databasen tar 999 rader */
+const lTak=L=>Math.min(LMAX,Math.floor(999/Math.max(1,L.items.length)));
+const lAnt=(L,id)=>{const p=byId[id];return Math.max(1,Math.min(lTak(L),(L.n||{})[id]||(L.g&&p?Math.ceil((p.cat==="karaff"?L.g/6:L.g)/p.pack):1)))};
 const lRad=L=>L.items.filter(id=>byId[id]);
 const lUt=L=>L.items.flatMap(id=>Array(lAnt(L,id)).fill(id)).slice(0,999);
 const lSum=L=>lRad(L).reduce((s,id)=>{const n=lAnt(L,id),p=byId[id];return {n:s.n+n,g:s.g+(p.cat==="karaff"?0:n*p.pack),kr:s.kr+n*p.price}},{n:0,g:0,kr:0});
-const AZ="abcdefghijklmnopqrstuvwxy",kNyckel=(id,i)=>i?id.slice(0,17)+"z"+AZ[i/25|0]+AZ[i%25]:id;
-const kNycklar=id=>Array.from({length:QMAX},(_,i)=>kNyckel(id,i));
+const AZ="abcdefghijklmnopqrstuvwxy",kNyckel=(id,i)=>i?id+"z"+AZ[i/25|0]+AZ[i%25]:id;
+const kNycklar=id=>Array.from({length:LMAX},(_,i)=>kNyckel(id,i));
 /* Listan som gästen ser: ett glas per rad, med hur många som önskas och vilka som är köpta */
 const lGrupp=(items,kopt)=>{const M=new Map();(Array.isArray(items)?items:Object.values(items||{})).forEach(id=>{if(byId[id])M.set(id,(M.get(id)||0)+1)});
   return [...M].map(([id,n])=>{const K=kNycklar(id).filter(k=>kopt[k]);return {p:byId[id],n,K,kvar:Math.max(0,n-K.length)}})};
@@ -47,10 +49,10 @@ onState(()=>{if(!AUTH.user||!AUTH.rt||!cloud.on)return;const uid=AUTH.user.uid;S
   /* Första gången: jämför med det gästerna ser, om listan ändrades innan inloggningen var klar */
   (was!==undefined?put():AUTH.rt.get(ref).then(s=>{const m=s.val();if(m&&!m.borta&&m.owner===uid&&JSON.stringify([m.name,m.items||[]])!==k)return put()})).catch(e=>console.warn("Den delade listan",e))})});
 const LKOPT={};
-function listBought(pub){/* antal köpta, hämtas i bakgrunden */
-  if(!AUTH.rt||!pub)return null;const c=LKOPT[pub];
-  if(!c||Date.now()-c.t>30000){LKOPT[pub]={n:c?c.n:null,t:Date.now()};AUTH.rt.get(AUTH.rt.ref("listor/"+pub+"/kopt")).then(s=>{const n=s.exists()?Object.keys(s.val()).length:0;const old=LKOPT[pub].n;LKOPT[pub]={n,t:Date.now()};if(old!==n&&curView==="glasskap")keepForm($("#gk"),renderGlasskap);if(old!==n&&curView==="brollop")renderWed()}).catch(()=>{})}
-  return LKOPT[pub].n;
+function listBought(pub){/* antal köpta av det som önskas nu, hämtas i bakgrunden */
+  if(!AUTH.rt||!pub)return null;const c=LKOPT[pub],L=S.lists.find(l=>l.pub===pub),sum=k=>L&&k?lGrupp(lUt(L),k).reduce((s,x)=>s+x.n-x.kvar,0):null;
+  if(!c||Date.now()-c.t>30000){LKOPT[pub]={k:c?c.k:null,t:Date.now()};AUTH.rt.get(AUTH.rt.ref("listor/"+pub+"/kopt")).then(s=>{const k=s.val()||{},ny=JSON.stringify(Object.keys(k)),old=LKOPT[pub].k&&JSON.stringify(Object.keys(LKOPT[pub].k));LKOPT[pub]={k,t:Date.now()};if(old!==ny&&curView==="glasskap")keepForm($("#gk"),renderGlasskap);if(old!==ny&&curView==="brollop")renderWed()}).catch(()=>{})}
+  return sum(LKOPT[pub].k);
 }
 let LV=null,listPending=null;
 const listGone=()=>{$("#listaV").innerHTML=`<div class="lv-empty"><span class="mono">Önskelista</span><h1>Vi hittar inte listan.</h1><p class="lead">Länken kan vara fel, eller så har listan tagits bort.</p><a class="btn btn-ghost" href="handla/">Titta på glasen</a></div>`};
@@ -103,11 +105,13 @@ function markBought(pid){
   openModal(`<div class="co"><span class="mono">Markera som köpt</span><h2 style="margin:8px 0 10px">${esc(p.name)}</h2><p class="lead" style="font-size:17px">Då ser alla andra att den redan är köpt. ${esc(qn(LV.meta.ownerName||"Den som önskar"))} kan se ditt namn.</p>
     <form id="lvForm" novalidate style="display:grid;gap:10px;margin-top:14px">${max>1?`<label class="note" for="lvAnt" style="margin:0">Hur många förpackningar?</label><select class="field" id="lvAnt">${Array.from({length:max},(_,i)=>`<option value="${i+1}"${i+1===fore?" selected":""}>${p.pack>1?`${i+1} × ${packTxt(p)}`:i+1}</option>`).join("")}</select>`:""}<label class="note" for="lvName" style="margin:0">Ditt namn</label><input class="field" id="lvName" maxlength="40" value="${esc(gMe())}" autocomplete="name" required><button class="btn btn-ink">Markera som köpt</button></form></div>`,"Markera som köpt","lvbuy");
   $("#lvForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("#lvName").value.trim().slice(0,40);if(!fieldErrs([["lvName",!!name,"Skriv ditt namn."]]))return;
-    const kn=$("#lvForm button");kn.disabled=true;
+    const kn=$("#lvForm button");kn.disabled=true;kn.forsok=kn.forsok||{ts:Date.now(),k:[]};const F=kn.forsok;
     /* En nyckel per förpackning. Hann någon annan ta en av dem går det vidare till nästa lediga */
-    const vill=Math.min(max,+($("#lvAnt")||{}).value||1),skriv=key=>Promise.race([AUTH.rt.set(AUTH.rt.ref("listor/"+LV.id+"/kopt/"+key),{name,ts:Date.now()}),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),10000))]);
-    const LVid=LV.id,onsk=lGrupp(LV.meta.items,LV.kopt).find(x=>x.p===p);let klara=0,sist=null;
-    try{for(const key of kNycklar(pid).slice(0,onsk?onsk.n:1)){if(klara>=vill||!LV||LV.id!==LVid)break;if(LV.kopt[key])continue;
+    const vill=Math.min(max,+($("#lvAnt")||{}).value||1),skriv=key=>Promise.race([AUTH.rt.set(AUTH.rt.ref("listor/"+LV.id+"/kopt/"+key),{name,ts:F.ts}),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),10000))]);
+    /* Försvann nätet mitt i kan skrivningen ändå komma fram senare. Ett nytt försök tar därför samma nycklar och räknar det som redan är vårt */
+    const LVid=LV.id,onsk=lGrupp(LV.meta.items,LV.kopt).find(x=>x.p===p),egen=k=>LV.kopt[k]&&LV.kopt[k].ts===F.ts,alla=kNycklar(pid).slice(0,onsk?onsk.n:1);let klara=0,sist=null;
+    try{for(const key of [...F.k,...alla.filter(k=>!F.k.includes(k))]){if(klara>=vill||!LV||LV.id!==LVid)break;if(egen(key)){klara++;continue}if(LV.kopt[key])continue;
+        if(!F.k.includes(key))F.k.push(key);
         try{await skriv(key);klara++}catch(x){if(!/permission/i.test(String(x&&(x.code||x.message))))throw x;sist=x}}
       if(!klara)throw sist||new Error("permission");const r=listKop();if(r&&r.id===LV.id){r.ids=r.ids.filter(x=>x!==pid);r.done=r.done.filter(x=>x!==pid);listKop(r.ids.length||r.done.length?r:null)}
       closeModal();if(curView==="lista")renderListView();toast(klara<vill?`Bara ${klara} var kvar. Resten hann någon annan köpa.`:klara>1?`Tack! ${klara} är markerade som köpta.`:"Tack! Den är markerad som köpt.");track("tool_use",{tool:"delad-lista",action:"kopt"})}
@@ -264,9 +268,9 @@ document.addEventListener("click",e=>{
     toast(add.length?add.length+" glas från "+qn(x.name)+" ligger på listan":"Allt i setet finns redan på listan")}
 });
 /* Antalet på ett glas i en lista: plus och minus, med glasen uträknade */
-function lSteg(L,p){const n=lAnt(L,p.id);return `<div class="wed-q"><span class="qty"><button type="button" data-lan="${esc(L.id)}~${p.id}~-1" aria-label="Minska antalet ${esc(p.name)}"${n<2?" disabled":""}>−</button><output>${n}</output><button type="button" data-lan="${esc(L.id)}~${p.id}~1" aria-label="Öka antalet ${esc(p.name)}"${n>=QMAX?" disabled":""}>+</button></span><small>${p.pack>1?`<span>${n*p.pack} glas</span> · `:""}<span>${kr(n*p.price)}</span></small></div>`}
+function lSteg(L,p){const n=lAnt(L,p.id);return `<div class="wed-q"><span class="qty"><button type="button" data-lan="${esc(L.id)}~${p.id}~-1" aria-label="Minska antalet ${esc(p.name)}"${n<2?" disabled":""}>−</button><output>${n}</output><button type="button" data-lan="${esc(L.id)}~${p.id}~1" aria-label="Öka antalet ${esc(p.name)}"${n>=lTak(L)?" disabled":""}>+</button></span><small>${p.pack>1?`<span>${n*p.pack} glas</span> · `:""}<span>${kr(n*p.price)}</span></small></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-lan]");if(!b)return;const [lid,pid,d]=b.dataset.lan.split("~"),L=S.lists.find(l=>l.id===lid);if(!L||!byId[pid])return;
-  L.n={...L.n,[pid]:Math.max(1,Math.min(QMAX,lAnt(L,pid)+ +d))};save()});
+  L.n={...L.n,[pid]:Math.max(1,Math.min(lTak(L),lAnt(L,pid)+ +d))};save()});
 document.addEventListener("change",e=>{if(e.target.id!=="wedG")return;const L=wedList(),g=Math.round(+e.target.value);if(!L)return;
   if(!(g>=1&&g<=200)){toast("Skriv ett antal mellan 1 och 200");e.target.value=L.g||"";return}
   L.g=g;delete L.n;e.target.defaultValue=String(g);save();toast(`Antalet är uträknat för ${g} personer`)});

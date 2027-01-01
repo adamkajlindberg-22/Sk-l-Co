@@ -290,7 +290,7 @@ tests/                Playwright och axe. Skärmbilder hamnar i tests/out/ (igno
   - **Drycken till bordet** (`tableDrinks`, `#tDryck`) i Dukningsstudion räknar flaskor vin, bubbel och öl för 1, 2 eller 3 glas per gäst, och står med i listan man skickar. Bara räkning, aldrig råd om hur mycket man ska dricka.
 - **Redo för ett riktigt sortiment (version 61):**
   - **Samma serie** avgörs alltid med `sameSer(a,b)` i 01-core.js: båda har en serie och samma märke. Jämför aldrig `series` direkt. Förr hamnade alla glas utan serie i samma "serie", med en knapp som köpte allihop.
-  - **Id** får bara ha små bokstäver a till z, 2 till 20 stycken, och bara finnas en gång. Id:t är adressen och nyckeln i delade listor. Bygget stannar annars.
+  - **Id** får bara ha små bokstäver a till z, 2 till 17 stycken, och bara finnas en gång. Id:t är adressen och nyckeln i delade listor. Bygget stannar annars.
   - **Appens förlista** har korten för de 24 populäraste glasen, inte hela sortimentet. Resten sparas när de har visats.
   - **Engelska för nya glas:** glasnamn byts ut före siffror ("Riedel Vinova 11" är ett namn), och serier översätts med `{q0}` ("Serie {q0}"), så att nya glas inte behöver egna rader. Vanliga material finns i ordlistan. Ett nytt material läggs till i `i18n/en.json`. `tests/engelska_glas.py` vaktar det.
   - **Inloggningsrutan** (`nudgeLogin`) kommer bara när något är klart och sparat. Den kommer inte när en bröllopslista skapas eller ovanpå stilen i Glas-swipe. Dela frågar själv efter konto.

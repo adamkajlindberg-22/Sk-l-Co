@@ -585,7 +585,9 @@ const NORM=[[/^((?:.*\s)?present(?:er)?(?:\s(?!född|årgång|år|nr|nummer)[a-z
  /* Isärskrivet och slarvigt: "rövins glas", "vit vinsglas". Och glas som man kallar efter det man dricker */
  [/(?:^|\s)r[öo]d?[vd]?[- ]?[vw]?ins?[- ]?glas(?=et|en|$|[^a-zåäö])/g," rödvinsglas"],[/(?:^|\s)vitt?[- ]?[vw]ins?[- ]?glas(?=et|en|$|[^a-zåäö])/g," vitvinsglas"],[/(?:^|\s)(saft|juice|mjölk|läsk|cola|smoothie)[- ]?glas(?:et|en)?(?![a-zåäö])/g," glas till $1"],
  [/maskindisk(?:en|as)?(?![a-zåäö])/g,"diskmaskin"],[/(?:^|\s)crystal(?![a-zåäö])/g," kristall"],[/(?:^|\s)(vin|rödvins?|vitvins?|öl|champagne|whisky|cocktail|martini|drink|vatten) ?glass(?![a-zåäö])/g," $1glas"],[/(?:^|\s)mkt(?![a-zåäö])/g," mycket"],[/(\d)\s*(?:spänn|bagis|riksdaler|kronor)(?![a-zåäö])/g,"$1 kr"],[/(?:^|\s)(?:en |runt |cirka |ca )*tusenlapp(?:en|ar)?(?![a-zåäö])/g," 1000 kr"],[/(?:^|\s)(?:en |runt )*femhundring(?:en)?(?![a-zåäö])/g," 500 kr"],[/(\d)\s?k(?=\s|$|[?.!,])/g,"$1000 kr"],[/(?:^|\s)g ?& ?t(?![a-zåäö])|(?:^|\s)gt(?![a-zåäö0-9])/g," gin och tonic"],[/budget(?:en)?(?: är| på|:)? (\d{3,6})(?!\s*(?:kr|\d))/g,"under $1 kr"],[/(?:^|\s)(?:fars|farsans) ?dag(?:s)?(?=present|\s|$)/g," present till pappa"],[/(?:^|\s)(?:mors|morsans) ?dag(?:s)?(?=present|\s|$)/g," present till mamma"]];
-function svQuery(q){let t=String(q).toLowerCase().replace(/dubbel[ -]v[äa]gg/g,"dubbelvägg");NORM.forEach(([r,v])=>{t=t.replace(r,v)});if(isEn()||ENGT.test(t)){EN2SV.forEach(([r,v])=>{t=t.replace(r,v)});t=t.replace(/\btable\b/g,"dukning")
+function svQuery(q){let t=String(q).toLowerCase().replace(/dubbel[ -]v[äa]gg/g,"dubbelvägg").replace(/(?:vatten|vin|juice|saft)(karaff(?:er|en|erna)?)(?![a-zåäö])/g,"$1")
+  /* En ålder är inte ett pris: "mormor som fyller 100" */
+  .replace(/(fyller|turns|turning) (\d{2,3})(?! ?(?:kr|gäst|pers|år|guest|people))(?![\d])/g,"$1 $2 år");NORM.forEach(([r,v])=>{t=t.replace(r,v)});if(isEn()||ENGT.test(t)){EN2SV.forEach(([r,v])=>{t=t.replace(r,v)});t=t.replace(/\btable\b/g,"dukning")
   /* "8 red wine glasses" är ett ord på svenska, annars tappas antalet */
   .replace(/rött vin glas(?![a-zåäö])/g,"rödvinsglas").replace(/vitt vin glas(?![a-zåäö])/g,"vitvinsglas").replace(/bubbel glas(?![a-zåäö])/g,"champagneglas").replace(/(^|\s)(vin|öl|whisky|vatten|champagne|cocktail|dessert|te) (glas)(?![a-zåäö])/g,"$1$2$3").replace(/(^|\s)(kaffe|te) (kopp(?:ar)?)(?![a-zåäö])/g,"$1$2$3")}return t}
 /* Fler vardagsord på engelska. Hela uttryck först, före de enskilda orden */
@@ -650,10 +652,13 @@ function parseQuery(q){
   /* Priset på kortet är förpackningens. Passar inget glas styckvis i ett spann menar man paketet, och "runt 400 kr" likaså */
   const paket=/totalt|sammanlagt|allt som allt|(?:per|för|hela) (?:paket|förpackning|låda|set)/.test(t),styck=/per glas|styck/.test(t);
   if(mel&&+mel[1]<+mel[2]){const [a,z]=[+mel[1],+mel[2]],pk=!styck&&(paket||!P.some(p=>per(p)>=a&&per(p)<=z)&&P.some(p=>p.price>=a&&p.price<=z));out.push({k:pk?"tmin":"min",v:a},{k:pk?"tot":"max",v:z});return out}
+  /* Glasen som priset gäller: "champagneglas runt 250 kr" jämförs med champagneglasen, inte med hela sortimentet */
+  const sort=out.filter(f=>/^(?:drink|shape)$/.test(f.k)),C=P.filter(p=>sort.every(f=>f.k==="drink"?p.cat===f.v||p.drinks.includes(f.v)&&p.cat!=="karaff":p.shape===f.v)),nara=(x,n)=>x>=n*.75&&x<=n*1.25;
   if(m){let n=+m[1].replace(/\s/g,"");const rest=t.replace(m[0]," ").replace(/(?:^|\s)(?:under|max|högst|upp till|totalt|ca|cirka|runt)(?=\s|$)/g," ").replace(/(?:^|\s)för\s*$/,"").trim(),cnt=countIn(rest)||+(rest.match(/(?:till|för) (\d{1,2})(?!\d| ?cl)(?: (?:pers|gäst|st)\S*)?[?!. ]*$/)||[])[1]||0;
-    if(cnt>1&&!/per glas|styck/.test(t))n=n/cnt;
+    if(cnt>1&&!/per glas|styck/.test(t)&&n/cnt>=Math.min(...P.map(per))/2)n=n/cnt;
     else if(!cnt&&paket){out.push({k:"tot",v:n});return out}
-    else if(!cnt&&!styck&&/(?:runt|omkring|cirka|ca|kring|ungefär|typ|around|about)\s+\d/.test(t)&&P.some(p=>p.price>=n*.75&&p.price<=n*1.25)){out.push({k:"tmin",v:Math.round(n*.075)*10},{k:"tot",v:Math.round(n*.125)*10});return out}
+    else if(!cnt&&!styck&&/(?:runt|omkring|cirka|ca|kring|ungefär|typ|around|about)\s+\d/.test(t)&&C.some(p=>nara(p.price,n))){out.push({k:"tmin",v:Math.round(n*.075)*10},{k:"tot",v:Math.round(n*.125)*10});return out}
+    else if(!cnt&&/(?:runt|omkring|cirka|ca|kring|ungefär|typ|around|about)\s+\d/.test(t)&&C.some(p=>nara(per(p),n))){out.push({k:"min",v:Math.round(n*.075)*10},{k:"max",v:Math.round(n*.125)*10});return out}
     /* En present: priset gäller hela förpackningen man ger bort */
     else if(!cnt&&out.some(f=>f.v==="present")&&!/per glas|styck/.test(t)){out.push({k:"tot",v:n});return out}
     out.push({k:"max",v:Math.round(n)})}

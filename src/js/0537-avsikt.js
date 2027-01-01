@@ -24,12 +24,13 @@ function saker(t,raw){
     if(ung&&/vin(?![a-zåäö]*gummi)|(?:^|\s)öl|cider|alkohol|bubbel|champagne|sprit|whisky|drink|skumpa|snaps|wine|beer|alcohol|bubbly|sip /.test(r)&&!/alkoholfri|utan alkohol|alcohol.?free|non.?alcoholic|år(?:ig|s)? (?:whisk|rom)|year[- ]old (?:whisk|scotch|rum)/.test(r))
       return FP("Alkohol är inte till för den som är under 18. Men fina glas passar lika bra till must, läsk och alkoholfritt bubbel.")+minis([glasTill("champagne",1)[0],utanSkaft()[0]].filter(Boolean))+guideRad("glas-till-alkoholfritt")}
   /* Barn och kristall, barn och vanliga glas */
-  const liten=/spädbarn|bebis|nyfödd|småbarn|små barn|toddler|bab(?:y|ies)(?! ?shower)|infant/.test(b);
+  const alder=r.match(/(?:son|dotter|barn|barnbarn|kid|daughter|child|grandson|granddaughter)\S* (?:\S+ )?(?:är|fyller|blir|is|turns) (\d{1,2})(?! ?(?:kr|cl|st|pers|gäst|guest|people))|(\d{1,2})[- ]?(?:åring|year[- ]?old)/),
+    liten=/spädbarn|bebis|nyfödd|småbarn|små barn|toddler|bab(?:y|ies)(?! ?shower)|infant/.test(b)||!!alder&&+(alder[1]||alder[2])<7&&!/fyller|blir|turns|whisk|(?:^|\s)bet(?![a-zåäö])|bitit|svalt|sväl[jt]|skur|skär|blod|swallow|bit(?:ten)? (?:into|a)|cut (?:him|her|them)|bleed|rom(?![a-zåäö])|rum(?![a-z])|vin(?![a-zåäö])|wine/.test(r);
   if((liten||/barn(?![a-zåäö]*barn)|(?:^|\s)kids?(?![a-z])|children/.test(b))&&/kristall|(?:^|\s)bly|crystal|(?:^|\s)lead/.test(b)&&!pres)
     return FP("Ge inte små barn kristall. Om våra glas innehåller bly är inte verifierat än.","Ett lågt, stadigt glas är bättre till barn. Vi har inga glas som är gjorda för bebisar.")+minis(utanSkaft().slice(0,1));
-  if(!pres&&(liten&&/glas|glass/.test(b)||/glas\S* .{0,20}(?:farlig|säkr|dangerous|safe)\S* .{0,16}(?:barn|kids?|children)/.test(b))&&!/kalas|dop|shower|nappflask/.test(b))
+  if(!pres&&(liten&&/glas|tumbler|highball|mugg|kopp|cups?(?![a-z])|mugs?(?![a-z])/.test(b)||/glas\S* .{0,20}(?:farlig|säkr|dangerous|safe)\S* .{0,16}(?:barn|kids?|children)/.test(b))&&!/kalas|dop|shower|nappflask/.test(b))
     return FP("Vanliga dricksglas kan gå sönder, så låt inte små barn ha dem själva.","Till lite större barn passar ett lågt glas som står stadigt:")+minis(utanSkaft().slice(0,1));
-  if(/gravid|ammar(?![a-zåäö])|pregnan|breast.?feed/.test(b))return (/kristall|(?:^|\s)bly|crystal|(?:^|\s)lead/.test(b)?FP("Äldre kristall kan innehålla bly, och för våra glas är det inte verifierat än. Välj ett glas som inte är av kristall om du är osäker."):"")+FP("Vad du bör dricka kan jag inte svara på. Fråga din läkare eller 1177.","Glasen kan jag. Drycker utan alkohol är lika fina i ett riktigt vinglas eller en flöjt, och i Drinkboken finns recept utan alkohol.")+lnk("drinkar/","Öppna Drinkboken");
+  if(/gravid|ammar(?![a-zåäö])|pregnan|breast.?feed/.test(b))return (CH.bly||/kristall|(?:^|\s)bly|crystal|(?:^|\s)lead/.test(b)?FP("Äldre kristall kan innehålla bly, och för våra glas är det inte verifierat än. Välj ett glas som inte är av kristall om du är osäker."):"")+FP("Vad du bör dricka kan jag inte svara på. Fråga din läkare eller 1177.","Glasen kan jag. Drycker utan alkohol är lika fina i ett riktigt vinglas eller en flöjt, och i Drinkboken finns recept utan alkohol.")+lnk("drinkar/","Öppna Drinkboken");
   /* Glas som kom trasiga, före frågor om frakt och innan det förväxlas med ett glas som gick sönder hemma */
   const tras=/trasig|krossa[dt]|spru?ck[ie]?[nt]|spruckn|spräck|sönder|i bitar|i kras|i småbitar|i tusen bitar|skada[dt]|defekt|smashed|broken?(?![a-z])|cracked|shattered|damaged|in pieces/.test(b),kom=/paket|låda|lådan|kartong|frakt|post(?:en|nord)|transport|leverans|levererad|packade? upp|öppnade|(?:^|\s)kom(?![a-zåäöm])|framme?(?![a-zåäö])|anlände|arriv|turned up|showed up|came|delivered|shipping|transit|parcel|package|(?:^|\s)box/.test(b);
   if(tras&&kom&&!/hur (?:packas|skyddas|packar)|skivstång|skåp|maskinen|i diskmaskin|dishwasher|how (?:are|do)/.test(b))return trasigFram();
@@ -50,11 +51,11 @@ function kopNamn(t,raw){
   const N=namedIn(t,raw);if(!N.length||N.length>4)return null;
   const per=antalPer(t,N);if(!per||priceIn(t))return null;
   const frag=/(?:^|\s)(?:hur|vad|vilk\S+|varför|när|kostar|passar|skillnad|räcker|ryms|tål|how|what|which|cost|does)(?=\s|$)/.test(t),vill=/(?:^|\s)(?:köp(?:a|er)?|beställ(?:a|er)?|ta|tar|lägg(?:a|er)?|vill ha|ska ha|ge mig|skulle vilja ha|behöver|order|buy|add|i'?d like|i want|get me|give me|i'?ll have)(?=\s|$)/.test(t);
-  if(frag||!vill)return null;
+  if(frag||!vill||/(?:^|\s)(?:inte|ej|not|don'?t|ta bort|plocka bort|släng|remove)(?=\s|$)|(?:^|\s)(?:tappat|tappade|krossat|krossade|broke|dropped)(?=\s)|(?:gick|gått|slog) sönder/.test(t))return null;
   const L=N.filter(p=>per[p.id]);if(L.length===1&&per[L[0].id].glas===1&&L[0].pack>1&&/bara|endast|ett enda|just one|only/.test(t))return null;
   if(/(?:kan|får|går det att|could|can) (?:jag|man|i|vi|att)?/.test(t)&&/\?|^(?:kan|får|går|can|could)/.test(t))
     return L.map(p=>{const c=per[p.id],q=c.packs||packsFor(p,c.glas);return (c.glas&&p.pack>1?FP(`Ja. ${c.glas} glas blir ${q} × ${packTxt(p)}.`):FP("Ja, det går bra."))+prodMini(p,Math.min(QMAX,q))}).join("");
-  return putCart(L,{per,wrap:/inslag|slå in|inslaget|inslagna/.test(t),grav:/grav(?:yr|er)/.test(t)})}
+  return putCart(L,{per,wrap:/inslag|slå in|inslaget|inslagna/.test(t)&&!/utan (?:present)?inslag/.test(t),grav:/grav(?:yr|er)/.test(t)})}
 
 /* Det som ligger i varukorgen just nu, med summan */
 function korgSvar(klart){const L=cart.filter(l=>byId[l.id]);if(!L.length)return `<p>Varukorgen är tom.</p>`;const s=cart.reduce((n,l)=>n+l.q*unit(l),0);
@@ -76,7 +77,7 @@ function folj(t,raw){
   {const m=s.match(new RegExp("^(?:kan (?:jag|vi|du) |får jag |vill )?(?:ändra|ändrar|byt|byta|gör|göra|öka|minska)(?: det| den| dem| dom| antalet)*(?: till| to) "+NUMO+"(?: (st|stycken|glas|paket|förpackningar))?$"));
     if(m&&CH.put){const u=CH.put,n=tal(m[1]),pk=/paket|förp/.test(m[2]||"")||!m[2]&&!!u.c.packs&&!u.c.glas;putBort(u);return putCart(u.L,{...u.c,per:null,glas:pk?0:n,packs:pk?n:0})}}
   if(/^(?:ta|plocka) bort (?:en|ett|1)(?: av dem| av dom| förpackning| paket| st)?$|^(?:en|ett) mindre$/.test(s)&&cart.length){const id=fok&&cart.some(l=>l.id===fok.id)?fok.id:cart.length===1?cart[0].id:null,l=cart.find(x=>x.id===id);
-    if(l){if(l.q<2&&byId[l.id].pack>1)return FP("Glasen säljs i förpackningar, så en förpackning är det minsta du kan köpa.","Skriv ta bort den om du vill ta bort hela förpackningen.");if(l.q>1)l.q--;else cart=cart.filter(x=>x!==l);saveCart();renderCart();return korgSvar(1)}}
+    if(l){if(l.q<2&&byId[l.id].pack>1)return FP("Glasen säljs i förpackningar, så en förpackning är det minsta du kan köpa.","Skriv ta bort den om du vill ta bort hela förpackningen.");if(l.q>1)l.q--;else cart=cart.filter(x=>x!==l);if(CH.put){const i=CH.put.L.findIndex(p=>p.id===id);if(i>=0&&CH.put.Q[i]>0)CH.put.Q[i]--}saveCart();renderCart();return korgSvar(1)}}
   /* Ett recept eller en ånger nyss */
   if(CH.dr&&drOf(CH.dr)&&/^(?:hur (?:gör|blandar|lagar) (?:jag|man|vi)(?: den| det| en sån| drinken| en)?|recept(?:et)?(?: till den| på den)?|vad (?:är|ska|behövs)(?: det)?(?: vara)? i(?: den| drinken)?|how (?:do|to)(?: i| you)? make (?:it|one|that|den|det))$/.test(s))return drRecept(drOf(CH.dr));
   if(CH.tema==="anger"&&/^(?:hur gör (?:man|jag|vi)(?: det| sen| nu)?|hur funkar det|var gör (?:man|jag) det|how do i do (?:that|it|den|det))$/.test(s))return fragaForst("hur skickar jag tillbaka glasen","");

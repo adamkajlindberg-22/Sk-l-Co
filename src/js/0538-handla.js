@@ -58,21 +58,21 @@ function kopSamtal(t,raw){
     CH.tomd=JSON.stringify(cart);track("remove_from_cart",{items:cart.filter(l=>byId[l.id]).map(l=>itemOf(byId[l.id],l.q))});cart=[];CH.put=null;CH.ask=null;saveCart();renderCart();return `<p>Klart. Varukorgen är tom.</p><p class="note">Skriv ångra om du vill ha tillbaka glasen.</p>`}
   if(CH.tomd&&/^(?:ångra|ångra det|undo)$/.test(s)){if(!cart.length){cart=JSON.parse(CH.tomd);saveCart();renderCart()}CH.tomd=null;return korgSvar(1)}
   /* "Ta bort den, hon har redan" direkt efter ett köp */
-  if(CH.put&&/^(?:ta bort|plocka bort|ångra|remove) (?:den|det|dem|dom|it|them)(?: [a-zåäö]+)*$/.test(s)&&!/paket|förpackning|korg/.test(s)&&words<=8){putBort(CH.put);CH.put=null;saveCart();renderCart();return `<p>Klart, det är borttaget igen.</p>`+(cart.length?btnCart:`<p>Varukorgen är tom.</p>`)}
+  if(CH.put&&/^(?:ta bort|plocka bort|ångra|remove) (?:den|det|dem|dom|it|them)(?: [a-zåäö]+)*$/.test(s)&&!/paket|förpackning|korg|(?:^| )(?:första|andra|tredje|sista|billig\S*|dyr\S*|st[öo]r\S*|mins\S*|mindre|till|som|med)(?= |$)/.test(s)&&!ks.length&&words<=8){putBort(CH.put);CH.put=null;saveCart();renderCart();return `<p>Klart, det är borttaget igen.</p>`+(cart.length?btnCart:`<p>Varukorgen är tom.</p>`)}
 
   /* 2. Ändra det senaste köpet */
   /* "Nej, 4 humle": bara det glaset ändras */
   if(CH.put&&N.length===1&&CH.put.L.includes(N[0])&&words<=7&&ANDV.test(s0)&&n&&!priceIn(t)){const u=CH.put,i=u.L.indexOf(N[0]),q=pk?n:packsFor(N[0],n);putBort({L:[N[0]],Q:[u.Q[i]],wrap:u.wrap});addCart(N[0].id,q,true,{wrap:u.wrap});u.Q[i]=Math.min(QMAX,q);return korgSvar(1)}
-  if(CH.put&&!N.length&&!priceIn(t)){const u=CH.put,T0=s0.split(" "),num=x=>/^\d+$/.test(x)||x in NUMSV;
+  if(CH.put&&!CH.putGam&&!N.length&&!priceIn(t)){const u=CH.put,T0=s0.split(" "),num=x=>/^\d+$/.test(x)||x in NUMSV;
     const m0=s0.match(NUMR()),n0=tal(m0&&m0[1])||(/(?:^| )(?:en|ett|one)(?= |$)/.test(s0)&&!T0.some(num)?1:0);
     /* "4 glas" eller "2 paket" ensamt direkt efter köpet är en rättelse, liksom "nej, bara två" */
     if(n0&&words<=9&&(ANDV.test(s0)||CH.putNy&&/^(?:\d{1,3}|[a-zåäö]+)(?: (?:st|stycken|glas|paket|förpackningar|packs?))?$/.test(s)&&T0.some(num))&&T0.filter(num).length<=1&&T0.every(w=>num(w)||ANDT.has(w))&&!/(?:^| )(?:till)$/.test(s0)){
       const pk0=/(?:^| )(?:paket|förpackningar|förpackning|låd(?:a|or)|packs?|box(?:es)?)(?= |$)/.test(s0),gl=/(?:^| )(?:glas|glasen|st|stycken|personer|pers|gäster)(?= |$)/.test(s0),somPk=pk0||!gl&&!!u.c.packs&&!u.c.glas;
       putBort(u);return putCart(u.L,{...u.c,per:null,glas:somPk?0:n0,packs:somPk?n0:0})}
     /* "En till", "två paket till" */
-    const mer=s.match(new RegExp("^(?:(?:jag|vi) (?:tar|vill ha)|ta|lägg till|lägg i|köp|add|plus)? ?(?:(en|ett|one|another)|"+NUMO+")(?: (st|glas|paket|förpackning(?:ar)?|sån|såna|av dem|av dom|more|pack|packs))*(?: (?:till|extra|more|pack|paket))+$"));
-    if(mer&&u.L.length===1){const k=mer[2]?tal(mer[2]):1,p=u.L[0],q=mer[2]&&!/paket|förp|pack/.test(s)&&!(u.c.packs&&!u.c.glas)?Math.ceil(k/p.pack):k;if(addCart(p.id,q,true,{wrap:u.wrap})!==false){u.Q[0]+=q;saveCart();renderCart()}return korgSvar(1)}
-    if(u.L.length===1&&/^(?:dubbla|dubbelt|dubbelt så många|ta dubbelt|double (?:it|that))$/.test(s)){const q=u.Q[0];addCart(u.L[0].id,q,true,{wrap:u.wrap});u.Q[0]+=q;return korgSvar(1)}
+    const mer=s.match(new RegExp("^(?:(?:jag|vi) (?:tar|vill ha)|ta|lägg till|lägg i|köp|add|plus)? ?(?:(en|ett|one|another)|"+NUMO+")(?: (st|glas|paket|förpackning(?:ar)?|sån|såna|av dem|av dom|more|pack|packs))*(?: (?:till|extra|more|pack|paket))+$")),till=/(?:^| )(?:till|extra|more|another)(?= |$)/.test(s);
+    if(mer&&till&&u.L.length===1){const k=mer[2]?tal(mer[2]):1,p=u.L[0],q=mer[2]&&!/paket|förp|pack/.test(s)&&!(u.c.packs&&!u.c.glas)?Math.ceil(k/p.pack):k,iK=()=>cart.filter(l=>l.id===p.id).reduce((n,l)=>n+l.q,0),f=iK();if(addCart(p.id,q,true,{wrap:u.wrap})!==false)u.Q[0]+=iK()-f;return korgSvar(1)}
+    if(u.L.length===1&&/^(?:dubbla|dubbelt|dubbelt så många|ta dubbelt|double (?:it|that))$/.test(s)){const q=u.Q[0],id=u.L[0].id,iK=()=>cart.filter(l=>l.id===id).reduce((n,l)=>n+l.q,0),f=iK();addCart(id,q,true,{wrap:u.wrap});u.Q[0]+=iK()-f;return korgSvar(1)}
     /* "Och slå in det också" */
     if(/^(?:(?:kan (?:du|ni) |(?:kan|får) (?:jag|vi) få |vill ha |jag vill ha )?(?:slå in|inslag\S*|paketera|presentinslagning|(?:den|det|dem|dom|glasen) inslagen?a?|gift wrap|wrap)(?: (?:den|det|dem|dom|glasen|it|them|in|som present|i present|med presentinslagning|as a gift))*)$|^(?:med|och|plus) (?:presentinslagning|inslagning|present)$/.test(s)&&!u.wrap&&ADDP.wrap!==null){putBort(u);return putCart(u.L,{...u.c,wrap:true,per:Object.fromEntries(u.L.map((p,i)=>[p.id,{packs:u.Q[i]}]))})}}
 
@@ -121,24 +121,26 @@ function kopSamtal(t,raw){
   /* "Dom är fina, jag tar dom": köpet ligger i den sista satsen */
   if(has&&!N.length&&/[,.!]/.test(t.replace(/[.!? ]+$/,""))){const d=t.replace(/[.!? ]+$/,"").split(/[,.!]+/).map(x=>x.trim()).filter(Boolean),f=d.slice(0,-1).join(" "),sl=d[d.length-1],v2=kortT(sl).match(KOPV);
     if(d.length>1&&v2&&!drinkKeys(f).length&&!NUMR().test(f)&&!/(?:^| )(?:inte|hur|vad|vilk\S+|om|not|större|mindre)(?= |$)/.test(f)&&kortT(sl).slice(v2[0].length).trim().split(" ").filter(Boolean).every(w=>/^\d+$/.test(w)||w in NUMSV||KOPT.has(w))&&kortT(sl)!==s){const h=kopSamtal(sl,sl);if(h)return h}}
-  const v=s.match(KOPV),omv=/^(?:den|det|de|dem|dom|båda|allt|alla|it|them) (?:tar|köper|beställer|vill) (?:jag|vi)(?: ha| köpa)?$|^(?:tar|köper|beställer) (?:jag|vi)(?= |$)|^(?:den|det) blir (?:bra|perfekt|fint|det)$|^(?:den|det|de|dem|dom|båda|allt|alla),? (?:jag tar|ja)/.test(s),
+  const v=s.match(KOPV),omv=/^(?:den|det|de|dem|dom|båda|allt|alla|it|them) (?:tar|köper|beställer|vill) (?:jag|vi)(?: ha| köpa)?$|^(?:tar|köper|beställer) (?:jag|vi)(?: (?:den|det|dem|dom|de|båda|allt|alla|sådana|såna|glasen))?$|^(?:den|det) blir (?:bra|perfekt|fint|det)$|^(?:den|det|de|dem|dom|båda|allt|alla),? (?:jag tar|ja)$/.test(s)&&!/\?/.test(raw),
+    /* "Ett större glas" är en önskan, "det större" är ett val. "Vi ska ha tolv gäster" och "vi behöver sex" är ett antal */
+    onskan=/(?:^| )(?:större|mindre|billigare|dyrare|högre|lägre|stora?|små|höga?|låga?|annat|andra|fler)(?= |$)/.test(s)&&!/(?:^| )(?:den|det|de|dom|the) (?:\S+ )?(?:större|mindre|billigare|dyrare|högre|lägre|stora?|små|höga?|låga?|andra)(?= |$)/.test(s)||/^(?:jag|vi|i|we) (?:ska ha|vill ha|skulle vilja ha|behöver|need|want|have)(?= )/.test(s)&&(/(?:^| )(?:gäst\S*|person\S*|pers|guests?|people)(?= |$)/.test(s)||/behöver|ska ha|need/.test(s)&&!/(?:^| )(?:den|det|dem|dom|dessa|båda|paket|förpackning\S*|it|them|packs?)(?= |$)/.test(s)),
     rest=(v?s.slice(v[0].length).trim():s).split(" ").filter(Boolean),okT=w=>/^\d+$/.test(w)||w in NUMSV||KOPT.has(w),bara=!v&&!omv&&words<=5&&(pk||/av varje|av vardera|of each/.test(s)||/^(?:ja |den |det )/.test(s))&&(n||/(?:^| )(?:en|ett|one)(?= |$)/.test(s))&&W.every(w=>okT(w)||w==="ja")||!v&&!omv&&/^(?:båda|bägge|alla|allihop|both)$/.test(s)&&/tack|please|(?:^| )ja |thanks/.test(s0+" ")||!v&&!omv&&n>0&&has&&CH.nyss&&/^(?:ok|okej|okay|ja|jo|bra|perfekt|toppen|fint)(?= |$)/.test(s0)&&words<=3&&W.every(okT),
     tvek=/\?/.test(raw)&&/^(?:kan|får|could|can|may)/.test(t)&&!pk;
   /* Två talande undantag: "ta hand om", "ta fram" innehåller ord som inte finns i KOPT och faller bort av sig själva */
-  if(!N.length&&!tvek&&(omv||v&&rest.every(okT)||bara)&&!(v&&/behöver|(?:kan|får)/.test(v[0])&&!rest.length)&&!(v&&/^(?:lägg till|lägg i|lägg)$/.test(v[0])&&!rest.length&&!has)&&!/^(?:ta|tar) (?:till|med|i|på)$/.test(s)){
+  if(!N.length&&!tvek&&!onskan&&(omv||v&&rest.every(okT)||bara)&&!(v&&/behöver|(?:kan|får)/.test(v[0])&&!rest.length)&&!(v&&/^(?:lägg till|lägg i|lägg)$/.test(v[0])&&!rest.length&&!has)&&!/^(?:ta|tar) (?:till|med|i|på)$/.test(s)){
     const en=/(?:^| )(?:en|ett|one|a)(?= |$)/.test(s),varje=/av varje|av vardera|of each/.test(s),allt=/(?:^| )(?:allt|alla|allihopa?|alltihop|hela|everything|all)(?= |$)/.test(s),bada=/(?:^| )(?:båda|bägge|both)(?= |$)/.test(s),
       /* "De två första" är vilka glas, inte hur många */
       flera=/(?:^| )(?:de|dom) (?:två|2|tre|3) första|(?:^| )(?:de|dom) första (?:två|2|tre|3)(?= |$)/.test(s),
-      c={...(pk?{packs:n||1}:n&&!flera?{glas:n}:varje&&en||en&&!CH.cnt?{packs:1}:{}),wrap:/inslag|som present/.test(s),grav:/grav/.test(s)};
+      c={...(pk?{packs:n||1}:n&&!flera?{glas:n}:varje&&en||en&&!CH.cnt?{packs:1}:{}),wrap:/inslag|som present/.test(s)&&!/utan (?:present)?inslag/.test(s),grav:/grav/.test(s)&&!/utan grav/.test(s)};
     if(CH.ask&&!n&&!pk)Object.assign(c,CH.ask);
     /* Allt kunden håller på att köpa */
     if((allt||varje||bada)&&CH.val.length>1)return putCart(CH.val.map(i=>byId[i]).filter(Boolean),c);
-    if((allt||varje||bada||!fok&&CH.allt)&&b&&!n)return varje?putCart(bordL(b),{...c,packs:1}):kopBord(b);
-    if((allt||varje||bada)&&b)return putCart(bordL(b),c);
+    if((allt||varje||bada&&b.par.length===2||!fok&&CH.allt)&&b&&!n)return varje?putCart(bordL(b),{...c,packs:1}):kopBord(b);
+    if((allt||varje||bada&&b.par.length===2)&&b)return putCart(bordL(b),c);
     if(!has&&varje)return null;
     if(!has)return /korg/.test(s)||/^(?:köp|köpa|beställ|lägg)/.test(s)||n||pk?`<p>Vilket glas vill du lägga i varukorgen? Skriv namnet, eller berätta vad du ska dricka.</p>`:null;
     /* "Ok, beställ" när glaset redan ligger i varukorgen: visa den, köp inte en gång till */
-    if(CH.put&&!n&&!pk&&!en&&!c.wrap&&!c.grav&&fok&&CH.put.L.includes(fok)&&!/(?:^| )(?:första|andra|tredje|sista|större|största|mindre|minsta|billigaste|dyraste)(?= |$)/.test(s))return korgSvar();
+    if(CH.put&&!n&&!pk&&!en&&!c.wrap&&!c.grav&&fok&&CH.put.L.includes(fok)&&cart.some(l=>l.id===fok.id)&&!/(?:^| )(?:första|andra|tredje|sista|större|största|mindre|minsta|billigaste|dyraste)(?= |$)/.test(s))return korgSvar();
     const by=(f,d)=>[...shown].sort((x,y)=>(f(x)-f(y))*d)[0],
       o=/(?:^| )(?:större|största|stora)(?= |$)/.test(s)?by(p=>p.vol,-1):/(?:^| )(?:mindre|minsta|lilla)(?= |$)/.test(s)?by(p=>p.vol,1):/(?:^| )(?:billigaste|billigare)(?= |$)/.test(s)?by(per,1):/(?:^| )(?:dyraste|dyrare)(?= |$)/.test(s)?by(per,-1):/(?:^| )(?:höga|högsta)(?= |$)/.test(s)?by(p=>p.h,-1):/(?:^| )(?:låga|lägsta)(?= |$)/.test(s)?by(p=>p.h,1):null;
     if(o)return putCart([o],c);
@@ -150,7 +152,7 @@ function kopSamtal(t,raw){
     CH.ask=c;return `<p>Vilket av dem?</p>`+(pk?shown.map(p=>prodMini(p,Math.min(QMAX,n||1))).join(""):minis(shown,n||CH.cnt))+(c.grav?`<p>Gravyren skriver du på glasets sida, för de glas där det går.</p>`:"")}
 
   /* 8. "Och 4 vitvinsglas också" mitt i ett köp: glaset som är gjort för drycken */
-  if((CH.put||CH.ask)&&n&&ks.length===1&&!N.length&&words<=7&&!priceIn(t)&&/^(?:och|samt|plus|även|and) /.test(renT(t))&&!/\?|(?:^| )(?:hur|vad|vilk\S+)(?= |$)/.test(t)){
+  if((CH.put||CH.ask)&&n&&ks.length===1&&!N.length&&words<=7&&!priceIn(t)&&/^(?:och|samt|plus|även|and) /.test(renT(t))&&!/\?|(?:^| )(?:hur|vad|vilk\S+|vi (?:är|blir)|som|we(?: are|'re)|who)(?= |$)/.test(t)){
     let L=poolOf(ks).filter(p=>inStock(p)&&(ks[0]==="karaff"||p.cat!=="karaff"));if(/(?:^| )stora?(?= |$)|large|big/.test(s))L=L.filter(p=>p.drinks[0]===ks[0]||p.cat===ks[0]).sort((x,y)=>y.vol-x.vol);else if(/(?:^| )små(?= |$)|small/.test(s))L=L.filter(p=>p.drinks[0]===ks[0]||p.cat===ks[0]).sort((x,y)=>x.vol-y.vol);
     if(L.length){const a=CH.ask,f=shown,h=putCart([L[0]],pk?{packs:n}:{glas:n});const kvar=f.filter(p=>p!==L[0]);if(a&&kvar.length){CH.ask=a;CH.ids=kvar.map(p=>p.id);CH.hall=CH.ids[0];return h+`<p style="margin-top:10px">Och vilket av de här vill du ha?</p>`+minis(kvar,a.packs?0:a.glas)}return h}}
 

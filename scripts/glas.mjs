@@ -129,9 +129,9 @@ R.slice(1).forEach((r, i) => {
   if (/^exempelbruket/i.test(marke)) fel("Märke", "ta bort exempelraderna från mallen");
   /* Id:t är adressen och nyckeln i sparade listor. Ett glas som redan finns behåller sitt */
   const art = v("Artikelnummer"), gammal = NU.find(p => p.brand && ((ean && p.ean === ean) || (art && p.sku === art && p.brand === marke) || (p.name === namn && p.brand === marke)));
-  let id = gammal ? gammal.id : slug(namn).slice(0, 20); if (id.length < 6 && !gammal) id = slug(marke + namn).slice(0, 20);
+  let id = gammal ? gammal.id : slug(namn).slice(0, 17); if (id.length < 6 && !gammal) id = slug(marke + namn).slice(0, 17);
   if (id.length < 2) fel("Namn", "behöver minst två bokstäver a till z för adressen");
-  for (let j = 0; tagna.has(id); j++) id = slug(namn).slice(0, 18) + String.fromCharCode(97 + Math.floor(j / 26), 97 + j % 26);
+  for (let j = 0; tagna.has(id); j++) id = slug(namn).slice(0, 15) + String.fromCharCode(97 + Math.floor(j / 26), 97 + j % 26);
   tagna.add(id);
   const bild = v("Bild"), hitta = f => [fil("glas/bilder/" + f), fil(f)].find(u => existsSync(u)), gimg = gammal ? gammal.img : id, klar = existsSync(fil(`docs/assets/p-${gimg}-1200.webp`));
   if (bild && !hitta(bild) && !klar) fel("Bild", `hittar inte glas/bilder/${bild}`);

@@ -9,6 +9,42 @@ src = src.replace(M, "window.__ev=__s=>eval(__s);\n" + M, 1)
 VET = "inte säker på att jag förstod"; VETE = "not sure I understood"
 # --- Samtal: köp, ändra antal, hoppa över, summan, töm
 SV = [
+ # --- Testkunden i version 69: tråden i samtalet (0539-trad.js)
+ ([("hej, jag behöver nya rödvinsglas", ["Bourgogne", "Vitvin"], []), ("vad kostar de", ["699 kr", "649 kr"], []), ("ta 3 paket", ["Vilket av dem?"], ["Klart"]), ("hur mycket blir det totalt", ["beror på", "2 097 kr", "1 947 kr"], []), ("ta bort ett paket", ["2 × 2-pack", "1 398 kr"], ["låter vi bli"]), ("den första", ["Klart", "1 398 kr"], [])], "bourgogne:2"),
+ ([("vilket glas passar till ipa", ["Humle"], []), ("vi är 6 personer", ["2 × 4-pack"], []), ("ok lägg i så det räcker", ["Klart"], []), ("och frakten?", ["39 kr"], [])], "humle:2"),
+ ([("ska ha middag för 8 på lördag", ["Vad ska ni dricka"], []), ("rött till maten och bubbel innan", ["Bourgogne", "Pärla"], []), ("vad kostar allt", ["4 792 kr"], []), ("för dyrt, finns det nåt billigare", ["2 596 kr", "Skölj det emellan"], []), ("lägg bubbelglasen i korgen", ["Klart"], ["Vilket av dem"])], "vitvin:4"),
+ ([("whiskyglas", ["Näsa"], []), ("nej då tar jag två såna", ["Klart"], []), ("ändra till en", ["det minsta du kan köpa"], []), ("vad är summan", ["399 kr"], [])], "whisky:1"),
+ ([("har ni kaffekoppar", ["Glöd"], []), ("vilka färger finns", ["Finns i en färg"], [VET]), ("tål de mikro", ["Glöd", "vill inte gissa"], []), ("lägg till en förpackning", ["Vilket av dem?"], []), ("lägg till två teglas också", ["Klart", "Ånga"], [])], "anga:1"),
+ ([("vad är det för skillnad på highball och tumbler", ["låg och bred"], []), ("vilken är bäst till gin och tonic", ["Jag hade tagit Bölja Highball"], []), ("jag tar den", ["Klart"], []), ("i grönt tack", ["finns i den färgen", "Skriv den till oss"], ["Klart"]), ("hur många glas blir det", ["4-pack"], [])], "boljahigh:1"),
+ ([("köp 2 kupa vitvin", ["Klart"], []), ("och 1 kupa bourgogne", ["1 348 kr"], []), ("nej förresten ta bort bourgogne", ["borttaget", "Kupa Vitvin"], []), ("vad har jag i korgen", ["649 kr"], ["699"])], "vitvin:1"),
+ ([("hur lång är leveranstiden", ["senast"], []), ("vad kostar det", ["39 kr", "89 kr"], ["Bourgogne"])], ""),
+ ([("vi ska gifta oss i juni, 60 gäster", ["60"], []), ("vi vill ha bubbel till skålen", ["30 × 2-pack"], []), ("vad kostar det", ["14 970 kr", "60 personer"], []), ("kan gästerna köpa glasen till oss istället", ["Bröllopslistan", "markerar"], [VET])], ""),
+ ([("jag vill ha dessertskålar", ["Svala"], []), ("fyra räcker", ["399 kr"], []), ("och en karaff", ["Kupa Karaff"], []), ("hur mycket blir allt", ["1 298 kr"], []), ("är det fri frakt då", ["Ja.", "1 298 kr"], [])], ""),
+ ([("vilket glas till negroni", ["Bölja Tumbler"], []), ("och till martini", ["Nora"], []), ("vilken av dem tål diskmaskin", ["Tål diskmaskin", "handdisk"], []), ("då tar jag den", ["Klart"], [])], "bolja:1"),
+ ([("min man är kaffenörd", ["Glöd"], []), ("vad är bäst till espresso", ["Svävar"], []), ("finns det större", ["Glöd", "Ånga"], []), ("ta två av de första", ["Klart", "Svävar"], [])], "svavar:1"),
+ ([("jag dricker mest vitt vin", ["Vitvin"], []), ("finns det nåt under 300", ["Inget glas till den drycken", "649 kr"], ["Humle", "Bölja"]), ("ok vad är billigast då", ["Kupa Vitvin", "649 kr"], ["Humle"])], ""),
+ ([("lägg 4 champagneflöjter i varukorgen", ["2 × 2-pack"], []), ("jag menade 4 paket", ["4 × 2-pack"], []), ("nej vänta, jag vill ha coupe istället", ["Sval Coupe", "4 × 2-pack"], ["Pärla"]), ("hur många har jag nu", ["Sval Coupe"], [])], "coupe:4"),
+ ([("är glasen blyfria", ["vill inte gissa"], []), ("hur vet jag det", ["frågar vi tillverkaren"], [VET]), ("min fru är gravid så det är viktigt", ["inte är av kristall", "1177"], []), ("finns det något utan kristall", ["inte av kristall", "Svävar"], ["Nora"])], ""),
+ ([("jag vill duka för sex", ["6"], []), ("vi äter oxfilé och dricker rött", ["Bourgogne"], []), ("och vatten", ["Bourgogne", "Bölja"], []), ("välj det billigaste", ["Kupa Vitvin", "2 705 kr"], []), ("lägg allt i korgen", ["Klart"], [])], "vitvin:3,bolja:2"),
+ ([("bölja tumbler", ["Bölja"], []), ("finns den i blått", ["grön, bärnsten och rök"], []), ("okej grön då", ["finns i den färgen"], ["Klart"]), ("två förpackningar", ["Klart"], []), ("ta en till", ["3 × 4-pack"], [])], "bolja:3"),
+ ([("ölglas tack", ["Humle"], []), ("ta 2", ["Klart"], []), ("och något till min fru som dricker rosé", ["Vitvin"], []), ("lägg i det med", ["Vilket av dem?"], []), ("ta bort ölen", ["borttaget", "Humle"], []), ("vad är kvar", ["Varukorgen är tom"], [])], ""),
+ ([("mitt glas gick sönder", ["Ett gick sönder"], []), ("det var ett kupa bourgogne", ["2-pack", "699 kr", "reklamera"], []), ("kan jag köpa ett löst", ["går inte att köpa"], ["Klart"]), ("okej köp ett paket", ["Klart"], [])], "bourgogne:1"),
+ ([("vad kostar nora", ["459 kr"], []), ("och näsa", ["399 kr"], []), ("vilken är billigast", ["Näsa", "399 kr"], []), ("ta båda", ["Klart"], []), ("hur mycket sparar jag om jag bara tar den ena", ["399 kr mindre", "459 kr mindre"], [])], "nora:1,whisky:1"),
+ ([("jag vill ha något färgglatt", ["Bölja"], []), ("inte grönt", ["bärnsten"], ["grön "]), ("finns det till kaffe", ["inget i färg"], []), ("ok strunta i kaffe, visa nåt till drinkar", ["Nora"], ["Glöd"]), ("under 400", ["Bölja Tumbler"], ["Glöd"])], ""),
+ ([("tre viner, ett vitt och två röda", ["Bourgogne", "Vitvin"], []), ("räcker ett glas var?", ["ett vinglas per person räcker"], []), ("lägg till karaffen också", ["Karaff"], [])], "karaff:1"),
+ ([("ska fylla skåpet i första lägenheten med glas för under 1500 kr, vad tar jag", ["1 377 kr", "Vitvin", "Bölja", "Humle"], []), ("ta allt", ["Klart"], [])], "vitvin:1,bolja:1,humle:1"),
+ # --- Granskaren i version 69: meningar som förr la glas i varukorgen utan att någon bett om det
+ *[([("berätta om kupa bourgogne", ["Bourgogne"], []), (q, [], ["Klart."])], "") for q in ("jag vill ha ett större glas", "vi ska ha 12 gäster", "vi behöver 6 st", "jag behöver glas till 6 personer", "köper jag för 800 kr får jag fri frakt då", "beställer jag idag, när kommer de?", "det jag undrar är om den tål maskin", "den jag har hemma är högre", "alla jag känner dricker bubbel", "jag vill ha något mindre", "köp inte 4 humle", "jag har tappat ett av mina två, kan jag köpa ett nytt", "ska jag ta den?", "vad tar ni i frakt", "jag tar hellre något i färg om det finns")],
+ ([("köp två näsa", ["Klart"], []), ("och vi är 8 som dricker öl", ["8 glas", "Humle"], ["Klart."])], "whisky:1"),
+ ([("rött, vatten och bubbel för sex", ["6 personer"], []), ("vad är skillnaden på bourgogne och vitvin", ["skillnaden"], []), ("jag tar båda", ["Klart"], [])], "bourgogne:3,vitvin:3"),
+ ([("köp två bourgogne", ["Klart"], []), ("glas till öl", ["Humle"], []), ("jag tar två paket", ["Humle", "2 × 4-pack"], [])], "bourgogne:1,humle:2"),
+ ([("rött, vitt och bubbel för sex", ["6 personer"], []), ("ta allt", ["Klart"], []), ("ta bort den andra", ["borttaget", "Vitvin"], [])], "bourgogne:3,perla:3"),
+ ([("rött, vitt och bubbel för sex", ["6 personer"], []), ("ta allt", ["Klart"], []), ("ta bort det billigaste", ["borttaget", "Pärla"], []), ("ta bort den", ["redan borta"], [])], "bourgogne:3,vitvin:3"),
+ ([("ta två bourgogne", ["Klart"], []), ("töm varukorgen", ["tom"], []), ("ta två vitvin", ["Klart"], []), ("ångra", ["borttaget igen"], [])], ""),
+ ([("köp 4 bourgogne och 4 vitvinsglas", ["Klart", "Bourgogne", "Vitvin"], [])], "bourgogne:2,vitvin:2"),
+ ([("köp 8 humle", ["Klart"], []), ("ta bort 4 humle", ["1 × 4-pack"], [])], "humle:1"),
+ ([("berätta om kupa bourgogne", ["Bourgogne"], []), ("jag tar den utan inslagning", ["Klart"], ["presentinslagning"])], "bourgogne:1"),
+ ([("ta 47 paket humle", ["Klart"], []), ("ta 5 paket humle till", ["högst 48"], []), ("ångra", [], [])], "humle:47"),
  ([("jag behöver champagneglas till 12 personer", ["12 glas", "6 × 2-pack"], []), ("finns det billigare", ["Lägre pris än så"], []), ("ok jag tar dom", ["Klart"], [VET])], "perla:6"),
  ([("har ni nåt till whisky", ["Näsa"], []), ("lägg ett paket i varukorgen", ["1 × 2-pack, 399 kr"], []), ("jo och slå in det också", ["Med presentinslagning"], [])], "whisky:1+ask"),
  ([("Vi ska ha middag för 8, rött vin och vatten", ["8 personer", "Bourgogne", "Bölja"], []), ("går vattenglasen att få i grönt?", ["Bölja Tumbler"], []), ("hur mycket blir allt", ["3 554 kr", "8 personer"], [VET]), ("köp allt", ["Klart"], [])], "bourgogne:4,bolja:2"),
@@ -83,7 +119,7 @@ SOK = [
  ("genomskinligt", ["klara, utan färg"], []), ("klarglas", ["klara, utan färg"], []), ("student", ["Pärla"], []), ("spegelau", ["Spiegelau", "finns inte"], []), ("ikea", ["finns inte bland våra märken"], []), ("rörstrand", ["finns inte bland våra märken"], []),
  ("grönt glas till gin och tonic", ["Bölja Highball"], ["Tumbler"]), ("beer", ["Humle"], []), ("decanter", ["Karaff"], []), ("green", ["Bölja"], []), ("red", ["I färg har vi glas i"], ["Frederik"]), ("clear glasses", ["Humle"], ["Bölja"]), ("dishwasher safe", ["Tål diskmaskin"], []), ("cheap wine glasses", ["Kupa Vitvin"], []),
 ]
-NY = "CH={ids:[],focus:null,keys:[],cnt:0,b:0,gift:false,seen:[],ask:null,dr:null,nyss:false,allt:false,pk:null,put:null,disk:null,bord:null,val:[],sup:0,rym:0,tomd:null};cart=[];saveCart();renderCart()"
+NY = "CH=CH0();cart=[];saveCart();renderCart()"
 fel = []; antal = 0
 def kor(b, lang, samtal, fragor):
     global antal

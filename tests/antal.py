@@ -4,7 +4,7 @@ import json, os, re
 from playwright.sync_api import sync_playwright
 B = "http://localhost:8765/"; FOTO = os.environ.get("FOTO"); fel = []
 FAKE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fake-firebase.js"), encoding="utf8").read()
-NEKA = FAKE.replace("export async function set(r,v){", "export async function set(r,v){if((window.__nekad||[]).some(x=>r.path.endsWith(x)))throw Object.assign(new Error('permission_denied'),{code:'PERMISSION_DENIED'});", 1); assert NEKA != FAKE
+NEKA = FAKE.replace("export async function set(r,v){", "export async function set(r,v){if((window.__nekad||[]).some(x=>r.path.endsWith(x)))throw Object.assign(new Error('permission_denied'),{code:'PERMISSION_DENIED'});if((window.__segt||[]).some(x=>r.path.endsWith(x))){setTimeout(()=>sp(r.path,v),300);throw new Error('timeout')}", 1); assert NEKA != FAKE
 ID = "ABCDEFGHJK"; txt = lambda s: re.sub(r"\s+", " ", s.replace("\u2060", ""))
 
 
@@ -83,5 +83,20 @@ with sync_playwright() as p:
     ok(L.get("n") and max(L["n"].values()) >= 5, f"setet sparades utan antal: {L}"); g.context.close()
     # 5. Trasiga antal i lagringen
     g = ny(b, 1280, "sv", "if(!localStorage.getItem('skal-glasskap-v1'))localStorage.setItem('skal-glasskap-v1',JSON.stringify({lists:[{id:'l1',name:'A',type:'brollop',items:['bourgogne','finnsinte'],n:{bourgogne:'9999',nora:3,x:'<b>'},g:'12<img>'}]}));")
-    g.goto(B + "brollop/"); g.wait_for_selector(".wed-q"); ok("48 förpackningar, 96 glas" in txt(g.inner_text(".wed-head")), "trasiga antal: " + txt(g.inner_text(".wed-head"))); b.close()
-print("Antal i listor: " + (f"{len(fel)} fel" if fel else "OK")); raise SystemExit(1 if fel else 0)
+    g.goto(B + "brollop/"); g.wait_for_selector(".wed-q"); ok("200 förpackningar, 400 glas" in txt(g.inner_text(".wed-head")), "trasiga antal: " + txt(g.inner_text(".wed-head")))
+    # 6. Ett bröllop för 120: antalet räcker till alla, även efter omladdning. Förr stannade det på 48 förpackningar utan att säga det
+    g.evaluate("()=>localStorage.setItem('skal-glasskap-v1',JSON.stringify({lists:[{id:'l1',name:'A',type:'brollop',items:['bourgogne','bolja']}]}))"); g.reload(); g.wait_for_selector("#wedG"); g.fill("#wedG", "120"); g.press("#wedG", "Tab"); g.wait_for_timeout(200); g.reload(); g.wait_for_selector("#wedG")
+    ok("90 förpackningar, 240 glas" in txt(g.inner_text(".wed-head")), "listan för 120: " + txt(g.inner_text(".wed-head"))); g.context.close()
+    # 7. Nätet försvinner mitt i: skrivningen kommer fram ändå, och ett nytt försök markerar inte en förpackning till
+    meta = {"owner": "u1", "ownerName": "Anna", "name": "Anna och Kim", "type": "brollop", "items": ["bourgogne"] * 6, "ts": 1}
+    g = ny(b, 390, "sv", f"window.__fdb={{data:{json.dumps({'listor': {ID: {'meta': meta}}})},subs:[]}};"); g.goto(B + "#lista-" + ID); g.wait_for_selector(".lv-item"); g.evaluate("()=>{window.__segt=['/kopt/bourgogne']}")
+    g.click('.lv-item [data-lvbuy="bourgogne"]'); g.wait_for_selector("#lvAnt"); g.select_option("#lvAnt", "2"); g.fill("#lvName", "Ola"); g.click("#lvForm .btn-ink"); g.wait_for_timeout(700)
+    ok("Ingen kontakt" in g.inner_text("#toast") and g.locator("#lvForm").count() == 1, "beskedet utan nät: " + g.inner_text("#toast")); g.evaluate("()=>{window.__segt=[]}"); g.click("#lvForm .btn-ink"); g.wait_for_timeout(500)
+    k = g.evaluate("()=>Object.keys(window.__fdb.data.listor['%s'].kopt)" % ID); ok(len(k) == 2, f"två skulle markeras, det blev {k}"); g.context.close()
+    # 8. Ägaren sänker antalet, eller tar bort ett glas som någon har köpt: räknaren följer det som önskas nu
+    st = {"lists": [{"id": "l1", "name": "A", "type": "brollop", "items": ["bourgogne", "karaff"], "n": {"bourgogne": 2}, "pub": ID}], "ts": 5}
+    kopt = {x: {"name": "Eva", "ts": 1} for x in ("bourgogne", "bourgognezab", "bourgognezac", "nora")}
+    g = ny(b, 1280, "sv", f"localStorage.setItem('skal-har-konto','1');window.__fuser={{uid:'u1',email:'a@b.se',displayName:'Anna',emailVerified:true,providerData:[]}};window.__fdb={{data:{json.dumps({'listor': {ID: {'meta': {**meta, 'items': ['bourgogne', 'bourgogne', 'karaff']}, 'kopt': kopt}}, 'glasskap': {'u1': {'json': json.dumps(st), 'ts': 5}}})},subs:[]}};if(!localStorage.getItem('skal-glasskap-v1'))localStorage.setItem('skal-glasskap-v1',{json.dumps(json.dumps(st))});")
+    g.goto(B + "glasskap/"); g.wait_for_timeout(900); g.evaluate("()=>document.querySelector('[data-gtab=\"sparat\"]').click()"); g.wait_for_timeout(600)
+    ok("2 av 3 köpta" in txt(g.inner_text("#gk")), "räknaren efter ett sänkt antal: " + str(re.findall(r"\d+ av \d+ köpta|Öppna", txt(g.inner_text("#gk"))))); b.close()
+print("\n".join(dict.fromkeys(x for x in fel if x.startswith("skriptfel"))) or "", end="");print("Antal i listor: " + (f"{len(fel)} fel" if fel else "OK")); raise SystemExit(1 if fel else 0)
