@@ -234,7 +234,7 @@ function talk(raw){
   /* "Det dyraste ni har" visar tre glas, men "ta det" gäller det första */
   if(/^<p>(?:(?:Högst|Lägst) pris per glas i sortimentet|(?:De här|Det här) (?:rymmer mest|rymmer minst|är högst|är lägst) i sortimentet)/.test(h)&&ids.length){CH.sup=2;CH.supK=ks;CH.val=[ids[0]];CH.focus=ids[0]}
   /* "Ta bort ölen" byter inte ämne */
-  if(ks.length&&!/Det här är borttaget|ligger inte i varukorgen/.test(h))CH.keys=ks;if(n)CH.cnt=n;if(b)CH.b=+b[1].replace(/\s/g,"");if(/present|julklapp|gåva/.test(t)||VOCAB.some(([k,v,r])=>v==="present"&&r.test(t)))CH.gift=true;
+  if(ks.length&&!CH.utan&&!/Det här är borttaget|ligger inte i varukorgen/.test(h))CH.keys=ks;CH.utan=0;if(n&&!CH.ejAnt)CH.cnt=n;CH.ejAnt=0;if(b)CH.b=+b[1].replace(/\s/g,"");if(/present|julklapp|gåva/.test(t)||VOCAB.some(([k,v,r])=>v==="present"&&r.test(t)))CH.gift=true;
   /* Färgen följer med till "finns de högre?" */
   {const f=fargOrd(t);if(f)CH.farg=f;else if(ks.length||N.length)CH.farg=""}
   /* Sades det nyss att glaset ska diskas för hand kan nästa fråga vara "varför inte?" */

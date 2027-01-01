@@ -14,7 +14,7 @@ def ask(pg, q):
 VET = "inte säker på att jag förstod"
 # (fråga, ord som ska finnas, ord som inte får finnas). Sist: varukorgen efteråt
 SV = [
- ([("jag vill ha glas till rött vin", ["Kupa Bourgogne"], []), ("och till bubbel?", ["Pärla", "förslag"], ["Flöjten är smal"]), ("vi blir åtta", ["8 glas", "1 996 kr totalt"], [VET]), ("ta de två första", ["Klart", "Pärla", "Sval Coupe"], []), ("ta bort coupen från korgen", ["borttaget", "Sval Coupe"], []), ("ta bort den från korgen", [], [VET])], "perla:4"),
+ ([("jag vill ha glas till rött vin", ["Kupa Bourgogne"], []), ("och till bubbel?", ["Pärla", "förslag"], ["Flöjten är smal"]), ("vi blir åtta", ["8 personer", "1 996 kr totalt"], [VET]), ("ta de två första", ["Klart", "Pärla", "Sval Coupe"], []), ("ta bort coupen från korgen", ["borttaget", "Sval Coupe"], []), ("ta bort den från korgen", [], [VET])], "perla:4"),
  ([("present till min pappa som gillar whisky", ["Näsa Provglas"], []), ("jag tar provglaset", ["Klart", "Näsa Provglas"], ["Glencairn"])], "whisky:1"),
  ([("hur gör man en negroni", ["3 cl gin"], []), ("vilket glas ska jag ha", ["Negroni", "Bölja Tumbler"], [VET]), ("för sex personer", ["6 personer", "758 kr totalt"], ["Nora"]), ("vilka glas är störst?", ["Kupa Bourgogne"], ["Negroni"])], ""),
  ([("vi ska ha julmiddag för tio personer", ["Julbord", "1 798 kr totalt"], ["8 990"]), ("vad ska vi dricka till skinka", ["öl och snaps"], [VET]), ("hur många glas behöver vi då", ["10 personer", "Humle"], [])], ""),

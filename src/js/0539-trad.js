@@ -15,7 +15,7 @@ const SORTL=[
  ["(?:champagne)?coupe(?:n|r|rna|s|glas|glaset|glasen)?|champagneskål(?:en|ar|arna)?|champagne saucers?",p=>p.shape==="coupe"],["(?:whiske?y|prov)glas(?:et|en)?|(?:whiske?y|tasting) glass(?:es)?",p=>p.cat==="whisky"],
  ["öl(?:glas(?:et|en)?|sejd(?:el|eln|lar|larna))|(?:beer|pint) glass(?:es)?",p=>p.cat==="ol","ol"],["(?:vatten|dricks)glas(?:et|en)?|water glass(?:es)?",p=>p.cat==="vatten","vatten"],["tumbler(?:n|na|s|glas|glaset|glasen)?",p=>p.shape==="tumbler"],
  ["high ?ball(?:en|s|glas|glaset|glasen)?(?: glass(?:es)?)?|long ?drink(?:s)? ?glas(?:et|en)?",p=>p.shape==="highball"],["(?:cocktail|martini)glas(?:et|en)?|(?:cocktail|martini) glass(?:es)?",p=>p.shape==="cocktail"],
- ["espresso(?:kopp(?:en|ar|arna)?|glas(?:et|en)?|mugg(?:en|ar|arna)?)|espresso (?:cup|glass)(?:e?s)?",p=>p.cat==="kaffe"&&p.vol<=12],["(?:kaffe)?(?:kopp(?:en|arna)?|koppar|mugg(?:en|ar|arna)?)|(?:coffee )?(?:cups?|mugs?)",p=>p.cat==="kaffe"&&p.vol>12],
+ ["espresso(?:kopp(?:en|ar|arna)?|glas(?:et|en)?|mugg(?:en|ar|arna)?)|espresso (?:cup|glass)(?:e?s)?",p=>p.cat==="kaffe"&&p.vol<=12],["kaffe(?:kopp(?:en|ar|arna)?|mugg(?:en|ar|arna)?)|coffee (?:cup|mug)s?",p=>p.cat==="kaffe"&&p.vol>12&&/kopp|mugg/i.test(p.name)],["(?:kaffe)?(?:kopp(?:en|arna)?|koppar|mugg(?:en|ar|arna)?)|(?:coffee )?(?:cups?|mugs?)",p=>p.cat==="kaffe"&&p.vol>12],
  ["te(?:glas(?:et|en)?|kopp(?:en|ar|arna)?|mugg(?:en|ar|arna)?)|tea (?:glass|cup)(?:e?s)?",p=>p.cat==="te"],["(?:dessert|efterrätts|glass)(?:skål(?:en|ar|arna)?|glas(?:et|en)?)|dessert (?:bowl|glass|dish)(?:e?s)?",p=>p.cat==="dessert"],
  ["karaff(?:en|er|erna)?|carafes?|decanters?",p=>p.cat==="karaff"]];
 /* Ett ensamt dryckesord räknas bara när något ska bort: "ta bort ölen" */
