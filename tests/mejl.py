@@ -41,6 +41,9 @@ for f in sorted(os.listdir(M)) + ["forhandsvisning/" + x for x in sorted(os.list
         fel.append(f"{f}: tankstreck")
     for w in re.findall(r"\b(sömlös|seamless|unlock|leverage|empower)\b", s, re.I):
         fel.append(f"{f}: klyschord {w}")
+    # Vinrött betyder köp: bara knappen till kassan
+    if "background:#7c1e2c" in s and "overgiven-kassa" not in f:
+        fel.append(f"{f}: vinröd knapp som inte är ett köp")
     if f.startswith("forhandsvisning/"):
         for src in re.findall(r'src="(\.\./[^"]+)"', s):
             if not os.path.exists(os.path.normpath(os.path.join(M, "forhandsvisning", src))):

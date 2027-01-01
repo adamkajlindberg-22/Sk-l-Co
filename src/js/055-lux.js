@@ -12,9 +12,23 @@ function viewEnter(v){
 /* Bilder tonar in när de är avkodade, i stället för att ritas uppifrån */
 const FADE=".card .ph img:not(.alt),.cat img,.coll img,.setc-img img,.mstage>img,.lb-img";
 const fadeOk=im=>im.classList.add("ok");
-document.addEventListener("load",e=>{const t=e.target;if(t.tagName==="IMG"&&(t.matches(FADE)||t.matches(".card .ph .alt")))fadeOk(t)},true);
-document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG")fadeOk(t)},true);
-const markImgs=r=>$$("img",r).forEach(im=>{if(im.complete&&im.matches(FADE))fadeOk(im)});
+document.addEventListener("load",e=>{const t=e.target;if(t.tagName==="IMG")t.classList.toggle("saknas",false);if(t.tagName==="IMG"&&(t.matches(FADE)||t.matches(".card .ph .alt")))fadeOk(t)},true);
+/* En bild som inte går att hämta (utan nät, eller en fil som saknas): ett glas får en teckning, andra bilder lämnar bakgrunden tom.
+   Allt hämtas igen när nätet är tillbaka. */
+function bildTeck(p){
+  const k=SH[p.shape]?p.shape:"tumbler",b=BOX[k],s=Math.min(190/b.w,300/b.h),ljus=document.documentElement.dataset.skin==="light";
+  return "data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500"><rect width="400" height="500" fill="${ljus?"#e9e1d5":"#221c18"}"/><g transform="translate(${200-s*(b.x+b.w/2)} ${410-s*(b.y+b.h)}) scale(${s})" fill="none" stroke="${ljus?"#765c2f":"#c49a5e"}" stroke-width="${3/s}" stroke-linecap="round" stroke-linejoin="round"><path d="${SH[k]}"/></g></svg>`)}
+function bildFel(im){
+  const u=im.getAttribute("src")||"";if(!u||u.startsWith("data:")||im.dataset.org===u)return;
+  const p=byId[im.dataset.pimg]||(im.closest("#mstage")?byId[pState.id]:null);
+  im.dataset.org=u;
+  if(!p){im.classList.add("saknas");return}
+  if(im.getAttribute("srcset")){im.dataset.orgset=im.getAttribute("srcset");im.srcset=""}
+  im.src=bildTeck(p)}
+addEventListener("online",()=>$$("img[data-org]").forEach(im=>{const u=im.getAttribute("src")||"",org=im.dataset.org;
+  if(org&&(u.startsWith("data:")||im.classList.contains("saknas"))){if(im.dataset.orgset)im.srcset=im.dataset.orgset;im.dataset.org="";im.src=org}}));
+document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"){fadeOk(t);bildFel(t)}},true);
+const markImgs=r=>$$("img",r).forEach(im=>{if(im.complete&&!im.naturalWidth&&im.currentSrc&&!im.dataset.org)bildFel(im);if(im.complete&&im.matches(FADE))fadeOk(im)});
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)n.tagName==="IMG"?(n.complete&&n.matches(FADE)&&fadeOk(n)):markImgs(n)}))).observe(document.body,{childList:true,subtree:true});
 markImgs(document);
 document.documentElement.classList.add("lux");

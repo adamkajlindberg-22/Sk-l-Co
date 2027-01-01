@@ -3345,3 +3345,9 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .lv-n{display:grid;gap:3px;margin-top:6px;font-size:14px;color:var(--ink2)}
 .lv-n i{display:block;height:4px;border-radius:999px;margin-top:4px;background:linear-gradient(var(--accent),var(--accent)) left/var(--w) 100% no-repeat,var(--line)}
 @media (pointer:coarse){.wed-q .qty button{width:44px;height:44px}}
+
+/* Beskedet får inte täcka svepknapparna på mobil */
+@media (max-width:640px){body[data-vy="upptack"].dock-on.dock-on .toast{top:78px;bottom:auto;transform:translateY(-20px)}body[data-vy="upptack"].dock-on.dock-on .toast.on{transform:none}}
+
+/* En bild som inte gick att hämta syns inte som en trasig ikon. Texten finns kvar för skärmläsare */
+img.saknas.saknas{opacity:0}

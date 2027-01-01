@@ -1,6 +1,6 @@
 /* SKÅL & CO som app: lagring så att sajten startar snabbt och fungerar utan nät.
    Byggs av scripts/build.mjs till docs/sw.js, som fyller i VERSION och FÖRLISTA. */
-const V="9e14420b4d", PRE=["./","site.webmanifest","assets/site.css?v=a6df0f31","assets/site.js?v=4f61a929","assets/favicon.svg?v=2","assets/icon-192.png","assets/p-bourgogne-640.webp","assets/p-whisky-640.webp","assets/p-dubbel-640.webp","assets/p-coupe-640.webp","assets/p-gron-640.webp","assets/p-flojt-640.webp","assets/p-kaffe-640.webp","assets/p-vitvin-640.webp","assets/p-high-640.webp","assets/p-karaff-640.webp","assets/p-nicknora-640.webp","assets/p-dessert-640.webp","assets/p-ol-640.webp","assets/p-te-640.webp"];
+const V="84eaa75f0a", PRE=["./","site.webmanifest","assets/site.css?v=e79b0eae","assets/site.js?v=9e9ed71c","assets/favicon.svg?v=2","assets/icon-192.png","assets/p-bourgogne-640.webp","assets/p-whisky-640.webp","assets/p-dubbel-640.webp","assets/p-coupe-640.webp","assets/p-gron-640.webp","assets/p-flojt-640.webp","assets/p-kaffe-640.webp","assets/p-vitvin-640.webp","assets/p-high-640.webp","assets/p-karaff-640.webp","assets/p-nicknora-640.webp","assets/p-dessert-640.webp","assets/p-ol-640.webp","assets/p-te-640.webp"];
 const CORE="skal-core-"+V, IMG="skal-img", FONT="skal-font", MAXIMG=220;
 const HOME=new URL("./",self.registration.scope).href;
 
@@ -32,7 +32,7 @@ async function netFirst(req,fallback){
 }
 /* Lagring först för bilder och typsnitt: de byter namn eller ?v= när de ändras. */
 async function cacheFirst(req,name){
-  const c=await caches.open(name),hit=await c.match(req);if(hit)return hit;
+  const c=await caches.open(name),hit=(await c.match(req))||(name===IMG&&await caches.match(req));if(hit)return hit; /* korten ligger i förlistan */
   try{const r=await fetch(req);if(r.ok||r.type==="opaque"){c.put(req,r.clone());if(name===IMG)trim(IMG,MAXIMG)}return r}
   catch(err){ /* utan nät: kortets lilla bild av samma glas är bättre än en tom ruta */
     const low=/-(1200|stor)\.webp$/.test(req.url)&&await caches.match(req.url.replace(/-(1200|stor)\.webp$/,"-640.webp"));if(low)return low;throw err}
