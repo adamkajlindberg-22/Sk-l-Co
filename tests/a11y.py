@@ -1,13 +1,13 @@
 import asyncio,json,collections
 from playwright.async_api import async_playwright
 AXE=open("node_modules/axe-core/axe.min.js").read()
-VIEWS=["hem","handla","glasguiden","upptack","dukning","provladan","hitta","brollop","present","glasskap","journal","om","varumarken","villkor","drinkar","skal"]
+VIEWS=["hem","handla","set","glasguiden","upptack","dukning","provladan","hitta","brollop","present","glasskap","journal","om","varumarken","villkor","drinkar","skal"]
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=["--no-sandbox"])
         agg=collections.defaultdict(lambda:{"n":0,"impact":"","help":"","where":set(),"ex":[]})
         for skin in ["dark","light"]:
-            pg=await b.new_page(viewport={"width":1280,"height":900})
+            pg=await b.new_page(viewport={"width":1280,"height":900},bypass_csp=True)
             await pg.goto("http://localhost:8765/",wait_until="networkidle")
             await pg.evaluate(f"localStorage.setItem('skal-skin','{skin}');localStorage.setItem('skal-consent','no')")
             await pg.reload(wait_until="networkidle")

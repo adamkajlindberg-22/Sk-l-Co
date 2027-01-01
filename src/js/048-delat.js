@@ -15,7 +15,7 @@ const lSum=L=>lRad(L).reduce((s,id)=>{const n=lAnt(L,id),p=byId[id];return {n:s.
 const AZ="abcdefghijklmnopqrstuvwxy",kNyckel=(id,i)=>i?id.slice(0,17)+"z"+AZ[i/25|0]+AZ[i%25]:id;
 const kNycklar=id=>Array.from({length:QMAX},(_,i)=>kNyckel(id,i));
 /* Listan som gästen ser: ett glas per rad, med hur många som önskas och vilka som är köpta */
-const lGrupp=(items,kopt)=>{const M=new Map();(items||[]).forEach(id=>{if(byId[id])M.set(id,(M.get(id)||0)+1)});
+const lGrupp=(items,kopt)=>{const M=new Map();(Array.isArray(items)?items:Object.values(items||{})).forEach(id=>{if(byId[id])M.set(id,(M.get(id)||0)+1)});
   return [...M].map(([id,n])=>{const K=kNycklar(id).filter(k=>kopt[k]);return {p:byId[id],n,K,kvar:Math.max(0,n-K.length)}})};
 const idOk=s=>/^[A-Za-z0-9]{10}$/.test(s||"");
 const shareLink=h=>urlFor(h);

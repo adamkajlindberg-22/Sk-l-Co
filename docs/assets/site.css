@@ -1303,7 +1303,7 @@ html{text-rendering:optimizeLegibility;font-kerning:normal;font-optical-sizing:a
 .setc-img img{width:100%;height:100%;object-fit:cover;display:block}
 .setc-img .mono{position:absolute;left:16px;top:14px;padding:6px 10px;border-radius:8px;background:rgba(20,17,16,.72);color:#e9c98a}
 .setc-b{display:flex;flex-direction:column;gap:14px;padding:22px 22px 24px}
-.setc-b h3{font-family:var(--serif);font-weight:400;font-size:28px}
+.setc-b .setc-h{margin:0;line-height:1.2;letter-spacing:0;font-family:var(--serif);font-weight:400;font-size:28px}
 .setc-b>p{color:var(--ink2);margin:0}
 .setc-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .setc-l li{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:8px}
