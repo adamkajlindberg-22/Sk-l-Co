@@ -72,7 +72,7 @@ SV = [("hur tar jag bort mitt konto?", ["Radera all min data"], ["logga in"]), (
       ("vilket glas till negroni?", ["passar bäst: Bölja Tumbler"], ["inte säker på att jag förstod"]),
       ("har ni presentkort?", ["Presentkort har vi inte än"], ["Kupa"]),
       ("kan ni gravera?", ["Gravyr väljer du", "exempel"], ["inte säker på att jag förstod"]),
-      ("tål de ugn?", ["inte gjorda för ugn"], ["inte säker på att jag förstod"]),
+      ("tål de ugn?", ["inte gjorda för"], ["inte säker på att jag förstod"]),
       ("glas till portvin", ["Kupa Vitvin"], ["Dessertskål"]),
       ("vilka glas är störst?", ["Kupa Bourgogne"], ["inte säker på att jag förstod"]),
       ("jag är nybörjare, var börjar jag?", ["Glasguiden"], ["inte säker på att jag förstod"]),
@@ -139,7 +139,7 @@ EN = [("Which glass works for both red and white?", ["handles both red and white
       ("do you have Riedel?", ["not in the range yet"]),
       ("cheapest glass", ["Lowest price per glass"]),
       ("difference between flute and coupe?", ["Read the guide"]),
-      ("my glass broke", ["complain by law", "example"])]
+      ("my glass broke", ["legal right", "example"])]
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)

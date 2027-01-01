@@ -48,10 +48,10 @@ function buyCount(t){const num="(\\d{1,2}|"+Object.keys(NUMSV).join("|")+")",v=m
   const g=countIn(t)||v(t.match(new RegExp("(?:^|[^a-zåäö\\d])"+num+"\\s*(?:st"+Z+"|stycken|av )")))||v(t.match(new RegExp("(?:ta|tar|köp|köper|vill ha)\\s+"+num+"(?:$|[^a-zåäö\\d])")));return {glas:g}}
 function putCart(L,c){
   const fore=JSON.stringify(cart),forr=CH.put&&c.byt?CH.put.fore:null;
-  const ok=[],no=[];
+  const ok=[],no=[],per1=p=>c.per&&c.per[p.id]||c;
   /* "Med presentinslagning" följer med. Gravyren behöver en text och väljs på glasets sida */
   const wrap=!!c.wrap&&ADDP.wrap!==null;
-  L.forEach(p=>{const q=c.packs?Math.min(QMAX,c.packs):!c.glas&&CH.pk&&CH.pk[p.id]||packsFor(p,c.glas||CH.cnt||0);if(!inStock(p)||addCart(p.id,q,true,{wrap})===false)no.push(p);else ok.push([p,q])});
+  L.forEach(p=>{const a=per1(p),q=a.packs?Math.min(QMAX,a.packs):!a.glas&&CH.pk&&CH.pk[p.id]||packsFor(p,a.glas||CH.cnt||0);if(!inStock(p)||addCart(p.id,q,true,{wrap})===false)no.push(p);else ok.push([p,q])});
   CH.ask=null;CH.put=ok.length?{fore:forr||fore,L:ok.map(x=>x[0]),c}:null;if(ok.length===1)CH.focus=ok[0][0].id;
   return (ok.length?`<p>Klart. Det här ligger i varukorgen:</p>`+ok.map(([p,q])=>`<p><b>${esc(p.name)}</b><br><span>${q} × ${packTxt(p)}</span>, <span>${kr(q*(p.price+(wrap?ADDP.wrap:0)))}</span>${wrap?`<br><span>Med presentinslagning och kort</span>`:""}</p>`).join(""):"")+(ok.length&&c.wrap&&!wrap?`<p>Presentinslagning finns inte just nu.</p>`:"")+(ok.length&&c.grav?`<p>Gravyren skriver du på glasets sida, för de glas där det går.</p>`:"")+
     no.map(p=>inStock(p)?`<p>Högst ${QMAX} av samma vara. Hör av dig om du behöver fler.</p>`:`<p>${esc(p.name)} är slut just nu.</p>`).join("")+(ok.length?btnCart:"")}
@@ -68,7 +68,7 @@ function factOf(t){
 /* En dryck i taget, ett glas till varje: "rött, öl och whisky för sex personer" */
 function manyDrinks(t,ks){
   const n=guestsIn(t)||countIn(t)||CH.cnt||0,b=priceIn(t),bud=b?+b[1].replace(/\s/g,""):0,cost=p=>packsFor(p,n)*p.price;
-  const choose=cheap=>{const m=new Map();ks.forEach(k=>{let L=poolOf([k]).filter(inStock);if(!L.length)return;const top=L.filter(p=>p.drinks[0]===k||p.cat===k);if(cheap)L=[...(top.length?top:L)].sort((a,b)=>cost(a)-cost(b));const p=L[0];m.set(p,[...(m.get(p)||[]),k])});return m};
+  const choose=cheap=>{const m=new Map();ks.forEach(k=>{let L=poolOf([k]).filter(p=>inStock(p)&&(k==="karaff"||p.cat!=="karaff"));if(!L.length)return;const top=L.filter(p=>p.drinks[0]===k||p.cat===k);if(cheap)L=[...(top.length?top:L)].sort((a,b)=>cost(a)-cost(b));const p=L[0];m.set(p,[...(m.get(p)||[]),k])});return m};
   const sum=m=>[...m.keys()].reduce((s,p)=>s+cost(p),0);
   let m=choose(false);if(bud&&sum(m)>bud){const c=choose(true);if(sum(c)<sum(m))m=c}
   if(m.size<2&&ks.length<2)return "";
@@ -87,7 +87,7 @@ function followUp(t,raw){
   /* Svar på "Vilket av dem?" */
   /* Direkt efter ett köp i chatten: "ångra", "nej, bara sex", "vad blir det totalt" och "ta bort ett paket" gäller varukorgen */
   if(CH.put&&!ks.length){const u=CH.put,Q=u.L.map(p=>cart.find(l=>l.id===p.id)).filter(Boolean),nytt=t.match(new RegExp("(?:^|[^a-zåäö\\d])(?:bara|hellre|i stället|istället|ska vara|menade|det räcker med)(?: med)? (\\d{1,2}|"+Object.keys(NUMSV).join("|")+")(?![a-zåäö\\d])"))||t.match(new RegExp("^(?:nej|nä|nää|oj|vänta|förlåt|äh)[, ]+(?:.{0,12} )?(\\d{1,2}|"+Object.keys(NUMSV).join("|")+")(?: st| stycken| glas| paket| förpackningar)?[.! ]*$"));
-    if(/^(?:nej,? |nä,? |oj,? )?(?:ångra(?: det| köpet)?|ta bort (?:det|den|dem|dom)(?: igen)?|strunta i (?:det|den))[.! ]*$/.test(t)&&Q.length){CH.put=null;cart=JSON.parse(u.fore);saveCart();renderCart();return `<p>Klart, det är borttaget igen.</p>`+(cart.length?btnCart:`<p>Varukorgen är tom.</p>`)}
+    if(/^(?:nej,? |nä,? |oj,? )?(?:ångra(?: det| köpet)?|ta bort (?:det|den|dem|dom)(?: igen)?(?: (?:från|ur) (?:varu)?korgen)?(?: tack| please)?|strunta i (?:det|den))[.! ]*$/.test(t)&&Q.length){CH.put=null;cart=JSON.parse(u.fore);saveCart();renderCart();return `<p>Klart, det är borttaget igen.</p>`+(cart.length?btnCart:`<p>Varukorgen är tom.</p>`)}
     if(nytt&&Q.length&&words<=8){const n=+nytt[1]||NUMSV[nytt[1]],pk=/paket|förpackning/.test(t);cart=JSON.parse(u.fore);return putCart(u.L,{...u.c,glas:pk?0:n,packs:pk?n:0,byt:1})}
     if(/(?:ta bort|minska med) (?:ett|en|1) (?:paket|förpackning)/.test(t)&&Q.length===1){const l=Q[0];if(l.q>1){l.q--;saveCart();renderCart();return `<p>Klart. Det här ligger i varukorgen:</p><p><b>${esc(byId[l.id].name)}</b><br><span>${l.q} × ${packTxt(byId[l.id])}</span></p>`+btnCart}}
     if(/(?:kostar|blir|kosta|är) (?:det|allt|summan|varukorgen)|totalt|summa/.test(t)&&words<=8&&cart.length&&!/frakt|per glas|styck/.test(t)){const s=cart.reduce((n,l)=>n+l.q*unit(l),0);
@@ -99,12 +99,12 @@ function followUp(t,raw){
   const med={...buyCount(t),wrap:/inslag|slå in|inslaget|inslagna/.test(t),grav:/grav(?:yr|er)/.test(t)};
   if(!/inte|hur |kan man|går det|vad |lista|favorit|skåp|\?$/.test(t)){
     const put=TW("lägg|lägga|släng").test(t)&&(/korg|(?:den|det|dem|dom|båda|alla|allt|första|andra|tredje|sista)/.test(t)||!!med.packs||!!med.glas),buy=/^(?:(?:ja|jo|ok|okej|perfekt|bra|toppen|då|gärna)[, ]+)*(?:(?:jag|vi) (?:tar|köper|beställer|vill (?:köpa|beställa))|ta|köp|beställ)(?![a-zåäö])|^tar (?:den|det|de|dem|dom|båda|\d|två|tre|fyra|sex)(?![a-zåäö])/.test(t)&&!/(?:^|\s)ta (?:bort|hand|fram|reda|med)/.test(t)||MOREPK().test(t);
-    if(put||buy){const r=refOf(t,raw)||(has&&(buyCount(t).glas||buyCount(t).packs||put)?{L:shown,sure:shown.length===1}:null);
+    if(put||buy){const fel=ks.length&&!namedIn(t,raw).length&&!shown.some(p=>ks.some(k=>p.drinks.includes(k)||p.cat===k)),r=fel?null:refOf(t,raw)||(has&&(buyCount(t).glas||buyCount(t).packs||put)?{L:shown,sure:shown.length===1}:null);
       if(r&&r.sure)return putCart(r.L,med);
       if(r){CH.ask=med;return `<p>Vilket av dem?</p>`+minis(r.L)}
       if(put)return `<p>Vilket glas vill du lägga i varukorgen? Skriv namnet, eller berätta vad du ska dricka.</p>`}}
-  if(TW("ta bort|plocka bort|släng ut").test(t)&&/korg|den|det|dem|allt|paket|förpackning/.test(t)){const r=refOf(t,raw),L=r?r.L.filter(p=>cart.some(l=>l.id===p.id)):[];
-    if(r&&r.sure&&L.length){L.forEach(p=>{const q=cart.filter(l=>l.id===p.id).reduce((n,l)=>n+l.q,0);track("remove_from_cart",{items:[itemOf(p,q)]});cart=cart.filter(l=>l.id!==p.id)});saveCart();renderCart();return `<p>Klart. Det här är borttaget ur varukorgen:</p>`+L.map(p=>`<p><b>${esc(p.name)}</b></p>`).join("")+(cart.length?btnCart:"")}
+  if(TW("ta bort|plocka bort|släng ut").test(t)&&/korg|den|det|dem|dom|allt|paket|förpackning/.test(t)){const r=refOf(t,raw),L=r?r.L.filter(p=>cart.some(l=>l.id===p.id)):[];
+    if(r&&r.sure&&L.length){L.forEach(p=>{const q=cart.filter(l=>l.id===p.id).reduce((n,l)=>n+l.q,0);track("remove_from_cart",{items:[itemOf(p,q)]});cart=cart.filter(l=>l.id!==p.id)});CH.put=null;saveCart();renderCart();return `<p>Klart. Det här är borttaget ur varukorgen:</p>`+L.map(p=>`<p><b>${esc(p.name)}</b></p>`).join("")+(cart.length?btnCart:"")}
     return cart.length?`<p>Du ändrar antal och tar bort glas i varukorgen.</p>`+btnCart:`<p>Varukorgen är tom.</p>`}
   /* "Och till bubbel?": glasen till den drycken, inte en guide */
   if(has&&words<=5&&/^(?:och|men|samt|även) (?:(?:något|ett|glas) )*(?:till|för|med) /.test(t)&&ks.length===1&&!drNamnd(t)&&!namedIn(t,raw).length&&!priceIn(t)&&!antalI(t)&&!/varför|hur /.test(t))return answer(compose(ks,{cnt:CH.cnt}));
@@ -163,7 +163,7 @@ function followUp(t,raw){
   /* Billigare, finare, fler eller något liknande */
   if(!named){
     /* Efter flera drycker gäller "billigare" glaset vi just pratade om */
-    const fp=CH.focus&&byId[CH.focus],fk=fp?CH.keys.filter(k=>fp.drinks.includes(k)||fp.cat===k):[],keys=ks.length?ks:fk.length?fk:CH.keys,pool=poolOf(keys).filter(inStock),of=ks.length?CH.keys.join()!==ks.join():false;
+    const fp=CH.focus&&byId[CH.focus],fk=fp?CH.keys.filter(k=>fp.drinks.includes(k)||fp.cat===k):[],keys=ks.length?ks:fk.length?fk:CH.keys,pool=poolOf(keys).filter(p=>inStock(p)&&(!CH.farg||ks.length||fargHar(p,CH.farg))),of=ks.length?CH.keys.join()!==ks.join():false;
     if(!of&&/billigare|mindre dyr|för dyr|lägre pris/.test(t)&&!/inte (?:för|så) dyr/.test(t)){const lim=fp?per(fp):Math.min(...shown.map(per)),L=pool.filter(p=>per(p)<lim).sort((a,b)=>per(b)-per(a)).slice(0,3);
       if(L.length)return `<p>De här har lägre pris per glas:</p>`+minis(L,CH.cnt);
       const lo=fp||[...shown].sort((a,b)=>per(a)-per(b))[0];return `<p>Lägre pris än så har jag inte för det du dricker. Lägst är ${esc(lo.name)}.</p>`+minis([lo],CH.cnt)}
@@ -184,27 +184,36 @@ function followUp(t,raw){
   if(!named&&!ks.length&&CH.keys.length&&(b||n||ex)&&!nyFraga(t)&&!/varför|hur |vad är|skillnad|glas till|vilke[tn]a? glas|present|gåva|julklapp|(?:^|\s)kan (?:man|jag)|kristall|^(?:har ni|finns det|säljer ni|visa|jag (?:söker|letar))/.test(t)){const bud=b?+b[1].replace(/\s/g,""):CH.b,c=n||CH.cnt;return CH.keys.length>1?manyDrinks((c?c+" gäster ":"")+(bud?"under "+bud+" kr":""),CH.keys):answer(compose(CH.keys,{cnt:c,b:bud,gift:CH.gift,extra:ex}))}
   return null}
 function talk(raw){
+  /* En knapp under "Menade du något av det här?" */
+  if(raw[0]==="§")return avSvar(raw.slice(1),"");
+  const tema=CH.tema;CH.hall=null;
   raw=tolka(raw);
   const t=svQuery(raw).trim().replace(/\s+/g," ");
   const ks=drinkKeys(t),know=/skillnad|varför|behöver (?:man|jag|vi) (?:verkligen )?(?:olika|flera)|måste|(?:^|\s)hur(?! många)|vad är|ska man|kan man|samma glas|(?:ett|vilket) (?:vin)?glas .{0,20}både|temperatur|grader|(?:^|\s)eller(?:\s|$)|hatar|inte /.test(t);
-  let h=fragaForst(t,raw)||followUp(t,raw);
+  let h=saker(t,raw)||kopNamn(t,raw)||folj(t,raw)||avDirekt(t,raw)||fragaForst(t,raw)||followUp(t,raw);
   if(h===null)h=blandaSvar(t,raw)||null;
   const pk0=CH.pk;let allt=false;
   /* "Jämför bourgogneglaset och vitvinsglaset": ett glas per dryck, sida vid sida */
   if(h===null&&ks.length>1&&ks.length<4&&/jämför/.test(t)&&!namedIn(t,raw).length){const L=[...new Set(ks.map(k=>poolOf([k])[0]).filter(Boolean))];if(L.length>1)h=jmfSvar(L)}
   if(h===null&&!namedIn(t,raw).length){h=flerSorter(t)||null;allt=h!==null}
-  if(h===null&&ks.length>1&&!know&&!namedIn(t,raw).length&&/,|(?:^|\s)(?:och|samt|plus|sedan|sen)(?:\s|$)|&/.test(t)){h=manyDrinks(t,ks)||null;allt=h!==null}
+  if(h===null&&ks.length>1&&!know&&!drNamnd(t)&&!namedIn(t,raw).length&&/,|(?:^|\s)(?:och|samt|plus|sedan|sen)(?:\s|$)|&/.test(t)){h=manyDrinks(t,ks)||null;allt=h!==null}
   if(h===null)h=answer(raw);
+  /* Reglerna förstod inte: frågan som liknar mest (0537-avsikt.js) */
+  if(h.startsWith(FORSTAR0))h=avReserv(t,raw)||h;
   /* Glas till en drink vi har receptet på: länken till receptet följer med */
   const dn=drNamnd(t);if(dn&&h.includes("data-add=")&&!h.includes('href="drinkar/'))h+=lnk(`drinkar/${dn.id}/`,"Se receptet i Drinkboken");
   /* Minnet: glasen som visades, drycken, antalet och budgeten */
   const ids=[...new Set([...h.matchAll(/data-add="([^"]+)"/g)].map(m=>m[1]))].filter(i=>byId[i]),N=namedIn(t,raw),b=priceIn(t),n=antalI(t)||countIn(b?t.replace(b[0]," "):t);
   if(ks.length&&CH.keys.length&&ks.join()!==CH.keys.join()){CH.seen=[];CH.gift=false;if(!CH.cnt||n)CH.b=0}
   CH.dr=dn?dn.id:ks.length||N.length?null:CH.dr;CH.nyss=ids.length>0;
-  if(ids.length){CH.ids=ids;CH.allt=allt;if(CH.pk===pk0)CH.pk=null;CH.focus=ids.length===1?ids[0]:null;CH.seen=[...new Set([...CH.seen,...ids])]}
+  /* "Den andra" väljer ett glas men behåller de andra i minnet, så att "den första" fungerar sedan */
+  if(ids.length&&!(CH.hall&&CH.ids.includes(CH.hall))){CH.ids=ids;CH.allt=allt;if(CH.pk===pk0)CH.pk=null;CH.focus=ids.length===1?ids[0]:null;CH.seen=[...new Set([...CH.seen,...ids])]}
   if(N.length===1)CH.focus=N[0].id;
-  if(ks.length)CH.keys=ks;if(n)CH.cnt=n;if(b)CH.b=+b[1].replace(/\s/g,"");if(/present|julklapp|gåva/.test(t))CH.gift=true;
+  if(ks.length)CH.keys=ks;if(n)CH.cnt=n;if(b)CH.b=+b[1].replace(/\s/g,"");if(/present|julklapp|gåva/.test(t)||VOCAB.some(([k,v,r])=>v==="present"&&r.test(t)))CH.gift=true;
+  /* Färgen följer med till "finns de högre?" */
+  {const f=fargOrd(t);if(f)CH.farg=f;else if(ks.length||N.length)CH.farg=""}
   /* Sades det nyss att glaset ska diskas för hand kan nästa fråga vara "varför inte?" */
+  if(CH.tema===tema)CH.tema=/Ångra avtalet här/.test(h)?"anger":null;
   CH.disk=/Tillverkaren rekommenderar handdisk/.test(h)&&CH.focus?CH.focus:null;
   return h}
 /* Förslagen under samtalet följer det som nyss sades. Namnen översätts inte */

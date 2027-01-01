@@ -56,8 +56,8 @@ SV = [
     # Samtal
     ("champagneglas", ["Pärla"], []), (">tar den andra, 3 paket", ["Klart", "Sval Coupe", "3 × 2-pack"], []), (">hur mycket kostar det nu", ["1 647 kr"], []), (">ta bort ett paket", ["2 × 2-pack"], []), (">vad blir det totalt", ["1 098 kr"], []),
     ("rödvinsglas till middag", ["Kupa Bourgogne"], []), (">men vi blir nog 9", ["9 glas"], []), (">okej ta 9 av den första", ["Klart", "5 × 2-pack"], []), (">nä vänta bara 6", ["3 × 2-pack"], []),
-    ("whisky", ["Näsa"], []), (">med is då", ["Tumbler"], ["Näsa"]), (">nä utan is", ["Näsa"], []), (">går den i maskin", ["Tål diskmaskin"], []), (">räcker det till 5 pers", ["5 glas"], []),
-    ("hur gör man en mojito", ["Mosa myntan"], []), (">vilket glas", ["Bölja Highball"], [VET]), (">har ni det i grönt", ["färger"], [VET]),
+    ("whisky", ["Näsa"], []), (">med is då", ["Tumbler"], ["Näsa"]), (">nä utan is", ["Näsa"], []), (">går den i maskin", ["Tål diskmaskin"], []), (">räcker det till 5 pers", ["3 × 2-pack", "ett glas över"], []),
+    ("hur gör man en mojito", ["Mosa myntan"], []), (">vilket glas", ["Bölja Highball"], [VET]), (">har ni det i grönt", ["Finns i grön och bärnsten"], [VET]),
     ("tål nora disk", ["handdisk"], []), (">varför inte", ["sliter värme"], []), ("rött och vitt vin", ["Tillsammans"], []), (">ta 3 av varje", ["Klart", "Kupa Bourgogne", "Kupa Vitvin"], []),
     ("present till min bror", ["ge bort"], []), (">han gillar ipa", ["Humle"], []), (">max 400 spänn", ["ryms i budgeten", "349 kr"], []),
 ]
@@ -73,7 +73,7 @@ EN = [
 ]
 # Sökrutan: (sökning, det som ska stå, det som inte får stå)
 SSV = [
-    ("röda glas", ["Den färgen står inte", "Bölja Tumbler"], ["Bourgogne"]), ("gröna glas", ["1 TRÄFF", "Bölja Tumbler"], []), ("karaff under 500", ["Närmast är", "Kupa Karaff"], ["Bourgogne"]), ("vinglas under 300", ["Närmast är", "Kupa Vitvin"], ["Sval Coupe", "Karaff"]),
+    ("röda glas", ["Den färgen står inte", "Bölja Tumbler"], ["Bourgogne"]), ("gröna glas", ["2 TRÄFFAR", "Bölja Tumbler", "Bölja Highball"], []), ("karaff under 500", ["Närmast är", "Kupa Karaff"], ["Bourgogne"]), ("vinglas under 300", ["Närmast är", "Kupa Vitvin"], ["Sval Coupe", "Karaff"]),
     ("max 500 kr för 4", ["Max 125 kr per glas"], ["Bourgogne"]), ("julklapp under 500", ["Max 500 kr per förpackning"], ["Bourgogne"]), ("50 cl", ["Närmast är", "Kupa Vitvin"], []), ("temugg", ["Ånga Teglas"], []), ("pint", ["Humle"], []),
     ("spritz", ["Kupa Vitvin"], ["Nora"]), ("espresso martini", ["Nora"], ["Glöd", "Inget matchar"]), ("irish coffee", ["Ånga Teglas"], ["Svävar"]), ("öl och vin", ["Humle", "Kupa Bourgogne"], ["Inget matchar"]), ("kräftskiva", ["Humle"], ["Vi hittar inget"]),
     ("midsommar", ["Midsommar"], ["Vi hittar inget"]), ("naturvin", ["Kupa"], ["Vi hittar inget"]), ("vin glass", ["Kupa"], ["Dessertskål"]), ("shotglas", ["Snapsglas finns inte"], []), ("handtag", ["fotot"], ["tar du hand"]), ("200 spänn", ["Max 200 kr"], []),

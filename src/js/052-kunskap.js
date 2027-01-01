@@ -297,7 +297,7 @@ function namedIn(t,raw){let s=" "+t+" ";const f=new Set();
   /* "vinova bordeaux" är Vinova 11 Bordeaux: alla ord i namnet finns med, men inte siffran */
   {const W=new Set(s.split(/[^a-zåäöéü]+/));P.forEach(p=>{const n=p.name.toLowerCase().split(/[^a-zåäöéü]+/).filter(w=>w.length>2);if(!f.has(p)&&n.length>1&&/\d/.test(p.name)&&n.every(w=>W.has(w)))f.add(p)})}
   nicks().m.forEach(([p,common],n)=>{if(f.has(p))return;const re=new RegExp("(?:^|[^a-zåäöé0-9])"+n+"(?:s|n|t)?(?:$|[^a-zåäöé0-9])");
-    if(re.test(s)&&(!common||new RegExp("(?:^|\\s)(?:är|väger|kostar|paket|förpackning(?:ar)?|st|stycken|tål|klarar|rymmer|köpa|i|pack) "+n+"(?![a-zåäö])(?! (?:glas|vin|dryck|öl|och))").test(s)&&!/med mycket|smak|doft/.test(s)||new RegExp("[a-zåäö,] "+n[0].toUpperCase()+n.slice(1)+"(?![a-zåäö])").test(String(raw||""))))f.add(p)});
+    if(re.test(s)&&(!common||new RegExp("(?:^|\\s)(?:är|väger|kostar|paket|förpackning(?:ar)?|st|stycken|tål|klarar|rymmer|köpa|köp|lägg|beställ|ta|tar|i|pack|\\d{1,2}|"+Object.keys(NUMSV).join("|")+") "+n+"(?![a-zåäö])(?! (?:glas|vin|dryck|öl|och))").test(s)&&!/med mycket|smak|doft/.test(s)||new RegExp("[a-zåäö,] "+n[0].toUpperCase()+n.slice(1)+"(?![a-zåäö])").test(String(raw||""))))f.add(p)});
   return P.filter(p=>f.has(p))}
 /* "Bourgogne eller vitvin?": glasen nämns med ett ord ur namnet som bara det glaset har. Används bara när något jämförs, och aldrig när orden
    bara är former ("flöjt eller coupe"), för då vill man veta skillnaden mellan formerna */

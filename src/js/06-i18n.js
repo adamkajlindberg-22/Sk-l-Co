@@ -67,7 +67,7 @@ function translate(s){
     const x=seg[i],sep=seg[i+1]||"",last=!sep&&/[.!?:]$/.test(x)?x.slice(-1):"",core=last?x.slice(0,-1):x,mark=last||sep.trim();
     let y=null;
     if(core.trim()){y=tList(core+mark);if(y!=null&&mark&&y.endsWith(mark))y=y.slice(0,-1);else if(y==null)y=tList(core)}
-    if(y!=null)any=true;
+    if(y!=null)any=true;else if(/[a-zåäö]{3}/.test(core))(window.__i18nDel=window.__i18nDel||new Set).add(core+mark);
     out+=(y!=null?y+(/[.!?:]$/.test(y)&&mark?"":mark):core+mark)+(sep?" ":"");
   }
   return any?out:null;
