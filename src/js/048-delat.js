@@ -5,6 +5,18 @@
    bord/{ID}/rost/{uid} {name, v: 1|-1, c, ts}                       var och en skriver sin egen röst.
    rum/{KOD}/paminn/{uid} tidpunkt                                    den som skapade gruppen kan påminna. */
 const id10=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";let s="";for(let i=0;i<10;i++)s+=A[Math.floor(Math.random()*A.length)];return s};
+/* Antalet i en lista räknas i förpackningar. Det man själv har valt (L.n) går före, annars räknas det ut efter hur många man vill duka för (L.g).
+   I databasen ligger ett glas en gång per förpackning i items, och varje köpt förpackning har sin egen nyckel i kopt: glasets id,
+   och för nummer två och framåt id + z + två bokstäver. Då ryms allt i databasens regler, och två gäster kan köpa var sin del. */
+const lAnt=(L,id)=>{const p=byId[id];return Math.max(1,Math.min(QMAX,(L.n||{})[id]||(L.g&&p?Math.ceil((p.cat==="karaff"?L.g/6:L.g)/p.pack):1)))};
+const lRad=L=>L.items.filter(id=>byId[id]);
+const lUt=L=>L.items.flatMap(id=>Array(lAnt(L,id)).fill(id)).slice(0,999);
+const lSum=L=>lRad(L).reduce((s,id)=>{const n=lAnt(L,id),p=byId[id];return {n:s.n+n,g:s.g+(p.cat==="karaff"?0:n*p.pack),kr:s.kr+n*p.price}},{n:0,g:0,kr:0});
+const AZ="abcdefghijklmnopqrstuvwxy",kNyckel=(id,i)=>i?id.slice(0,17)+"z"+AZ[i/25|0]+AZ[i%25]:id;
+const kNycklar=id=>Array.from({length:QMAX},(_,i)=>kNyckel(id,i));
+/* Listan som gästen ser: ett glas per rad, med hur många som önskas och vilka som är köpta */
+const lGrupp=(items,kopt)=>{const M=new Map();(items||[]).forEach(id=>{if(byId[id])M.set(id,(M.get(id)||0)+1)});
+  return [...M].map(([id,n])=>{const K=kNycklar(id).filter(k=>kopt[k]);return {p:byId[id],n,K,kvar:Math.max(0,n-K.length)}})};
 const idOk=s=>/^[A-Za-z0-9]{10}$/.test(s||"");
 const shareLink=h=>urlFor(h);
 const firstName=()=>gMe().split(" ")[0];
@@ -22,7 +34,7 @@ async function pubList(L,late){
   if(needLogin("Dela listan.","Med ett gratis konto kan gästerna öppna listan, köpa glas och se vad som redan är köpt.",()=>{const x=S.lists.find(l=>l.id===L.id);if(x)pubList(x,true)}))return;
   if(needName(()=>pubList(L,true)))return;
   const rt=AUTH.rt;if(!L.pub){L.pub=id10();save()}
-  try{await rt.set(rt.ref("listor/"+L.pub+"/meta"),{owner:AUTH.user.uid,ownerName:firstName(),name:L.name,type:L.type||"egen",items:L.items,ts:Date.now()});listSynced[L.pub]=JSON.stringify([L.name,L.items]);
+  try{await rt.set(rt.ref("listor/"+L.pub+"/meta"),{owner:AUTH.user.uid,ownerName:firstName(),name:L.name,type:L.type||"egen",items:lUt(L),ts:Date.now()});listSynced[L.pub]=JSON.stringify([L.name,lUt(L)]);
     track("share",{method:"lank",content_type:"lista"});
     const txt=`${L.name}: här är glasen jag önskar mig hos SKÅL & CO. Du ser vad som redan är köpt.`,url=shareLink("lista-"+L.pub);
     if(late)shareReady("Listan går att dela nu.",L.name,txt,url);else shareOut(L.name,txt,url);
@@ -30,8 +42,8 @@ async function pubList(L,late){
 }
 /* Håll den delade listan i takt med ändringar i Mitt glasskåp */
 onState(()=>{if(!AUTH.user||!AUTH.rt||!cloud.on)return;const uid=AUTH.user.uid;S.lists.forEach(L=>{
-  if(!L.pub)return;const pub=L.pub,k=JSON.stringify([L.name,L.items]),was=listSynced[pub];if(was===k)return;listSynced[pub]=k;
-  const ref=AUTH.rt.ref("listor/"+pub+"/meta"),put=()=>AUTH.rt.update(ref,{name:L.name,items:L.items,ts:Date.now()});
+  if(!L.pub)return;const pub=L.pub,k=JSON.stringify([L.name,lUt(L)]),was=listSynced[pub];if(was===k)return;listSynced[pub]=k;
+  const ref=AUTH.rt.ref("listor/"+pub+"/meta"),put=()=>AUTH.rt.update(ref,{name:L.name,items:lUt(L),ts:Date.now()});
   /* Första gången: jämför med det gästerna ser, om listan ändrades innan inloggningen var klar */
   (was!==undefined?put():AUTH.rt.get(ref).then(s=>{const m=s.val();if(m&&!m.borta&&m.owner===uid&&JSON.stringify([m.name,m.items||[]])!==k)return put()})).catch(e=>console.warn("Den delade listan",e))})});
 const LKOPT={};
@@ -52,8 +64,9 @@ function listKop(o){
 listKop(); // rensar det som är för gammalt
 // Ett köp är klart: vilka glas kom från listan?
 function giftBought(lines){const r=listKop();if(!r)return null;const n=r.ids.filter(id=>lines.some(l=>l.id===id));if(!n.length)return null;
+  r.q={...r.q};n.forEach(id=>{r.q[id]=lines.filter(l=>l.id===id).reduce((s,l)=>s+(+l.q||1),0)});
   r.ids=r.ids.filter(id=>!n.includes(id));r.done=[...new Set([...r.done,...n])];return listKop(r)}
-const listFel=()=>`<div class="lv-empty"><span class="mono">Önskelista</span><h1>Listan kunde inte hämtas.</h1><p class="lead">Kontrollera nätet och ladda om sidan.</p><button type="button" class="btn btn-ghost" onclick="location.reload()">Ladda om</button></div>`;
+const listFel=()=>`<div class="lv-empty"><span class="mono">Önskelista</span><h1>Listan kunde inte hämtas.</h1><p class="lead">Kontrollera nätet och ladda om sidan.</p><button type="button" class="btn btn-ghost" data-laddaom>Ladda om</button></div>`;
 function openList(id){
   const el=$("#listaV");if(!el)return;
   if(LV&&LV.id===id){if(LV.meta)renderListView();return}
@@ -72,24 +85,32 @@ function renderListView(){refocus($("#listaV"),drawListView)}
 function drawListView(){
   const el=$("#listaV"),m=LV.meta,k=LV.kopt,mine=AUTH.user&&AUTH.user.uid===m.owner;
   document.title="Delad lista · SKÅL & CO"; // inte listans namn: titeln följer med i statistiken
-  const all=(m.items||[]).map(id=>byId[id]).filter(Boolean),items=[...all.filter(p=>!k[p.id]),...all.filter(p=>k[p.id])],n=all.filter(p=>k[p.id]).length;
-  const r=mine?null:listKop(),mark=r&&r.id===LV.id?r.done.map(id=>byId[id]).filter(p=>p&&(m.items||[]).includes(p.id)&&!k[p.id]):[];
+  const all=lGrupp(m.items,k),items=[...all.filter(x=>x.kvar),...all.filter(x=>!x.kvar)],tot=all.reduce((s,x)=>s+x.n,0),n=all.reduce((s,x)=>s+x.n-x.kvar,0);
+  /* Vem som köpte, bara för den som äger listan: "Anna, Bo (2)" */
+  const vem=x=>{const C={};x.K.forEach(y=>{const nm=String(k[y].name||"");C[nm]=(C[nm]||0)+1});return Object.keys(C).map(a=>esc(qn(a))+(C[a]>1?" ("+C[a]+")":"")).join(", ")};
+  const r=mine?null:listKop(),mark=r&&r.id===LV.id?r.done.map(id=>byId[id]).filter(p=>p&&all.some(x=>x.p===p&&x.kvar)):[];
   el.innerHTML=`<header class="page-head lv-head"><span class="mono">${m.type==="brollop"?"Bröllopslista":"Önskelista"}</span><h1>${esc(m.name)}</h1><p class="lead">${mine?"Det här är din lista. Dela länken, så ser gästerna vad som redan är köpt.":esc(qn(m.ownerName||"Någon"))+" önskar sig de här glasen. Köp ett och markera det, så köper ingen annan samma."}</p>
-    <div class="lv-prog"><span><b>${n}</b> av ${items.length} köpta</span><i style="--w:${items.length?Math.round(n/items.length*100):0}%"></i></div>
+    <div class="lv-prog"><span><b>${n}</b> av ${tot} köpta</span><i style="--w:${tot?Math.round(n/tot*100):0}%"></i></div>
     ${mine?`<div class="pdp-actions"><button class="btn btn-ink" data-lvshare>Dela listan</button><a class="btn btn-ghost" href="glasskap/" data-gtab="sparat">Ändra i Mitt glasskåp</a></div>`:""}${mark.length?`<div class="lv-mark" role="status"><p>Har du köpt det här? Markera det, så köper ingen annan samma.</p>${mark.map(p=>`<div><b>${esc(p.name)}</b><button class="btn btn-ink btn-sm" data-lvbuy="${p.id}">Markera som köpt</button></div>`).join("")}</div>`:""}</header>
-  <div class="lv-grid">${items.map(p=>{const b=k[p.id];return `<article class="lv-item${b?" bought":""}"><div class="lv-img" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="${esc(p.name)}" loading="lazy">${b?`<span class="lv-tag">${mine?"Köpt av "+esc(qn(b.name)):"Redan köpt"}</span>`:""}</div>
-    <div class="lv-body"><b>${plink(p)}</b><small>${esc(p.mat)} · ${packTxt(p)}</small><span class="lv-p">${kr(p.price)}</span>
-    <div class="pdp-actions">${b?(mine?`<button class="small-btn" data-lvundo="${p.id}">Ångra köpt</button>`:`<span class="note" style="margin:0">Tack, den är redan köpt.</span>`):`${inStock(p)?`<button class="small-btn" data-add="${p.id}">Lägg i varukorgen</button>`:`<span class="note" style="margin:0">Slut just nu</span>`}<button class="small-btn" data-lvbuy="${p.id}">Jag har köpt den</button>`}</div></div></article>`}).join("")||'<p class="lead">Listan är tom än så länge.</p>'}</div>
+  <div class="lv-grid">${items.map(x=>{const p=x.p,b=!x.kvar,fl=x.n>1;return `<article class="lv-item${b?" bought":""}"><div class="lv-img" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="${esc(p.name)}" loading="lazy">${b?`<span class="lv-tag">${mine&&!fl?"Köpt av "+vem(x):fl?"Alla är köpta":"Redan köpt"}</span>`:""}</div>
+    <div class="lv-body"><b>${plink(p)}</b><small>${esc(p.mat)} · ${packTxt(p)}</small><span class="lv-p">${kr(p.price)}</span>${fl?`<div class="lv-n"><span>Önskar ${x.n} förpackningar</span> <span>${b?"Alla är köpta":x.K.length?`${x.kvar} kvar att köpa`:p.pack>1?`${x.n*p.pack} glas`:""}</span><i style="--w:${Math.round((x.n-x.kvar)/x.n*100)}%"></i></div>`:""}${mine&&fl&&x.K.length?`<p class="note" style="margin:4px 0 0">Köpt av ${vem(x)}</p>`:""}
+    <div class="pdp-actions">${mine&&x.K.length?`<button class="small-btn" data-lvundo="${x.K[x.K.length-1]}">${x.K.length>1?"Ångra en köpt":"Ångra köpt"}</button>`:""}${b?(mine?"":`<span class="note" style="margin:0">Tack, den är redan köpt.</span>`):`${inStock(p)?`<button class="small-btn" data-add="${p.id}">Lägg i varukorgen</button>`:`<span class="note" style="margin:0">Slut just nu</span>`}<button class="small-btn" data-lvbuy="${p.id}">${fl?"Jag har köpt":"Jag har köpt den"}</button>`}</div></div></article>`}).join("")||'<p class="lead">Listan är tom än så länge.</p>'}</div>
   ${mine?"":`<p class="lv-skal"><a class="small-btn" href="skal/" data-hs="bubbel" data-hstill="${esc(m.ownerName||"")}">${m.type==="brollop"?"Skicka en skål till paret":"Skicka en skål"}</a></p>`}[[v:<p class="note" style="margin-top:24px">Visningsversion: inget köp görs på riktigt.</p>|]]`;
 }
 function markBought(pid){
-  const p=byId[pid];if(!p||!LV)return;
+  const p=byId[pid],kvar=()=>(lGrupp(LV.meta.items,LV.kopt).find(x=>x.p===p)||{kvar:0}).kvar;if(!p||!LV)return;
+  const max=Math.max(1,kvar()),rk=listKop(),fore=Math.min(max,rk&&rk.id===LV.id&&rk.q&&+rk.q[pid]||1);
   openModal(`<div class="co"><span class="mono">Markera som köpt</span><h2 style="margin:8px 0 10px">${esc(p.name)}</h2><p class="lead" style="font-size:17px">Då ser alla andra att den redan är köpt. ${esc(qn(LV.meta.ownerName||"Den som önskar"))} kan se ditt namn.</p>
-    <form id="lvForm" novalidate style="display:grid;gap:10px;margin-top:14px"><label class="note" for="lvName" style="margin:0">Ditt namn</label><input class="field" id="lvName" maxlength="40" value="${esc(gMe())}" autocomplete="name" required><button class="btn btn-ink">Markera som köpt</button></form></div>`,"Markera som köpt","lvbuy");
+    <form id="lvForm" novalidate style="display:grid;gap:10px;margin-top:14px">${max>1?`<label class="note" for="lvAnt" style="margin:0">Hur många förpackningar?</label><select class="field" id="lvAnt">${Array.from({length:max},(_,i)=>`<option value="${i+1}"${i+1===fore?" selected":""}>${p.pack>1?`${i+1} × ${packTxt(p)}`:i+1}</option>`).join("")}</select>`:""}<label class="note" for="lvName" style="margin:0">Ditt namn</label><input class="field" id="lvName" maxlength="40" value="${esc(gMe())}" autocomplete="name" required><button class="btn btn-ink">Markera som köpt</button></form></div>`,"Markera som köpt","lvbuy");
   $("#lvForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("#lvName").value.trim().slice(0,40);if(!fieldErrs([["lvName",!!name,"Skriv ditt namn."]]))return;
     const kn=$("#lvForm button");kn.disabled=true;
-    try{await Promise.race([AUTH.rt.set(AUTH.rt.ref("listor/"+LV.id+"/kopt/"+pid),{name,ts:Date.now()}),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),10000))]);const r=listKop();if(r&&r.id===LV.id){r.ids=r.ids.filter(x=>x!==pid);r.done=r.done.filter(x=>x!==pid);listKop(r.ids.length||r.done.length?r:null)}
-      closeModal();if(curView==="lista")renderListView();toast("Tack! Den är markerad som köpt.");track("tool_use",{tool:"delad-lista",action:"kopt"})}
+    /* En nyckel per förpackning. Hann någon annan ta en av dem går det vidare till nästa lediga */
+    const vill=Math.min(max,+($("#lvAnt")||{}).value||1),skriv=key=>Promise.race([AUTH.rt.set(AUTH.rt.ref("listor/"+LV.id+"/kopt/"+key),{name,ts:Date.now()}),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),10000))]);
+    const LVid=LV.id,onsk=lGrupp(LV.meta.items,LV.kopt).find(x=>x.p===p);let klara=0,sist=null;
+    try{for(const key of kNycklar(pid).slice(0,onsk?onsk.n:1)){if(klara>=vill||!LV||LV.id!==LVid)break;if(LV.kopt[key])continue;
+        try{await skriv(key);klara++}catch(x){if(!/permission/i.test(String(x&&(x.code||x.message))))throw x;sist=x}}
+      if(!klara)throw sist||new Error("permission");const r=listKop();if(r&&r.id===LV.id){r.ids=r.ids.filter(x=>x!==pid);r.done=r.done.filter(x=>x!==pid);listKop(r.ids.length||r.done.length?r:null)}
+      closeModal();if(curView==="lista")renderListView();toast(klara<vill?`Bara ${klara} var kvar. Resten hann någon annan köpa.`:klara>1?`Tack! ${klara} är markerade som köpta.`:"Tack! Den är markerad som köpt.");track("tool_use",{tool:"delad-lista",action:"kopt"})}
     catch(x){if(x&&x.message==="timeout"){kn.disabled=false;toast("Ingen kontakt just nu. Prova igen när du har nät.");return}closeModal();toast(/permission/i.test(String(x&&(x.code||x.message)))?"Någon hann markera den före dig.":"Det gick inte. Prova igen.")}});
 }
 
@@ -146,6 +167,7 @@ document.addEventListener("click",e=>{
   const la=e.target.closest("#listaV [data-add]");if(la&&LV&&LV.meta&&!(AUTH.user&&AUTH.user.uid===LV.meta.owner)){const r=listKop(),o=r&&r.id===LV.id?r:{id:LV.id,ids:[],done:[]};o.name=String(LV.meta.name||"").slice(0,60);o.ts=Date.now();o.ids=[...new Set([...o.ids,la.dataset.add])];listKop(o)}
   const lb=e.target.closest("[data-lvbuy]");if(lb){markBought(lb.dataset.lvbuy);return}
   const lu=e.target.closest("[data-lvundo]");if(lu&&LV){AUTH.rt.remove(AUTH.rt.ref("listor/"+LV.id+"/kopt/"+lu.dataset.lvundo)).catch(gErr);return}
+  if(e.target.closest("[data-laddaom]")){location.reload();return}
   const lq=e.target.closest("[data-lqr]");if(lq){const L=S.lists.find(l=>l.id===lq.dataset.lqr);if(L&&L.pub)listaKod(L).catch(()=>toast("Bilden gick inte att göra. Försök igen."));return}
   const lp=e.target.closest("[data-lpub]");if(lp){const L=S.lists.find(l=>l.id===lp.dataset.lpub);if(L)pubList(L);return}
   if(e.target.closest("[data-glist]")&&G){const st=gStats(),ids=(st.matches.length?st.matches:st.ranked).slice(0,8).map(x=>x.p.id);if(!ids.length){toast("Swipea lite först, så finns det något att lägga i listan.");return}
@@ -216,17 +238,17 @@ function drawWed(){
   const el=$("#wed");if(!el)return;const L=wedList();$("#wedSteg").hidden=!!L;
   if(!L){el.innerHTML=`<div class="wed-start"><form class="wed-new" id="wedNew" novalidate><h2>Skapa er lista</h2><div class="row"><label>Era namn<input id="wedNames" maxlength="30" placeholder="Till exempel Anna och Kim" autocomplete="off"></label><label>Bröllopsdagen<input id="wedDate" type="date"></label></div><button class="btn btn-ink">Skapa bröllopslistan</button><p class="note">Listan sparas i Mitt glasskåp. För att dela den behöver du logga in.</p></form><img src="assets/w-brollop.webp" srcset="assets/w-brollop-800.webp 800w, assets/w-brollop.webp 1200w" sizes="(max-width:900px) 92vw, 560px" alt="" loading="lazy" width="1200" height="904"></div>`;
     $("#wedDate").min=isoDay();return}
-  const items=L.items.map(id=>byId[id]).filter(Boolean),sum=items.reduce((n,p)=>n+p.price,0),bought=L.pub?listBought(L.pub):null;
-  
-  el.innerHTML=`<section class="wed-head"><div><span class="mono">${L.date?dayTxt(daysTo(L.date),"Dagen har varit")+" · "+esc(dateTxt(L.date)):"Er lista"}</span><h2 data-notr>${esc(L.name)}</h2><p>${items.length?items.length+" glas på listan, "+kr(sum)+" totalt"+(bought!=null?". "+bought+" av "+items.length+" köpta.":"."):"Inga glas än. Välj nedan, eller börja med ett färdigt set."}</p></div>
+  const items=lRad(L),tot=lSum(L),bought=L.pub?listBought(L.pub):null;
+  el.innerHTML=`<section class="wed-head"><div><span class="mono">${L.date?dayTxt(daysTo(L.date),"Dagen har varit")+" · "+esc(dateTxt(L.date)):"Er lista"}</span><h2 data-notr>${esc(L.name)}</h2><p>${items.length?`<span>${tot.n===1?"En förpackning":`${tot.n} förpackningar`}${tot.g?`, ${tot.g} glas`:""}.</span> <span>${kr(tot.kr)} totalt.</span>${bought!=null?` <span>${Math.min(bought,tot.n)} av ${tot.n} köpta.</span>`:""}`:"Inga glas än. Välj nedan, eller börja med ett färdigt set."}</p></div>
     <div class="pdp-actions">${items.length?`<button class="btn btn-ink" data-lpub="${esc(L.id)}">${L.pub?"Dela länken igen":"Dela med gästerna"}</button>`:""}${L.pub?`<a class="btn btn-ghost" href="#lista-${esc(L.pub)}">Se listan som gäst</a><button type="button" class="small-btn" data-lqr="${esc(L.id)}">Kod till inbjudan</button>`:""}<a class="small-btn" href="glasskap/" data-gtab="sparat">Ändra i Mitt glasskåp</a></div>
-    <details class="wed-edit"><summary>Ändra namn eller datum</summary><form class="inline-form" id="wedEdit" novalidate><input class="field" id="weName" maxlength="40" value="${esc(L.name)}" aria-label="Listans namn"><input class="field" id="weDate" type="date" value="${esc(L.date||"")}" aria-label="Bröllopsdagen"><button class="small-btn">Spara</button></form></details></section>
+    <details class="wed-edit"><summary>Ändra namn eller datum</summary><form class="inline-form" id="wedEdit" novalidate><input class="field" id="weName" maxlength="40" value="${esc(L.name)}" aria-label="Listans namn"><input class="field" id="weDate" type="date" value="${esc(L.date||"")}"${L.date&&L.date<isoDay()?"":` min="${isoDay()}"`} aria-label="Bröllopsdagen"><button class="small-btn">Spara</button></form></details></section>
   <section class="wed-sets"><h2>Börja med ett set</h2><div class="wed-chips">${SETS.map((x,i)=>`<button type="button" class="chip" data-wedset="${i}">${esc(x.name)}</button>`).join("")}</div></section>
-  <section><h2>Välj glasen</h2><div class="wed-grid">${P.filter(p=>p.avail!==false).map(p=>{const on=L.items.includes(p.id);return `<div class="wed-p"><a href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" loading="lazy"><b>${esc(p.name)}</b><small>${kr(p.price)}</small></a><button type="button" class="small-btn" data-wed="${p.id}" aria-pressed="${on}">${on?"På listan":"Lägg till"}<span class="sr-only"> ${esc(p.name)}</span></button></div>`}).join("")}</div></section>`;
+  <section><div class="wed-vh"><h2>Välj glasen</h2><label>Vi vill kunna duka för <input class="field" id="wedG" type="number" inputmode="numeric" min="1" max="200" value="${L.g||""}" placeholder="Antal"> personer</label></div><p class="note wed-gn">${L.g?"Antalet förpackningar räknas ut åt er. Ändra med plus och minus.":"Skriv hur många ni vill kunna duka för, så räknar vi ut antalet förpackningar. Flera gäster kan köpa var sin del."}</p><div class="wed-grid">${P.filter(p=>p.avail!==false||L.items.includes(p.id)).map(p=>{const on=L.items.includes(p.id);return `<div class="wed-p${on?" on":""}"><a href="glas/${p.id}/" data-open="${p.id}"><img src="${img(p,true)}" data-pimg="${p.id}" alt="" loading="lazy"><b>${esc(p.name)}</b><small>${kr(p.price)} · ${packTxt(p)}</small></a>${on?lSteg(L,p):""}<button type="button" class="small-btn" data-wed="${p.id}" aria-pressed="${on}">${on?"På listan":"Lägg till"}<span class="sr-only"> ${esc(p.name)}</span></button></div>`}).join("")}</div></section>`;
 }
 document.addEventListener("submit",e=>{if(e.target.id!=="wedEdit")return;e.preventDefault();const L=wedList(),n=$("#weName").value.trim();if(!L)return;
   if(!n){toast("Ge listan ett namn");$("#weName").focus();return}
-  L.name=n.slice(0,40);L.date=$("#weDate").value;e.target.parentNode.open=false;$$("input",e.target).forEach(x=>x.defaultValue=x.value);save();toast("Listan är uppdaterad")});
+  const ny=$("#weDate").value;if(ny&&ny<isoDay()&&ny!==(L.date||"")){toast("Välj ett datum som inte har varit");$("#weDate").focus();return}
+  L.name=n.slice(0,40);L.date=ny;e.target.parentNode.open=false;$$("input",e.target).forEach(x=>x.defaultValue=x.value);save();toast("Listan är uppdaterad")});
 document.addEventListener("submit",e=>{if(e.target.id!=="wedNew")return;e.preventDefault();
   const n=$("#wedNames").value.trim(),d=$("#wedDate").value;
   if(!n){toast("Skriv era namn");$("#wedNames").focus();return}
@@ -236,10 +258,17 @@ document.addEventListener("submit",e=>{if(e.target.id!=="wedNew")return;e.preven
   requestAnimationFrame(()=>{const h=$("#wed h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}})});
 document.addEventListener("click",e=>{
   const w=e.target.closest("[data-wed]");if(w){const L=wedList();if(!L)return;const id=w.dataset.wed;
-    if(L.items.includes(id)){L.items=L.items.filter(x=>x!==id);toast(byId[id].name+" är borttaget från listan")}else{L.items.push(id);toast(byId[id].name+" ligger på listan")}save();return}
+    if(L.items.includes(id)){L.items=L.items.filter(x=>x!==id);if(L.n)delete L.n[id];toast(byId[id].name+" är borttaget från listan")}else{L.items.push(id);toast(byId[id].name+" ligger på listan")}save();return}
   const ws=e.target.closest("[data-wedset]");if(ws){const L=wedList(),x=SETS[+ws.dataset.wedset];if(!L||!x)return;
     const add=x.it.map(i=>i[0]).filter(id=>byId[id]&&!L.items.includes(id));L.items.push(...add);save();
     toast(add.length?add.length+" glas från "+qn(x.name)+" ligger på listan":"Allt i setet finns redan på listan")}
 });
+/* Antalet på ett glas i en lista: plus och minus, med glasen uträknade */
+function lSteg(L,p){const n=lAnt(L,p.id);return `<div class="wed-q"><span class="qty"><button type="button" data-lan="${esc(L.id)}~${p.id}~-1" aria-label="Minska antalet ${esc(p.name)}"${n<2?" disabled":""}>−</button><output>${n}</output><button type="button" data-lan="${esc(L.id)}~${p.id}~1" aria-label="Öka antalet ${esc(p.name)}"${n>=QMAX?" disabled":""}>+</button></span><small>${p.pack>1?`<span>${n*p.pack} glas</span> · `:""}<span>${kr(n*p.price)}</span></small></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lan]");if(!b)return;const [lid,pid,d]=b.dataset.lan.split("~"),L=S.lists.find(l=>l.id===lid);if(!L||!byId[pid])return;
+  L.n={...L.n,[pid]:Math.max(1,Math.min(QMAX,lAnt(L,pid)+ +d))};save()});
+document.addEventListener("change",e=>{if(e.target.id!=="wedG")return;const L=wedList(),g=Math.round(+e.target.value);if(!L)return;
+  if(!(g>=1&&g<=200)){toast("Skriv ett antal mellan 1 och 200");e.target.value=L.g||"";return}
+  L.g=g;delete L.n;e.target.defaultValue=String(g);save();toast(`Antalet är uträknat för ${g} personer`)});
 viewHooks.brollop=renderWed;
 onState(()=>{if(curView==="brollop")renderWed()});
