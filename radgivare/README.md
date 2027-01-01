@@ -15,13 +15,19 @@ Den är byggd och provad men inte påslagen. Utan den fungerar chatten som vanli
 
 ## Så slår du på den (cirka 20 minuter)
 
-1. **Anthropic.** Skapa ett konto i företagets namn på [platform.claude.com](https://platform.claude.com) och lägg in ett betalkort. Sätt ett tak för hur mycket den får kosta per månad (Settings, Limits). När taket är nått svarar sajten med de skrivna svaren.
-2. Skapa en nyckel (API keys). Skriv den inte i ett mejl, i repot eller i en chatt. Den ska bara klistras in i steg 4.
-3. **Cloudflare.** Logga in på [dash.cloudflare.com](https://dash.cloudflare.com), gärna samma konto som sajten. Välj Workers & Pages, Create, Import a repository och välj det här repot.
+1. **Anthropic.** Skapa ett konto på [platform.claude.com](https://platform.claude.com), helst i företagets namn. Fyll på med pengar under [Billing](https://platform.claude.com/spending/billing) och låt Auto-reload vara av, så kan det aldrig kosta mer än det du har fyllt på. Sätt också ett tak per månad under [Spend limits](https://platform.claude.com/spending/spend-limits). När pengarna eller taket är slut svarar sajten med de skrivna svaren.
+   - Har du Claude Max, Ultra eller Team ingår pengar till API:t varje månad. Hämta dem på claude.ai under Settings, Billing, API credits ([så fungerar det](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers)). Kopplingen mellan abonnemanget och kontot kan du inte ändra själv efteråt.
+2. Skapa en nyckel under [API keys](https://platform.claude.com/keys/api-keys), Create key. Frågar den var du ska använda den väljer du Somewhere else.
+   - **Expires:** så länge som möjligt. När nyckeln går ut svarar chatten med de skrivna svaren, och du behöver en ny.
+   - **Linked account:** ditt eget namn.
+   - **Scope:** arbetsytan Default. Inte Organization, då fungerar den inte här.
+   - Nyckeln visas bara en gång. Skriv den inte i ett mejl, i repot eller i en chatt. Den ska bara klistras in i steg 4.
+3. **Cloudflare.** Logga in på [dash.cloudflare.com](https://dash.cloudflare.com), gärna samma konto som sajten. Välj Workers & Pages, Create application, GitHub, och välj det här repot.
    - Namn: `skal-radgivare` (samma som i `wrangler.jsonc`, annars stannar det)
    - Root directory: `radgivare`
    - Build command: tomt
    - Deploy command: `npx wrangler deploy`
+   - Tryck på Save and Deploy
 4. Öppna den nya tjänsten, Settings, Variables and Secrets, och lägg till:
 
    | Typ | Namn | Värde |
