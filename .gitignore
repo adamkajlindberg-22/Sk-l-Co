@@ -11,4 +11,4 @@ brand/*.zip
 # Leverantörens fil och bilder. Repot är publikt
 glas/*
 !glas/README.md
-!glas/mall.csv
+!glas/mall.xlsx

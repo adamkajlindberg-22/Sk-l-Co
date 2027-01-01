@@ -1,6 +1,6 @@
 
 /* ---------- Mitt glasskåp ---------- */
-const fmtDate=ts=>new Date(ts).toLocaleDateString("sv-SE",{day:"numeric",month:"short"});
+const fmtDate=ts=>new Date(ts).toLocaleDateString("sv-SE",{day:"numeric",month:"short",...(new Date(ts).getFullYear()!==new Date().getFullYear()?{year:"numeric"}:{})}); /* ett annat år skrivs ut */
 /* Kvitton behöver årtal */
 const fmtDay=ts=>new Date(ts).toLocaleDateString("sv-SE",{day:"numeric",month:"long",year:"numeric"});
 let photoState=null;

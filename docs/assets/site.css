@@ -927,7 +927,10 @@ body.ov.ov .conc-btn{opacity:0!important;pointer-events:none}
 .anger-box{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:20px 22px;margin:16px 0;border-radius:var(--r3);border:1px solid var(--accent);background:var(--chip)}
 .anger-box p{margin:4px 0 0}
 .blankett{margin-top:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.blankett summary{cursor:pointer;padding:16px 0;font-family:var(--serif);font-size:18px}
+.blankett summary{cursor:pointer;padding:16px 0;font-family:var(--serif);font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:16px;list-style:none}
+.blankett summary::-webkit-details-marker{display:none}
+.blankett summary::after{content:"+";font:400 20px/1 var(--sans);color:var(--accent)}
+.blankett[open] summary::after{content:"\2212"}
 .blankett .a{padding-bottom:14px}
 .foot-legal{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:34px;font-size:14px;color:var(--muted)}
 .foot-legal a,.foot-legal button{text-decoration:none;color:inherit;font-size:14px}
@@ -966,7 +969,9 @@ body.ov.ov .conc-btn{opacity:0!important;pointer-events:none}
 #brandList .bcard .small-btn{flex:none}
 @media (max-width:900px){#brandList{columns:1}#brandList .bcard b{display:block;margin:0}}
 @media (max-width:520px){#brandList .bgroup{grid-template-columns:36px minmax(0,1fr)}#brandList .bg-h{font-size:26px}
-  #brandList .bcard{flex-wrap:wrap;justify-content:flex-start;gap:8px 10px}#brandList .bcard>div{flex:1 0 100%}}
+  #brandList .bcard>div{flex:1;min-width:0}
+  /* Två knappar får inte plats bredvid namnet */
+  #brandList .bcard:has(a){flex-wrap:wrap;justify-content:flex-start;gap:8px 10px}#brandList .bcard:has(a)>div{flex:1 0 100%}}
 /* ===== Version 6: inloggning ===== */
 
 .btn-google{background:#fff;color:#1f1f1f;border:1px solid #dadce0;gap:10px}
@@ -1653,7 +1658,8 @@ footer{padding-bottom:0;overflow:hidden}
   #journalGrid .art{grid-template-columns:44px minmax(0,1fr);gap:6px 14px;padding:20px 2px}
   #journalGrid .art::before{font-size:22px;grid-row:1/5;align-self:start;margin-top:4px}
   #journalGrid .art .mono,#journalGrid .art h3,#journalGrid .art p,#journalGrid .art .more{grid-column:2;grid-row:auto}
-  #journalGrid .art .more{margin-top:6px}
+  /* Hela raden är länken. "Läs guiden" på varje rad gör bara listan längre */
+  #journalGrid .art .more{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
   #journalGrid .art:hover{padding-left:2px;padding-right:2px;background:none}
 }
 /* v17: menyraden bryts aldrig, även på engelska */
@@ -2664,9 +2670,19 @@ html:not([lang=en]) .eu-rek .eu-en,html[lang=en] .eu-rek .eu-sv{display:none}
   .g-set-foot{flex-wrap:wrap}
   .g-set-foot .btn,.gres .g .small-btn{white-space:nowrap}
 }
+/* Länkarna ligger hopfällda på mobil (fotK i 055-lux.js), annars är sidfoten längre än de flesta verktyg */
+.foot-h button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;padding:0;background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}
+.foot-h button::after{content:"+";font:400 20px/1 var(--sans);letter-spacing:0;color:var(--ink2)}
+.foot-h button[aria-expanded=true]::after{content:"\2212"}
 @media (max-width:640px){
-  .foot>div:nth-child(2){grid-column:1;grid-row:2/4}
-  .foot>div:nth-child(3),.foot>div:nth-child(4){grid-column:2}
+  .foot>div:nth-child(n+2){grid-column:1/-1}
+  html.lux .foot{row-gap:0}
+  html.lux .foot>div:nth-child(n+2){border-top:1px solid var(--line)}
+  html.lux .foot>div:first-child{padding-bottom:26px}
+  html.lux .foot .foot-h{margin:0}
+  html.lux .foot ul{grid-template-columns:1fr 1fr;gap:4px 24px;padding-bottom:18px}
+  html.lux .foot ul.shut{display:none}
+  html.lux .foot-news{margin-top:0}
 }
 /* Köpraden håller ihop på en rad: Spara blir en rund knapp när det är trångt */
 @media (max-width:480px),(min-width:760px) and (max-width:1080px){
@@ -2943,7 +2959,8 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .dr-tips{margin:16px 0;color:var(--ink2)}
 .dr-glas h2,.dr-mer h2{font-size:26px;margin:0 0 14px}
 .dr-p{display:flex;gap:18px;align-items:flex-start}
-.dr-p img{border-radius:var(--r1);object-fit:cover}
+.dr-p>a{flex:none}
+.dr-p img{display:block;border-radius:var(--r1);object-fit:cover}
 .dr-p b{font-weight:500}
 .dr-p p{margin:6px 0;color:var(--ink2);font-size:15px}
 .dr-p .note{color:var(--muted)}
@@ -3295,3 +3312,7 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .a-vad .radio select{width:auto;min-width:92px;min-height:40px;padding-block:6px}
 .a-lista{margin:0 0 12px;color:var(--ink);font-weight:500}
 #aVad:empty{display:none}
+/* Version 69: ingressen delar sig jämnt, så att inte ett ord blir ensamt på sista raden */
+.page-head .lead{text-wrap:balance}
+#forDigLead{margin-top:14px}
+#forDigLead:empty{display:none}

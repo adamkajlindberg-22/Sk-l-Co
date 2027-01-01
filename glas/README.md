@@ -4,15 +4,17 @@ Alla glas läggs in från en Excelfil. Skriptet kontrollerar varje uppgift och s
 
 ## Så gör du
 
-1. Kör `npm run glas:mall`. Då skapas `glas/mall.csv` med alla kolumner, en förklaring till varje kolumn och två exempel.
-2. Öppna mallen i Excel. Fyll i ett glas per rad. Ta bort förklaringsraden och exemplen.
-3. Spara som `glas/glas.csv` (CSV UTF-8, semikolon).
+1. Öppna [mall.xlsx](mall.xlsx) i Excel, Numbers eller Google Kalkylark. Rubriker på rött måste fyllas i, de andra får vara tomma. Under rubriken står vad som ska skrivas, och flera kolumner har en lista att välja ur. Bladet Exempel visar två ifyllda glas.
+2. Fyll i ett glas per rad på bladet Glas, under förklaringarna.
+3. Spara som `glas/glas.xlsx`. Det går också bra med en CSV-fil (`glas/glas.csv`).
 4. Lägg leverantörens bilder i `glas/bilder/` och skriv filnamnet i kolumnen Bild.
 5. Kör `npm run glas -- --prova`. Rätta det som skrivs ut tills allt stämmer.
 6. Kör `npm run glas`. Glasen skrivs till `src/glas.js` och bilderna görs i sajtens storlekar.
 7. Kör `npm run dela` (bygger sajten och gör delningsbilderna), `npm run dev` och titta igenom sajten.
 
-Har du leverantörens egen prislista? Be Claude Code att göra om den till kolumnerna i mallen. Uppgifter som inte står i listan lämnas tomma och gissas aldrig.
+Har du leverantörens egen prislista? Be Claude Code att göra om den till kolumnerna i mallen. Uppgifter som inte står i listan lämnas tomma och gissas aldrig. Kolumnerna får stå i vilken ordning som helst, det får finnas fler blad och en rubrik ovanför, och kolumner som vi inte känner igen hoppas över.
+
+`npm run glas:mall` gör en ny mall, till exempel när leveransdagarna i `butik.json` har ändrats.
 
 ## Bra att veta
 

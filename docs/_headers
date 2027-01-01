@@ -1,0 +1,33 @@
+# Byggd av scripts/vard.mjs. Ändra där, inte här. Se webbhotell/README.md
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-Bm/ndzR5NxmRsi41VcLS+HAU1j+wZwJe4Lf0yJDCykc=' 'sha256-EZulWCX6liBksP7QXlqGlBxtIvRGLwdSDtmu/EesXf8=' 'sha256-Huz+SCLxW2F2c+NdWjkQPkINCWlf4lcrt0WAzj/kiPc=' 'sha256-JoYzrzE15XbZdtifzwFM1AcYuoT2is6Bmy1/cDOUZ/g=' 'sha256-kNUwsdnVSU8sTutVV/5g48ok74j8JL7TFh3MpeijSNs=' 'sha256-sMnCtG2ANzwRy2rbn1+8Nc38G6UNtgZP40WVLk1NeAo=' 'sha256-t4KCiEevTPxM0FirOiP4mK7fLNgygfd86ND7EdDxDAk=' 'sha256-z2xp+YByKixcHlqX8JCRdvSL1r1R0ungWaz1s+/PEiU=' https://www.gstatic.com/firebasejs/ https://apis.google.com https://*.firebasedatabase.app; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://m1gd4x-4v.myshopify.com; frame-src https://skal-co.firebaseapp.com https://apis.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+/assets/*.js
+  Cache-Control: public, max-age=31536000
+/assets/*.css
+  Cache-Control: public, max-age=31536000
+/assets/*.json
+  Cache-Control: public, max-age=31536000
+/assets/*.woff2
+  Cache-Control: public, max-age=31536000
+/assets/*.mp4
+  Cache-Control: public, max-age=31536000
+/assets/*.webp
+  Cache-Control: public, max-age=2592000
+/assets/*.jpg
+  Cache-Control: public, max-age=86400
+/assets/*.png
+  Cache-Control: public, max-age=86400
+/assets/*.svg
+  Cache-Control: public, max-age=86400
+/assets/*.usdz
+  Cache-Control: public, max-age=86400
+  Content-Type: model/vnd.usdz+zip
+/assets/*.glb
+  Cache-Control: public, max-age=86400
+  Content-Type: model/gltf-binary

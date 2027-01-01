@@ -238,3 +238,11 @@ popGuard=()=>{
   if(anyLayer()){closeLayers();queueMicrotask(()=>{if(anyLayer())layerSync()});return true}
   popNav=true;return false;
 };
+
+/* Sidfotens länkar är hopfällda på mobil. Rubriken blir en knapp, och på dator är den en vanlig rubrik igen */
+{const smal=matchMedia("(max-width:640px)"),fotK=()=>$$(".foot-h").forEach((h,i)=>{
+  const u=h.nextElementSibling,b=$("button",h);
+  if(smal.matches&&!b){const k=document.createElement("button");k.type="button";u.id="fot"+i;k.setAttribute("aria-controls",u.id);k.append(...h.childNodes);h.append(k);
+    const satt=on=>{k.setAttribute("aria-expanded",on);u.classList.toggle("shut",!on)};k.addEventListener("click",()=>satt(u.classList.contains("shut")));satt(false)}
+  else if(!smal.matches&&b){h.replaceChildren(...b.childNodes);u.classList.remove("shut")}});
+  fotK();smal.addEventListener?smal.addEventListener("change",fotK):smal.addListener(fotK)}

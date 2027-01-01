@@ -156,9 +156,11 @@ function renderForDig(){
   if(!prof){
     $("#forDigTitle").textContent="Glas som passar din smak.";
     $("#forDigCta").textContent="Swipea fram din stil";
-    $("#forDigBody").innerHTML=`<p class="lead" style="margin-bottom:24px">Svep några glas i Glas-swipe eller svara på Glasguiden, så visar vi glas som passar just dig här. Under tiden: några av våra favoriter.</p><div class="row-scroll">${[...P].sort((a,b)=>b.pop-a.pop).slice(0,4).map(p=>card(p)).join("")}</div>`;
+    $("#forDigLead").textContent="Svep några glas i Glas-swipe eller svara på Glasguiden, så visar vi glas som passar just dig här. Under tiden: några av våra favoriter.";
+    $("#forDigBody").innerHTML=`<div class="row-scroll">${[...P].sort((a,b)=>b.pop-a.pop).slice(0,4).map(p=>card(p)).join("")}</div>`;
     return;
   }
+  $("#forDigLead").textContent="";
   $("#forDigTitle").textContent="För dig, "+prof.name.toLowerCase()+".";
   $("#forDigCta").textContent="Swipea igen";
   const recs=recommend(4);

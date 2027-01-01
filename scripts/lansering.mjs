@@ -7,12 +7,14 @@ import { B, EU, EUGOR, P, hinder } from "./butik.mjs";
 const must = hinder(), later = [], n = (ok, namn, gor, rader = []) => { if (!ok) must.push({ namn, gor, rader }); }, sen = (ok, namn, gor, rader = []) => { if (!ok) later.push({ namn, gor, rader }); };
 const lista = f => P.filter(f).map(p => p.name);
 
-n(B.lanserad, "Fem saker som ingen kontroll kan se", 'Gör dem för hand och sätt sedan "lanserad": true i butik.json.', [
+n(B.lanserad, "Det här kan ingen kontroll se", 'Gör dem för hand och sätt sedan "lanserad": true i butik.json.', [
   "En jurist har läst villkoren, integriteten och sidorna om drinkar.",
   "Shopifys kassa: kort eller Swish ligger först. Betala senare får inte ligga först eller vara förvalt (7 a kap. betaltjänstlagen). Frakten är samma som i butik.json.",
   "Shopifys lager: vet ni hur många glas leverantören har? Slå på Spåra lager (Track quantity) och fyll i antalet. Annars säljs ett glas som är slut.",
   "Firebase: Google och Email/Password är påslagna, er domän är tillagd och reglerna i firebase/database.rules.json är inklistrade.",
   "Ett riktigt köp, en ånger och Se hemma är provade på en iPhone och en Android.",
+  "Förpackningar: fråga leverantören vem som är producent enligt EU:s förpackningsförordning. Är det ni (till exempel när ni själva tar in förpackade glas från ett annat land, eller packar om dem) ska ni ansluta er till en godkänd producentansvarsorganisation och anmäla er till Naturvårdsverket före första försäljningen. Det gäller oavsett mängd.",
+  "Glas är material i kontakt med livsmedel. Köper ni av företag i Sverige eller EU behövs ingen anmälan, men be leverantören om intyg för varje glas. Tar ni själva in glas från ett land utanför EU (också Norge, Schweiz och Storbritannien) ska ni anmäla er till kommunen innan ni börjar.",
 ]);
 let L = lista(p => !existsSync(new URL(`../docs/assets/dela/${p.id}.jpg`, import.meta.url)));
 sen(!L.length, `Glas utan delningsbild (${L.length})`, "Kör npm run dela.", L);
@@ -29,6 +31,13 @@ for (const u of new Set([B.ta_emot_anger, B.ta_emot_nyhetsbrev].filter(u => /^ht
   if (j && j.ok) { n(!j.butik || j.butik === B.foretag.namn, "Mottagaren har ett annat företagsnamn", `Den skickar mejl som ${j.butik}. Klistra in mottagare/Kod.gs igen och välj Ny version.`); console.log(`Mottagaren svarar${j.mejlKvar !== undefined ? `, ${j.mejlKvar} mejl kvar i dag` : ""}.`); }
 }
 
+// Ligger sajten på den nya adressen, och skickar värden säkerhetsreglerna? Bara en fråga
+if (!/github\.io/.test(B.adress)) {
+  let r = null; try { r = await fetch(B.adress, { signal: AbortSignal.timeout(15000) }); } catch (e) { }
+  if (!r || !r.ok) console.log(`${B.adress} svarar inte än. Se webbhotell/README.md.`);
+  else n(r.headers.get("content-security-policy"), "Säkerhetsreglerna saknas på adressen", `${B.adress} svarar, men värden läser inte ${/cloudflare|netlify/i.test(B.webbhotell || "") ? "docs/_headers" : "docs/.htaccess"}. Kom filen med? Se webbhotell/README.md.`);
+}
+
 const alla = process.argv.includes("--alla"), visa = (X, rubrik) => {
   if (!X.length) return;
   console.log(`\n${rubrik}\n`);
@@ -41,5 +50,5 @@ const alla = process.argv.includes("--alla"), visa = (X, rubrik) => {
 };
 visa(must, "MÅSTE GÖRAS FÖRE LANSERING");
 visa(later, "KAN VÄNTA");
-console.log(must.length ? `\n${must.length} saker kvar före lansering.` : "\nButiken är öppen och inget exempel är kvar.");
+console.log(must.length ? `\n${must.length} saker kvar före lansering. Ordningen att göra dem i står i LANSERING.md.` : "\nButiken är öppen och inget exempel är kvar.");
 process.exit(must.length ? 1 : 0);

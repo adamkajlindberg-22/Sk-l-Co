@@ -17,7 +17,7 @@ def node(handle, price, avail=True, was=None):
 def api(route):
     body = json.loads(route.request.post_data)
     if lage["fel"]: return route.fulfill(status=503, body="")
-    assert route.request.headers.get("x-shopify-storefront-access-token") == "publik-test"
+    assert route.request.headers.get("x-shopify-storefront-access-token") in ("publik-test", None)
     if "cartCreate" in body["query"]:
         inp = body["variables"]["input"]; sent.append(inp)
         # Som Shopify: räcker lagret inte sänks antalet, och det sägs bara i en varning
@@ -36,7 +36,7 @@ def api(route):
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
-    pg = b.new_page(service_workers="block"); errs = []; pg.set_default_timeout(8000)
+    pg = b.new_page(service_workers="block", bypass_csp=True); errs = []; pg.set_default_timeout(8000)
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('skal-consent','no');if(!sessionStorage.getItem('t')){sessionStorage.setItem('t','1');localStorage.removeItem('skal-cart')}")
     pg.route("**/assets/site.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=SRC))
@@ -125,7 +125,7 @@ with sync_playwright() as p:
     assert 'const SHOPTEST={domain:"' in bas
     import re
     TEST = re.sub(r'const SHOPTEST=\{domain:"[^"]*",token:"[^"]*"\}', 'const SHOPTEST={domain:"test.myshopify.com",token:"publik-test"}', re.sub(r'const SHOPIFY=\{domain:"[^"]*",token:"[^"]*"', 'const SHOPIFY={domain:"",token:""', bas))
-    c2 = b.new_context(service_workers="block"); c2.add_init_script("localStorage.setItem('skal-consent','no')")
+    c2 = b.new_context(service_workers="block", bypass_csp=True); c2.add_init_script("localStorage.setItem('skal-consent','no')")
     c2.route("**/assets/site.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=TEST))
     c2.route("https://test.myshopify.com/api/**", api)
     t = c2.new_page(); t.on("pageerror", lambda e: errs.append(str(e)))
@@ -138,6 +138,15 @@ with sync_playwright() as p:
     assert "749" in pris("glas/bourgogne/"), "testläget ska ligga kvar i fliken"
     assert "699" in pris("glas/bourgogne/?testbutik=av") and not t.query_selector(".shoptest"), "testläget går inte att stänga av"
     c2.close()
+
+    # En öppen butik svarar utan nyckel (Tokenless access). Då behövs inte kanalen Headless, och ingen tom nyckel får skickas med
+    utan = []; c3 = b.new_context(service_workers="block", bypass_csp=True); c3.add_init_script("localStorage.setItem('skal-consent','no')")
+    c3.route("**/assets/site.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=SRC.replace("publik-test", "")))
+    def fri(route):
+        utan.append("x-shopify-storefront-access-token" in route.request.headers); api(route)
+    c3.route("https://test.myshopify.com/api/**", fri); t = c3.new_page(); t.goto(B + "glas/bourgogne/", wait_until="load"); t.wait_for_timeout(700)
+    assert "749" in t.inner_text("#modal") and utan and not any(utan), f"utan nyckel ska priserna ändå komma: {utan}"
+    c3.close()
 
     print("shopify ok", lines, errs)
     assert not errs, errs

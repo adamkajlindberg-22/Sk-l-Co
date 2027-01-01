@@ -75,7 +75,8 @@ export function hinder() {
   n(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F.epost) && (F.epost !== "hej@skalochco.se" || B.adress.includes("skalochco.se")), "E-postadressen är ett exempel", "foretag.epost i butik.json. Adressen måste vara er, och någon ska läsa den.");
   n(F.telefon && !/000 00 00/.test(F.telefon), "Telefonnumret är ett exempel", "foretag.telefon i butik.json.");
   n(!/github\.io/.test(B.adress), "Egen domän saknas", "adress i butik.json. Lägg också till domänen i Firebase (Authentication, Settings, Authorized domains).");
-  n(B.shopify.domain, "Shopify är inte påslaget", "shopify i butik.json, se shopify/README.md. Bara den publika Storefront-token.");
+  n(B.webbhotell && !/github/i.test(B.webbhotell), "Sajten ligger på GitHub Pages", "GitHub tillåter inte att Pages används för att driva en butik. Flytta sajten (webbhotell/README.md) och skriv värden som webbhotell i butik.json, till exempel Cloudflare Pages.");
+  n(B.shopify.domain, "Shopify är inte påslaget", "shopify.domain i butik.json, se shopify/README.md. Ingen nyckel behövs när butiken är öppen.");
   const [y, m] = B.shopify.version.split("-").map(Number), nu = new Date();
   n((nu.getFullYear() - y) * 12 + nu.getMonth() + 1 - m < 12, `Shopifys version ${B.shopify.version} är för gammal`, "shopify.version i butik.json. Byt till den senaste. Varje version stöds i minst ett år.");
   n(L.krossgaranti !== null, "Krossgarantin är inte bestämd", "loften.krossgaranti i butik.json: true eller false. Bara true om leverantörsavtalen täcker det.");

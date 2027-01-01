@@ -111,7 +111,8 @@ function page({ depth, title, desc, url, image, imageSize, imageAlt, show, extra
    Ligger före stilmallen, eftersom ett skript efter den väntar på den */
 function early(h, list) {
   if (!list.length) return h;
-  const s = `<script>try{(function(L,l){L.forEach(function(x){var e=document.createElement("link");e.rel="preload";e.as="image";e.fetchPriority="high";e.href="assets/"+(l&&x[1]?"d-":"p-")+x[0]+"-1200.webp";document.head.appendChild(e)})})(${JSON.stringify(list)},document.documentElement.dataset.skin==="light")}catch(e){}</script>`;
+  // Skriptet är detsamma på alla sidor och läser sina uppgifter ur data-. Då räcker en rad per skript i säkerhetsreglerna (vard.mjs)
+  const s = `<script data-b="${attr(JSON.stringify(list))}">try{(function(s,l){JSON.parse(s.dataset.b).forEach(function(x){var e=document.createElement("link");e.rel="preload";e.as="image";e.fetchPriority="high";e.href="assets/"+(l&&x[1]?"d-":"p-")+x[0]+"-1200.webp";document.head.appendChild(e)})})(document.currentScript,document.documentElement.dataset.skin==="light")}catch(e){}</script>`;
   return replaceTag(h, /<link rel="stylesheet"/, s + '\n<link rel="stylesheet"');
 }
 
@@ -129,8 +130,7 @@ return {card,pdpTop,pdpTabs,shopTip,varva}`)();
    Bilden skrivs av ett litet skript, så att ljust läge får dagsljusbilden och bara en av dem hämtas */
 function prodShell(h, p) {
   const alt = attr(p.name), one = p.day === false;
-  const pic = `<script>(function(s){var l=${one ? "false" : 'document.documentElement.dataset.skin==="light"'};s.parentNode.innerHTML='<img src="assets/'+(l?"d-":"p-")+'${p.img}-1200.webp" alt="'+s.dataset.alt+'" fetchpriority="high">'})(document.currentScript)</script>`
-    .replace("<script>", `<script data-alt="${alt}">`);
+  const pic = `<script data-alt="${alt}" data-img="${attr(p.img)}"${one ? " data-en" : ""}>(function(s){var l=!("en" in s.dataset)&&document.documentElement.dataset.skin==="light",i=new Image;i.fetchPriority="high";i.alt=s.dataset.alt;i.src="assets/"+(l?"d-":"p-")+s.dataset.img+"-1200.webp";s.parentNode.replaceChild(i,s)})(document.currentScript)</script>`;
   const body = `<div class="pdp"><div class="gal">${pdpTabs()}<div class="mstage" id="mstage">${pic}<noscript><img src="assets/p-${p.img}-1200.webp" alt="${alt}"></noscript></div><div class="thumbs${B.lanserad && !(p.gallery || []).length ? " en" : ""}"><button tabindex="-1" aria-hidden="true"></button></div></div><div class="body pdp-forst">${pdpTop(p)}</div></div>`;
   h = replaceTag(h, /<div class="modal" id="modal" aria-hidden="true" inert>/, '<div class="modal open forst" id="modal" data-kind="product" aria-hidden="false">');
   h = replaceTag(h, /<div id="mbody"><\/div>/, () => `<div id="mbody">${body}</div>`);
@@ -147,7 +147,7 @@ function shopCards(h, list, chip) {
   /* Den som har en egen smak, sparade filter eller en sökning i adressen får sin egen ordning av skriptet i stället.
      Ljust läge får dagsljusbilderna */
   const one = S.filter(p => p.day === false).map(p => p.id);
-  const own = `<script>(function(){try{var d=document,g=d.getElementById("products"),s=JSON.parse(localStorage.getItem("skal-glasskap-v1")||"{}"),f=sessionStorage.getItem("skal-filter")||"";if(s.profile||s.finder||(s.favs||[]).length||(s.owned||[]).length||location.search.length>1${chip ? "" : '||f.indexOf(\'["\')>0'})g.textContent="";else if(d.documentElement.dataset.skin==="light")g.querySelectorAll("img[data-pimg]").forEach(function(i){if(${JSON.stringify(one)}.indexOf(i.dataset.pimg)<0)i.src=i.getAttribute("src").replace("assets/p-","assets/d-")})}catch(e){}})()</script>`;
+  const own = `<script data-en="${attr(JSON.stringify(one))}"${chip ? " data-kat" : ""}>(function(){try{var d=document,c=d.currentScript.dataset,g=d.getElementById("products"),s=JSON.parse(localStorage.getItem("skal-glasskap-v1")||"{}"),f=sessionStorage.getItem("skal-filter")||"";if(s.profile||s.finder||(s.favs||[]).length||(s.owned||[]).length||location.search.length>1||!("kat" in c)&&f.indexOf('["')>0)g.textContent="";else if(d.documentElement.dataset.skin==="light")g.querySelectorAll("img[data-pimg]").forEach(function(i){if(JSON.parse(c.en).indexOf(i.dataset.pimg)<0)i.src=i.getAttribute("src").replace("assets/p-","assets/d-")})}catch(e){}})()</script>`;
   h = replaceTag(h, /<div class="products" id="products"><\/div>/, () => `<div class="products" id="products">${html}</div>${own}`);
   h = replaceTag(h, /<span id="count"><\/span>/, `<span id="count">${list.length}${list.length === 1 ? " produkt" : " produkter"}</span>`);
   if (chip) h = replaceTag(h, /(id="fToggle"[^>]*>)Filter</, "$1Filter (1)<");

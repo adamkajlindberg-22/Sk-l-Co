@@ -70,3 +70,4 @@ await import("./ar.mjs");
 await import("./pages.mjs");
 await import("./mejl.mjs");
 await import("./shopify-csv.mjs");
+await import("./vard.mjs");
