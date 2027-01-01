@@ -3316,3 +3316,10 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .page-head .lead{text-wrap:balance}
 #forDigLead{margin-top:14px}
 #forDigLead:empty{display:none}
+.shot-cap{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;width:fit-content;max-width:calc(100% - 28px);padding:8px 12px;border-radius:var(--r1);background:rgba(20,17,16,.82);color:#eee5d6;font-size:13px;line-height:1.4;pointer-events:none}
+.shot-cap b{font-weight:500}
+.mstage:has(>.shot-cap) .zhint{display:none}
+.a-vad .radio b>small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.co-row small{display:block}
+/* Små mobiler: köpknappen får luft runt texten */
+@media (min-width:341px) and (max-width:379px){.pdp .buy{gap:8px}.pdp .buy .pq button{width:34px}.pdp .buy [data-fav]{width:44px;height:44px}.pdp .buy .btn{font-size:15px}}

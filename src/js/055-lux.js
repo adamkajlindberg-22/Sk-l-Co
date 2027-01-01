@@ -61,16 +61,18 @@ const LB=(()=>{
   const paint=a=>{im.classList.toggle("anim",!!a);im.style.transform=`translate(${x-bw*s/2}px,${y-bh*s/2}px) scale(${s})`;el.classList.toggle("zoomed",s>1.01)};
   const zoomAt=(ns,cx,cy,a)=>{const r=stage.getBoundingClientRect(),px=cx-r.left-r.width/2,py=cy-r.top-r.height/2;ns=Math.min(MAX,Math.max(1,ns));x=px-(px-x)*(ns/s);y=py-(py-y)*(ns/s);s=ns;if(s===1){x=0;y=0}clamp();paint(a)};
   const mid=()=>{const r=stage.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+  let rub="";
   const show=k=>{
     i=(k+list.length)%list.length;const g=list[i];s=1;x=0;y=0;im.alt=g.alt||"";im.style.opacity=0;im.classList.remove("ok");
     const done=()=>{fit();paint(false);im.style.opacity="";im.classList.add("ok")};
     im.onload=done;im.onerror=()=>{im.onerror=null;if(g.low)im.src=g.low}; /* saknas den stora filen räcker produktsidans bild */
     im.src=g.src;if(im.complete&&im.naturalWidth)done();
+    title.textContent=g.namn||rub;
     count.textContent=list.length>1?`${i+1} / ${list.length}`:"";
     $$("button",foot).forEach((b,n)=>b.setAttribute("aria-current",String(n===i)));
   };
   const open=(items,start,name)=>{
-    list=items;back=document.activeElement;title.textContent=name||"";
+    list=items;back=document.activeElement;rub=name||"";
     foot.innerHTML=list.length>1?list.map((g,n)=>`<button type="button" aria-label="Bild ${n+1}: ${esc(g.alt||"")}"><img src="${g.thumb||g.src}" alt=""></button>`).join(""):"";
     foot.hidden=list.length<2;$$(".lb-nav",el).forEach(b=>b.hidden=list.length<2);
     el.inert=false;el.classList.add("open");document.documentElement.classList.add("lb-on");
@@ -126,7 +128,7 @@ const LB=(()=>{
 function productShots(p){return [
   {src:imgBig(p),low:img(p),thumb:img(p,true),alt:p.name},
   ...(p.gallery||[]).map((u,i)=>({src:u,thumb:u,alt:p.name+", bild "+(i+2)})),
-  ...(LIVE?[]:[{src:"assets/s-ask-2200.webp",thumb:"assets/s-ask-800.webp",alt:"Så packas det"}])]}
+  ...(LIVE?[]:[{src:"assets/s-ask-2200.webp",thumb:"assets/s-ask-800.webp",alt:"Så packas det",namn:"Så packas det"}])]}
 function shotIndex(){return pState.shot}
 function luxStage(){
   const st=$("#mstage"),p=byId[pState.id];if(!st||!p||pState.tab!=="foto")return;

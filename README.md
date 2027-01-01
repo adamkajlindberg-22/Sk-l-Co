@@ -22,7 +22,7 @@ Visningsversion av en webbutik för glas, koppar och karaffer. Rätt glas för v
 
 ```bash
 npm install
-pip install playwright pillow && playwright install chromium
+pip install playwright pillow openpyxl && playwright install chromium
 npm run dev       # öppna http://localhost:8765
 npm run test:all  # bygg och kör alla tester
 ```

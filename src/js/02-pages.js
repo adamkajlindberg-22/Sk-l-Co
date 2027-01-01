@@ -122,7 +122,9 @@ addEventListener("click",e=>{
   }
   const k=keyOf(a.href);if(!k)return;
   if(k==="handla"&&!a.dataset.go&&!a.closest("#facets"))FACETS.forEach(x=>F[x[0]].clear());
-  e.preventDefault();goto(k);
+  e.preventDefault();const vy=curView;goto(k);
+  /* En länk till sidan man redan är på (Vinglas i sidfoten på Handla, logotypen på startsidan) börjar uppifrån. Annars ser det ut som att inget händer */
+  if(curView===vy&&!k.startsWith("p-")&&!a.dataset.lj&&scrollY>0)window.scrollTo({top:0,behavior:reduce||vy!=="hem"?"instant":"smooth"});
 });
 
 // Kategorisidor med egen adress: handla/vinglas/. Samma lista finns i scripts/pages.mjs via CATPAGE.
@@ -249,7 +251,7 @@ $("#miniCats").innerHTML=`<span class="mono">Eller välj efter</span>`+[["egensk
 $("#collections").innerHTML=COLL.filter(c=>hasGo(c[3])).map((c,i)=>`<a class="coll rv d${i%3}" href="${shopHref(c[3])}" data-go="${c[3]}"><img src="${c[2]}" srcset="${c[2].replace("-800","-560")} 560w, ${c[2]} 800w" sizes="(max-width:640px) 62vw, 30vw" alt="" loading="lazy"><span class="t"><span class="mono">${c[1]}</span><b>${c[0]}</b></span></a>`).join("");
 /* Valda filter ligger kvar när sidan laddas om. En ensam kategori står i adressen i stället */
 const keepF=()=>{try{sessionStorage.setItem("skal-filter",JSON.stringify(Object.fromEntries(FACETS.map(f=>[f[0],[...F[f[0]]]]))))}catch(e){}};
-function loadF(){try{const nav=performance.getEntriesByType("navigation")[0];if(!nav||!/reload|back_forward/.test(nav.type)||keyOf(location.href)!=="handla")return;
+function loadF(){try{const nav=performance.getEntriesByType("navigation")[0];if(!nav||!/reload|back_forward/.test(nav.type)||!/^(handla$|p-)/.test(keyOf(location.href)||""))return; /* också på ett glas som öppnats ur butiken */
   const o=JSON.parse(sessionStorage.getItem("skal-filter")||"{}");FACETS.forEach(([k,,opts])=>(Array.isArray(o[k])?o[k]:[]).forEach(v=>{if(!opts.length||opts.some(x=>x[0]===v))F[k].add(String(v))}));if(shopOne())FACETS.forEach(x=>F[x[0]].clear())}catch(e){}}
 dataOpts();loadF();
 const SORTS=["rek","pop","new","low","per","high"];

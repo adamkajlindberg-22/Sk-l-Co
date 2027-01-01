@@ -80,6 +80,7 @@ function gkLanding(){
   </section>`;
 }
 /* Ett köp som ett kvitto: varje glas med antal och pris, frakt och summa. Köp från före version 50 saknar pris per rad */
+const PAYN={kort:"Kort, Apple Pay eller Google Pay",swish:"Swish",klarna:"Klarna, betala senare"};
 const DELN={ombud:"Hämta hos ombud",skap:"Paketskåp",hem:"Hemleverans kväll"};
 /* Knappen för att ångra finns kvar så länge kunden kan ha rätt till det: tiden räknas från den dag glasen kom fram */
 const ANGERD=LIVE?Math.max(14,OPPET)+21:60;
@@ -91,9 +92,9 @@ function watchNews(w){const L=watchP(w),s=isObj(w.snap)?w.snap:w.id?{...watchSna
 const lineName=l=>l.id==="provlada"?"Provlåda":byId[l.id]?esc(byId[l.id].name):l.n?esc(qn(l.n)):"Ett glas som har utgått";
 function orderCard(o,nytt){const no=/^SK/.test(o.id);
   return `<article class="ord"><header><div><h3>${no?`<span data-notr>Order ${esc(o.id)}</span>`:esc(o.id)}</h3><small>${fmtDay(o.ts)}</small></div>${o.withdrawn?`<small>Ångrat ${fmtDay(o.withdrawn)}</small>`:!nytt&&Date.now()-o.ts<ANGERD*864e5?`<button class="small-btn" data-anger="${esc(o.id)}">${o.lines.some(l=>l.bk)?"Ångra mer":"Ångra köpet"}</button>`:""}</header>
-    ${o.lines.map(l=>`<div class="co-row"><span><span>${l.q||1} × </span><span>${lineName(l)}</span>${l.grav?`<small>gravyr: ”${esc(qn(l.grav))}”</small>`:""}${l.wrap?"<small>presentinslagning</small>":""}${l.bk&&!o.withdrawn?`<small>${l.bk>=(l.q||1)?"ångrat":`${l.bk} st ångrat`}</small>`:""}</span>${l.kr?`<span>${kr(l.kr*(l.q||1))}</span>`:""}</div>`).join("")}
+    ${o.lines.map(l=>`<div class="co-row"><span><span>${l.q||1} × </span><span>${lineName(l)}</span>${l.pk>1?`<small>${l.pk}-pack</small>`:""}${l.grav?`<small>gravyr: ”${esc(qn(l.grav))}”</small>`:""}${l.wrap?"<small>presentinslagning</small>":""}${l.bk&&!o.withdrawn?`<small>${l.bk>=(l.q||1)?"ångrat":`${l.bk} st ångrat`}</small>`:""}</span>${l.kr?`<span>${kr(l.kr*(l.q||1))}</span>`:""}</div>`).join("")}
     ${o.shop?"":`<div class="co-row"><span>${DELN[o.del]||"Frakt"}</span><span>${o.ship?kr(o.ship):"Fri frakt"}</span></div>`}
-    <div class="co-row co-sum"><b>Totalt</b><b>${kr(o.total)}</b></div>${o.shop?`<p class="note">Frakt och ordernummer står i orderbekräftelsen.</p>`:""}</article>`}
+    <div class="co-row co-sum"><b>Totalt</b><b>${kr(o.total)}</b></div>${(s=>s?`<div class="co-row"><span>Pris för det du har ångrat</span><span>${kr(s)}</span></div>`:"")(o.withdrawn?0:o.lines.reduce((a,l)=>a+(l.kr||0)*(l.bk||0),0))}${PAYN[o.pay]?`<p class="note"><span>Betalsätt:</span> <span>${PAYN[o.pay]}</span></p>`:""}${o.shop?`<p class="note">Frakt och ordernummer står i orderbekräftelsen.</p>`:""}</article>`}
 function renderGlasskap(){
   const el=$("#gk");if(!el)return;
   el.classList.toggle("gk-gate",gkGate());

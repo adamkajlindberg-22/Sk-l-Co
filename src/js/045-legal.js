@@ -55,6 +55,8 @@ document.addEventListener("click",e=>{
 /* ---------- Ångerfunktion ---------- */
 /* Det som är kvar av en rad när en del redan är ångrad (bk) */
 const kvarAv=l=>Math.max(0,(l.q||1)-(l.bk||0));
+/* Vad som skiljer en rad från en annan med samma glas: förpackningen, gravyren och inslagningen */
+const radTill=l=>[l.pk>1?`${l.pk}-pack`:"",l.grav?`${inLang("gravyr")}: ”${l.grav}”`:"",l.wrap?inLang("presentinslagning"):""].filter(Boolean).join(", ");
 /* En ångrad del tar med sig glasen ur Mitt glasskåp och poängen som köpet gav. rader är [rad, antal] */
 function angraRader(o,rader,ts){
   rader.forEach(([l,n])=>{const p=byId[l.id],i=p?S.owned.findIndex(x=>x.id===p.id):-1;l.bk=(l.bk||0)+n;if(i<0)return;
@@ -65,7 +67,8 @@ function angraRader(o,rader,ts){
   save();
 }
 function openAnger(orderId){
-  const open=S.orders.filter(o=>!o.withdrawn&&Date.now()-o.ts<Math.max(60,OPPET+14)*864e5),byO=id=>open.find(o=>o.id===id);
+  /* Läs alltid köpet ur S när det behövs. En annan flik eller molnet kan ha bytt ut S medan rutan var öppen */
+  const openNu=()=>S.orders.filter(o=>!o.withdrawn&&Date.now()-o.ts<Math.max(60,OPPET+14)*864e5),open=openNu(),byO=id=>openNu().find(o=>o.id===id);
   openModal(`<div class="co"><span class="mono">Ångerrätt</span><h2 style="margin:8px 0 10px">Ångra ett köp.</h2><p class="lead" style="font-size:17px">Du har 14 dagars ångerrätt enligt lag. [[v:60 dagars öppet köp är ett exempel i visningsversionen. |[[oppet:Hos oss har du {{oppetdagar}} dagars öppet köp. |]]]]Fyll i uppgifterna, så får du ett kvitto direkt.</p>
   <form id="angerForm" novalidate style="display:grid;gap:10px;margin-top:16px;max-width:520px">
     <label class="note" style="margin:0" for="aName">Ditt namn</label><input class="field" id="aName" autocomplete="name" maxlength="80" required>
@@ -83,19 +86,28 @@ function openAnger(orderId){
     $("#aOrderTxt",mb).hidden=!!o&&!o.shop;$("#aNr",mb).hidden=!(o&&o.shop);
     $("#aVad",mb).innerHTML=!o?`<div class="f-w"><label for="aVaror">Vilka glas gäller det? Lämna tomt om du ångrar hela köpet.</label><input class="field" id="aVaror" maxlength="300"></div>`
       :L.length===1&&kvarAv(L[0])===1?"":`<fieldset class="a-vad"><legend class="note">Vad vill du ångra?</legend>${L.map((l,i)=>{const k=kvarAv(l);
-        return `<label class="radio"><input type="checkbox" name="aRad" value="${i}" checked><b><span>${lineName(l)}</span>${l.pk>1?` <span data-notr>${l.pk}-pack</span>`:""}</b>${k>1?`<select class="field" data-aq aria-label="Antal att ångra">${Array.from({length:k},(_,j)=>`<option value="${k-j}">${k-j} st</option>`).join("")}</select>`:""}</label>`}).join("")}</fieldset>`};
+        return `<label class="radio"><input type="checkbox" name="aRad" value="${i}"${l.grav?"":" checked"}><b><span>${lineName(l)}</span>${radTill(l)?`<small data-notr>${esc(radTill(l))}</small>`:""}${l.kr?`<small data-notr>${inLang(kr(l.kr))}</small>`:""}</b>${k>1?`<select class="field" data-aq aria-label="Antal att ångra">${Array.from({length:k},(_,j)=>`<option value="${k-j}">${k-j} st</option>`).join("")}</select>`:""}</label>`}).join("")}</fieldset>`;
+    if(L.some(l=>l.grav))$("#aVad",mb).insertAdjacentHTML("beforeend",`<p class="note" style="margin:0">Ett glas med gravyr görs efter din beställning. Sådana varor omfattas normalt inte av ångerrätten. Är det något fel på glaset kan du alltid reklamera.</p>`)};
   const valda=o=>{const L=o.lines.filter(kvarAv),B=$$("[name=aRad]",mb);return B.length?B.filter(x=>x.checked).map(x=>[L[+x.value],+($("[data-aq]",x.closest("label"))?.value||1)]):L.map(l=>[l,kvarAv(l)])};
   vad();
   $("#aOrder",mb)?.addEventListener("change",()=>{fieldErrs([["aOrderTxt",true]]);vad()});
   $("#angerForm",mb).addEventListener("submit",e=>{e.preventDefault();
-    const o=val(),name=$("#aName",mb).value.trim(),onr=$("#aOrderTxt",mb).value.trim(),oid=o&&!(o.shop&&onr)?o.id:onr,mail=$("#aMail",mb).value.trim(),rader=o?valda(o):[];
+    let o=val();const name=$("#aName",mb).value.trim(),onr=$("#aOrderTxt",mb).value.trim();
+    /* Ett eget ordernummer som skrivs för hand är samma köp som i listan */
+    if(!o&&onr){const nr=onr.replace(/[\s#]/g,"").toLowerCase(),m=openNu().find(x=>x.id.toLowerCase()===nr);
+      if(!m&&S.orders.some(x=>x.withdrawn&&x.id.toLowerCase()===nr)){toast("Köpet är redan ångrat.");return}
+      if(m&&$("#aOrder",mb)){$("#aOrder",mb).value=m.id;vad();o=val();if($("[name=aRad]",mb)){toast("Vi hittade köpet. Välj vad du vill ångra.");$("[name=aRad]",mb).focus();return}}}
+    const oid=o&&!(o.shop&&onr)?o.id:onr,mail=$("#aMail",mb).value.trim(),rader=o?valda(o):[];
     if(!fieldErrs([["aName",!!name,"Skriv ditt namn."],["aOrderTxt",!!oid,"Skriv ordernumret. Det står i orderbekräftelsen."],["aMail",mailOk(mail),"Skriv en giltig e-postadress."]]))return;
     if(o&&!rader.length){toast("Välj minst ett glas att ångra");$("[name=aRad]",mb).focus();return}
     const hela=o?o.lines.every(l=>!l.bk)&&rader.length===o.lines.length&&rader.every(([l,n])=>n===l.q):!$("#aVaror",mb).value.trim();
-    const lista=rader.map(([l,n])=>`${n} × ${byId[l.id]?.name||l.n||inLang("Ett glas som har utgått")}${l.pk>1?` (${l.pk}-pack)`:""}`),varor=[hela?inLang("Hela köpet"):"",o?lista.join(", "):$("#aVaror",mb).value.trim()].filter(Boolean).join(": ");
+    const lista=rader.map(([l,n])=>`${n} × ${byId[l.id]?.name||l.n||inLang("Ett glas som har utgått")}${radTill(l)?` (${radTill(l)})`:""}`),varor=[hela?inLang("Hela köpet"):"",o?lista.join(", "):$("#aVaror",mb).value.trim()].filter(Boolean).join(": "),pris=rader.reduce((s,[l,n])=>s+(l.kr||0)*n,0),nyckel=o?rader.map(([l,n])=>[o.lines.indexOf(l),n]):[];
     $("#mbody").innerHTML=`<div class="co"><span class="mono">Bekräfta</span><h2 style="margin:8px 0 12px">Vill du ångra köpet ${esc(qn(oid))}?</h2><p class="a-lista" data-notr>${esc(varor)}</p><p class="lead" style="font-size:17px">${esc(qn(name))}, när du bekräftar har du frånträtt avtalet. Du får sedan instruktioner för returen.</p><div class="pdp-actions" style="margin-top:18px"><button class="btn btn-ink" id="aYes">Bekräfta ånger</button><button class="btn btn-ghost" data-mclose>Avbryt</button></div></div>`;
     $("#aYes").addEventListener("click",async e=>{
       const at=new Date(),b=e.currentTarget;let nr="",mejlat=true;
+      /* Köpet och raderna hämtas på nytt, före och efter att ångern skickats */
+      const nu=()=>{const x=o&&S.orders.find(y=>y.id===o.id&&y.ts===o.ts);return x?[x,nyckel.map(([i,n])=>[x.lines[i],Math.min(n,x.lines[i]?kvarAv(x.lines[i]):0)]).filter(r=>r[1]>0)]:[null,[]]};
+      if(o&&nu()[0]&&!nu()[1].length){toast("Köpet är redan ångrat.");closeModal();return}
       if(ANGER_URL){
         /* Säg aldrig att ångern är mottagen förrän den är det */
         b.disabled=true;b.textContent="Skickar";
@@ -103,14 +115,14 @@ function openAnger(orderId){
         if(!j){b.disabled=false;b.textContent="Bekräfta ånger";toast("Ångern kunde inte skickas. Försök igen eller mejla oss, så gäller den från i dag.");return}
         nr=String(j.nr||"").slice(0,20);if(j.mejl===false)mejlat=false;
       }
-      if(o)angraRader(o,rader,at.getTime());
+      const [ox,rx]=nu();if(ox)angraRader(ox,rx,at.getTime());
       track("refund_request",{transaction_id:oid});
       if(!b.isConnected)return;
       const stamp=at.toLocaleString(isEn()?"en-GB":"sv-SE",{dateStyle:"long",timeStyle:"short"});
-      const receipt=[["Bekräftelse på ånger"],["",FNAMN],[],["Namn",name],["Order",oid],["Gäller",varor],...nr?[["Ärende",nr]]:[],["Ångern mottogs",stamp],[],["Skicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka."],...ANGER_URL?[]:[[],["Visningsversion. Inget köp har gjorts."]]]
+      const receipt=[["Bekräftelse på ånger"],["",FNAMN],[],["Namn",name],["Order",oid],["Gäller",varor],...pris?[["Pris för det du ångrar",inLang(kr(pris))]]:[],...nr?[["Ärende",nr]]:[],["Ångern mottogs",stamp],[],["Skicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka."],...ANGER_URL?[]:[[],["Visningsversion. Inget köp har gjorts."]]]
         .map(r=>r.length>1?(r[0]?inLang(r[0])+": ":"")+r[1]:inLang(r[0]||"")).join("\n");
       let link="";try{link=URL.createObjectURL(new Blob([receipt],{type:"text/plain;charset=utf-8"}))}catch(err){}
-      $("#mbody").innerHTML=`<div class="co"><span class="mono">Kvitto</span><h2 style="margin:8px 0 12px">Ångern är mottagen.</h2><p class="lead" style="font-size:17px">Vi tog emot din ånger för order ${esc(qn(oid))} den ${esc(qn(stamp))}.</p><p class="a-lista" data-notr>${esc(varor)}</p>${nr?`<p class="note"><span>Ärende</span> <b data-notr>${esc(nr)}</b></p>`:""}<p style="color:var(--ink2);margin-top:10px">Skicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka.</p>
+      $("#mbody").innerHTML=`<div class="co"><span class="mono">Kvitto</span><h2 style="margin:8px 0 12px">Ångern är mottagen.</h2><p class="lead" style="font-size:17px">Vi tog emot din ånger för order ${esc(qn(oid))} den ${esc(qn(stamp))}.</p><p class="a-lista" data-notr>${esc(varor)}</p>${pris?`<p class="note"><span>Pris för det du ångrar</span> <b>${kr(pris)}</b></p>`:""}${nr?`<p class="note"><span>Ärende</span> <b data-notr>${esc(nr)}</b></p>`:""}<p style="color:var(--ink2);margin-top:10px">Skicka tillbaka varan inom 14 dagar. Vi betalar tillbaka inom 14 dagar från i dag, men vi får vänta tills varan kommit tillbaka.</p>
       <p class="note">${mejlat?`Bekräftelsen skickas till ${esc(qn(mail))}.${ANGER_URL?"":" Visningsversion: inget e-postmeddelande skickas."}`:"Mejlet med bekräftelsen gick inte iväg. Spara kvittot som fil nedan."}</p>
       <div class="pdp-actions" style="margin-top:16px">${link?`<a class="btn ${mejlat?"btn-ghost":"btn-ink"}" href="${link}" download="angerkvitto-${esc(oid.replace(/[^\w-]+/g,"-"))}.txt">Ladda ner kvittot</a>`:""}<button class="btn btn-ghost" data-mclose>Stäng</button></div></div>`;
     });
