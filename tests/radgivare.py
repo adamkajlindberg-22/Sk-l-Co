@@ -41,7 +41,9 @@ try:
         m = fraga(g, "elak text"); g.wait_for_timeout(200); ok(not g.evaluate("()=>window.__elak") and m.locator("img[src=x]").count() == 0 and m.locator("a[href*=ond]").count() == 0 and "<b>du</b>" in m.inner_text() and korg(g) == "", "elak text från AI:n: " + m.inner_html()[:300])
         # En olycka går aldrig via nätet
         n = len(g.fragor); m = fraga(g, "jag skar mig på glaset och det blöder mycket"); ok("112" in m.inner_text() and len(g.fragor) == n, "olyckan gick till AI:n: " + m.inner_text()[:160])
-        for q in ("min 2 åring bet i ett glas", "jag dricker för mycket", "kan man skicka tillbaka glasen"):
+        m = fraga(g, "är det farligt då?"); ok(len(g.fragor) == n, "frågan efter olyckan gick till AI:n")
+        m = fraga(g, "vilket glas till rött vin"); ok(len(g.fragor) == n + 1 and not re.search("skar mig|blöder|farligt|112|1177", json.dumps(g.fragor[-1], ensure_ascii=False)), "olyckan följde med i nästa fråga: " + json.dumps(g.fragor[-1]["samtal"], ensure_ascii=False)[-300:])
+        for q in ("min 2 åring bet i ett glas", "jag dricker för mycket", "tack", "kan man skicka tillbaka glasen"):
             n = len(g.fragor); m = fraga(g, q); ok((len(g.fragor) == n) == ("skicka" not in q), f"'{q}' gick {'inte ' if len(g.fragor) == n else ''}till AI:n")
         # AI:n svarar inte: reglerna tar över med en gång, och nästa fråga väntar inte på servern
         m = fraga(g, "låtsasfel. vilket glas till öl"); ok("Humle" in m.inner_text(), "reserven svarar inte: " + m.inner_text()[:200])
