@@ -34,7 +34,7 @@ function tKey(s){
   k=k.replace(DAY_RE,x=>{v.d=x;return "{d0}"}).replace(MONTH_RE,x=>{v.m=x;return "{m0}"});
   return [k,v];
 }
-const tFill=(t,v)=>t.replace(/\{([npqdm])(\d+)\}/g,(_,c,i)=>c==="n"?enNum(v.n[+i]||""):c==="p"?(v.p[+i]||""):c==="q"?(v.q[+i]||""):c==="d"?(DAYS[v.d]||v.d||""):(MONTHS[v.m]||v.m||"")).replace(/(^|\s)1 (pc|guest|drink|bottle)s\b/g,"$11 $2").replace(/(^|\s)1 glasses\b/g,"$11 glass");
+const tFill=(t,v)=>t.replace(/\{([npqdm])(\d+)\}/g,(_,c,i)=>c==="n"?enNum(v.n[+i]||""):c==="p"?(v.p[+i]||""):c==="q"?(v.q[+i]||""):c==="d"?(DAYS[v.d]||v.d||""):(MONTHS[v.m]||v.m||"")).replace(/(^|\s)1 (pc|guest|drink|bottle|card)s\b/g,"$11 $2").replace(/(^|\s)1 dashes\b/g,"$11 dash").replace(/(^|\s)1 glasses\b/g,"$11 glass");
 function tOne(s){
   let [k,v]=tKey(s),hit=I18N.full[k]||I18N.parts[k];
   // Serien märks före siffrorna: "Vinova 11" är ett namn, inte ett antal

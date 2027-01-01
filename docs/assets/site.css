@@ -3112,7 +3112,7 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .kp .km-r span{font-size:calc(5.6mm*var(--k,1))}
 .kp .km .ko-g{height:calc(17mm*var(--k,1));max-width:30mm}
 @media (max-width:1080px){.kort{grid-template-columns:1fr;gap:28px;margin-top:44px;padding-top:32px}.ko-p{position:static;--u:clamp(2.4px,.42vw,3.4px)}}
-@media (max-width:640px){.ko-p{flex-direction:column;align-items:center;gap:30px;padding:32px 16px;--u:clamp(2.6px,.78vw,3px)}.ko-ut .btn{width:100%}.ko-kort .kc:nth-of-type(n+3){display:none}}
+@media (max-width:640px){.ko-p{flex-direction:column;align-items:center;gap:30px;padding:32px 16px;--u:clamp(2.6px,.78vw,3px)}.ko-ut .btn{width:100%}}
 @media print{
   body.skriv-kort>*:not(#kortUt){display:none!important}
   body.skriv-kort{margin:0!important;padding:0!important}

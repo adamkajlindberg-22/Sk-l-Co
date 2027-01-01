@@ -226,6 +226,8 @@ function talk(raw){
   CH.putNy=CH.put&&CH.put!==put0;
   if(CH.tema===tema&&!CH.behall)CH.tema=/Ångra avtalet här/.test(h)?"anger":null;
   CH.disk=/Tillverkaren rekommenderar handdisk/.test(h)&&CH.focus?CH.focus:null;
+  /* "Hur gör jag placeringskort?" ska inte få svaret "Ja." */
+  if(/^(?:och |men )?(?:hur|var|vad|när|vilk|how|where|what|when|which)(?![a-zåäö])/i.test(raw.trim()))h=h.replace(/^<p>Ja\. (?=[A-ZÅÄÖ])/,"<p>");
   return h}
 /* Förslagen under samtalet följer det som nyss sades. Namnen översätts inte */
 function chips(){const L=CH.ids.map(i=>byId[i]).filter(Boolean),el=$("#sugg");
