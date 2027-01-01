@@ -64,6 +64,7 @@ Låt en jurist läsa det här med de riktiga uppgifterna ifyllda:
 - [ ] Villkoren, integriteten och ångern (`villkor/`).
 - [ ] Att ett graverat glas inte har ångerrätt.
 - [ ] Sidorna om drinkar. De får inte läsas som reklam för alkohol.
+- [ ] Slår ni på riktig AI i chatten: raden om det under integritet, och avtalen med Anthropic och Cloudflare om personuppgifter.
 
 ## 9. Prova på riktigt
 

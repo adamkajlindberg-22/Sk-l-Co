@@ -52,7 +52,7 @@ Butiken:
 - Leveranstid: ${VARDEN.levfran} till ${VARDEN.levtill} vardagar beroende på glaset. Datumen i läget är räknade med helgdagar.
 - Ångerrätt: 14 dagar enligt lag, hela köpet eller en del av det, med knappen Ångra avtalet här i sidfoten eller vid köpet i Mitt glasskåp.${L.oppetKopDagar > 14 ? ` Öppet köp: ${L.oppetKopDagar} dagar.` : ""}${L.returavgift !== null && L.returavgift !== undefined ? ` Returen kostar ${kr(L.returavgift)}.` : FLAGGA.v ? " Returen kostar 59 kr och är fri om ordern var över 799 kr. Det är ett exempel." : ""}
 - Kommer ett glas trasigt: kunden har rätt att reklamera. Be om en bild och ordernumret till ${FLAGGA.v ? "butiken" : B.foretag.epost}.${L.krossgaranti ? " Krossgaranti ingår." : " Lova ingen ersättning för glas som går sönder hemma."}
-- Betalning: ${VARDEN.betal.replace(/<[^>]+>/g, "")}. Tillval: ${[B.tillval.gravyr ? "gravyr " + kr(B.tillval.gravyr) + " per paket, och ett graverat glas omfattas normalt inte av ångerrätten" : "", B.tillval.inslagning ? "presentinslagning med kort " + kr(B.tillval.inslagning) + " per paket" : ""].filter(Boolean).join(". ") || "inga"}. Tillval väljs på glasets sida.
+- Betalning: ${VARDEN.betal.replace(/<[^>]+>/g, "")}. Tillval: ${[B.tillval.gravyr ? "gravyr " + kr(B.tillval.gravyr) + " per paket" : "", B.tillval.inslagning ? "presentinslagning med kort " + kr(B.tillval.inslagning) + " per paket" : ""].filter(Boolean).join(" och ") || "inga"}. Tillval väljs på glasets sida.${B.tillval.gravyr ? " Ett graverat glas omfattas normalt inte av ångerrätten." : ""}
 - Vi säljer bara glas, koppar och karaffer. Ingen alkohol, inga shakers, tallrikar eller bestick. Presentkort och rabattkoder finns inte.
 
 Sidor du kan skicka kunden till med sida:
