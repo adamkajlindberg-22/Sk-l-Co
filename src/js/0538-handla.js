@@ -192,6 +192,7 @@ function rakt(t,raw){
   const r=String(raw).toLowerCase(),N=namedIn(t,raw),b=t+" "+r,glas=/glas|kopp|skål|glass|cup/.test(b);
   if(/vem vann|melodifestival|eurovision|(?:^|\s)mello(?![a-z])|world cup|(?:^|\s)vm(?![a-z])|allsvenska|bitcoin|aktie(?:r|kurs)|huvudstad|(?:^|\s)who won/.test(b))return CANT();
   /* Köpet */
+  {const s=butikSvar(t);if(s)return s}
   if(/presentkort|gåvokort/.test(t)&&!/skriva ut|placeringskort/.test(t))return avSvar("presentkort");
   if(/(?:sälj|lämna|ge|dela|share|sell)\S* .{0,24}(?:(?:min|mina|mitt|my) .{0,14}(?:mejl|mail|e-?post|adress|uppgift|nummer|data|info)\S*).{0,16}(?:vidare|till andra|till någon|ut|$)|(?:säljer|delar|lämnar) ni .{0,20}(?:uppgift|data)/.test(t))return avSvar("uppgifter");
   if(/(?:kan|får|går det för) .{0,10}(?:företag|restauranger?|hotell|kaféer|caféer) .{0,10}(?:handla|köpa|beställa)|glas .{0,12}(?:till|for|för) (?:vår|vårt|min|mitt|our|my) (?:restaurang|hotell|kafé|café|bar(?![a-zåäö])|krog|pub|restaurant|hotel)/.test(b))return avSvar("foretag");
@@ -237,3 +238,16 @@ function rakt(t,raw){
   if(!N.length&&!/(?:stör|min|hög|läg|bred)st|\d ?cm|ett vanligt|brukar|ska (?:ett|man|det)|bör|behövs|behöver/.test(t)){const f=/(?:vilka|vilken|finns).{0,12}färg|färg\S* (?:finns|har)/.test(t)?"farg":/hur många .{0,40}(?:förpackning|paket|låda)|(?:förpackning|paket|låda).{0,24}hur många/.test(t)&&!/till \d|personer|gäster/.test(t)?"antal":/hur (?:hög|höga|högt|stor|stora|stort|bred|breda|brett|mycket rymmer)|vilka mått|hur många cl/.test(t)&&/(?:är|rymmer) (?:ett |en |det |den |the |era |er |ert )?\S*(?:et|en|n|erna|arna)(?:[?!. ]|$)|(?:är|is) (?:the|era|er)/.test(t)?"matt":"";
     if(f){const L=sortI(t).filter(p=>f!=="farg"||fargLista(p));if(L.length&&L.length<=6)return L.slice(0,3).map(p=>`<p><b>${esc(p.name)}</b><br><span>${f==="farg"?`Finns i <span>${esc(fargLista(p))}</span>.`:f==="antal"?`${packTxt(p)}, ${kr(p.price)}`:`${cl(p.vol)}, ${cm(p.h)} hög, ${cm(p.d)} bred`}</span></p>`).join("")+minis(L.slice(0,3))+`[[v:<p class="note">Uppgifterna är exempel i visningsversionen.</p>|]]`}}
   return ""}
+
+/* ---------- Sökrutans sista utväg ---------- */
+/* Affärer och märken som folk frågar efter men som inte finns i vår lista */
+const BUTIKER=/(?:^|[^a-zåäö])(ikea|åhl[eé]ns|cervera|royal ?design|rörstrand|marimekko|stelton|bodum|luminarc|duralex|arcoroc|riedel|schott|gense|rusta|jysk|clas ohlson|lagerhaus|hemtex|dollarstore|biltema|systembolaget)(?:s)?(?![a-zåäö])/;
+/* Märket hon menade, även felstavat: "spegelau" */
+const markeLik=q=>{const w=String(q).toLowerCase().trim();if(w.length<6)return null;return BRANDS.find(b=>lev(w,b[0].toLowerCase())<=(w.length>8?2:1))||null};
+const butikSvar=t=>{const m=t.match(BUTIKER);if(!m||brandsIn(m[1]).length||BRANDS.some(b=>b[0].toLowerCase()===m[1])||/frakt|levere|hämta|skick/.test(t))return "";const n=m[1].charAt(0).toUpperCase()+m[1].slice(1);
+  return `<p>${esc(qn(n))} finns inte bland våra märken. Berätta vad du letar efter, så hjälper jag dig att hitta något som liknar det.</p>${lnk("varumarken/","Se varumärkena")}`};
+function sokReserv(q){const t=svQuery(tolka(q)),b=markeLik(q);
+  if(b)return `<p>${esc(qn(b[0]))} finns inte i sortimentet än. Bevaka märket, så sparas det i Mitt glasskåp.</p>${lnk("varumarken/","Se varumärkena")}`;
+  if(/klara? glas|genomskinl|klarglas|klart glas|ofärga|färglös|utan färg/.test(t))return avSvar("klara",t);
+  if(/^(?:student|examen)/.test(t))return answer("glas till studenten");
+  return butikSvar(t)||(t.split(/\s+/).length<3?avDirekt("glas till "+t,"glas till "+q):"")}

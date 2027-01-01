@@ -278,7 +278,7 @@ function siteHits(q,glas){
     W=t.split(/[^a-zåäöé]+/).filter(w=>w.length>3&&!GSTOP.test(w)&&!/glas(?:en|et)?$/.test(w)&&!SORTORD.some(s=>s[0].test(w))),
     arts=W.length?ART.map(a=>{const ti=a[2].toLowerCase(),ing=a[3].toLowerCase(),br=a[4].join(" ").toLowerCase();return [a,W.reduce((n,w)=>{const s=w.length>5?w.slice(0,-1):w;return n+(ti.includes(s)?4:ing.includes(s)?2:br.includes(s)?.5:0)},0)/W.length]}).filter(x=>x[1]>=(glas?2:1)).sort((a,b)=>b[1]-a[1]).slice(0,glas?2:3).map(x=>x[0]):[];
   /* Hittar vi varken glas eller hjälp svarar glassommelierens kunskapsbank */
-  const kb=!ask&&!namn&&!dn&&(!glas&&!pages.length||/^(?:hur|varför|vad är|ska man|kan man|när ska)(?![a-zåäö])|presentkort|gåvokort/.test(t))?kbAnswer(t,q+"?",false):"";
+  const kb=!ask&&!namn&&!dn&&(!glas&&!pages.length||/^(?:hur|varför|vad är|ska man|kan man|när ska)(?![a-zåäö])|presentkort|gåvokort/.test(t))?kbFirst(t)||kbAnswer(t,q+"?",false):"";
   const rows=(dn?[]:drk).map(d=>siteRow("drinkar/"+d.id+"/",esc(d.n),"Recept i Drinkboken")).concat(pages.map(x=>siteRow(x[2],x[0],x[1],x[4]))).concat(sets.map(s=>siteRow("set/",s.name,"Färdigt set"))).concat(arts.map(a=>siteRow("journal/"+a[5]+"/",esc(a[2]),"Guide i Glasjournalen")));
   if(!ask&&!kb&&!namn&&!dn&&!rows.length)return {};
   /* Ett svar på en fråga står överst, före glasen */

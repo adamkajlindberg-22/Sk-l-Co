@@ -75,6 +75,14 @@ ENF = [
  ("difference between the two wine glasses", ["62 cl", "42 cl"], []), ("what colours does the tumbler come in", ["Available in"], []), ("which one is better for martinis, Nora or the coupe", ["I would take Nora"], []), ("how many glasses in a box of the beer ones", ["4-pack"], ["It varies"]),
  ("how long does delivery take", ["working days"], []), ("can I pay with PayPal", ["No"], []), ("I need 6 white wine glasses", ["3 × 2-pack"], []), ("do you have plastic glasses", ["No"], []),
 ]
+# --- Sökrutan: (sökning, ska finnas, får inte finnas)
+SOK = [
+ ("rövinsglas", ["Kupa Bourgogne"], []), ("rövins glas", ["Kupa Bourgogne"], []), ("rodvinsglas", ["Kupa Bourgogne"], []), ("vit vins glas", ["Kupa Vitvin"], []), ("saftglas", ["Bölja Tumbler"], ["Snaps"]), ("mjölkglas", ["Bölja Tumbler"], []),
+ ("glas under 300 kr totalt", ["Max 300 kr per förpackning", "Svävar"], ["Bourgogne"]), ("glas under 300 kr", ["Max 300 kr per glas"], []), ("400-500 kr", ["Minst 400 kr per förpackning", "Glöd"], ["Inget matchar"]), ("100-120 kr", ["Minst 100 kr per glas", "Highball"], []), ("runt 400", ["Näsa"], ["Bourgogne"]),
+ ("vinglas till 4 under 1500 kr", ["Max 375 kr per glas"], []), ("present mamma 400", ["Max 400 kr per förpackning"], ["Bourgogne"]), ("present till mormor född 1940", ["Present"], ["1 940"]), ("likörglas", ["Näsa", "3 till 5 cl"], ["Kupa Vitvin"]), ("aperol", ["Spritz", "Recept"], []),
+ ("genomskinligt", ["klara, utan färg"], []), ("klarglas", ["klara, utan färg"], []), ("student", ["Pärla"], []), ("spegelau", ["Spiegelau", "finns inte"], []), ("ikea", ["finns inte bland våra märken"], []), ("rörstrand", ["finns inte bland våra märken"], []),
+ ("grönt glas till gin och tonic", ["Bölja Highball"], ["Tumbler"]), ("beer", ["Humle"], []), ("decanter", ["Karaff"], []), ("green", ["Bölja"], []), ("red", ["I färg har vi glas i"], ["Frederik"]), ("clear glasses", ["Humle"], ["Bölja"]), ("dishwasher safe", ["Tål diskmaskin"], []), ("cheap wine glasses", ["Kupa Vitvin"], []),
+]
 NY = "CH={ids:[],focus:null,keys:[],cnt:0,b:0,gift:false,seen:[],ask:null,dr:null,nyss:false,allt:false,pk:null,put:null,disk:null,bord:null,val:[],sup:0,rym:0,tomd:null};cart=[];saveCart();renderCart()"
 fel = []; antal = 0
 def kor(b, lang, samtal, fragor):
@@ -93,6 +101,10 @@ def kor(b, lang, samtal, fragor):
         k = g.evaluate("()=>__ev(\"cart.map(l=>l.id+':'+l.q+(l.wrap?'+ask':'')).join(',')\")")
         if k != korg: fel.append(f"{lang} samtalet '{S[0][0]}': varukorgen är {k!r}, skulle vara {korg!r}")
     for q, ja, nej in fragor: prov(q, True, ja, nej, "")
+    for q, ja, nej in (SOK if lang == "sv" else []):
+        antal += 1; g.evaluate("q=>__ev('sIn.value='+JSON.stringify(q)+';sFilters=parseQuery(sIn.value);renderSearch()')", q); a = g.evaluate("()=>{const r=document.getElementById('sRes');r.querySelectorAll('small,p,b,span').forEach(x=>x.append(' '));return r.textContent.replace(/[\\s\\u2060]+/g,' ')}")
+        sak = [x for x in ja if x not in a]; mycket = [x for x in nej if x in a]
+        if sak or mycket: fel.append(f"sökningen '{q}': saknar {sak}, ska inte ha {mycket}. Svar: {a[:260]}")
     if lang == "en":
         d = g.evaluate("()=>[...(window.__i18nDel||[])]")
         if d: fel.append(f"bara halvt på engelska: {d[:6]}")
@@ -100,4 +112,4 @@ def kor(b, lang, samtal, fragor):
     c.close()
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None); kor(b, "sv", SV, SVF); kor(b, "en", EN, ENF); b.close()
-print("\n".join(["FEL " + f for f in fel]) if fel else f"Kundernas egna ord: {antal} repliker stämmer"); raise SystemExit(1 if fel else 0)
+print("\n".join(["FEL " + f for f in fel]) if fel else f"Kundernas egna ord: {antal} repliker och sökningar stämmer"); raise SystemExit(1 if fel else 0)

@@ -285,6 +285,8 @@ const avSaker=(t,raw)=>{const B=avBast(raw);return B[0][1]>=.68&&B[0][1]-B[1][1]
 /* När reglerna inte förstår: den närmaste frågan om den är tillräckligt lik, annars tre förslag att trycka på */
 function avReserv(t,raw){
   if(/^(?:ja|japp|jo|nej|nä|ok|okej|okay|mm|jaha|yes|no)[.!? ]*$/.test(t))return `<p>Berätta vad du letar efter, så hjälper jag dig.</p>`+valjDryck();
+  /* Ett märke som inte säljs än, också felstavat */
+  const mk=String(raw).split(/[^\p{L}]+/u).map(markeLik).find(Boolean);if(mk)return sokReserv(mk[0]);
   const B=avBast(raw);if(B[0][1]>=.45&&B[0][1]-B[1][1]>.06||B[0][1]>=.65)return avSvar(B[0][0],t);
   const F=B.filter(b=>b[1]>=.25&&b[1]>=B[0][1]*.7&&!/^(?:hej|hejda|instr|konstig|lista)$/.test(b[0])).slice(0,3);
   if(!F.length||t.split(/\s+/).length<2)return "";
