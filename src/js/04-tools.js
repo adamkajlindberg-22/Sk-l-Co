@@ -813,6 +813,8 @@ function setLines(x,g){return x.it.map(([id,n])=>{const p=byId[id];if(!p)return 
 const setOpenDefault=()=>!matchMedia("(max-width:640px)").matches;
 /* Setens bilder i tre bredder. -2200 finns för dem som visas störst (hela kortets höjd på dator med skarp skärm) */
 const setSrc=x=>{const b=x.img.replace(".webp","");return `src="${esc(x.img)}" srcset="${esc(b)}-800.webp 800w, ${esc(x.img)} ${/set-/.test(b)?1344:1600}w${/set-jul/.test(b)?"":`, ${esc(b)}-2200.webp 2200w`}" sizes="(max-width:900px) 100vw, 1100px"`};
+/* Varje glas i setet får en egen plats på bordet: är första rollen upptagen tas nästa som glaset passar i. ut: de som inte får plats */
+function setPlats(x){const pick={},ut=[];x.it.forEach(([id])=>{const egen=byId[id]&&rollFor(byId[id]),ledig=r=>!pick[r[0]],r=(ROLES.find(r=>r[0]===egen&&ledig(r))||ROLES.find(r=>r[2].includes(id)&&ledig(r))||[])[0];if(r)pick[r]=id;else if(byId[id])ut.push(byId[id].name)});return {pick,ut}}
 function setCard(x,big,open){
   const g=setG[x.k],L=setLines(x,g),slut=L.filter(l=>!inStock(l.p)),sum=L.reduce((a,l)=>a+(inStock(l.p)?l.sum:0),0);if(open==null)open=big||setOpenDefault();
   return `<article class="setc${big?" big":""}" data-set="${x.k}"><div class="setc-img"><img ${setSrc(x)} alt="" loading="lazy"><span class="mono">${esc(x.when)}</span></div>
@@ -820,7 +822,7 @@ function setCard(x,big,open){
   <details class="setc-d"${open?" open":""}><summary><span>Vad ingår</span><span class="setc-th" aria-hidden="true">${L.map(l=>`<img src="${img(l.p,true)}" alt="">`).join("")}</span></summary><ul class="setc-l">${L.map(l=>`<li><button type="button" data-open="${l.p.id}"><img src="${img(l.p,true)}" alt=""><span><b>${esc(l.p.name)}</b><small>${l.p.pack>1?`${l.packs} × ${esc(packTxt(l.p))}, ${l.packs*l.p.pack} glas${l.packs*l.p.pack>l.need?`, ${l.need} behövs`:""}`:`${l.need} st`}</small></span></button><span class="setc-p">${inStock(l.p)?kr(l.sum):"Slut just nu"}</span></li>`).join("")}</ul></details>
   <div class="setc-g" role="group" aria-label="Antal gäster för ${esc(x.name)}"><span>Antal gäster</span><button type="button" data-sg="${x.k}~-1" aria-label="Färre gäster"${g<=2?" disabled":""}>−</button><output aria-live="polite">${g}</output><button type="button" data-sg="${x.k}~1" aria-label="Fler gäster"${g>=GMAX?" disabled":""}>+</button></div>
   ${slut.length&&sum?`<p class="note">${qn(slut.map(l=>esc(l.p.name)).join(" och "))} är slut just nu och räknas inte med.</p>`:""}<div class="setc-sum"><div>${sum?`<b>${kr(sum)}</b><small>${kr(Math.round(sum/g))} per gäst</small>`:"<b>Slut just nu</b>"}</div>
-  <div class="setc-a"><button type="button" class="btn btn-primary" data-setbuy="${x.k}"${sum?"":" disabled"}>${slut.length&&sum?"Lägg resten i varukorgen":"Lägg hela setet i varukorgen"}</button>${x.season?`<button type="button" class="small-btn" data-settable="${x.k}">Öppna i dukningen</button>`:""}<button type="button" class="small-btn" data-setsave="${x.k}">Spara som lista</button></div></div></div></article>`;
+  <div class="setc-a"><button type="button" class="btn btn-primary" data-setbuy="${x.k}"${sum?"":" disabled"}>${slut.length&&sum?"Lägg resten i varukorgen":"Lägg hela setet i varukorgen"}</button>${x.season||!setPlats(x).ut.length?`<button type="button" class="small-btn" data-settable="${x.k}">Öppna i dukningen</button>`:""}<button type="button" class="small-btn" data-setsave="${x.k}">Spara som lista</button></div></div></div></article>`;
 }
 function renderSets(){$("#setList").innerHTML=SETS.map(x=>setCard(x)).join("")||`<p class="lead">Nya set är på väg. Duka själv så länge i Dukningsstudion.</p>`}
 document.addEventListener("click",e=>{
@@ -833,10 +835,8 @@ document.addEventListener("click",e=>{
   if(b){const x=SETS.find(s=>s.k===b.dataset.setbuy),L=setLines(x,setG[x.k]),out=L.filter(l=>!inStock(l.p));L.filter(l=>inStock(l.p)).forEach(l=>addCart(l.p.id,Math.min(QMAX,l.packs),true));track("tool_add_all",{tool:"set",set:x.k});
     toastKorg(out.length?`${qn(x.name)} ligger i varukorgen, utom ${qn(out.map(l=>l.p.name).join(" och "))} som är slut just nu`:`${x.name} för ${setG[x.k]} ligger i varukorgen`);return}
   const t=e.target.closest("[data-settable]");
-  if(t){const x=SETS.find(s=>s.k===t.dataset.settable);applySeason(x.season);T.guests=gCl(setG[x.k]);T.on=new Set();const out=[];
-    /* Varje glas får en egen plats: är första rollen upptagen tas nästa som glaset passar i */
-    x.it.forEach(([id])=>{const egen=byId[id]&&rollFor(byId[id]),ledig=r=>!T.on.has(r[0]),r=(ROLES.find(r=>r[0]===egen&&ledig(r))||ROLES.find(r=>r[2].includes(id)&&ledig(r))||[])[0];if(r){T.pick[r]=id;T.on.add(r)}else if(byId[id])out.push(byId[id].name)});
-    T.why=[out.length?out.join(", ")+" fick inte plats i studion.":""].filter(Boolean).join(" ");
+  if(t){const x=SETS.find(s=>s.k===t.dataset.settable);const {pick,ut}=setPlats(x);applySeason(x.season||"middag");T.guests=gCl(setG[x.k]);T.on=new Set(Object.keys(pick));Object.assign(T.pick,pick);
+    T.why=ut.length?ut.join(", ")+" fick inte plats i studion.":"";
     pendingSeason=null;goto("dukning");renderTable();return}
   const v=e.target.closest("[data-setsave]");
   if(v){const x=SETS.find(s=>s.k===v.dataset.setsave),items=x.it.map(i=>i[0]).filter(i=>byId[i]),name=x.name.slice(0,40);

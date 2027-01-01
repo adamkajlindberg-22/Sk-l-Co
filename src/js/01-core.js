@@ -154,6 +154,8 @@ function cleanState(o){
   out.lists=out.lists.map(l=>{const L={...l,id:String(l.id),name:str(l.name)||"Lista"};if(l.n!==undefined){L.n={};if(isObj(l.n))for(const id in l.n)if(+l.n[id]>=1&&L.items.includes(id))L.n[id]=Math.min(QMAX,Math.round(+l.n[id]))}
     if(l.g!==undefined){const g=Math.round(+l.g);if(g>=1&&g<=200)L.g=g;else delete L.g}return L});
   out.owned=out.owned.filter(isObj).map(o=>({...o,name:str(o.name)||"Glas",count:o.count>0&&isFinite(o.count)?Math.min(999,Math.round(o.count)||1):1}));
+  /* Två egna glas med samma namn och form är ett */
+  {const E=new Map();out.owned=out.owned.filter(o=>{if(o.id)return true;const k=o.name+"~"+o.shape,d=E.get(k);if(d){d.count=Math.min(999,d.count+o.count);return false}E.set(k,o);return true})}
   out.orders=out.orders.filter(x=>isObj(x)&&x.id&&Array.isArray(x.lines)).map(x=>({...x,id:String(x.id),total:num(x.total),ship:num(x.ship),lines:x.lines.filter(isObj).map(l=>({...l,id:str(l.id),q:num(l.q)||1,bk:Math.min(Math.max(0,num(l.bk)),num(l.q)||1),kr:num(l.kr),pk:num(l.pk),n:str(l.n,120),grav:str(l.grav)}))}));
   out.saved=out.saved.filter(x=>isObj(x)&&typeof x.title==="string");out.dates=out.dates.filter(x=>isObj(x)&&typeof x.name==="string"&&!isNaN(new Date(x.date)));
   out.watches=out.watches.filter(x=>isObj(x)&&typeof x.series==="string");out.reviews=out.reviews.filter(x=>isObj(x)&&typeof x.text==="string");out.rooms=out.rooms.filter(x=>isObj(x)&&/^[A-Z0-9]{6}$/.test(x.code));

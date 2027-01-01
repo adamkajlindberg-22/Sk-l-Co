@@ -79,6 +79,9 @@ $("#gk").addEventListener("click",async e=>{
 });
 $("#gk").addEventListener("submit",e=>{if(e.target.id!=="ownRen")return;e.preventDefault();
   const o=S.owned.find(x=>skKey(x)===skSel),v=$("#ownNamn").value.trim().slice(0,50);if(!o)return;if(!v){toast("Ge glaset ett namn");$("#ownNamn").focus();return}
+  /* Finns namnet redan på ett glas med samma form är det samma glas: antalen läggs ihop, annars går de inte att skilja åt */
+  const d=S.owned.find(x=>x!==o&&!byId[x.id]&&x.shape===o.shape&&x.name.toLowerCase()===v.toLowerCase());
+  if(d){d.count=Math.min(999,d.count+o.count);S.owned.splice(S.owned.indexOf(o),1);skSel=skKey(d);save();toast(qn(d.name)+" fanns redan, så antalen är ihoplagda");return}
   o.name=v;skSel=skKey(o);save();toast("Glasets namn är sparat")});
 
 /* Från Hitta ditt glas: rakt till formerna, även för den som inte har något konto */
