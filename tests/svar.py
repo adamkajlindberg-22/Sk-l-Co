@@ -72,8 +72,8 @@ SV = [("hur tar jag bort mitt konto?", ["Radera all min data"], ["logga in"]), (
       ("vilket glas till negroni?", ["passar bäst: Bölja Tumbler"], ["inte säker på att jag förstod"]),
       ("har ni presentkort?", ["Presentkort har vi inte än"], ["Kupa"]),
       ("kan ni gravera?", ["Gravyr väljer du", "exempel"], ["inte säker på att jag förstod"]),
-      ("tål de ugn?", ["inte gjorda för ugn"], ["inte säker på att jag förstod"]),
-      ("glas till portvin", ["Kupa Vitvin"], ["Dessertskål"]),
+      ("tål de ugn?", ["inte gjorda för"], ["inte säker på att jag förstod"]),
+      ("glas till portvin", ["Näsa Provglas"], ["Dessertskål"]),
       ("vilka glas är störst?", ["Kupa Bourgogne"], ["inte säker på att jag förstod"]),
       ("jag är nybörjare, var börjar jag?", ["Glasguiden"], ["inte säker på att jag förstod"]),
       ("glas till barnen", ["Bölja Tumbler"], ["inte säker på att jag förstod"]),
@@ -139,7 +139,7 @@ EN = [("Which glass works for both red and white?", ["handles both red and white
       ("do you have Riedel?", ["not in the range yet"]),
       ("cheapest glass", ["Lowest price per glass"]),
       ("difference between flute and coupe?", ["Read the guide"]),
-      ("my glass broke", ["complain by law", "example"])]
+      ("my glass broke", ["legal right", "example"])]
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
@@ -152,8 +152,8 @@ with sync_playwright() as p:
     pg.goto(B + "hitta/", wait_until="networkidle"); pg.wait_for_timeout(500)
     pg.evaluate("document.querySelector('[data-ask]').click()"); pg.wait_for_timeout(500)
     for q, must, never in SV:
-        # Samtalet minns drycken sedan version 48. De här två provas som första fråga
-        if q in ("Vi blir femtio gäster", "vi blir fyra personer på lördag, vad behövs?"):
+        # Samtalet minns drycken sedan version 48. De här provas som första fråga
+        if q in ("Vi blir femtio gäster", "vi blir fyra personer på lördag, vad behövs?", "blåbärssoppa"):
             pg.evaluate("sessionStorage.setItem('skal-nudge','1')"); pg.reload(); pg.wait_for_timeout(700); pg.evaluate("document.querySelector('#concBtn').click()"); pg.wait_for_timeout(300)
         a = ask(pg, q)
         for m in must:
@@ -233,6 +233,9 @@ with sync_playwright() as p:
     e.goto(B + "hitta/", wait_until="networkidle"); e.wait_for_timeout(700)
     e.evaluate("document.querySelector('[data-ask]').click()"); e.wait_for_timeout(500)
     for q, must in EN:
+        # Mitt i ett samtal gäller frågan glasen man pratar om. Den allmänna frågan provas därför som första fråga
+        if q == "How many glasses in a pack?":
+            e.reload(); e.wait_for_timeout(900); e.evaluate("document.querySelector('#concBtn').click()"); e.wait_for_timeout(300)
         a = ask(e, q)
         for m in must:
             check(m.lower() in a.lower(), f"engelska: '{q}' ska nämna '{m}', svarade: {a[:160]}")

@@ -158,7 +158,12 @@ with sync_playwright() as p:
         pg.mouse.move(x, y); pg.mouse.down()
         for k in (1, 2, 3): pg.mouse.move(x + dx * k / 3, y + dy * k / 3); pg.wait_for_timeout(ms / 3)
         pg.mouse.up(); pg.wait_for_timeout(450)
-    dra(70, 4, 15); check(antal() == 1, "ett snabbt snärt ska räknas")
+    # En belastad dator kan göra testets egen rörelse långsam. Då var det inget snärt (gränsen är 155 ms), och vi provar igen
+    pg.evaluate("()=>{let t=0;addEventListener('pointerdown',e=>t=e.timeStamp,true);addEventListener('pointerup',e=>window.__ms=e.timeStamp-t,true)}")
+    for _ in range(8):
+        dra(70, 4, 15); ms = pg.evaluate("window.__ms")
+        if antal() or ms < 140: break
+    check(antal() == 1, f"ett snabbt snärt ({ms:.0f} ms) ska räknas")
     dra(50, 4, 700); check(antal() == 1, "ett kort och långsamt drag ska inte räknas")
     dra(-160, 0, 300); check(antal() == 2, "ett långt drag ska räknas")
     n = pg.get_attribute(kort, "aria-label"); pg.reload(wait_until="networkidle"); pg.wait_for_timeout(500)

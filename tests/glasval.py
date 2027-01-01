@@ -42,7 +42,7 @@ with sync_playwright() as p:
         pg.goto(B + "dukning/")
         pg.wait_for_timeout(700)
         fore = tal(pg.inner_text("#tTotal"))
-        ok(pg.locator(".role").count() == 9 and pg.locator(".role .gf").count() == 9, f"{w}: nio glas ritade")
+        ok(pg.locator(".role").count() == 10 and pg.locator(".role .gf").count() == 10, f"{w}: tio glas ritade")
         ok(pg.locator(".role.on").count() == pg.locator("[data-tr]:checked").count(), f"{w}: valda glas är markerade")
         # Ett tryck mitt på glaset ställer fram det, ett till tar bort det
         rad = pg.locator('.role[data-rol="ol"]')

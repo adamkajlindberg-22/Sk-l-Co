@@ -56,7 +56,7 @@ try:
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=os.environ.get("CHROME") or None)
         def ny(sprak="sv", w=1280, h=800, **stat):
-            c = b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce", service_workers="block"); c.route("**/assets/site.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=src)); c.route("**gstatic**", lambda r: r.abort())
+            c = b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce", service_workers="block", bypass_csp=True); c.route("**/assets/site.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=src)); c.route("**gstatic**", lambda r: r.abort())
             c.add_init_script(f"if(!sessionStorage.t){{sessionStorage.t=1;localStorage.setItem('skal-lang','{sprak}');localStorage.setItem('skal-glasskap-v1',{json.dumps(json.dumps(stat))})}}")
             pg = c.new_page(); pg.set_default_timeout(8000); pg.on("pageerror", lambda e: ok(False, f"skriptfel: {e}")); return pg
         S = "JSON.parse(localStorage['skal-glasskap-v1'])"

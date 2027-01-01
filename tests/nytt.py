@@ -60,7 +60,7 @@ def kor(namn):
         # Studion: varje roll har ett glas som finns, summan stämmer och går att köpa
         pg.goto(B + "dukning/", wait_until="load")
         tom = pg.evaluate("[...document.querySelectorAll('[data-tp]')].filter(s=>s.selectedIndex<0||!s.value).length")
-        check(tom == 0 and pg.locator("[data-tp]").count() == (2 if namn == "litet" else 9), f"studions menyer: {pg.locator('[data-tp]').count()} roller, {tom} tomma")
+        check(tom == 0 and pg.locator("[data-tp]").count() == (3 if namn == "litet" else 10), f"studions menyer: {pg.locator('[data-tp]').count()} roller, {tom} tomma")
         n = pg.locator("[data-tp=vin] option").count()
         check(n == {"nytt": 4, "litet": 2, "ett": 2}[namn], f"alla vinglas ska gå att välja i studion, gav {n}")
         pg.click("#tAdd")

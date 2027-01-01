@@ -88,6 +88,9 @@ function xmasLine(p){const now=new Date(),y=now.getFullYear(),m=now.getMonth();i
 function deliveryDate(days=3){const d=new Date();let n=0;while(n<days){d.setDate(d.getDate()+1);if(workday(d))n++}return d.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"})}
 
 const PAIRS={vin:["karaff","bolja","vitvin","bourgogne"],champagne:["vitvin","bolja","perla"],whisky:["karaff","bolja"],cocktail:["coupe","nora","boljahigh"],vatten:["boljahigh","karaff","bolja"],kaffe:["svavar","anga","kaffe"],te:["svavar","kaffe"],ol:["bolja","whisky"],dessert:["coupe","svavar"],karaff:["bourgogne","bolja"]};
+const tnHuvud=(p,d)=>p.drinks.find(x=>x!=="vin")===d;
+/* Platsen på bordet för ett glas: ett vinglas som främst är gjort för vitt hör till det vita vinet */
+const rollFor=p=>ROLEOF[p.cat]==="vin"&&tnHuvud(p,"vitt")&&!p.drinks.includes("rott")?"vitt":ROLEOF[p.cat];
 const ROLEOF={vin:"vin",champagne:"bubbel",cocktail:"drink",whisky:"avec",vatten:"vatten",karaff:"karaff",kaffe:"kaffe",te:"kaffe",dessert:"dessert",ol:"ol"};
 function qa(p){return [
  ["Tål glaset diskmaskin?",dish(p)===1?"Ja, enligt tillverkaren. Ställ glasen så att de inte slår i varandra.":dish(p)===0?"Tillverkaren rekommenderar handdisk.":"Det vet vi inte än. Uppgiften visas när tillverkaren har bekräftat den."],
@@ -162,29 +165,34 @@ function openProduct(id,om){ /* om: samma ruta ritas om, räknas inte som ett ny
   if(bar&&big&&"IntersectionObserver" in window)new IntersectionObserver(E=>bar.classList.toggle("off",E[E.length-1].isIntersecting),{threshold:.6}).observe(big);
   $$("[data-mt]",mb).forEach(b=>b.addEventListener("click",()=>{pState.tab=b.dataset.mt;$$("[data-mt]",mb).forEach(x=>x.setAttribute("aria-selected",String(x===b)));renderStage()}));
   $$("[data-shot]",mb).forEach(b=>b.addEventListener("click",()=>{pState.shot=+b.dataset.shot;pState.tab="foto";$$("[data-mt]",mb).forEach(x=>x.setAttribute("aria-selected",String(x.dataset.mt==="foto")));$$("[data-shot]",mb).forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderStage()}));
-  let qty=1;const upd=()=>{const g=$("#oGrav",mb)?.checked,w=$("#oWrap",mb)?.checked;if($("#oGravRow",mb))$("#oGravRow",mb).hidden=$("#oGravNote",mb).hidden=!g;const ett=p.price+(g?ADDP.grav:0)+(w?ADDP.wrap:0);$("#pPrice",mb).textContent=kr(ett);const bb=$(".buybar b",mb);if(bb)bb.textContent=kr(ett*qty);
+  let qty=1;const ettNu=()=>p.price+($("#oGrav",mb)?.checked?ADDP.grav:0)+($("#oWrap",mb)?.checked?ADDP.wrap:0);
+  const upd=()=>{const g=$("#oGrav",mb)?.checked;if($("#oGravRow",mb))$("#oGravRow",mb).hidden=$("#oGravNote",mb).hidden=!g;const ett=ettNu();$("#pPrice",mb).textContent=kr(ett);const bb=$(".buybar b",mb);if(bb){bb.textContent=kr(ett*qty);bb.nextElementSibling.textContent=qty<2?packTxt(p):p.pack>1?`${qty} × ${packTxt(p)}`:qty+" st"}
     const q=$("#qSum",mb);q.hidden=qty<2;q.innerHTML=qty<2?"":`<span>${qty*p.pack} ${p.pack>1?"glas":"st"}</span><b>${kr(ett*qty)}</b>`};
-  const upd2=()=>{upd();parT()};$("#oGrav",mb)?.addEventListener("change",upd2);$("#oWrap",mb)?.addEventListener("change",upd2);
-  const setQ=n=>{qty=Math.max(1,Math.min(QMAX,n));$("#qN",mb).textContent=qty;upd2()};
+  const upd2=()=>{upd();parT();serT()};$("#oGrav",mb)?.addEventListener("change",upd2);$("#oWrap",mb)?.addEventListener("change",upd2);
+  const setQ=n=>{if(n>QMAX)toast(`Högst ${QMAX} av samma vara. Hör av dig om du behöver fler.`);qty=Math.max(1,Math.min(QMAX,n));$("#qN",mb).textContent=qty;upd2()};
   $("#qMinus",mb).addEventListener("click",()=>setQ(qty-1));$("#qPlus",mb).addEventListener("click",()=>setQ(qty+1));
   const addMain=n=>{const g=$("#oGrav",mb)?.checked,txt=($("#oGravTxt",mb)?.value||"").trim();if(g&&!fieldErrs([["oGravTxt",!!txt,"Skriv texten för gravyren."]]))return false;return addCart(p.id,n,true,{grav:g?txt:"",wrap:$("#oWrap",mb)?.checked})!==false};
   const buy=()=>{if(addMain(qty))openCart(true)};
-  $("#pTable",mb).addEventListener("click",()=>{const role=ROLEOF[p.cat];if(role){T.pick[role]=p.id;T.on.add(role)}pendingSeason=null;if(!role)T.why="";
+  $("#pTable",mb).addEventListener("click",()=>{const role=rollFor(p);if(role){T.pick[role]=p.id;T.on.add(role)}pendingSeason=null;if(!role)T.why="";
     /* Adressen till glaset byts mot sidan under, annars backar webbläsaren förbi studion */
     history.replaceState(null,"",openedByUs&&underHref?underHref:urlFor(curView));openedByUs=false;closeModal(true);goto("dukning")});
   $("#pQ",mb).addEventListener("click",()=>openConc(null,inLang(`Jag har en fråga om ${p.name}:`)+" "));
-  $("#pSeries",mb)?.addEventListener("click",()=>{if(!addMain(1))return;serBuy.filter(x=>x!==p).forEach(x=>addCart(x.id,1,true));openCart(true)});
+  $("#pSeries",mb)?.addEventListener("click",()=>{if(!addMain(qty))return;serBuy.filter(x=>x!==p).forEach(x=>addCart(x.id,1,true));openCart(true)});
+  /* Priset på knappen är det som hamnar i varukorgen, med antal och tillval för glaset man tittar på */
+  const serT=()=>{const b=$("#pSeries",mb);if(b)b.textContent=`${serBuy.length===series.length+1?"Köp hela serien":"Köp de som finns i lager"}, ${kr(serBuy.reduce((a,x)=>a+(x===p?ettNu()*qty:x.price),0))}`};
   /* Summan för glaset och de man har valt står på knappen, så att inget kommer som en överraskning i varukorgen */
-  const parT=()=>{const b=$("#pPairs",mb);if(!b)return;const L=$$("[data-pair]",mb).filter(c=>c.checked).map(c=>byId[c.dataset.pair]),ett=p.price+($("#oGrav",mb)?.checked?ADDP.grav:0)+($("#oWrap",mb)?.checked?ADDP.wrap:0);
+  const parT=()=>{const b=$("#pPairs",mb);if(!b)return;const L=$$("[data-pair]",mb).filter(c=>c.checked).map(c=>byId[c.dataset.pair]),ett=ettNu();
     b.textContent=`Lägg ${L.length+1} ${L.length?"sorter":"sort"} i varukorgen, ${kr(ett*qty+L.reduce((a,x)=>a+x.price,0))}`};
   $$("[data-pair]",mb).forEach(c=>c.addEventListener("change",parT));parT();
   $("#pPairs",mb)?.addEventListener("click",()=>{if(!addMain(qty))return;$$("[data-pair]",mb).filter(c=>c.checked).forEach(c=>addCart(c.dataset.pair,1,true));openCart(true)});
   $("#pAdd",mb).addEventListener("click",buy);$("[data-pbuy]",mb).addEventListener("click",buy);
   $("#pTrial",mb)?.addEventListener("click",()=>{trialAdd(p.id)});
   $("#pWatch",mb)?.addEventListener("click",e=>{const i=S.watches.findIndex(w=>!w.brand&&(w.series===serK(p)||w.series===p.series));if(i>=0){S.watches.splice(i,1);toast("Du bevakar inte längre "+qn(p.series))}else{S.watches.push({series:serK(p),snap:watchSnap(P.filter(x=>sameSer(x,p)||x===p)),ts:Date.now()});toast("Du bevakar nu serien "+qn(p.series)+". Den ligger i Mitt glasskåp.")}save();e.currentTarget.setAttribute("aria-pressed",String(i<0))});
-  $("#pOwn",mb).addEventListener("click",e=>{const i=S.owned.findIndex(o=>o.id===p.id),b=e.currentTarget;
-    if(i>=0){S.owned.splice(i,1);toast(p.name+" är borttaget ur ditt glasskåp")}else{S.owned.push({id:p.id,name:p.name,shape:p.shape,count:p.pack});toast(p.name+" finns nu i ditt glasskåp");nudgeLogin("sparat")}
-    save();b.textContent=i>=0?"Jag har detta glas":"Finns i mitt glasskåp";b.setAttribute("aria-pressed",String(i<0))});
+  /* Att ta bort glasen går att ångra, annars försvinner tolv glas på ett tryck */
+  $("#pOwn",mb).addEventListener("click",e=>{const b=e.currentTarget,i=S.owned.findIndex(o=>o.id===p.id),rita=()=>{const on=S.owned.some(o=>o.id===p.id);b.textContent=on?"Finns i mitt glasskåp":"Jag har detta glas";b.setAttribute("aria-pressed",String(on))};
+    if(i>=0){const was=JSON.stringify(S.owned);S.owned.splice(i,1);save();toastUndo(p.name+" är borttaget ur ditt glasskåp",()=>{S.owned=JSON.parse(was);save();rita()})}
+    else{S.owned.push({id:p.id,name:p.name,shape:p.shape,count:p.pack});save();toast(p.name+" finns nu i ditt glasskåp");nudgeLogin("sparat")}
+    rita()});
   $("#pAsk",mb).addEventListener("click",()=>openConc(`Berätta om ${p.name}. Vad passar det till och hur sköter jag det?`));
   $("#pList",mb).addEventListener("change",e=>{$("#pListNew",mb).hidden=e.target.value!=="__ny";if(e.target.value==="__ny")$("#pListNew",mb).focus()});
   $("#pListGo",mb).addEventListener("click",()=>{let lid=$("#pList",mb).value;
@@ -214,10 +222,10 @@ function drawStage(){
   const p=byId[pState.id],st=$("#mstage");if(!st)return;
   $("#pThumbs").hidden=pState.tab!=="foto";
   if(pState.tab==="foto"){
-    const src=pState.shot===0?img(p):(pShots(p)[pState.shot]||pShots(p)[0])[0];
+    const src=pState.shot===0?img(p):(pShots(p)[pState.shot]||pShots(p)[0])[0],ask=src.includes("s-ask"); /* asken visar ett annat glas, och det ska stå */
     /* Den förra bilden ligger kvar under tills den nya är framme, så att bytet blir en mjuk toning och aldrig en svart ruta */
     const old=$(":scope>img",st),under=old&&old.naturalWidth&&old.getAttribute("src")!==src?old.getAttribute("src"):"";
-    st.innerHTML=`${under?`<div class="was" aria-hidden="true"><img src="${esc(under)}" alt=""></div>`:""}<img src="${src}" alt="${esc(p.name)}">`+hemmaKnapp(p);
+    st.innerHTML=`${under?`<div class="was" aria-hidden="true"><img src="${esc(under)}" alt=""></div>`:""}<img src="${src}" alt="${ask?"Så packas det":esc(p.name)}">${ask?`<span class="shot-cap"><b>Så packas det.</b> Glaset på bilden är ett exempel.</span>`:""}`+(ask?"":hemmaKnapp(p));
     if(under)wasOut(st);
   } else if(pState.tab==="hemma"){st.innerHTML=hemmaRuta(p)} else if(pState.tab==="form"){
     const pl=pours(p),[lab,cl]=pl[pState.pour]||pl[0];
@@ -348,7 +356,7 @@ $("#checkout").addEventListener("click",()=>{
     ${/* Betaltjänstlagen 7 a kap: ett sätt att betala på kredit får inte ligga först eller vara förvalt */[["kort","Kort, Apple Pay eller Google Pay"],["swish","Swish"],["klarna","Klarna, betala senare"]].map((o,i)=>`<label class="radio"><input type="radio" name="pay" value="${o[0]}" ${i===0?"checked":""}> ${o[1]}</label>`).join("")}
   </div><div>
     <div class="co-ord"><h3>Din order</h3><button type="button" class="linkbtn" id="coBack">Ändra varukorgen</button></div>
-    ${cart.map(l=>`<div class="co-row"><span><span>${l.q} × ${l.id==="provlada"?"Provlåda":esc(byId[l.id].name)}</span>${l.grav?`<small>gravyr: ”${esc(qn(l.grav))}”</small>`:""}${l.wrap?"<small>presentinslagning</small>":""}</span><span>${kr(unit(l)*l.q)}</span></div>`).join("")}
+    ${cart.map(l=>`<div class="co-row"><span><span>${l.q} × ${l.id==="provlada"?"Provlåda":esc(byId[l.id].name)}</span>${byId[l.id]?.pack>1?`<small>${packTxt(byId[l.id])}</small>`:""}${l.grav?`<small>gravyr: ”${esc(qn(l.grav))}”</small>`:""}${l.wrap?"<small>presentinslagning</small>":""}</span><span>${kr(unit(l)*l.q)}</span></div>`).join("")}
     <div class="co-row"><span>Frakt</span><span id="coShip">${DEL[0][2]?kr(DEL[0][2]):"Fri frakt"}</span></div>
     <div class="co-row co-sum" aria-live="polite"><b>Totalt</b><b id="coTotal">${kr(t+DEL[0][2])}</b></div>
     ${sups.size>1?`<p class="split" style="margin:0 0 12px">Kommer i ${sups.size} paket, med spårning för varje.</p>`:""}

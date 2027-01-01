@@ -72,9 +72,9 @@ def mobil(p):
     # Köpraden på en rad
     pg.goto(B + "glas/bourgogne/"); pg.wait_for_selector("#pAdd"); r = [pg.locator(s).bounding_box() for s in ("#qMinus", "#pAdd", ".pdp .buy [data-fav]")]
     m = [x["y"] + x["height"] / 2 for x in r]; check(max(m) - min(m) < 4 and r[2]["width"] >= 44, f"köpraden bryts: {r}")
-    # Sidfoten: ingen tom kolumn
+    # Sidfoten: tre hopfällda rubriker under varandra i full bredd, utan tomrum mellan
     pg.goto(B + "om/"); f = [pg.locator(f".foot>div:nth-child({i})").bounding_box() for i in (2, 3, 4)]
-    check(f[1]["x"] == f[2]["x"] > f[0]["x"] and f[2]["y"] < f[0]["y"] + f[0]["height"], "sidfotens kolumner har tomrum")
+    check(f[0]["x"] == f[1]["x"] == f[2]["x"] and f[0]["width"] > 340 and abs(f[1]["y"] - f[0]["y"] - f[0]["height"]) < 2 and abs(f[2]["y"] - f[1]["y"] - f[1]["height"]) < 2, f"sidfotens rubriker har tomrum: {f}")
     b.close()
 
 def engelska(p):

@@ -61,7 +61,7 @@ function fragaForst(t,raw){
   if(/(?:ingen|inte|aldrig|saknar|inget).{0,24}(?:orderbekräftelse|bekräftelse på (?:köpet|ordern|beställningen)|ordernummer|kvitto(?:t)?(?![a-zåäö]))|orderbekräftelse\S* .{0,24}(?:inte|saknas|aldrig|borta)/.test(t)&&!/utan pris/.test(t))
     return FP("Titta i skräpposten först. Köpet ligger också i Mitt glasskåp, under Mina köp.","Saknas det där också hör du av dig med ditt namn och datumet för köpet.")+lnk("glasskap/","Öppna Mitt glasskåp")+lnk("om/","Kontakta oss");
   if(/(?:saknas|fattas|saknade|fattades) .{0,24}(?:kartong|paket|låda|leverans|förpackning|beställning|order)|(?:kartong|paket|låda|leverans|förpackning)\S* .{0,16}(?:saknas|fattas|saknade)|(?:fick|kom) bara (?:ett|en|två|tre|fyra|fem|\d+)(?![a-zåäö])/.test(t))
-    return FP("Då ska du få det som fattas. Hör av dig med ordernumret och gärna en bild av paketet.","Du har rätt att reklamera enligt lag.")+VISN+lnk("om/","Kontakta oss")+lnk("villkor/","Läs om reklamation","l-reklamation");
+    return FP("Då ska du få det som fattas. Hör av dig med ordernumret och gärna en bild av paketet.","Glasen skickas från olika glasbruk, så det som saknas kan också vara på väg i ett eget paket.","Du har rätt att reklamera enligt lag.")+VISN+lnk("om/","Kontakta oss")+lnk("villkor/","Läs om reklamation","l-reklamation");
   if(/(?:avbryt|avboka|annuller|stoppa|ta tillbaka|makulera).{0,20}(?:beställning|(?:^|\s)order|köp)|(?:beställning|(?:^|\s)order|köp)\S* .{0,16}(?:avbryt|annuller|makuler)|(?:beställde|köpte|beställt|köpt|klickade) .{0,18}(?:fel|för många|för få|dubbelt)/.test(t)&&!/samma glas/.test(t))return vardagKop("ändra beställning");
   if(/(?:fick|fått|får).{0,24}(?:present|gåva|julklapp).{0,44}(?:tillbaka|retur|byta|ångra)|(?:tillbaka|byta|retur|ångra).{0,30}(?:present|gåva|julklapp)/.test(t)&&!/kvitto/.test(t))
     return FP("Ångerrätten gäller den som köpte glasen, i 14 dagar från leveransen. Be den personen ångra köpet, så går pengarna tillbaka dit.","Är det fel på glaset går det alltid att reklamera.")+lnk("villkor/","Läs om ångerrätten","l-anger");
@@ -100,7 +100,7 @@ function fragaForst(t,raw){
     return FP("Tryck på Se hemma på glasets bild. Då ställer mobilens kamera glaset på ditt eget bord, i verklig storlek.","Syns det inte? Öppna sidan i Safari eller Chrome, inte inne i en annan app, och rikta kameran mot bordet i bra ljus.")+lnk("handla/","Välj ett glas");
   if(/i dagsljus|ljusa bilder/.test(t))return FP("Ja. Byt till ljust läge i menyraden, så visas glasen i dagsljus. På mobil ligger knappen i menyn.");
   if(/(?:sparar|sparas|lagrar|loggar|läser|ser) .{0,16}(?:vad jag skriver|det jag skriver|chatten|mina frågor|samtalet|konversation)/.test(t))return FP("Nej. Det du skriver här ligger bara i webbläsaren, och försvinner när du stänger sidan.")+lnk("villkor/","Läs om integritet","l-integritet");
-  if(/chat ?gpt|openai|gemini|(?:är|ä) (?:du|det) .{0,14}(?:(?:^|\s)ai(?![a-zåäö])|robot|(?:^|\s)bot(?![a-zåäö])|datorstyrd)/.test(t))return FP("Nej. Jag är butikens egen glassommelier, och svarar med det som står på sajten och allmän kunskap om glas.","Vill du prata med en människa når du oss på Om oss.")+lnk("om/","Kontakta oss");
+  if(/chat ?gpt|openai|gemini|(?:är|ä) (?:du|det) .{0,14}(?:(?:^|\s)ai(?![a-zåäö])|robot|(?:^|\s)bot(?![a-zåäö])|datorstyrd)/.test(t))return avSvar("manniska");
 
   return ""}
 /* Stunder, mat och dryck som inte har en egen kategori. Sökrutan använder bara fragaForst */
@@ -140,7 +140,7 @@ const fargLista=x=>(x.cnames||[]).length?listJoin(x.cnames):(((x.why||"")+" "+(x
 const fargHar=(x,ord)=>fargLista(x).toLowerCase().includes(ord)||new RegExp("(?:^|[^a-zåäö])[a-zåäö]*?"+ord+"(?:a|t|tt)?(?![a-zåäö])","i").test(x.name+" "+x.mat);
 function fargOrd(t){
   {const e=fargEgna().find(f=>new RegExp("(?:^|[^a-zåäö])"+f+"(?:a|t)?(?![a-zåäö])").test(t));if(e)return e}
-  if(/porslin|tallrik|servis|duk(?![a-zåäö]*ning)|(?:^|\s)te(?![a-zåäö])|vin(?!glas)|rödvin|vitvin/.test(t)||!(KULOR.test(t)||/bärnsten/.test(t)||/(?:röda|vita|bruna|grå|svarta) (?:\S+ )?(?:glas|koppar|muggar)|(?:glas|koppar|muggar)(?:en|et)? (?:finns )?i (?:rött|vitt|brunt|grått|rök|bärnsten)(?![a-zåäö])/.test(t)))return "";
+  if(/porslin|tallrik|servis|duk(?![a-zåäö]*ning)|(?:^|\s)te(?![a-zåäö])|vin(?!glas)|rödvin|vitvin/.test(t)||!(KULOR.test(t)||/bärnsten|rökfärg|rökgrå|(?:^|\s)i rök(?![a-zåäö])|^rök$/.test(t)||/(?:röda|vita|bruna|grå|svarta) (?:\S+ )?(?:glas|koppar|muggar)|(?:glas|koppar|muggar)(?:en|et)? (?:finns )?i (?:rött|vitt|brunt|grått|rök|bärnsten)(?![a-zåäö])/.test(t)))return "";
   const m=t.match(new RegExp("(?:^|\\s)("+FARGORD+")"))||t.match(/(?:^|\s)(rött|vitt)/);return m?({rött:"röd",vitt:"vit"}[m[1]]||m[1]):""}
 /* Färgerna i sortimentet med sina egna namn ("havsblå"), utan de vanliga orden som fargOrd redan kan */
 let FEGNA=null;
@@ -148,7 +148,7 @@ function fargEgna(){if(!FEGNA||FEGNA.n!==P.length)FEGNA={n:P.length,L:[...new Se
 const fargAlla=F=>listJoin([...new Set(F.flatMap(x=>fargLista(x).split(/, | och /).filter(Boolean)))]);
 function fargSvar(t){
   const ord=fargOrd(t),F=P.filter(x=>x.props.includes("fargat")),alla=fargAlla(F),n=countIn(t)||0;if(!ord||!F.length)return "";
-  const med=P.filter(x=>fargHar(x,ord));
+  const med=P.filter(x=>fargHar(x,ord)),fo=/highball|högt?a? glas/.test(t)?"highball":/tumbler|låga? glas/.test(t)?"tumbler":formTill(t)?formTill(t)[0]:"";if(fo)med.sort((a,b)=>(b.shape===fo)-(a.shape===fo));
   return med.length?FP("De här finns i den färgen:")+minis(stockFirst(med).slice(0,3),n):FP("Den färgen står inte på något av glasen."+(alla?` I färg har vi glas i <span>${esc(alla)}</span>:`:" De här finns i färg:"))+minis(stockFirst(F).slice(0,2),n)}
 function fragaGlas(t,raw,L){
   /* "Tål Bölja varm dryck?": hela serien, när svaret är detsamma för alla glas i den */
@@ -180,7 +180,7 @@ function fragaGlas(t,raw,L){
   const s=(p.why||"")+" "+(p.story||""),varm=p.drinks.some(d=>d==="kaffe"||d==="te"),L2=(txt,M)=>M.length?FP(txt)+M.slice(0,2).map(x=>prodMini(x)).join(""):"";
   /* Får det plats? */
   const vo=t.match(/(\d{1,3}) ?cl(?![a-zåäö])/),be=vo?+vo[1]:/flaska vin|vinflaska|(?:hel|en) flaska(?! öl)|(?:^|\s)75(?![\d])/.test(t)?75:/(?:hel|en|ett) (?:öl|burk|läsk)|flaska öl|ölburk/.test(t)?33:0;
-  if(be&&/ryms|rymmer|plats|gå(?:r)? i(?![a-zåäö])|får .{0,14}i|räcker|hela? /.test(t)){const ok=p.vol>=be,St=P.filter(x=>x!==p&&x.vol>=be&&(kar||x.cat!=="karaff")&&(x.cat===p.cat||x.drinks.some(d=>p.drinks.includes(d)))).sort((a,b)=>a.vol-b.vol);
+  if(be&&/ryms|rymmer|plats|gå(?:r)? (?:det |den )?i(?![a-zåäö])|får .{0,14}i|räcker|hela? /.test(t)){const ok=p.vol>=be,St=P.filter(x=>x!==p&&x.vol>=be&&(kar||x.cat!=="karaff")&&(x.cat===p.cat||x.drinks.some(d=>p.drinks.includes(d)))).sort((a,b)=>a.vol-b.vol);
     return ut(`${ok?"Ja":"Nej"}. Glaset rymmer ${cl(p.vol)}, och det du ska hälla i är ${be} cl.`.replace("Glaset",kar?"Karaffen":"Glaset"))+(ok?"":L2("De här rymmer mer:",St))}
   if(/hur många (?:cl|centiliter|dl)|hur mycket (?:går|får|ryms|rymmer)|(?:^|\s)rymmer/.test(t))return ut(`Rymmer ${cl(p.vol)}. ${cm(p.h)} hög och ${cm(p.d)} bred.`)+`[[v:<p class="note">Måtten är exempel i visningsversionen.</p>|]]`;
   /* Färgen: bara det som står om glaset */
@@ -189,7 +189,7 @@ function fragaGlas(t,raw,L){
     if(p.props.includes("fargat")||p.colors)return ut(f?`Finns i <span>${esc(f)}</span>.`:"Vilka färger som finns ser du på glasets sida.",...(f&&vill&&!f.includes(vill.slice(0,3))?["Den färgen finns inte."]:[]),...(/alla (?:tre |två |fyra )?färg|blanda|en av varje|välja|välj/.test(t)?["Hur färgerna är fördelade i förpackningen står inte i produktdatan än. Fråga oss innan du köper."]:[]));
     return ut("Det här glaset är inte färgat, enligt produktdatan.")+L2("De här finns i färg:",P.filter(x=>x!==p&&x.props.includes("fargat")))}
   /* Värme */
-  if(/ugn|mikro|micra|mikra/.test(t))return ut("Om det tål ugn eller mikro står inte i produktdatan än, så jag vill inte gissa. Vanliga dricksglas är inte gjorda för det.");
+  if(/ugn|mi[ck]ro|micra|mikra/.test(t))return ut("Om det tål ugn eller mikro står inte i produktdatan än, så jag vill inte gissa. Vanliga dricksglas är inte gjorda för det.");
   if(/(?:varm|het|kok)(?:t|a|ande|het)?(?![a-zåäö])|(?:glögg|kaffe|(?:^|\s)te|latte|choklad)(?![a-zåäö])/.test(t)&&/tål|klarar|kan |går det|funkar|fungerar|passar|använda|ha /.test(t)&&!/disk|frys/.test(t))return varm?ut("Ja, det är gjort för varm dryck.",...(/kok|het/.test(t)?["Låt vattnet vila en minut först, och häll aldrig hett vatten i ett iskallt glas."]:[])):ut("Nej, det är inte gjort för varm dryck. Hett vatten kan få ett vanligt glas att spricka.")+L2("De här är det:",[...glasTill("te",1),...glasTill("kaffe",2)].filter((x,i,a)=>a.indexOf(x)===i));
   /* Disken */
   if(/varför.{0,30}(?:disk|maskin)/.test(t))return dish(p)===0?ut("Tillverkaren rekommenderar handdisk. I maskinen sliter värme, starkt diskmedel och glas som slår i varandra."):ut(careTxt(p));

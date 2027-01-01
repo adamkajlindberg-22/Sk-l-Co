@@ -37,6 +37,26 @@ with sync_playwright() as p:
     ok("Allt till bordet" in pg.inner_text("h1:visible"), "obesökt sida visas inte utan nät")
     ctx.set_offline(False)
 
+    # Den som bara har öppnat startsidan har ändå korten i butiken utan nät, och en bild som saknas blir en teckning, aldrig en trasig ikon
+    c2 = br.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, reduced_motion="reduce"); g2 = c2.new_page()
+    g2.on("pageerror", lambda e: errs.append("sidfel: " + str(e)))
+    g2.goto(B); g2.evaluate("navigator.serviceWorker.ready.then(()=>1)"); g2.wait_for_timeout(500); g2.goto(B + "drinkar/"); g2.wait_for_timeout(500)
+    c2.set_offline(True); g2.goto(B + "handla/"); g2.wait_for_timeout(700)
+    for y in range(0, 4000, 500): g2.evaluate(f"scrollTo(0,{y})"); g2.wait_for_timeout(80)
+    kort = g2.evaluate("[...document.querySelectorAll('#products .card .ph img:first-child')].map(i=>i.naturalWidth>0&&!i.src.startsWith('data:'))")
+    ok(len(kort) > 10 and all(kort), f"korten ska ligga sparade från första besöket: {kort}")
+    c2.set_offline(False); c2.close()
+    c3 = br.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce", service_workers="block"); g3 = c3.new_page()
+    stopp = {"på": True}; g3.route("**/p-flojt-*", lambda r: r.abort() if stopp["på"] else r.continue_()); g3.route("**/j-rad*", lambda r: r.abort() if stopp["på"] else r.continue_())
+    g3.goto(B + "handla/"); g3.wait_for_timeout(900)
+    for y in range(0, 2400, 400): g3.evaluate(f"scrollTo(0,{y})"); g3.wait_for_timeout(80)
+    ok(g3.evaluate("(document.querySelector('.card img[data-pimg=perla]')||{src:''}).src.startsWith('data:image/svg')"), "ett glas utan bild ska få en teckning")
+    stopp["på"] = False; g3.evaluate("dispatchEvent(new Event('online'))"); g3.wait_for_timeout(700)
+    ok(g3.evaluate("(()=>{const i=document.querySelector('.card img[data-pimg=perla]');return !i.src.startsWith('data:')&&i.naturalWidth>0})()"), "bilden ska hämtas igen när nätet är tillbaka")
+    stopp["på"] = True; g3.goto(B + "journal/"); g3.wait_for_timeout(900)
+    ok(g3.evaluate("[...document.querySelectorAll('[data-view=journal] img')].filter(i=>i.complete&&i.currentSrc&&!i.naturalWidth&&getComputedStyle(i).opacity!=='0').length") == 0, "en trasig bildikon syns i Journalen")
+    c3.close()
+
     # Chrome: knappen syns först när appen går att installera
     pg.goto(B); pg.wait_for_timeout(800)
     ok(pg.locator("footer [data-install]").is_hidden(), "Hämta appen syns innan den går att installera")

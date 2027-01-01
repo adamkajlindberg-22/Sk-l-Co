@@ -22,7 +22,7 @@ const euFil = s => ["svg", "png"].map(e => `assets/eu/reklamation-${s}.${e}`).fi
 export const EU = { sv: euFil("sv"), en: euFil("en") || euFil("sv") };
 const h = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const kr = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " kr", krh = n => kr(n).replace(/ /g, "&nbsp;");
-export const FLAGGA = { v: !open, kross: !!kross, oppet: +dagar > 14, retur: avgift !== null && avgift !== undefined, returfri: +fri > 0, brev: !open || !!B.ta_emot_nyhetsbrev, shop: !!B.shopify.domain, stat: !!B.google_tag_manager, eu: !!EU.sv, google: /script\.google\.com/.test(B.ta_emot_anger + B.ta_emot_nyhetsbrev) };
+export const FLAGGA = { v: !open, kross: !!kross, oppet: +dagar > 14, retur: avgift !== null && avgift !== undefined, returfri: +fri > 0, brev: !open || !!B.ta_emot_nyhetsbrev, shop: !!B.shopify.domain, stat: !!B.google_tag_manager, ai: /^https:\/\//.test(B.radgivare || ""), eu: !!EU.sv, google: /script\.google\.com/.test(B.ta_emot_anger + B.ta_emot_nyhetsbrev) };
 export const GLAS = readFileSync(process.env.GLAS || new URL("../src/glas.js", import.meta.url), "utf8").trimEnd();
 export const VARDEN = {
   glas: GLAS.slice(GLAS.indexOf("const P=[")),
@@ -44,7 +44,7 @@ export const VARDEN = {
   js_tillval: `{grav:${B.tillval.gravyr ?? null},wrap:${B.tillval.inslagning ?? null}}`,
   js_shopify: `{domain:${JSON.stringify(B.shopify.domain)},token:${JSON.stringify(B.shopify.token)},version:${JSON.stringify(B.shopify.version)}}`,
   js_testbutik: `{domain:${JSON.stringify(B.testbutik.domain)},token:${JSON.stringify(B.testbutik.token)}}`,
-  js_anger: JSON.stringify(B.ta_emot_anger), js_brev: JSON.stringify(B.ta_emot_nyhetsbrev), js_gtm: JSON.stringify(B.google_tag_manager),
+  js_anger: JSON.stringify(B.ta_emot_anger), js_brev: JSON.stringify(B.ta_emot_nyhetsbrev), js_gtm: JSON.stringify(B.google_tag_manager), js_ai: JSON.stringify(/^https:\/\//.test(B.radgivare || "") ? B.radgivare : ""),
   js_prov: String(!!B.provlada), js_poang: String(!!B.skalpoang),
 };
 
@@ -53,10 +53,10 @@ export const kod = f => fyll(readFileSync(new URL("../src/js/" + f, import.meta.
 export const P = new Function(VARDEN.glas + ";return P")();
 
 export function fyll(t, fil = "") {
-  const inre = /\[\[(v|kross|oppet|returfri|retur|brev|shop|stat|eu|google):((?:(?!\[\[|\]\])[^|])*)\|((?:(?!\[\[|\]\])[\s\S])*)\]\]/g;
+  const inre = /\[\[(v|kross|oppet|returfri|retur|brev|shop|stat|ai|eu|google):((?:(?!\[\[|\]\])[^|])*)\|((?:(?!\[\[|\]\])[\s\S])*)\]\]/g;
   for (let i = 0; i < 4 && inre.test(t); i++) { inre.lastIndex = 0; t = t.replace(inre, (m, f, a, b) => FLAGGA[f] ? a : b); }
   t = t.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (!(k in VARDEN)) throw new Error(`${fil}: ${m} finns inte i scripts/butik.mjs`); return VARDEN[k]; });
-  const kvar = t.match(/\[\[(?:v|kross|oppet|returfri|retur|brev|shop|stat|eu|google):.{0,80}/);
+  const kvar = t.match(/\[\[(?:v|kross|oppet|returfri|retur|brev|shop|stat|ai|eu|google):.{0,80}/);
   if (kvar) throw new Error(`${fil}: går inte att läsa ${kvar[0]}`);
   return t;
 }
@@ -75,7 +75,8 @@ export function hinder() {
   n(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F.epost) && (F.epost !== "hej@skalochco.se" || B.adress.includes("skalochco.se")), "E-postadressen är ett exempel", "foretag.epost i butik.json. Adressen måste vara er, och någon ska läsa den.");
   n(F.telefon && !/000 00 00/.test(F.telefon), "Telefonnumret är ett exempel", "foretag.telefon i butik.json.");
   n(!/github\.io/.test(B.adress), "Egen domän saknas", "adress i butik.json. Lägg också till domänen i Firebase (Authentication, Settings, Authorized domains).");
-  n(B.shopify.domain, "Shopify är inte påslaget", "shopify i butik.json, se shopify/README.md. Bara den publika Storefront-token.");
+  n(B.webbhotell && !/github/i.test(B.webbhotell), "Sajten ligger på GitHub Pages", "GitHub tillåter inte att Pages används för att driva en butik. Flytta sajten (webbhotell/README.md) och skriv värden som webbhotell i butik.json, till exempel Cloudflare Pages.");
+  n(B.shopify.domain, "Shopify är inte påslaget", "shopify.domain i butik.json, se shopify/README.md. Ingen nyckel behövs när butiken är öppen.");
   const [y, m] = B.shopify.version.split("-").map(Number), nu = new Date();
   n((nu.getFullYear() - y) * 12 + nu.getMonth() + 1 - m < 12, `Shopifys version ${B.shopify.version} är för gammal`, "shopify.version i butik.json. Byt till den senaste. Varje version stöds i minst ett år.");
   n(L.krossgaranti !== null, "Krossgarantin är inte bestämd", "loften.krossgaranti i butik.json: true eller false. Bara true om leverantörsavtalen täcker det.");

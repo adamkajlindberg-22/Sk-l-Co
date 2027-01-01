@@ -321,7 +321,7 @@ ${eyebrow("Nyhet")}
 ${h1("Kupa Bourgogne")}
 ${p("En bred kupa ger vinet luft, och den smalare kanten samlar doften mot näsan.")}
 ${glassFacts(62, 2, "699 kr")}
-${button("Se glaset", link("glas/bourgogne/"), "vin")}
+${button("Se glaset", link("glas/bourgogne/"))}
 ${rule()}
 ${small(`Osäker på vilket vinglas du behöver? ${a("Vinglas till vilka viner", link("journal/vinglas-till-vilka-viner/"))}`, "margin:0")}
 `,
@@ -342,7 +342,7 @@ ${twoCol(
   glassCard(asset("mejl/glas-bourgogne.jpg"), "Du har", "Kupa Bourgogne", "62 cl"),
   glassCard(asset("mejl/glas-vitvin.jpg"), "Nytt i serien", "Kupa Vitvin", "42 cl · 649 kr för två"))}
 ${p("Den smalare tulpanen håller vitt vin svalt och samlar de lätta aromerna. Fungerar fint till bubbel också.")}
-${button("Se Kupa Vitvin", link("glas/vitvin/"), "vin")}
+${button("Se Kupa Vitvin", link("glas/vitvin/"))}
 `,
   foot: () => footNews("Du får det här mejlet eftersom du har lagt in glas från serien i Mitt glasskåp och sagt ja till utskick."),
 };
@@ -358,7 +358,7 @@ ${h1("Svävar Espressoglas har fått ett lägre pris.")}
 <p style="margin:0 0 6px;font-family:${SERIF};font-size:30px;line-height:1.1;color:${C.ink}">299 kr <span style="font-family:${SANS};font-size:15px;color:${C.mute}">för två glas</span></p>
 ${small("Lägsta pris de 30 dagarna före sänkningen: 349 kr.", "margin:0 0 20px")}
 ${p("Dubbla väggar håller kaffet varmt och fingrarna svala.")}
-${button("Se glaset", link("glas/svavar/"), "vin")}
+${button("Se glaset", link("glas/svavar/"))}
 ${rule()}
 ${small(`Du får det här mejlet för att du bevakar serien Svävar. ${a("Sluta bevaka", link("glasskap/"))}`, "margin:0")}
 `,
@@ -375,7 +375,7 @@ ${eyebrow("Ett glas i veckan")}
 ${h1("Pärla Champagneflöjt")}
 ${p("Den smala formen håller bubblorna längre och leder dem rakt upp mot näsan.")}
 ${glassFacts(21, 2, "499 kr")}
-${button("Se glaset", link("glas/perla/"), "vin")}
+${button("Se glaset", link("glas/perla/"))}
 ${rule("40px 0 32px")}
 ${eyebrow("Veckans guide")}
 ${h2("Flöjt eller coupe?")}

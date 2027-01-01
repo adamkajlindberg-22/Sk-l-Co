@@ -7,8 +7,10 @@ npm run check || exit 1
 source scripts/test-miljo.sh
 # Starta en server bara om ingen redan svarar (till exempel npm run dev)
 if ! curl -s -o /dev/null http://localhost:8765/; then
-  python3 -m http.server 8765 --directory docs >/dev/null 2>&1 & SRV=$!
+  python3 scripts/server.py 8765 docs >/dev/null 2>&1 & SRV=$!
   trap 'kill $SRV' EXIT
   sleep 1
 fi
-npm test && npm run test:a11y
+rm -f tests/out/logg/regler.log
+npm test && npm run test:a11y || exit 1
+if [ -s tests/out/logg/regler.log ]; then echo "STOPPAT AV SÄKERHETSREGLERNA (scripts/vard.mjs):"; sort tests/out/logg/regler.log | uniq -c | sort -rn | head -20; exit 1; fi

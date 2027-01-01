@@ -1,28 +1,29 @@
-// Lägger in riktiga glas från en Excelfil sparad som CSV.
-//   npm run glas:mall              gör glas/mall.csv med alla kolumner och två exempelrader
-//   npm run glas                   läser glas/glas.csv, kontrollerar allt och skriver src/glas.js
+// Lägger in riktiga glas från en Excelfil (.xlsx), eller en CSV.
+//   npm run glas:mall              gör glas/mall.xlsx med alla kolumner, förklaringar, listor att välja ur och två exempel
+//   npm run glas                   läser glas/glas.xlsx, kontrollerar allt och skriver src/glas.js
 //   npm run glas -- --prova        bara kontrollen, ingenting ändras
-//   npm run glas -- min-fil.csv    en annan fil
+//   npm run glas -- min-fil.xlsx   en annan fil
 // Allt som är fel skrivs ut på en gång, med rad och kolumn. Är något fel ändras ingenting. Se glas/README.md
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { B, P as NU } from "./butik.mjs";
+import { gorExcel, lasExcel } from "./excel.mjs";
 
 const ROT = new URL("../", import.meta.url), fil = f => new URL(f, ROT), arg = process.argv.slice(2), PROVA = arg.includes("--prova");
 const ut = process.env.GLAS_UT || fil("src/glas.js");
 
 /* ---------- Kolumnerna: [rubrik, krävs, förklaring] ---------- */
 const KOL = [
-  ["Namn", 1, "Glasets namn, utan märket"], ["Märke", 1, "Riedel"], ["Serie", 0, "Vinum"], ["Artikelnummer", 0, "Leverantörens nummer"], ["EAN", 0, "13 siffror"],
+  ["Namn", 1, "Glasets namn, utan märket"], ["Märke", 1, "Till exempel Riedel"], ["Serie", 0, "Till exempel Vinum. Skriv den likadant på alla glas som hör ihop"], ["Artikelnummer", 0, "Leverantörens nummer"], ["EAN", 0, "13 siffror"],
   ["Kategori", 1, "vin, champagne, whisky, cocktail, vatten, kaffe, te, öl, dessert eller karaff"],
   ["Form", 1, "rödvinsglas, vitvinsglas, flöjt, champagneskål, whiskyglas, cocktailglas, tumbler, ölglas, kaffekopp, dubbelväggat, teglas, karaff, dessertglas eller highball"],
   ["Drycker", 1, "rött vin, vitt vin. Drycken glaset främst är gjort för först"], ["Tillfällen", 0, "vardag, frukost, middag, fest, hemmabar, present"],
-  ["Stil", 0, "skandinavisk, klassisk, modern, färgstark, vintage, lyx, rustik"], ["Material", 1, "Munblåst kristall"], ["Tillverkning", 0, "munblåst eller maskin"],
+  ["Stil", 0, "skandinavisk, klassisk, modern, färgstark, vintage, lyx, rustik"], ["Material", 1, "Till exempel munblåst kristall, klart glas, borosilikat eller stengods"], ["Tillverkning", 0, "munblåst eller maskin"],
   ["Diskmaskin", 0, "ja eller nej. Tomt om tillverkaren inte säger något"], ["Stapelbart", 0, "ja"], ["Färger", 0, "grön, bärnsten eller havsblå #3f6f8c. Tomt för klart glas"],
-  ["Volym cl", 1, "61"], ["Höjd cm", 1, "23,5"], ["Diameter cm", 1, "10,8"], ["Vikt g", 0, "Per glas"], ["Antal i förpackningen", 1, "2"],
+  ["Volym cl", 1, "Hur mycket som ryms, till exempel 61"], ["Höjd cm", 1, "Till exempel 23,5"], ["Diameter cm", 1, "Där glaset är bredast, till exempel 10,8"], ["Vikt g", 0, "Per glas"], ["Antal i förpackningen", 1, "Hur många glas kunden får, till exempel 2"],
   ["Pris", 1, "Hela förpackningen, med moms"], ["Lägsta pris 30 dagar", 0, "Bara vid sänkt pris: det lägsta priset de 30 dagarna före sänkningen"], ["Leveranstid", 1, "A, B eller C (se leveransdagar i butik.json)"],
-  ["Nyhet", 0, "ja"], ["Favorit", 0, "1 till 10. Högst visas först"], ["Bly", 0, "blyfritt eller innehåller bly. Tomt om tillverkaren inte säger något"], ["Tillverkningsland", 0, "Tyskland"],
+  ["Nyhet", 0, "ja"], ["Favorit", 0, "1 till 10. Högst visas först"], ["Bly", 0, "blyfritt eller innehåller bly. Tomt om tillverkaren inte säger något"], ["Tillverkningsland", 0, "Till exempel Tyskland. Tomt om tillverkaren inte säger något"],
   ["Tillverkare", 1, "Namn, postadress och e-post eller webbadress. Krävs vid försäljning på nätet"], ["Ansvarig i EU", 0, "Samma uppgifter för en ansvarig i EU, om tillverkaren finns utanför"], ["Varning", 0, "Tillverkarens varningstext, om det finns en"],
   ["Varför formen fungerar", 0, "En eller två meningar"], ["Berättelse", 0, "Kort om glaset eller glasbruket"], ["Bild", 1, "Filnamn i mappen glas/bilder, till exempel vinum-bordeaux.jpg"], ["Fler bilder", 0, "Filnamn med komma mellan"],
 ];
@@ -59,19 +60,31 @@ export function csv(t) {
   R.at(-1).push(c);
   return R.filter(r => r.some(x => x.trim()));
 }
-const rad = r => r.map(x => /[";\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x).join(";");
 
 if (arg.includes("--mall")) {
   mkdirSync(fil("glas/bilder/"), { recursive: true });
-  writeFileSync(fil("glas/mall.csv"), "\uFEFF" + [KOL.map(k => k[0]), KOL.map(k => (k[1] ? "KRÄVS. " : "") + k[2]), ...EXEMPEL].map(rad).join("\n") + "\n");
-  console.log("glas/mall.csv är klar. Öppna den i Excel, ta bort förklaringsraden och exemplen, fyll i era glas och spara som glas/glas.csv.");
+  const rubrik = KOL.map(k => k[0]), nr = k => rubrik.indexOf(k), bredd = KOL.map(k => ({ "Namn": 30, "Tillverkare": 44, "Ansvarig i EU": 44, "Varför formen fungerar": 48, "Berättelse": 48, "Form": 20, "Drycker": 24, "Tillfällen": 24, "Stil": 22, "Bild": 28, "Fler bilder": 28, "Material": 22 })[k[0]] || Math.max(14, k[0].length + 3));
+  const listor = { [nr("Kategori")]: KOL[nr("Kategori")][2].split(/, | eller /), [nr("Form")]: KOL[nr("Form")][2].split(/, | eller /), [nr("Tillverkning")]: ["munblåst", "maskin"], [nr("Diskmaskin")]: ["ja", "nej"], [nr("Stapelbart")]: ["ja", "nej"], [nr("Nyhet")]: ["ja", "nej"], [nr("Leveranstid")]: Object.keys(B.leveransdagar), [nr("Bly")]: ["blyfritt", "innehåller bly"] };
+  writeFileSync(fil("glas/mall.xlsx"), gorExcel([
+    { namn: "Glas", rader: [rubrik, KOL.map(k => (k[1] ? "KRÄVS. " : "Kan vara tom. ") + k[2])], hjalp: 1, krav: KOL.map((k, i) => k[1] ? i : -1), bredd, listor },
+    { namn: "Exempel", rader: [rubrik, ...EXEMPEL], bredd },
+  ]));
+  console.log("glas/mall.xlsx är klar. Öppna den i Excel, Numbers eller Google Kalkylark, fyll i era glas under förklaringarna på bladet Glas (röda rubriker krävs) och spara som glas/glas.xlsx.");
   process.exit(0);
 }
 
 /* ---------- Läs och kontrollera ---------- */
-const inUt = arg.find(a => !a.startsWith("--")) || "glas/glas.csv", kalla = existsSync(inUt) ? inUt : fil(inUt);
-if (!existsSync(kalla)) { console.error(`Hittar inte ${inUt}. Kör npm run glas:mall, fyll i glas/mall.csv och spara den som glas/glas.csv.`); process.exit(1); }
-const R = csv(readFileSync(kalla, "utf8")), H = R[0].map(norm), FEL = [], OBS = [];
+const inUt = arg.find(a => !a.startsWith("--")) || (existsSync(fil("glas/glas.xlsx")) || !existsSync(fil("glas/glas.csv")) ? "glas/glas.xlsx" : "glas/glas.csv"), kalla = existsSync(inUt) ? inUt : fil(inUt);
+if (!existsSync(kalla)) { console.error(`Hittar inte ${inUt}. Kör npm run glas:mall, fyll i glas/mall.xlsx och spara den som glas/glas.xlsx.`); process.exit(1); }
+/* En Excelfil kan ha flera blad och en rubrik ovanför tabellen. Bladet och raden med flest av våra rubriker gäller, och radnumren i beskeden är Excels egna */
+function las(buf) {
+  if (!/\.xlsx?$/i.test(String(inUt)) && buf.readUInt32BE(0) !== 0x504b0304) return csv(buf.toString("utf8"));
+  const vara = new Set(KOL.map(k => norm(k[0]))), traffar = r => r.filter(x => vara.has(norm(x))).length;
+  let b = null; try { for (const s of lasExcel(buf)) s.rader.slice(0, 20).forEach((r, i) => { const n = traffar(r); if (n && (!b || n > b.n)) b = { n, rader: s.rader, i }; }); } catch (e) { console.error(`${inUt} går inte att läsa: ${e.message}.`); process.exit(1); }
+  if (!b) return [[]];
+  const L = b.rader.slice(b.i); L.forst = b.i + 1; return L;
+}
+const R = las(readFileSync(kalla)), H = R[0].map(norm), FEL = [], OBS = [], FORST = R.forst || 1;
 const saknas = KOL.filter(k => k[1] && !H.includes(norm(k[0]))).map(k => k[0]);
 if (saknas.length) { console.error("Kolumner som måste finnas saknas: " + saknas.join(", ") + ".\nRubrikerna ska stå på första raden, precis som i mallen (npm run glas:mall)."); process.exit(1); }
 const okand = R[0].filter(x => x.trim() && !KOL.some(k => norm(k[0]) === norm(x)));
@@ -80,7 +93,8 @@ if (okand.length) OBS.push("Kolumner som inte används och aldrig hamnar på saj
 const slug = s => norm(s).replace(/[åä]/g, "a").replace(/ö/g, "o").replace(/[éèê]/g, "e").replace(/ü/g, "u").normalize("NFD").replace(/[^a-z]/g, "");
 const tagna = new Set(), UT = [], BILD = [];
 R.slice(1).forEach((r, i) => {
-  const n = i + 2, v = k => (r[H.indexOf(norm(k))] ?? "").trim(), fel = (k, t) => FEL.push(`Rad ${n}, ${k}: ${t}`);
+  if (!r.some(x => x.trim())) return;
+  const n = i + 1 + FORST, v = k => (r[H.indexOf(norm(k))] ?? "").trim(), fel = (k, t) => FEL.push(`Rad ${n}, ${k}: ${t}`);
   if (/^KRÄVS/.test(v("Namn"))) return; // mallens förklaringsrad
   const namn = v("Namn"), marke = v("Märke"), vem = namn || "glaset";
   KOL.forEach(([k, krav]) => { if (krav && !v(k)) fel(k, "saknas"); });
@@ -115,9 +129,9 @@ R.slice(1).forEach((r, i) => {
   if (/^exempelbruket/i.test(marke)) fel("Märke", "ta bort exempelraderna från mallen");
   /* Id:t är adressen och nyckeln i sparade listor. Ett glas som redan finns behåller sitt */
   const art = v("Artikelnummer"), gammal = NU.find(p => p.brand && ((ean && p.ean === ean) || (art && p.sku === art && p.brand === marke) || (p.name === namn && p.brand === marke)));
-  let id = gammal ? gammal.id : slug(namn).slice(0, 20); if (id.length < 6 && !gammal) id = slug(marke + namn).slice(0, 20);
+  let id = gammal ? gammal.id : slug(namn).slice(0, 17); if (id.length < 6 && !gammal) id = slug(marke + namn).slice(0, 17);
   if (id.length < 2) fel("Namn", "behöver minst två bokstäver a till z för adressen");
-  for (let j = 0; tagna.has(id); j++) id = slug(namn).slice(0, 18) + String.fromCharCode(97 + Math.floor(j / 26), 97 + j % 26);
+  for (let j = 0; tagna.has(id); j++) id = slug(namn).slice(0, 15) + String.fromCharCode(97 + Math.floor(j / 26), 97 + j % 26);
   tagna.add(id);
   const bild = v("Bild"), hitta = f => [fil("glas/bilder/" + f), fil(f)].find(u => existsSync(u)), gimg = gammal ? gammal.img : id, klar = existsSync(fil(`docs/assets/p-${gimg}-1200.webp`));
   if (bild && !hitta(bild) && !klar) fel("Bild", `hittar inte glas/bilder/${bild}`);

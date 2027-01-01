@@ -927,7 +927,10 @@ body.ov.ov .conc-btn{opacity:0!important;pointer-events:none}
 .anger-box{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:20px 22px;margin:16px 0;border-radius:var(--r3);border:1px solid var(--accent);background:var(--chip)}
 .anger-box p{margin:4px 0 0}
 .blankett{margin-top:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.blankett summary{cursor:pointer;padding:16px 0;font-family:var(--serif);font-size:18px}
+.blankett summary{cursor:pointer;padding:16px 0;font-family:var(--serif);font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:16px;list-style:none}
+.blankett summary::-webkit-details-marker{display:none}
+.blankett summary::after{content:"+";font:400 20px/1 var(--sans);color:var(--accent)}
+.blankett[open] summary::after{content:"\2212"}
 .blankett .a{padding-bottom:14px}
 .foot-legal{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:34px;font-size:14px;color:var(--muted)}
 .foot-legal a,.foot-legal button{text-decoration:none;color:inherit;font-size:14px}
@@ -966,7 +969,9 @@ body.ov.ov .conc-btn{opacity:0!important;pointer-events:none}
 #brandList .bcard .small-btn{flex:none}
 @media (max-width:900px){#brandList{columns:1}#brandList .bcard b{display:block;margin:0}}
 @media (max-width:520px){#brandList .bgroup{grid-template-columns:36px minmax(0,1fr)}#brandList .bg-h{font-size:26px}
-  #brandList .bcard{flex-wrap:wrap;justify-content:flex-start;gap:8px 10px}#brandList .bcard>div{flex:1 0 100%}}
+  #brandList .bcard>div{flex:1;min-width:0}
+  /* Två knappar får inte plats bredvid namnet */
+  #brandList .bcard:has(a){flex-wrap:wrap;justify-content:flex-start;gap:8px 10px}#brandList .bcard:has(a)>div{flex:1 0 100%}}
 /* ===== Version 6: inloggning ===== */
 
 .btn-google{background:#fff;color:#1f1f1f;border:1px solid #dadce0;gap:10px}
@@ -1298,7 +1303,7 @@ html{text-rendering:optimizeLegibility;font-kerning:normal;font-optical-sizing:a
 .setc-img img{width:100%;height:100%;object-fit:cover;display:block}
 .setc-img .mono{position:absolute;left:16px;top:14px;padding:6px 10px;border-radius:8px;background:rgba(20,17,16,.72);color:#e9c98a}
 .setc-b{display:flex;flex-direction:column;gap:14px;padding:22px 22px 24px}
-.setc-b h3{font-family:var(--serif);font-weight:400;font-size:28px}
+.setc-b .setc-h{margin:0;line-height:1.2;letter-spacing:0;font-family:var(--serif);font-weight:400;font-size:28px}
 .setc-b>p{color:var(--ink2);margin:0}
 .setc-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .setc-l li{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:8px}
@@ -1653,7 +1658,8 @@ footer{padding-bottom:0;overflow:hidden}
   #journalGrid .art{grid-template-columns:44px minmax(0,1fr);gap:6px 14px;padding:20px 2px}
   #journalGrid .art::before{font-size:22px;grid-row:1/5;align-self:start;margin-top:4px}
   #journalGrid .art .mono,#journalGrid .art h3,#journalGrid .art p,#journalGrid .art .more{grid-column:2;grid-row:auto}
-  #journalGrid .art .more{margin-top:6px}
+  /* Hela raden är länken. "Läs guiden" på varje rad gör bara listan längre */
+  #journalGrid .art .more{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
   #journalGrid .art:hover{padding-left:2px;padding-right:2px;background:none}
 }
 /* v17: menyraden bryts aldrig, även på engelska */
@@ -2664,9 +2670,19 @@ html:not([lang=en]) .eu-rek .eu-en,html[lang=en] .eu-rek .eu-sv{display:none}
   .g-set-foot{flex-wrap:wrap}
   .g-set-foot .btn,.gres .g .small-btn{white-space:nowrap}
 }
+/* Länkarna ligger hopfällda på mobil (fotK i 055-lux.js), annars är sidfoten längre än de flesta verktyg */
+.foot-h button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;padding:0;background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left;cursor:pointer}
+.foot-h button::after{content:"+";font:400 20px/1 var(--sans);letter-spacing:0;color:var(--ink2)}
+.foot-h button[aria-expanded=true]::after{content:"\2212"}
 @media (max-width:640px){
-  .foot>div:nth-child(2){grid-column:1;grid-row:2/4}
-  .foot>div:nth-child(3),.foot>div:nth-child(4){grid-column:2}
+  .foot>div:nth-child(n+2){grid-column:1/-1}
+  html.lux .foot{row-gap:0}
+  html.lux .foot>div:nth-child(n+2){border-top:1px solid var(--line)}
+  html.lux .foot>div:first-child{padding-bottom:26px}
+  html.lux .foot .foot-h{margin:0}
+  html.lux .foot ul{grid-template-columns:1fr 1fr;gap:4px 24px;padding-bottom:18px}
+  html.lux .foot ul.shut{display:none}
+  html.lux .foot-news{margin-top:0}
 }
 /* Köpraden håller ihop på en rad: Spara blir en rund knapp när det är trångt */
 @media (max-width:480px),(min-width:760px) and (max-width:1080px){
@@ -2943,7 +2959,8 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .dr-tips{margin:16px 0;color:var(--ink2)}
 .dr-glas h2,.dr-mer h2{font-size:26px;margin:0 0 14px}
 .dr-p{display:flex;gap:18px;align-items:flex-start}
-.dr-p img{border-radius:var(--r1);object-fit:cover}
+.dr-p>a{flex:none}
+.dr-p img{display:block;border-radius:var(--r1);object-fit:cover}
 .dr-p b{font-weight:500}
 .dr-p p{margin:6px 0;color:var(--ink2);font-size:15px}
 .dr-p .note{color:var(--muted)}
@@ -3095,7 +3112,7 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .kp .km-r span{font-size:calc(5.6mm*var(--k,1))}
 .kp .km .ko-g{height:calc(17mm*var(--k,1));max-width:30mm}
 @media (max-width:1080px){.kort{grid-template-columns:1fr;gap:28px;margin-top:44px;padding-top:32px}.ko-p{position:static;--u:clamp(2.4px,.42vw,3.4px)}}
-@media (max-width:640px){.ko-p{flex-direction:column;align-items:center;gap:30px;padding:32px 16px;--u:clamp(2.6px,.78vw,3px)}.ko-ut .btn{width:100%}.ko-kort .kc:nth-of-type(n+3){display:none}}
+@media (max-width:640px){.ko-p{flex-direction:column;align-items:center;gap:30px;padding:32px 16px;--u:clamp(2.6px,.78vw,3px)}.ko-ut .btn{width:100%}}
 @media print{
   body.skriv-kort>*:not(#kortUt){display:none!important}
   body.skriv-kort{margin:0!important;padding:0!important}
@@ -3185,7 +3202,8 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 :root{--pil2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2355504a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")}
 [data-skin="light"]{--pil2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23c4b8a5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")}
 .t-bord .ctrl-h{font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:22px 0 12px}
-#tRoles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+/* Tio platser: fem per rad med glaset överst, och två per rad med glaset till vänster på mobil */
+#tRoles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .role{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:2px 10px;align-items:center;margin:0;padding:10px 12px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--chip);transition:background .25s,border-color .25s}
 .role input[type=checkbox]{position:absolute;inset:0 0 auto 0;z-index:1;width:100%;height:calc(100% - 42px);margin:0;opacity:0;cursor:pointer}
 .role:focus-within{border-color:var(--accent)}
@@ -3197,18 +3215,24 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 :root .role select:disabled{background-image:none;opacity:1;padding-right:0;cursor:default;pointer-events:none}
 .role.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .role.on .gf{color:var(--bg)}
-:root .role.on select{color:var(--bg);background-image:var(--pil2)}
+:root .role.on select{color:var(--bg)}
+:root .role.on select:not(:disabled){background-image:var(--pil2)}
 .role.on select option{color:var(--ink);background:var(--surface)}
 @media (hover:hover){.role:not(.on):hover{border-color:var(--accent)}}
 @media (min-width:1081px){.stage-col{position:static!important}}
 @media (pointer:coarse){:root .role select{min-height:44px}.role input[type=checkbox]{height:calc(100% - 55px)}}
-@media (max-width:640px){
-  #tRoles{gap:8px}
-  .role{grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;padding:12px 8px 4px;text-align:center}
+@media (min-width:641px){
+  .role{grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;padding:14px 8px 4px;text-align:center}
   .ro-g{grid-row:auto}
-  .role b{font-size:15px}
-  :root .role select{padding:4px 20px 4px 6px;background-position:right 4px center;font-size:13px;text-align:center;text-align-last:center}
+  :root .role select{padding:4px 20px 4px 6px;background-position:right 4px center;text-align:center;text-align-last:center}
   :root .role select:disabled{padding:4px 6px}
+}
+@media (max-width:640px){
+  #tRoles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .role{grid-template-columns:38px minmax(0,1fr);gap:0 8px;padding:8px 8px 4px 10px}
+  .ro-g,.ro-g .gf{height:48px}
+  .role b{font-size:15px;padding-top:6px}
+  :root .role select{font-size:13px;padding-right:20px;background-position:right 2px center}
 }
 /* Glasguiden: tio drycker på tio glas */
 .gv-g.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -3295,3 +3319,35 @@ html:not(.lux) :is(#journalGrid,#setList,#brandList,#wed,#gRes,#hsV):empty{min-h
 .a-vad .radio select{width:auto;min-width:92px;min-height:40px;padding-block:6px}
 .a-lista{margin:0 0 12px;color:var(--ink);font-weight:500}
 #aVad:empty{display:none}
+/* Version 69: ingressen delar sig jämnt, så att inte ett ord blir ensamt på sista raden */
+.page-head .lead{text-wrap:balance}
+#forDigLead{margin-top:14px}
+#forDigLead:empty{display:none}
+.shot-cap{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;width:fit-content;max-width:calc(100% - 28px);padding:8px 12px;border-radius:var(--r1);background:rgba(20,17,16,.82);color:#eee5d6;font-size:13px;line-height:1.4;pointer-events:none}
+.shot-cap b{font-weight:500}
+.mstage:has(>.shot-cap) .zhint{display:none}
+.a-vad .radio b>small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.co-row small{display:block}
+/* Små mobiler: köpknappen får luft runt texten */
+@media (min-width:341px) and (max-width:379px){.pdp .buy{gap:8px}.pdp .buy .pq button{width:34px}.pdp .buy [data-fav]{width:44px;height:44px}.pdp .buy .btn{font-size:15px}}
+
+/* Antal i listor (version 69) */
+.wed-vh{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.wed-vh label{display:flex;align-items:center;gap:10px;font-size:16px;flex-wrap:wrap}
+.wed-vh input{width:92px;text-align:center}
+.wed-gn{margin:8px 0 18px}
+.wed-q{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.wed-q .qty{margin:0}
+.wed-q .qty button{width:36px;height:36px;font-size:18px;line-height:1}
+.wed-q .qty button:disabled{opacity:.4}
+.wed-q output{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.wed-q small{white-space:nowrap}
+.lv-n{display:grid;gap:3px;margin-top:6px;font-size:14px;color:var(--ink2)}
+.lv-n i{display:block;height:4px;border-radius:999px;margin-top:4px;background:linear-gradient(var(--accent),var(--accent)) left/var(--w) 100% no-repeat,var(--line)}
+@media (pointer:coarse){.wed-q .qty button{width:44px;height:44px}}
+
+/* Beskedet får inte täcka svepknapparna på mobil */
+@media (max-width:640px){body[data-vy="upptack"].dock-on.dock-on .toast{top:78px;bottom:auto;transform:translateY(-20px)}body[data-vy="upptack"].dock-on.dock-on .toast.on{transform:none}}
+
+/* En bild som inte gick att hämta syns inte som en trasig ikon. Texten finns kvar för skärmläsare */
+img.saknas.saknas{opacity:0}

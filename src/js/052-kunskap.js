@@ -202,7 +202,10 @@ const KB=[
  {n:/glögg/,
   p:["Glögg serveras varm i små glas eller muggar. Välj ett glas som tål värme och som går att hålla i när det är varmt."],
   g:"glas-till-glogg"},
- {n:/dessertvin|portvin|madeira|sherry|avec|(?:^|[^a-zåäö])likör/,
+ {n:/portvin|madeira|sherry|port wine/,
+  p:["Portvin, sherry och madeira serveras i små mängder. Ett litet tulpanformat glas samlar den täta doften."],
+  g:"glas-till-dessertvin",d:"whisky"},
+ {n:/dessertvin|avec|(?:^|[^a-zåäö])likör/,
   p:["Söta viner, portvin och avec serveras i mindre mängd, så ett mindre glas med smal öppning passar. Det samlar den täta doften."],
   g:"glas-till-dessertvin",d:"vitt"},
  {n:/alkoholfri|dricker inte alkohol|utan alkohol|nykterist/,
@@ -229,7 +232,7 @@ const KB=[
  {n:/förvara|ställa glasen|upp och ner|i skåpet/,
   p:["Ställ glasen upprätt. Kanten är den tunnaste delen, och står glaset upp och ner kan den skadas och glaset ta lukt från hyllan."],
   g:"skota-glas"},
- {n:/skåla|klinga|skål(?:a)? (?:rätt|med glas)/,
+ {n:/(?:^|[^a-zåäö])skåla(?!r)|klinga|skål(?:a)? (?:rätt|med glas)/,
   p:["Skåla kupa mot kupa, inte med de tunna kanterna, så håller glasen längre. Håll i foten och titta varandra i ögonen."]},
  {n:/duka|dukning|var står glasen|placera glasen/,
   p:["Glasen står ovanför kniven till höger om tallriken, i den ordning de används. Ett vattenglas vid varje kuvert gör bordet komplett.","I Dukningsstudion kan du prova dukningen innan du köper."],
@@ -262,7 +265,7 @@ function kbAnswer(t,raw,siteOnly){
 }
 function kbHtml(e,t){
   const txt=x=>typeof x==="function"?x(t):x;
-  let h=e.p.map(x=>`<p>${esc(txt(x))}</p>`).join("");
+  let h=e.p.map(txt).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join("");
   if(e.x)h+=e.x();
   if(e.n2)h+=`<p class="note">${esc(e.n2)}</p>`;
   /* Mat med en dryck i frågan ("pizza och öl"): glaset till just den drycken */
@@ -276,6 +279,9 @@ function kbHtml(e,t){
 /* Vanliga kundfrågor som kräver en titt i produktdatan: jämförelser, tunnast, stapla, ett glas till allt,
    hinner det fram till fredag, lyxigt men inte för dyrt. Allt som sägs om ett glas kommer ur P. */
 const guestsIn=t=>{
+  {const f=folkI(utanTal(t));/* "Något till mina svärföräldrar" är en gåva, inte två gäster */
+   const far=/(?:till|åt) (?:min|mina|mitt|vår|våra|en|ett|my|our) (?!middag|fest|lunch|bord|bröllop|kalas)/.test(t)&&!/\d|(?:^|\s)(?:vi|bjud\S*|middag\S*|lunch|duka\S*|kommer|gäster|fest|jag och|och jag|hos oss|äta|äter)(?![a-zåäö])/.test(t.replace(/\d[\d ]*(?:kr|kronor|:-)/g," "));
+   if(f.tal&&f.n>1&&!far&&!/present|(?:^|\s)ge bort/.test(t))return f.n}
   /* "6 vuxna och 4 barn" är tio vid bordet */
   {const N="(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")",s=t.match(new RegExp("(?:^|[^a-zåäö\\d])"+N+"\\s*(?:st\\s)?(?:vuxna|personer|pers|gäster)?\\s*(?:och|\\+|plus|samt)\\s*"+N+"\\s*(?:barn|ungar|småbarn)(?![a-zåäö])"));if(s)return (+s[1]||NUMSV[s[1]])+(+s[2]||NUMSV[s[2]])}
   const N="(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")",m=t.match(new RegExp("(?:^|[^a-zåäö\\d])"+N+"\\s*(?:st\\s)?(?:gäst|person|kuvert|vuxna|vänner|kompisar|pers"+Z+")"))||t.match(new RegExp("(?:^|\\s)vi (?:är|blir|ska bli|blir nog|är nog)(?: ungefär| cirka| ca| runt)? "+N+"(?: st| stycken)?(?=[.,!?]|$| (?:som|till|på|i|och|ikväll|och))"));if(m)return +m[1]||NUMSV[m[1]]||0;
@@ -297,7 +303,7 @@ function namedIn(t,raw){let s=" "+t+" ";const f=new Set();
   /* "vinova bordeaux" är Vinova 11 Bordeaux: alla ord i namnet finns med, men inte siffran */
   {const W=new Set(s.split(/[^a-zåäöéü]+/));P.forEach(p=>{const n=p.name.toLowerCase().split(/[^a-zåäöéü]+/).filter(w=>w.length>2);if(!f.has(p)&&n.length>1&&/\d/.test(p.name)&&n.every(w=>W.has(w)))f.add(p)})}
   nicks().m.forEach(([p,common],n)=>{if(f.has(p))return;const re=new RegExp("(?:^|[^a-zåäöé0-9])"+n+"(?:s|n|t)?(?:$|[^a-zåäöé0-9])");
-    if(re.test(s)&&(!common||new RegExp("(?:^|\\s)(?:är|väger|kostar|paket|förpackning(?:ar)?|st|stycken|tål|klarar|rymmer|köpa|i|pack) "+n+"(?![a-zåäö])(?! (?:glas|vin|dryck|öl|och))").test(s)&&!/med mycket|smak|doft/.test(s)||new RegExp("[a-zåäö,] "+n[0].toUpperCase()+n.slice(1)+"(?![a-zåäö])").test(String(raw||""))))f.add(p)});
+    if(re.test(s)&&(!common||new RegExp("(?:^|\\s)(?:är|väger|kostar|paket|förpackning(?:ar)?|st|stycken|tål|klarar|rymmer|köpa|köp|lägg|beställ|ta|tar|i|pack|\\d{1,2}|"+Object.keys(NUMSV).join("|")+") "+n+"(?![a-zåäö])(?! (?:glas|vin|dryck|öl|och))").test(s)&&!/med mycket|smak|doft/.test(s)||new RegExp("[a-zåäö,] "+n[0].toUpperCase()+n.slice(1)+"(?![a-zåäö])").test(String(raw||""))))f.add(p)});
   return P.filter(p=>f.has(p))}
 /* "Bourgogne eller vitvin?": glasen nämns med ett ord ur namnet som bara det glaset har. Används bara när något jämförs, och aldrig när orden
    bara är former ("flöjt eller coupe"), för då vill man veta skillnaden mellan formerna */
@@ -341,8 +347,8 @@ function smartAnswer(t,raw){
     else if(/morgon/.test(dag[1]))goal.setDate(goal.getDate()+1);else{const w=dag[1]==="helgen"?6:VDAG.indexOf(dag[1]);do goal.setDate(goal.getDate()+1);while(goal.getDay()!==w);if(/nästa vecka/.test(t)&&(goal-new Date())/864e5<(8-(new Date().getDay()||7)))goal.setDate(goal.getDate()+7)}
     /* Räknar med den längre leveranstiden, så att svaret håller. En vardag är inte en röd dag */
     let n=0;const d=new Date();d.setHours(0,0,0,0);while(d<goal){d.setDate(d.getDate()+1);if(workday(d))n++}
-    const m=stockFirst(P.filter(p=>cup(p)&&inStock(p)&&SUP[p.sup][1]<=n)).sort((a,b)=>b.pop-a.pop),nar=goal.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"});
-    return (m.length?`<p>Beställer du i dag hinner de här fram till ${nar}:</p>`+m.slice(0,3).map(p=>prodMini(p)).join(""):`<p>Nej, inget glas hinner säkert fram till ${nar}. Snabbast går det till ${deliveryDate(Math.min(...P.map(p=>SUP[p.sup][1])))}.</p>`)+`<p>Leveranstiden står på varje glas sida, under köpknappen.</p>[[v:<p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>|]]`}
+    const B=CH.hinn&&CH.hinn.length?CH.hinn:null,m=B?B.filter(p=>inStock(p)&&SUP[p.sup][1]<=n):stockFirst(P.filter(p=>cup(p)&&inStock(p)&&SUP[p.sup][1]<=n)).sort((a,b)=>b.pop-a.pop),nar=goal.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"});
+    return (m.length?`<p>Beställer du i dag hinner de här fram till ${nar}:</p>`+m.slice(0,3).map(p=>prodMini(p)).join(""):B?`<p>Nej, glasen vi pratar om hinner inte säkert fram till ${nar}. De är framme senast ${deliveryDate(Math.min(...B.map(p=>SUP[p.sup][1])))}.</p>`:`<p>Nej, inget glas hinner säkert fram till ${nar}. Snabbast går det till ${deliveryDate(Math.min(...P.map(p=>SUP[p.sup][1])))}.</p>`)+`<p>Leveranstiden står på varje glas sida, under köpknappen.</p>[[v:<p class="note">Visningsversion: tiderna är exempel och inget skickas än.</p>|]]`}
   const dr=dryck,lyx=/lyx|exklusiv|festlig|flott/.test(t),pris=/inte (?:för|så|alltför) dyr|prisvär|rimlig|överkomlig/.test(t);
   if(!dr&&(lyx||pris)&&!/\d{2,}|present|bröllop|frakt|leverans|förpackning|inslag|diska|tvätta|sköt|rengör|butik|kvalitet på/.test(t)){
     let m=P.filter(p=>cup(p)&&(!lyx||p.style.includes("lyx")));m.sort((a,b)=>pris?per(a)-per(b):b.pop-a.pop);m=stockFirst(m).slice(0,3);

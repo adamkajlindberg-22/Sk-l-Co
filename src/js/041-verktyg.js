@@ -3,6 +3,42 @@
 /* Glasen i Mitt glasskåp räknas bort i Glasguiden och Dukningsstudion. Bara samma glas räknas, inte liknande */
 function haveN(id){return S.owned.filter(o=>o.id===id).reduce((n,o)=>n+(+o.count||0),0)}
 
+/* ---------- Hur många som sitter vid bordet ----------
+   Läser en vanlig mening: "vi blir 7, varav 3 barn" är sju, "jag, min man och våra tre barn" är fem och "två par och en kompis" är fem.
+   Ger {n, tal}. tal är sant när texten har ett antal eller räknar upp folk, annars är det bara ett ensamt "min mamma". */
+const FOLKORD="vuxna|barn(?![a-zåäö])|ungar|småbarn|barnbarn|tonåringar|vänner|kompisar|polare|kollegor|kolleger|arbetskamrater|damer|herrar|tjejer|killar|kvinnor|män(?![a-zåäö])|grannar|släktingar|syskon|kusiner|seniorer",
+  FOLKEN="man|fru|make|maka|sambo|särbo|partner|pojkvän|flickvän|kille|tjej|mamma|pappa|mor|far|mormor|morfar|farmor|farfar|bror|syster|son|dotter|svärmor|svärfar|svägerska|svåger|moster|faster|morbror|farbror|kusin|vän|väninna|kompis|bästis|kollega|granne|chef";
+function folkI(s){
+  const K="(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")",E="(?![a-zåäöé\\d])",F="(?:^|[^a-zåäöé\\d])",V=x=>+x||NUMSV[x]||0,
+    HEL="(?:gäst(?:er)?|person(?:er)?|pers|kuvert|pax)"+E,DEL="(?:(?:små|äldre|goda|nära|gamla|trevliga) )?(?:"+FOLKORD+")";
+  let t=" "+s.toLowerCase().replace(/ett halvdussin|ett halvt dussin/g,"sex").replace(/(?:ett )?dussin(?:et)?(?![a-zåäö])/g,"tolv").replace(/ett tiotal(?![a-zåäö])/g,"tio").replace(/ett tjugotal/g,"tjugo").replace(/\s+/g," ")+" ";
+  /* "varav 2 barn" och "fyra av dem dricker inte vin" ingår redan i antalet */
+  t=t.replace(/,? ?(?:varav|av dem|av dom|av vilka|inklusive|inkl\.?) [^.;:!?]*/g," ");
+  const first=t.search(new RegExp(F+K+E)),DR="(?:st |stycken |"+HEL+" |"+DEL+" )?";
+  if(first>=0){
+    /* "8 dricker vin och 4 dricker öl" räknas ihop. "10 gäster, men 4 dricker inte vin" är tio */
+    if(new RegExp("^[^a-zåäöé\\d]?"+K+" "+DR+"(?:dricker|vill ha|tar) ").test(t.slice(first))){let n=0;for(const m of t.matchAll(new RegExp(F+K+" "+DR+"(?:dricker|vill ha|tar) ","g")))n+=V(m[1]);return {n,tal:true}}
+    const i=first+1;t=t.slice(0,i)+t.slice(i).replace(new RegExp("(,| men| och| fast| där)? ?"+K+" (?:av (?:oss|dem|dom|gästerna) )?"+DR+"(?:dricker|äter|vill|tål|kör|ska köra|är (?:gravid|vegan|veg|nykter|allergi)|tar|gillar)[^,.;!?]*","g"),(m,a,n,o)=>a||o>2?" ":m)}
+  {const m=t.match(new RegExp(F+K+" familjer(?: med "+K+" barn)?"));if(m)return {n:V(m[1])*(2+(m[2]?V(m[2]):2)),tal:true}}
+  const delar=(x,med)=>{let n=0,tal=false;const ta=(re,f)=>{x=x.replace(new RegExp(re,"g"),(...m)=>{n+=f(m);return " | "})};
+    ta(F+K+" ?(?:st |stycken )?par(?![a-zåäö])(?! (?:glas|st|flask|dag|vin|öl))",m=>{tal=true;return V(m[1])*2});
+    ta(F+K+" ?(?:st |stycken )?"+DEL,m=>{tal=true;return V(m[1])});
+    ta("oss "+K+E,m=>{tal=true;return V(m[1])});
+    let f=0;ta("(?:mina |våra |hans |hennes )?(?:svär)?föräldrar(?:na)?"+E,()=>{f++;return 2});
+    const jag=/(?:^|[\s,])(?:jag|mig)(?=,| och| plus| \+| samt)|(?:och|plus|\+|samt|,) (?:jag|mig)(?= ?[.,!?|]|\s*$| (?:på|till|ska|äter|får|bjuder|har|firar))/.test(x);
+    const en=x.match(new RegExp("(?:min|mitt|en|ett|våran?|hans|hennes|och|,|med) (?:bästa |gamla |goda )?(?:"+FOLKEN+")(?:en|et|n)?"+E,"g"))||[];
+    if(jag||n>0||en.length>1)n+=en.length;if(/(?:^|[\s,])ett par(?= (?:vänner|kompisar|kollegor)|,| och)/.test(x)&&(jag||n||med)){n+=2;f++}
+    /* "Middag med tre kompisar" är fyra vid bordet */
+    const sj=med&&!jag&&n>0&&/(?:^|\s)med +(?:min|mitt|mina|våra|en|ett|mamma|pappa|\|)/.test(x);
+    if(n&&(jag||sj))n++;return {n,tal:tal||n>1&&(jag||sj||en.length>1||f>0)}};
+  const h=t.match(new RegExp(F+K+" ?(?:st |stycken )?"+HEL))||t.match(new RegExp("(?:^|[^a-zåäö])(?:vi|ni|de|som) (?:är|blir|ska vara|ska bli|kommer vara|kommer att vara|kommer bli|blir nog|är nog|blev)(?: ungefär| cirka| ca| runt| totalt| minst)? "+K+E+"(?! ?(?:st |stycken )?(?:"+DEL+"|par(?![a-zåäö])|rätt|sort|olika|kr|cl|år|timm|%))"));
+  if(h){let n=V(h[1]);const at=t.indexOf(h[0]),eft=t.slice(at+h[0].length),fore=t.slice(0,at+1),m=eft.match(/^ ?(?:och|plus|\+|samt|förutom|utöver) (.{2,70}?)(?=[.!?;:]|\s*$)/);
+    if(m){const d=delar(" "+m[1]+" ");n+=d.n||(/^(?:jag|mig)(?= |$)/.test(m[1])?1:/^oss(?= |$)/.test(m[1])?2:0)}
+    /* "Min fru och jag får besök av fyra personer" är sex, men "jag och min man har middag för sex personer" är sex */
+    else if(/besök|bjud(?:er|it)|får hem/.test(fore)){const d=delar(fore);if(d.tal)n+=d.n}
+    return {n,tal:true}}
+  return delar(t,true)}
+
 /* All delning på sajten går hit. På telefonen öppnas delningsrutan, på dator kopieras texten */
 const canShare=()=>!!navigator.share&&matchMedia("(pointer:coarse)").matches;
 const inLang=t=>root.lang==="en"?String(t).split("\n").map(r=>translate(r.replace(/\s+/g," "))||r).join("\n"):t;
@@ -18,7 +54,7 @@ async function shareOut(title,text,url,msg){
    Okända värden hoppas över, så gamla länkar går att öppna även när sortimentet har ändrats. */
 const linkOf=(k,o)=>{const q=Object.entries(o).filter(([,v])=>v!==""&&v!=null).map(([n,v])=>n+"="+encodeURIComponent(v));return urlFor(k)+(q.length?"?"+q.join("&"):"")};
 const guideUrl=()=>linkOf("glasguiden",{dryck:fa.drinks.join("."),nar:fa.occ.join("."),stil:fa.styles.join("."),krav:fa.must.join("."),pris:fa.budget,antal:fa.count,glas:finderSet().map(r=>r.pick?r.pick.p.id:"0").join(".")});
-const tableUrl=(d=T)=>{const on=new Set(d.on instanceof Set||Array.isArray(d.on)?d.on:Object.values(d.on||{}));return linkOf("dukning",{tillfalle:d.season,stil:d.style,gaster:d.guests,bord:d.table==="stil"?"":d.table,vitt:d.vitt||(d.pick||{}).vitt?1:"",glas:ROLES.filter(r=>on.has(r[0])).map(r=>r[0]+"."+(d.pick||{})[r[0]]).join("_")})};
+const tableUrl=(d=T)=>{const on=new Set(d.on instanceof Set||Array.isArray(d.on)?d.on:Object.values(d.on||{}));return linkOf("dukning",{tillfalle:d.season,stil:d.style,gaster:d.guests,bord:d.table==="stil"?"":d.table,per:+(d.per||(d.pick||{}).per||1)>1?d.per||d.pick.per:"",rose:on.has("vitt")&&(d.rose||(d.pick||{}).rose)?1:"",glas:ROLES.filter(r=>on.has(r[0])).map(r=>r[0]+"."+(d.pick||{})[r[0]]).join("_")})};
 /* Kom någon hit med ett bord i länken? Då syns det direkt, även för den som ska rösta men inte har något konto */
 let tableLinked=false;
 const GIFTQ={vem:"gWho",for:"gFor",till:"gOcc",pris:"gBud",stil:"gStyle",set:"gSet"};
@@ -34,9 +70,9 @@ function toolLink(){
     clean(["dryck","nar","stil","krav","pris","antal","glas"]);
   }else if(k==="dukning"&&q.has("glas")){
     const on=[],pick={};q.get("glas").split("_").forEach(x=>{const [r,id]=x.split(".");if(ROLES.some(y=>y[0]===r)){on.push(r);if(byId[id])pick[r]=id}});
-    if(q.has("vitt"))pick.vitt="bubbel";
+    if(q.has("vitt"))pick.vitt="bubbel";else pick.v="2";if(q.has("rose"))pick.rose="1";if(q.has("per"))pick.per=q.get("per");
     if(on.length){tableLinked=true;loadDukning({season:q.get("tillfalle"),style:q.get("stil"),guests:q.get("gaster"),table:q.get("bord"),on,pick});T.why="Dukningen är delad med dig. Ändra det du vill."}
-    clean(["tillfalle","stil","gaster","bord","vitt","glas"]);
+    clean(["tillfalle","stil","gaster","bord","vitt","per","rose","glas"]);
   }else if(k==="present"&&q.has("vem")){
     Object.entries(GIFTQ).forEach(([n,id])=>{const s=$("#"+id),v=q.get(n);if(v!=null&&[...s.options].some(o=>o.value===v))s.value=v});
     clean(Object.keys(GIFTQ));setTimeout(()=>toast("Förslagen är delade med dig. Ändra det du vill."),400);

@@ -23,7 +23,7 @@ try {
     after = j.data.products.pageInfo.hasNextPage ? j.data.products.pageInfo.endCursor : null;
   } while (after);
 } catch (e) { stopp(`Priserna gick inte att hämta: ${e.message}. Ingenting är ändrat.`); }
-if (!Object.keys(shop).length) stopp("Shopify visar inga produkter. Är glasen aktiva och publicerade till kanalen Headless, och är butikens lösenord borta? Ingenting är ändrat.");
+if (!Object.keys(shop).length) stopp("Shopify visar inga produkter. Är glasen aktiva och publicerade till kanalen Webbshop (Online Store), och är butikens lösenord borta? Ingenting är ändrat.");
 
 const kr = n => n === undefined ? "inget" : n + " kr", andrat = [], obs = [], rader = readFileSync(ut, "utf8").split("\n");
 for (const p of P) {

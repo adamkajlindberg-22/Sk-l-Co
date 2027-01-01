@@ -7,7 +7,7 @@ function glasF(sh,frac,col,opt={}){
   const k=SH[sh]?sh:"tumbler",b=BOX[k],W=b.w+GF_PAD*2,H=b.h+GF_PAD*2,vb=`viewBox="${b.x-GF_PAD} ${b.y-GF_PAD} ${W} ${H}"${opt.fri?` preserveAspectRatio="none"`:""}`;
   return `<span class="gf${opt.cls?" "+opt.cls:""}" style="--y:${gfY(k,opt.from??frac)};--til:${gfY(k,frac)};--low:${gfY(k,.004)};--c:${col}${opt.fri?"":`;aspect-ratio:${W}/${H}`}" aria-hidden="true"><svg class="gf-l" ${vb}><path d="${liquid(k,fillY(k,1))}"/></svg><svg class="gf-o" ${vb}><path d="${SH[k]}"/></svg></span>`}
 /* Glaset för en produkt, fyllt som man häller upp */
-function glasP(p,opt){const pl=pours(p).filter(x=>x[0]!=="Halvfullt")[0];return glasF(p.shape,pl?Math.min(1,pl[1]/p.vol):.5,pourC(p,pl?pl[0]:""),opt)}
+function glasP(p,opt){const pl=pours(p).filter(x=>x[0]!=="Halvfullt")[0];return glasF(p.shape,pl?Math.min(1,pl[1]/p.vol):.5,(opt||{}).col||pourC(p,pl?pl[0]:""),opt)}
 
 /* Vägen till fri frakt: glaset fylls från förra summan till den nya */
 let shipWas=0;

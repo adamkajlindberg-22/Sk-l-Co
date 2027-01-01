@@ -53,7 +53,7 @@ function slot(id){if(byId[id])return byId[id];const s=SLOT[id];if(!s)return null
   const L=stockFirst(P.filter(p=>p.shape===s[1])).sort((a,b)=>(b.cat===s[0])-(a.cat===s[0])||(b.avail!==false)-(a.avail!==false)||(b.pop||0)-(a.pop||0));return L[0]||null}
 const per=p=>p.price/p.pack;
 /* Högsta antal av samma vara i varukorgen. Räcker till 40 gäster även när glaset säljs styckvis */
-const QMAX=48;
+const QMAX=48,LMAX=200;
 const PROPS={munblast:"Munblåst",kristall:"Kristall",diskmaskin:"Tål diskmaskin",stapelbart:"Stapelbart",fargat:"Färgat",dubbelvaggat:"Dubbelväggat",handdisk:"Handdisk"};
 /* Stilen som adjektiv, för skälen i Glasguiden: "klassisk och lyxig stil" */
 const STYLEA={skandinavisk:"skandinavisk",klassisk:"klassisk",modern:"modern",fargstark:"färgstark",vintage:"vintageinspirerad",lyx:"lyxig",rustik:"rustik"};
@@ -150,8 +150,12 @@ function cleanState(o){
   }
   out.lists=out.lists.filter(l=>isObj(l)&&l.id).map(l=>Array.isArray(l.items)?l:{...l,items:[]});
   if(!out.lists.length)out.lists=d.lists;
-  out.lists=out.lists.map(l=>({...l,id:String(l.id),name:str(l.name)||"Lista"}));
+  /* n: förpackningar av ett glas som man har valt själv. g: hur många man vill kunna duka för */
+  out.lists=out.lists.map(l=>{const L={...l,id:String(l.id),name:str(l.name)||"Lista"};if(l.n!==undefined){L.n={};if(isObj(l.n))for(const id in l.n)if(+l.n[id]>=1&&L.items.includes(id))L.n[id]=Math.min(LMAX,Math.round(+l.n[id]))}
+    if(l.g!==undefined){const g=Math.round(+l.g);if(g>=1&&g<=200)L.g=g;else delete L.g}return L});
   out.owned=out.owned.filter(isObj).map(o=>({...o,name:str(o.name)||"Glas",count:o.count>0&&isFinite(o.count)?Math.min(999,Math.round(o.count)||1):1}));
+  /* Två egna glas med samma namn och form är ett */
+  {const E=new Map();out.owned=out.owned.filter(o=>{if(o.id)return true;const k=o.name+"~"+o.shape,d=E.get(k);if(d){d.count=Math.min(999,d.count+o.count);return false}E.set(k,o);return true})}
   out.orders=out.orders.filter(x=>isObj(x)&&x.id&&Array.isArray(x.lines)).map(x=>({...x,id:String(x.id),total:num(x.total),ship:num(x.ship),lines:x.lines.filter(isObj).map(l=>({...l,id:str(l.id),q:num(l.q)||1,bk:Math.min(Math.max(0,num(l.bk)),num(l.q)||1),kr:num(l.kr),pk:num(l.pk),n:str(l.n,120),grav:str(l.grav)}))}));
   out.saved=out.saved.filter(x=>isObj(x)&&typeof x.title==="string");out.dates=out.dates.filter(x=>isObj(x)&&typeof x.name==="string"&&!isNaN(new Date(x.date)));
   out.watches=out.watches.filter(x=>isObj(x)&&typeof x.series==="string");out.reviews=out.reviews.filter(x=>isObj(x)&&typeof x.text==="string");out.rooms=out.rooms.filter(x=>isObj(x)&&/^[A-Z0-9]{6}$/.test(x.code));
@@ -212,7 +216,7 @@ function joinState(a,b){
   /* Är ett köp ångrat på en enhet är det ångrat på alla */
   out.orders=out.orders.map(x=>{const y=o.orders.find(z=>z.id===x.id);return y&&y!==x?{...x,withdrawn:x.withdrawn||y.withdrawn,lines:x.lines.map((l,i)=>({...l,bk:Math.max(l.bk||0,y.lines[i]?.bk||0)}))}:x});uni("saved",x=>x.type+x.ts+x.title);uni("watches",x=>(x.brand?"m":"s")+x.series);uni("dates",x=>x.name+x.date);uni("reviews",x=>x.id);uni("rooms",x=>x.code);uni("pointsLog",all);
   out.rooms=out.rooms.slice(0,30);out.orders.sort((x,y)=>(y.ts||0)-(x.ts||0));out.saved.sort((x,y)=>(y.ts||0)-(x.ts||0));
-  out.lists=n.lists.map(l=>{const m=o.lists.find(x=>x.id===l.id);return m?{...m,...l,items:[...new Set([...l.items,...m.items])]}:l}).concat(o.lists.filter(l=>!n.lists.some(x=>x.id===l.id)));
+  out.lists=n.lists.map(l=>{const m=o.lists.find(x=>x.id===l.id);return m?{...m,...l,items:[...new Set([...l.items,...m.items])],...(l.n||m.n?{n:l.g===m.g?{...m.n,...l.n}:{...l.n}}:{})}:l}).concat(o.lists.filter(l=>!n.lists.some(x=>x.id===l.id)));
   const gk=x=>x.id||"eget:"+x.name+x.shape,own=new Map();[...n.owned,...o.owned].forEach(x=>{const h=own.get(gk(x));own.set(gk(x),h?{...h,count:Math.max(h.count||1,x.count||1)}:{...x})});out.owned=[...own.values()];
   out.wiped=Math.max(num(a.wiped),num(b.wiped));out.profile=n.profile||o.profile;out.finder=n.finder||o.finder;out.points=Math.max(a.points,b.points);
   return out;

@@ -2,7 +2,7 @@
 Bygger en egen kopia i tests/out/lanserad och går igenom allt som en kund: varje sida på svenska och engelska, frågor till
 glassommelieren, köpet till Shopifys kassa, ångern och nyhetsbrevet. Ingen text får säga visningsversion eller exempel.
 Provar också att fel i filen stoppas med tydliga besked, och att butiken inte går att öppna med exempeluppgifter kvar."""
-import csv, functools, http.server, json, os, re, shutil, subprocess, sys, threading
+import csv, json, openpyxl, os, re, shutil, subprocess, sys, threading
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 
@@ -36,7 +36,7 @@ def kor(*a, **e):
 
 
 # ---------- Glasen: så som en leverantörs lista ser ut ----------
-RUB = subprocess.run(["node", "scripts/glas.mjs", "--mall"], cwd=K, capture_output=True, text=True) and next(csv.reader(open(K + "/glas/mall.csv", encoding="utf-8-sig"), delimiter=";"))
+RUB = subprocess.run(["node", "scripts/glas.mjs", "--mall"], cwd=K, capture_output=True, text=True) and [c.value for c in openpyxl.load_workbook(K + "/glas/mall.xlsx")["Glas"][1]]  # kräver pip install openpyxl
 MAK = "Glashütte Nord GmbH, Musterstrasse 1, 94227 Zwiesel, Tyskland, service@glashuette-nord.test"
 
 
@@ -106,10 +106,25 @@ ok([a == b for a, b in zip(IMGS, nya)] == [i != 2 for i in range(14)] and "1 bil
 open(bf, "wb").write(forr); kor("node", "scripts/glas.mjs"); ok(re.findall(r'img:"([a-z0-9-]+)"', open(K + "/src/glas.js", encoding="utf8").read()) == IMGS, "samma bild ska få samma namn")
 os.rename(bf, bf + ".bort"); r = kor("node", "scripts/glas.mjs"); ok(r.returncode == 0 and re.findall(r'img:"([a-z0-9-]+)"', open(K + "/src/glas.js", encoding="utf8").read()) == IMGS, "originalet behövs inte när bilden redan är gjord: " + r.stderr[-300:]); os.rename(bf + ".bort", bf)
 
+# Samma glas direkt ur en Excelfil (.xlsx), som leverantörer skickar dem: tal som tal, en rubrik ovanför tabellen, ett extra blad och en tom rad
+wb = openpyxl.Workbook(); ws = wb.active; ws.title = "Läs mig"; ws["A1"] = "Prislista 2027"; ws = wb.create_sheet("Artiklar"); ws["A1"] = "Glas till Skålbutiken"; ws.append([]); ws.append(RUB + ["Inköpspris"]); TAL = ("Volym cl", "Höjd cm", "Diameter cm", "Antal i förpackningen", "Pris", "EAN", "Vikt g")
+for i, g0 in enumerate(GLAS):
+    ws.append([(float(g0[k].replace(" ", "").replace(",", ".")) if k in TAL and g0.get(k) else g0.get(k) or None) for k in RUB] + [612])
+    if i == 4: ws.append([])
+wb.save(K + "/glas/glas.xlsx"); csvjs = open(K + "/src/glas.js", encoding="utf8").read()
+r = kor("node", "scripts/glas.mjs"); ok(r.returncode == 0 and open(K + "/src/glas.js", encoding="utf8").read() == csvjs, "Excelfilen ska ge exakt samma glas som CSV-filen: " + r.stdout[-300:] + r.stderr[-500:])
+ws["F7"] = "vinnglas"; wb.save(K + "/glas/fel.xlsx"); r = kor("node", "scripts/glas.mjs", "glas/fel.xlsx"); ok(r.returncode == 1 and 'Rad 7, Kategori: förstår inte "vinnglas"' in r.stderr, "felet ska ha Excels radnummer: " + r.stderr[-300:])
+open(K + "/glas/gammal.xls", "wb").write(bytes.fromhex("d0cf11e0a1b11ae1") + bytes(600)); r = kor("node", "scripts/glas.mjs", "glas/gammal.xls"); ok(r.returncode == 1 and "spara som Excel-arbetsbok" in r.stderr, "gamla xls ska få ett besked: " + r.stderr[-300:])
+r = kor("node", "scripts/glas.mjs", "--mall"); m = openpyxl.load_workbook(K + "/glas/mall.xlsx"); ok(r.returncode == 0 and m.sheetnames == ["Glas", "Exempel"] and [c.value for c in m["Glas"][1]] == RUB and len(m["Glas"].data_validations.dataValidation) == 8, "mallen ska ha alla kolumner och listor att välja ur")
+E0 = m["Exempel"]; ok(E0.max_row == 3, "två exempel"); shutil.copy(K + "/glas/mall.xlsx", K + "/glas/tom.xlsx"); r = kor("node", "scripts/glas.mjs", "glas/tom.xlsx"); ok(r.returncode == 1 and "Filen har inga glas" in r.stderr, "en tom mall ska få ett besked, och exemplen får inte läsas in: " + r.stderr[-300:])
+for f in ("glas.xlsx", "fel.xlsx", "tom.xlsx", "mall.xlsx", "gammal.xls"): os.remove(f"{K}/glas/{f}")
+ok(open(K + "/src/glas.js", encoding="utf8").read() == csvjs, "sortimentet ska vara orört")
+
 # ---------- Butiken går inte att öppna med exempel kvar ----------
 bj = json.load(open(K + "/butik.json", encoding="utf8")); bj["lanserad"] = True; json.dump(bj, open(K + "/butik.json", "w", encoding="utf8"))
 r = kor("node", "scripts/build.mjs"); ok(r.returncode == 1 and "Organisationsnumret är ett exempel" in r.stderr and "Ångerfunktionen når er inte" in r.stderr, "bygget ska stoppa en lansering med exempel kvar: " + r.stderr[-300:])
-bj.update(adress="https://skalbutiken.test/", ta_emot_anger="https://tjanst.test/anger", ta_emot_nyhetsbrev="https://tjanst.test/brev", shopify={"domain": "test.myshopify.com", "token": "publik-test", "version": "2026-10"}, betalsatt=["Kort", "Swish", "Apple Pay"])
+ok("Sajten ligger på GitHub Pages" in r.stderr, "bygget ska säga att butiken inte får ligga på GitHub Pages")
+bj.update(adress="https://skalbutiken.test/", webbhotell="Cloudflare Pages", ta_emot_anger="https://tjanst.test/anger", ta_emot_nyhetsbrev="https://tjanst.test/brev", shopify={"domain": "test.myshopify.com", "token": "", "version": "2026-10"}, betalsatt=["Kort", "Swish", "Apple Pay"])
 bj["foretag"] = {"namn": "Skålbutiken Sverige AB", "orgnr": "556677-8899", "moms": "SE556677889901", "gata": "Glasvägen 12", "ort": "361 30 Emmaboda", "epost": "kund@skalbutiken.test", "telefon": "0471-123 45", "oppettider": "Vardagar 10 till 16"}
 # Allt annat klart, men glasen är fortfarande exempelglasen
 ok("Glas utan märke (14)" in kor("node", "scripts/build.mjs", GLAS=os.path.join(ROT, "tests/exempel/glas.js")).stderr, "bygget ska stoppa en lansering med exempelglasen kvar")
@@ -133,9 +148,17 @@ c = list(csv.DictReader(open(K + "/shopify/produkter.csv", encoding="utf8"))); f
 ok(f0["Vendor"] == "Glashütte Nord" and f0["Variant Barcode"] == ean(1) and f0["Variant SKU"] == "GN-1101" and f0["Variant Grams"] == "990" and "xempel" not in f0["Body (HTML)"] + f0["Tags"], f"Shopifys fil: {f0['Vendor']} {f0['Variant Barcode']} {f0['Variant SKU']} {f0['Variant Grams']} {f0['Tags']}")
 
 # ---------- Sajten ----------
-H = type("H", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
-srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=DOCS)); threading.Thread(target=srv.serve_forever, daemon=True).start()
-B = f"http://localhost:{srv.server_port}/"
+# Samma säkerhetsregler som på webbhotellet, byggda för den öppna butiken
+import atexit, socket, time, urllib.request
+with socket.socket() as so: so.bind(("127.0.0.1", 0)); PORT = so.getsockname()[1]
+srv = subprocess.Popen([sys.executable, K + "/scripts/server.py", str(PORT), DOCS, "--strikt"], stdout=subprocess.DEVNULL); atexit.register(srv.kill)
+REG = open(DOCS + "_headers", encoding="utf8").read(); HTA = open(DOCS + ".htaccess", encoding="utf8").read()
+ok("connect-src" in REG and all(x in REG for x in ("https://test.myshopify.com", "https://tjanst.test")) and ("googletagmanager" in REG) == KROSS, "reglerna ska släppa in Shopify, mottagaren och bara den statistik som är påslagen")
+ok("^skalbutiken\\.test$" not in HTA and "https://skalbutiken.test%{REQUEST_URI}" in HTA and "ErrorDocument 404 /404.html" in HTA, "en enda adress, alltid https")
+for _ in range(40):
+    try: urllib.request.urlopen(f"http://127.0.0.1:{PORT}/"); break
+    except OSError: time.sleep(.1)
+B = f"http://localhost:{PORT}/"
 PRIS = {i: float(m) for i, m in re.findall(r'\{id:"([a-z]+)".*?price:(\d+)', js)}
 skickat = []
 
@@ -214,7 +237,7 @@ def kund():
         ok(("30 dagars öppet köp" in t) == KROSS and ("rossgaranti" in t) == KROSS, "villkoren ska bara lova det som står i butik.json")
         ok("Returen kostar 0 kr när ordern var över 1 500 kr, annars 79 kr." in t.replace("\u00a0", " ") if KROSS else "Returen kostar 79 kr." in t.replace("\u00a0", " "), "returpriset i villkoren")
         ok(pg.locator("#l-reklamation .eu-rek img.eu-sv").evaluate("i=>{i.scrollIntoView();return i.decode().then(()=>i.naturalWidth)}") == 210, "EU:s meddelande i villkoren")
-        pg.goto(B + f"glas/{IDS[0]}/", wait_until="load"); pg.wait_for_selector(".pdp:not(.ny) .eu-rek"); pg.click(".pdp .eu-rek summary"); pg.wait_for_function("document.querySelector('.pdp .eu-rek .eu-sv').naturalWidth===210"); ok(pg.locator(".pdp .eu-rek a:visible").count() == 1 and pg.locator(".pdp .eu-rek .eu-en:visible").count() == 0, "EU:s meddelande på produktsidan, bara på svenska"); spara(pg, "eu")
+        pg.goto(B + f"glas/{IDS[0]}/", wait_until="load"); pg.wait_for_selector(".pdp:not(.ny) .eu-rek"); pg.click(".pdp .eu-rek summary"); [pg.wait_for_timeout(50) for _ in range(160) if pg.evaluate("document.querySelector('.pdp .eu-rek .eu-sv').naturalWidth") != 210]; ok(pg.locator(".pdp .eu-rek a:visible").count() == 1 and pg.locator(".pdp .eu-rek .eu-en:visible").count() == 0, "EU:s meddelande på produktsidan, bara på svenska"); spara(pg, "eu")
         pg.goto(B + "om/", wait_until="load"); ok(pg.locator('a[href="mailto:kund@skalbutiken.test"]').count() >= 1 and pg.locator('a[href="tel:047112345"]').count() >= 1, "mejl och telefon ska vara länkar"); spara(pg, "om")
         pg.goto(B, wait_until="load"); t = pg.inner_text(".trust"); ok(("rossgaranti" in t) == KROSS and "14 dagars ångerrätt" in t or KROSS, "löftena på startsidan: " + t.replace("\n", " "))
         pg.goto(B + "varumarken/", wait_until="load"); t = pg.inner_text("#brandList"); ok("Glashütte Nord" in t and "O'Neill & Söner" in t and "Baccarat" not in t, "bara märken som säljs: " + t[:200])
@@ -233,7 +256,7 @@ def kund():
         svar = {}
         for q in FRAGOR:
             n = pg.locator("#msgs .msg:not(.me)").count() if pg.locator("#msgs").count() else pg.locator(".msg:not(.me)").count()
-            pg.fill(".conc form input, .conc form textarea", q); pg.keyboard.press("Enter"); pg.wait_for_function("n=>{const m=document.querySelectorAll('.msg:not(.me)');return m.length>n&&!m[m.length-1].querySelector('.spin')}", arg=n)
+            pg.fill(".conc form input, .conc form textarea", q); pg.keyboard.press("Enter"); [pg.wait_for_timeout(50) for _ in range(160) if not pg.evaluate("n=>{const m=document.querySelectorAll('.msg:not(.me)');return m.length>n&&!m[m.length-1].querySelector('.spin')}", n)]
             t = pg.locator(".msg:not(.me)").last.inner_text().replace("\u00a0", " "); svar[q] = t
             if DOLT.search(t): ok(False, f"svaret på {q!r}: {t[:200]}")
         if os.environ.get("VISA"): [print("?", q, "\n ", t.replace("\n", " ")[:420]) for q, t in svar.items()]
@@ -284,5 +307,12 @@ def kor_del(f, *a):
 
 T = [threading.Thread(target=kor_del, args=x) for x in ((sidor, "sv"), (sidor, "en"), (kund,), (mobil,), (statistik,))]
 [t.start() for t in T]; [t.join() for t in T]
-srv.shutdown()
+srv.kill()
+# ---------- Riktig AI påslagen (radgivare/): villkoren, chatten, säkerhetsreglerna och faktafilen ändras av sig själva ----------
+bj["radgivare"] = "https://ai.skalbutiken.test/"; json.dump(bj, open(K + "/butik.json", "w", encoding="utf8"), ensure_ascii=False)
+r = kor("node", "scripts/build.mjs"); ok(r.returncode == 0, "bygget med AI: " + r.stderr[-300:])
+las = lambda f: open(K + "/docs/" + f, encoding="utf8").read()
+ok("connect-src" in las("_headers") and "https://ai.skalbutiken.test" in las("_headers") and "https://ai.skalbutiken.test" in las(".htaccess"), "säkerhetsreglerna släpper inte fram rådgivaren")
+v = las("villkor/index.html"); ok("Claude från Anthropic i USA" in v and "inget skickas vidare" not in v, "villkoren säger inte att AI svarar"); ok("skrivs av AI" in las("index.html"), "chatten säger inte att AI svarar")
+sy = json.loads(las("assets/radgivare.json"))["system"]; ok("Butiken är öppen" in sy and not re.search("visningsversion|exempel, inget|Visningsversion", sy) and "blyfritt" in sy and "Glashütte Nord" in sy, "faktafilen till AI:n stämmer inte med den öppna butiken: " + str(re.findall(".{60}isningsversion.{30}", sy)[:3]))
 print("KLART" if not fel else f"{len(fel)} FEL"); sys.exit(bool(fel))

@@ -14,7 +14,7 @@ def check(ok, msg):
 
 
 def ctx(b, w=1280, h=900, js="", mobil=False, **k):
-    c = b.new_context(service_workers="block", viewport={"width": w, "height": h}, **({"is_mobile": True, "has_touch": True} if mobil else {}), **k)
+    c = b.new_context(service_workers="block", bypass_csp=True, viewport={"width": w, "height": h}, **({"is_mobile": True, "has_touch": True} if mobil else {}), **k)
     c.add_init_script("if(!localStorage.getItem('skal-consent')){localStorage.setItem('skal-consent','no');" + js + "}sessionStorage.setItem('skal-nudge','1')")
     return c
 

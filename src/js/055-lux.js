@@ -12,9 +12,23 @@ function viewEnter(v){
 /* Bilder tonar in när de är avkodade, i stället för att ritas uppifrån */
 const FADE=".card .ph img:not(.alt),.cat img,.coll img,.setc-img img,.mstage>img,.lb-img";
 const fadeOk=im=>im.classList.add("ok");
-document.addEventListener("load",e=>{const t=e.target;if(t.tagName==="IMG"&&(t.matches(FADE)||t.matches(".card .ph .alt")))fadeOk(t)},true);
-document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG")fadeOk(t)},true);
-const markImgs=r=>$$("img",r).forEach(im=>{if(im.complete&&im.matches(FADE))fadeOk(im)});
+document.addEventListener("load",e=>{const t=e.target;if(t.tagName==="IMG")t.classList.toggle("saknas",false);if(t.tagName==="IMG"&&(t.matches(FADE)||t.matches(".card .ph .alt")))fadeOk(t)},true);
+/* En bild som inte går att hämta (utan nät, eller en fil som saknas): ett glas får en teckning, andra bilder lämnar bakgrunden tom.
+   Allt hämtas igen när nätet är tillbaka. */
+function bildTeck(p){
+  const k=SH[p.shape]?p.shape:"tumbler",b=BOX[k],s=Math.min(190/b.w,300/b.h),ljus=document.documentElement.dataset.skin==="light";
+  return "data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500"><rect width="400" height="500" fill="${ljus?"#e9e1d5":"#221c18"}"/><g transform="translate(${200-s*(b.x+b.w/2)} ${410-s*(b.y+b.h)}) scale(${s})" fill="none" stroke="${ljus?"#765c2f":"#c49a5e"}" stroke-width="${3/s}" stroke-linecap="round" stroke-linejoin="round"><path d="${SH[k]}"/></g></svg>`)}
+function bildFel(im){
+  const u=im.getAttribute("src")||"";if(!u||u.startsWith("data:")||im.dataset.org===u)return;
+  const p=byId[im.dataset.pimg]||(im.closest("#mstage")?byId[pState.id]:null);
+  im.dataset.org=u;
+  if(!p){im.classList.add("saknas");return}
+  if(im.getAttribute("srcset")){im.dataset.orgset=im.getAttribute("srcset");im.srcset=""}
+  im.src=bildTeck(p)}
+addEventListener("online",()=>$$("img[data-org]").forEach(im=>{const u=im.getAttribute("src")||"",org=im.dataset.org;
+  if(org&&(u.startsWith("data:")||im.classList.contains("saknas"))){if(im.dataset.orgset)im.srcset=im.dataset.orgset;im.dataset.org="";im.src=org}}));
+document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"){fadeOk(t);bildFel(t)}},true);
+const markImgs=r=>$$("img",r).forEach(im=>{if(im.complete&&!im.naturalWidth&&im.currentSrc&&!im.dataset.org)bildFel(im);if(im.complete&&im.matches(FADE))fadeOk(im)});
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)n.tagName==="IMG"?(n.complete&&n.matches(FADE)&&fadeOk(n)):markImgs(n)}))).observe(document.body,{childList:true,subtree:true});
 markImgs(document);
 document.documentElement.classList.add("lux");
@@ -61,16 +75,18 @@ const LB=(()=>{
   const paint=a=>{im.classList.toggle("anim",!!a);im.style.transform=`translate(${x-bw*s/2}px,${y-bh*s/2}px) scale(${s})`;el.classList.toggle("zoomed",s>1.01)};
   const zoomAt=(ns,cx,cy,a)=>{const r=stage.getBoundingClientRect(),px=cx-r.left-r.width/2,py=cy-r.top-r.height/2;ns=Math.min(MAX,Math.max(1,ns));x=px-(px-x)*(ns/s);y=py-(py-y)*(ns/s);s=ns;if(s===1){x=0;y=0}clamp();paint(a)};
   const mid=()=>{const r=stage.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+  let rub="";
   const show=k=>{
     i=(k+list.length)%list.length;const g=list[i];s=1;x=0;y=0;im.alt=g.alt||"";im.style.opacity=0;im.classList.remove("ok");
     const done=()=>{fit();paint(false);im.style.opacity="";im.classList.add("ok")};
     im.onload=done;im.onerror=()=>{im.onerror=null;if(g.low)im.src=g.low}; /* saknas den stora filen räcker produktsidans bild */
     im.src=g.src;if(im.complete&&im.naturalWidth)done();
+    title.textContent=g.namn||rub;
     count.textContent=list.length>1?`${i+1} / ${list.length}`:"";
     $$("button",foot).forEach((b,n)=>b.setAttribute("aria-current",String(n===i)));
   };
   const open=(items,start,name)=>{
-    list=items;back=document.activeElement;title.textContent=name||"";
+    list=items;back=document.activeElement;rub=name||"";
     foot.innerHTML=list.length>1?list.map((g,n)=>`<button type="button" aria-label="Bild ${n+1}: ${esc(g.alt||"")}"><img src="${g.thumb||g.src}" alt=""></button>`).join(""):"";
     foot.hidden=list.length<2;$$(".lb-nav",el).forEach(b=>b.hidden=list.length<2);
     el.inert=false;el.classList.add("open");document.documentElement.classList.add("lb-on");
@@ -126,7 +142,7 @@ const LB=(()=>{
 function productShots(p){return [
   {src:imgBig(p),low:img(p),thumb:img(p,true),alt:p.name},
   ...(p.gallery||[]).map((u,i)=>({src:u,thumb:u,alt:p.name+", bild "+(i+2)})),
-  ...(LIVE?[]:[{src:"assets/s-ask-2200.webp",thumb:"assets/s-ask-800.webp",alt:"Så packas det"}])]}
+  ...(LIVE?[]:[{src:"assets/s-ask-2200.webp",thumb:"assets/s-ask-800.webp",alt:"Så packas det",namn:"Så packas det"}])]}
 function shotIndex(){return pState.shot}
 function luxStage(){
   const st=$("#mstage"),p=byId[pState.id];if(!st||!p||pState.tab!=="foto")return;
@@ -238,3 +254,11 @@ popGuard=()=>{
   if(anyLayer()){closeLayers();queueMicrotask(()=>{if(anyLayer())layerSync()});return true}
   popNav=true;return false;
 };
+
+/* Sidfotens länkar är hopfällda på mobil. Rubriken blir en knapp, och på dator är den en vanlig rubrik igen */
+{const smal=matchMedia("(max-width:640px)"),fotK=()=>$$(".foot-h").forEach((h,i)=>{
+  const u=h.nextElementSibling,b=$("button",h);
+  if(smal.matches&&!b){const k=document.createElement("button");k.type="button";u.id="fot"+i;k.setAttribute("aria-controls",u.id);k.append(...h.childNodes);h.append(k);
+    const satt=on=>{k.setAttribute("aria-expanded",on);u.classList.toggle("shut",!on)};k.addEventListener("click",()=>satt(u.classList.contains("shut")));satt(false)}
+  else if(!smal.matches&&b){h.replaceChildren(...b.childNodes);u.classList.remove("shut")}});
+  fotK();smal.addEventListener?smal.addEventListener("change",fotK):smal.addListener(fotK)}

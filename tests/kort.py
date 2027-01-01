@@ -59,7 +59,11 @@ with sync_playwright() as p:
     ok(sorted(v) == sorted(f"Gäst {i}" for i in range(1, 9)) and v != [f"Gäst {i}" for i in range(1, 9)], "Blanda platserna ska byta ordning och behålla alla")
     pg.fill("#koT", "Nyår hos oss")
     pg.fill("#koM", "Löjrom på toast, champagne\nHjortfilé med rotfrukter, rött vin\nTorsk med vitvinssås\nChokladtryffel och kaffe\nNegroni")
-    g = dict(glasen(pg))
+    # Ordlistan ligger i prat.js och kan komma en stund efter sidan. Då fylls glasen i av sig själva
+    for _ in range(50):
+        g = dict(glasen(pg))
+        if all(g.values()): break
+        pg.wait_for_timeout(100)
     ok(g["Löjrom på toast, champagne"] == "#dcbc6c" and g["Hjortfilé med rotfrukter, rött vin"] == "#8a2435" and g["Chokladtryffel och kaffe"] == "#5b3521" and g["Negroni"] == "#b0392a", "rätt glas och färg: " + json.dumps(g, ensure_ascii=False))
     ok(g["Torsk med vitvinssås"] is None, "en sås är ingen dryck")
     ok("Nyår hos oss" in pg.inner_text("#koP .km"), "kvällens namn på menyn")
@@ -99,7 +103,15 @@ with sync_playwright() as p:
     if FOTO:
         pg.locator(".kp .km").first.screenshot(path=f"{FOTO}/meny-lang.png")
     n = max(int(x) for x in re.findall(rb"/Count (\d+)", pg.pdf(prefer_css_page_size=True)))
-    ok(n == 3 and pg.locator(".kp .km").first.locator(".km-r").count() == 9, f"den längsta menyn ska rymmas på en sida: {n} sidor")
+    ok(n == 3 and pg.locator(".kp .km").first.locator(".km-r").count() == 11, f"den längsta menyn ska rymmas på en sida: {n} sidor")
+    # Det som inte får plats sägs, och ett bröllop får sina kort
+    pg.emulate_media(media="screen"); ok("plats för 10 rader" in pg.inner_text("#koFram"), "menyn säger inte att den är för lång")
+    gamla = pg.input_value("#koN"); pg.fill("#koN", "\n".join(f"Gäst {i}" for i in range(85)) + "\nMaximiliana Fredrika von Oxenstierna af Korsholm och Vasa")
+    r = pg.evaluate("()=>[document.getElementById('koAntal').innerText,document.querySelector('.ko-kort').innerText,document.querySelectorAll('.ko-kort .kc').length,document.getElementById('koSidor').textContent]")
+    ok("fler än 40 tecken" in r[0] and "Duka för" not in r[0] and r[2] == 3 and "84 kort till" in r[1] and "87 kort" in r[3], f"kort till ett bröllop: {r}")
+    pg.set_viewport_size({"width": 390, "height": 800}); pg.fill("#koN", "Anna\nBo\nCarl"); pg.wait_for_timeout(200)
+    r = pg.evaluate("()=>[document.querySelectorAll('.ko-kort .kc').length,document.querySelector('.ko-kort').innerText]"); ok(r[0] == 2 and "Och ett kort till" in r[1], f"mobilen räknar fel: {r}")
+    pg.set_viewport_size({"width": 1366, "height": 900}); pg.fill("#koN", gamla)
     pg.emulate_media(media="screen")
     pg.evaluate("dispatchEvent(new Event('afterprint'))")
     ok(not pg.evaluate("document.body.classList.contains('skriv-kort')") and pg.is_visible("#kort"), "sidan ska komma tillbaka efter utskriften")

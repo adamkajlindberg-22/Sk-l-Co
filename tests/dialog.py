@@ -14,7 +14,7 @@ def ask(pg, q):
 VET = "inte säker på att jag förstod"
 # (fråga, ord som ska finnas, ord som inte får finnas). Sist: varukorgen efteråt
 SV = [
- ([("jag vill ha glas till rött vin", ["Kupa Bourgogne"], []), ("och till bubbel?", ["Pärla", "förslag"], ["Flöjten är smal"]), ("vi blir åtta", ["8 glas", "1 996 kr totalt"], [VET]), ("ta de två första", ["Klart", "Pärla", "Sval Coupe"], []), ("ta bort coupen från korgen", ["borttaget", "Sval Coupe"], []), ("ta bort den från korgen", [], [VET])], "perla:4"),
+ ([("jag vill ha glas till rött vin", ["Kupa Bourgogne"], []), ("och till bubbel?", ["Pärla", "förslag"], ["Flöjten är smal"]), ("vi blir åtta", ["8 personer", "1 996 kr totalt"], [VET]), ("ta de två första", ["Klart", "Pärla", "Sval Coupe"], []), ("ta bort coupen från korgen", ["borttaget", "Sval Coupe"], []), ("ta bort den från korgen", [], [VET])], "perla:4"),
  ([("present till min pappa som gillar whisky", ["Näsa Provglas"], []), ("jag tar provglaset", ["Klart", "Näsa Provglas"], ["Glencairn"])], "whisky:1"),
  ([("hur gör man en negroni", ["3 cl gin"], []), ("vilket glas ska jag ha", ["Negroni", "Bölja Tumbler"], [VET]), ("för sex personer", ["6 personer", "758 kr totalt"], ["Nora"]), ("vilka glas är störst?", ["Kupa Bourgogne"], ["Negroni"])], ""),
  ([("vi ska ha julmiddag för tio personer", ["Julbord", "1 798 kr totalt"], ["8 990"]), ("vad ska vi dricka till skinka", ["öl och snaps"], [VET]), ("hur många glas behöver vi då", ["10 personer", "Humle"], [])], ""),
@@ -23,7 +23,7 @@ SV = [
  ([("hur mycket champagne går det åt till 20 personer", ["7 flaskor"], []), ("och glas?", ["20 personer", "Pärla"], [VET]), ("vad är skillnaden på prosecco och champagne", ["Frankrike", "Italien"], ["Coupen är bred"]), ("hur länge håller en öppnad flaska", ["tre till fem dagar"], [VET])], ""),
  ([("whisky under 600 kr", ["Näsa"], []), ("vi är sex gäster och vi äter fisk", ["fisk och skaldjur", "Kupa Vitvin"], ["Näsa", "600"]), ("vad ska jag välja om jag har 1000 kr", ["ryms i budgeten"], ["6 glas", "12 glas"])], ""),
  ([("hur många cl är ett standardglas vin", ["12 till 15 cl", "12 gram"], []), ("vad är skillnaden på munblåst och maskingjort", ["formas för hand", "blir jämnt"], []), ("kan man ha varmt i dubbelväggade glas", ["Ja.", "Svävar"], []), ("hur högt är det högsta glaset", ["Pärla", "24 cm"], ["Bölja"])], ""),
- ([("glas till mocktails för barnkalas", ["highball"], []), ("12 barn", ["12 glas"], [VET]), ("lägg till tre paket", ["Vilket av dem?"], [VET]), ("den första", ["Klart", "3 × "], []), ("ta bort ett paket", ["Klart", "2 × "], ["fläckar"])], "bolja:2"),
+ ([("glas till mocktails för barnkalas", ["highball"], []), ("12 barn", ["12 glas"], [VET]), ("lägg till tre paket", ["Klart", "Bölja Tumbler", "3 × ", "rekommenderar först"], [VET, "Highball"]), ("ta bort ett paket", ["Klart", "2 × "], ["fläckar"])], "bolja:2"),
  ([("present för 600 kr", ["ryms i budgeten"], []), ("hon älskar champagne", ["ryms i budgeten", "Pärla"], ["Kupa Vitvin"]), ("går det att köpa bara två", ["säljs i förpackningar"], [])], ""),
  ([("när är ni öppna", ["alltid öppen"], [VET]), ("hur ser jag mina beställningar", ["Mina köp"], [VET])], ""),
  ([("hur bjuder jag in vänner att rösta", ["Dela och få röster"], [VET]), ("kan jag få hjälp att välja mellan två glas", ["Kryssa i Jämför"], [VET]), ("glas till punsch", ["kall i små glas"], ["Bål"]), ("jag har redan vinglas, vad saknar jag då?", ["vanligast att sakna", "Bubbel", "Whisky"], ["Kupa"])], ""),

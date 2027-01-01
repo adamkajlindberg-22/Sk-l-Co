@@ -22,12 +22,14 @@ Visningsversion av en webbutik för glas, koppar och karaffer. Rätt glas för v
 
 ```bash
 npm install
-pip install playwright pillow && playwright install chromium
+pip install playwright pillow openpyxl && playwright install chromium
 npm run dev       # öppna http://localhost:8765
 npm run test:all  # bygg och kör alla tester
 ```
 
 ## Öppna butiken
+
+**Listan över allt som ska göras, i ordning, finns i [LANSERING.md](LANSERING.md).**
 
 Allt om butiken står i `butik.json`: företaget, frakten, löftena och Shopify. Glasen läggs in från Excel, se [glas/README.md](glas/README.md). Shopify beskrivs i [shopify/README.md](shopify/README.md). Ånger och nyhetsbrev tas emot av en egen tjänst, se [mottagare/README.md](mottagare/README.md). `npm run lansering` säger vad som är kvar.
 
