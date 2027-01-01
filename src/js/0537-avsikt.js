@@ -8,7 +8,7 @@
 const NUMO="(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")",tal=x=>x?+x||NUMSV[x]||0:0;
 const utanSkaft=()=>stockFirst(P.filter(p=>p.shape==="tumbler"&&p.cat!=="karaff")),
   reklam=()=>lnk("om/","Kontakta oss")+lnk("villkor/","Läs om reklamation","l-reklamation");
-const trasigFram=()=>FP("Kommer ett glas trasigt har du rätt att reklamera enligt lag. Ta en bild och hör av dig, så löser vi det.","Skriv med ordernumret.")+VISN+reklam();
+const trasigFram=()=>(CH.tema="trasig",CH.behall=1)&&FP("Kommer ett glas trasigt har du rätt att reklamera enligt lag. Ta en bild och hör av dig, så löser vi det.","Skriv med ordernumret.")+VISN+reklam();
 const nyktPres=()=>FP("Då passar glas till kaffe, te, vatten eller en god dessert:")+minis([...new Set([glasTill("te",1)[0],glasTill("vatten",1)[0],glasTill("dessert",1)[0]].filter(p=>p&&(!CH.b||p.price<=CH.b)))])+lnk("present/","Öppna Presentguiden");
 
 /* 1. Det som aldrig får bli fel. t är frågan på svenska, r som den skrevs */
@@ -34,7 +34,7 @@ function saker(t,raw){
   const tras=/trasig|krossa[dt]|spru?ck[ie]?[nt]|spruckn|spräck|sönder|i bitar|i kras|i småbitar|i tusen bitar|skada[dt]|defekt|smashed|broken?(?![a-z])|cracked|shattered|damaged|in pieces/.test(b),kom=/paket|låda|lådan|kartong|frakt|post(?:en|nord)|transport|leverans|levererad|packade? upp|öppnade|(?:^|\s)kom(?![a-zåäöm])|framme?(?![a-zåäö])|anlände|arriv|turned up|showed up|came|delivered|shipping|transit|parcel|package|(?:^|\s)box/.test(b);
   if(tras&&kom&&!/hur (?:packas|skyddas|packar)|skivstång|skåp|maskinen|i diskmaskin|dishwasher|how (?:are|do)/.test(b))return trasigFram();
   /* En flisa, en spricka eller skärvor */
-  if(/skärvor|glassplitter|glaskross|splitter(?![a-z])|shards?|(?:städ|plocka|sop|dammsug|clean|pick|sweep)\S* .{0,24}(?:krossat|trasigt|broken|glasbit)|broken glass (?:on|every|all over)/.test(b)&&!/återvinn|sopsorter|recycl|svalt|swallow/.test(b))
+  if(/skärvor|glassplitter|glaskross|splitter(?![a-z])|shards?|(?:städ|plocka|sop|dammsug|clean|pick|sweep)\S* .{0,24}(?:krossat|trasigt|broken|glasbit)|broken glass (?:on|every|all over)|(?:trampa|klivi)\S* .{0,14}(?:glas|skärv)|stepped (?:on|in) .{0,14}glass|(?:broke|broken|smashed|shattered|dropped|gick sönder|krossa\S*|tappa\S*) .{0,40}(?:clean|pick|sweep|städa|plocka|sopa|dammsug)/.test(b)&&!/återvinn|sopsorter|recycl|svalt|swallow/.test(b))
     return FP("Håll barn och djur borta och ta på dig skor. Plocka de stora bitarna med handskar och ta upp de små med fuktat hushållspapper.","Slå in allt i papper och lägg det i restavfallet.")+(/katt|hund|(?:^|\s)cat|(?:^|\s)dog/.test(b)?FP("Har djuret trampat på glas eller svalt en bit ringer du en veterinär."):"");
   if(/flisa|nagg(?:ad|at|ig|e|en|et)?(?![a-zåäö])|kantstött|(?:^|\s)chip(?:ped)?(?! and)(?![a-z])|(?:^|\s)(?:har|fått|has) (?:en |a )?(?:liten |small )?(?:spricka|crack)/.test(b)&&!/laga|limma|slipa|repair|(?:^|\s)fix|chip\S* (?:and|&)|potato/.test(b))
     return FP("Använd inte det glaset. Kanten kan skära läppen, och en flisa kan hamna i drycken.","Slå in det i papper och lägg det i restavfallet. Kom det så i paketet har du rätt att reklamera enligt lag.")+reklam();
@@ -74,7 +74,7 @@ function folj(t,raw){
   /* Varukorgen: hur mycket blev det */
   if(words<=8&&cart.length&&!/frakt|per glas|styck/.test(t)&&(CH.put||!has)&&/^(?:hur många|hur mycket|vad)(?: glas| paket| förpackningar)?(?: kostar| blir| blev| är| var)*(?: det| allt| summan| totalen| totalt| hela)*(?: totalt| tillsammans| ihop| nu| allt| med allt)*$|^(?:summa|totalt|summan|vad kostar allt)$/.test(s))return korgSvar();
   {const m=s.match(new RegExp("^(?:kan (?:jag|vi|du) |får jag |vill )?(?:ändra|ändrar|byt|byta|gör|göra|öka|minska)(?: det| den| dem| dom| antalet)*(?: till| to) "+NUMO+"(?: (st|stycken|glas|paket|förpackningar))?$"));
-    if(m&&CH.put){const u=CH.put,n=tal(m[1]),pk=/paket|förp/.test(m[2]||"");cart=JSON.parse(u.fore);return putCart(u.L,{...u.c,per:null,glas:pk?0:n,packs:pk?n:0,byt:1})}}
+    if(m&&CH.put){const u=CH.put,n=tal(m[1]),pk=/paket|förp/.test(m[2]||"")||!m[2]&&!!u.c.packs&&!u.c.glas;putBort(u);return putCart(u.L,{...u.c,per:null,glas:pk?0:n,packs:pk?n:0})}}
   if(/^(?:ta|plocka) bort (?:en|ett|1)(?: av dem| av dom| förpackning| paket| st)?$|^(?:en|ett) mindre$/.test(s)&&cart.length){const id=fok&&cart.some(l=>l.id===fok.id)?fok.id:cart.length===1?cart[0].id:null,l=cart.find(x=>x.id===id);
     if(l){if(l.q<2&&byId[l.id].pack>1)return FP("Glasen säljs i förpackningar, så en förpackning är det minsta du kan köpa.","Skriv ta bort den om du vill ta bort hela förpackningen.");if(l.q>1)l.q--;else cart=cart.filter(x=>x!==l);saveCart();renderCart();return korgSvar(1)}}
   /* Ett recept eller en ånger nyss */
@@ -190,7 +190,7 @@ const AVS=[
  ["spara","Hur sparar jag glas jag gillar?",KBS("favorit"),"går det att spara det jag gillar|hur sparar jag ett glas|kan man ha favoriter|vill spara glasen till senare|how do i save a glass i like|can i save my favourites"],
  ["skapet","Lägga in glasen jag har hemma",ANS("hur sparar jag mina glas"),"hur sparar jag mina glas|hur lägger jag in glasen jag har hemma|registrera mina egna glas|how do i add the glasses i already own"],
  ["swipe","Hur fungerar Glas-swipe?",KBS("glas-swipe"),"hur funkar glassvajpen|vad är glas swipe|hur funkar svepandet|vad gör man i swipen|svajpa glas|what is glass swipe|how does the swiping work"],
- ["manniska","Är du en människa?",()=>FP("Nej, jag är butikens glassommelier, ett datorprogram. Jag svarar med det som står på sajten och allmän kunskap om glas.","Vill du prata med en människa når du oss på Om oss.")+lnk("om/","Kontakta oss"),"är du en riktig människa|är du ai|är du en robot|är ni på riktigt en människa som svarar|pratar jag med en person|är det här en bot|vem är det som svarar|are you a bot|are you human|am i talking to a real person|are you an ai"],
+ ["manniska","Är du en människa?",t=>FP((/robot|(?:^|\s)ai(?![a-zåäö])|(?:^|\s)bot(?![a-zåäö])|dator|chatgpt/.test(t)?"Ja":"Nej")+", jag är butikens glassommelier, ett datorprogram. Jag svarar med det som står på sajten och allmän kunskap om glas.","Vill du prata med en människa når du oss på Om oss.")+lnk("om/","Kontakta oss"),"är du en riktig människa|är du ai|är du en robot|är ni på riktigt en människa som svarar|pratar jag med en person|är det här en bot|vem är det som svarar|are you a bot|are you human|am i talking to a real person|are you an ai"],
  ["hej","Hej",KBS("hej"),"hej hej|godmorgon|god eftermiddag|hallå där|hejsan svejsan|tjenare|goddag|hello there|good morning|hi there"],
  ["hejda","Hej då",()=>`<p>Hej då! Skål och välkommen tillbaka.</p>`,"tack hej|hejdå och tack|nu är jag klar tack|tack det var allt|thanks bye|that's all thank you|goodbye and thanks"],
  ["rosta","Kan vänner rösta på min dukning?",KBS("rösta om dukningen"),"kan kompisar rösta på mitt bord|dela dukningen så andra kan tycka till|låta vännerna välja glas till bordet|can friends vote on my table setting|share my table so others can vote"],

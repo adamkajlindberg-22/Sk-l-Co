@@ -229,7 +229,7 @@ const KB=[
  {n:/förvara|ställa glasen|upp och ner|i skåpet/,
   p:["Ställ glasen upprätt. Kanten är den tunnaste delen, och står glaset upp och ner kan den skadas och glaset ta lukt från hyllan."],
   g:"skota-glas"},
- {n:/skåla|klinga|skål(?:a)? (?:rätt|med glas)/,
+ {n:/(?:^|[^a-zåäö])skåla(?!r)|klinga|skål(?:a)? (?:rätt|med glas)/,
   p:["Skåla kupa mot kupa, inte med de tunna kanterna, så håller glasen längre. Håll i foten och titta varandra i ögonen."]},
  {n:/duka|dukning|var står glasen|placera glasen/,
   p:["Glasen står ovanför kniven till höger om tallriken, i den ordning de används. Ett vattenglas vid varje kuvert gör bordet komplett.","I Dukningsstudion kan du prova dukningen innan du köper."],
@@ -276,7 +276,9 @@ function kbHtml(e,t){
 /* Vanliga kundfrågor som kräver en titt i produktdatan: jämförelser, tunnast, stapla, ett glas till allt,
    hinner det fram till fredag, lyxigt men inte för dyrt. Allt som sägs om ett glas kommer ur P. */
 const guestsIn=t=>{
-  {const f=folkI(utanTal(t));if(f.tal&&f.n>1&&!/present|(?:^|\s)ge bort/.test(t))return f.n}
+  {const f=folkI(utanTal(t));/* "Något till mina svärföräldrar" är en gåva, inte två gäster */
+   const far=/(?:till|åt) (?:min|mina|mitt|vår|våra|en|ett|my|our) (?!middag|fest|lunch|bord|bröllop|kalas)/.test(t)&&!/\d|(?:^|\s)(?:vi|bjud\S*|middag\S*|lunch|duka\S*|kommer|gäster|fest|jag och|och jag|hos oss|äta|äter)(?![a-zåäö])/.test(t.replace(/\d[\d ]*(?:kr|kronor|:-)/g," "));
+   if(f.tal&&f.n>1&&!far&&!/present|(?:^|\s)ge bort/.test(t))return f.n}
   /* "6 vuxna och 4 barn" är tio vid bordet */
   {const N="(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")",s=t.match(new RegExp("(?:^|[^a-zåäö\\d])"+N+"\\s*(?:st\\s)?(?:vuxna|personer|pers|gäster)?\\s*(?:och|\\+|plus|samt)\\s*"+N+"\\s*(?:barn|ungar|småbarn)(?![a-zåäö])"));if(s)return (+s[1]||NUMSV[s[1]])+(+s[2]||NUMSV[s[2]])}
   const N="(\\d{1,3}|"+Object.keys(NUMSV).join("|")+")",m=t.match(new RegExp("(?:^|[^a-zåäö\\d])"+N+"\\s*(?:st\\s)?(?:gäst|person|kuvert|vuxna|vänner|kompisar|pers"+Z+")"))||t.match(new RegExp("(?:^|\\s)vi (?:är|blir|ska bli|blir nog|är nog)(?: ungefär| cirka| ca| runt)? "+N+"(?: st| stycken)?(?=[.,!?]|$| (?:som|till|på|i|och|ikväll|och))"));if(m)return +m[1]||NUMSV[m[1]]||0;
